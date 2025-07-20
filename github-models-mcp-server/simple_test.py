@@ -3,12 +3,13 @@
 Простий тест для MCP сервера
 """
 
-from reasoning_agent import ReasoningAgent
-from github_models import GitHubModelsClient
 import asyncio
 import os
 import sys
 from pathlib import Path
+
+from github_models import GitHubModelsClient
+from reasoning_agent import ReasoningAgent
 
 # Додаємо src до PATH
 sys.path.insert(0, str(Path(__file__).parent / "src"))

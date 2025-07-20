@@ -4,7 +4,6 @@
 """
 
 import asyncio
-import os
 import json
 
 # Поки що створимо простий демо без MCP залежностей
@@ -15,7 +14,8 @@ async def demo_github_models_reasoning():
     print("🧠 Демонстрація GitHub Models Reasoning Agent")
     print("=" * 60)
 
-    print("""
+    print(
+        """
 🎯 Наш MCP сервер надає наступні можливості:
 
 1. 📝 **Аналіз коду з reasoning**
@@ -53,10 +53,12 @@ async def demo_github_models_reasoning():
 @github-models refactor this code to use async/await
 @github-models generate comprehensive tests for this module
 @github-models create documentation for this API
-""")
+"""
+    )
 
     print("\n🛠️ **Архітектура MCP сервера:**")
-    print("""
+    print(
+        """
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
 │   VS Code       │────│ MCP Protocol     │────│ GitHub Models   │
 │   (Client)      │    │ (Communication)  │    │ (AI Backend)    │
@@ -69,7 +71,8 @@ async def demo_github_models_reasoning():
 │ - Chat          │    │ - Context        │    │ - Code Analysis │
 │ - Code Actions  │    │ - Memory         │    │ - Generation    │
 └─────────────────┘    └──────────────────┘    └─────────────────┘
-""")
+"""
+    )
 
 
 def create_vs_code_settings():
@@ -78,10 +81,10 @@ def create_vs_code_settings():
         "mcp.servers": {
             "github-models": {
                 "command": "python",
-                "args": ["/workspaces/codespaces-models/github-models-mcp-server/src/server.py"],
-                "env": {
-                    "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
-                }
+                "args": [
+                    "/workspaces/codespaces-models/github-models-mcp-server/src/server.py"
+                ],
+                "env": {"GITHUB_TOKEN": "${env:GITHUB_TOKEN}"},
             }
         }
     }
@@ -99,26 +102,26 @@ async def show_usage_examples():
             "title": "Аналіз коду",
             "command": "@github-models analyze code",
             "input": "function fibonacci(n) { return n <= 1 ? n : fibonacci(n-1) + fibonacci(n-2); }",
-            "description": "Аналізує код на продуктивність, безпеку та читабельність"
+            "description": "Аналізує код на продуктивність, безпеку та читабельність",
         },
         {
             "title": "Reasoning діалог",
             "command": "@github-models reasoning conversation",
             "input": "Як найкраще організувати архітектуру мікросервісів?",
-            "description": "Веде багатоетапне обговорення архітектурних рішень"
+            "description": "Веде багатоетапне обговорення архітектурних рішень",
         },
         {
             "title": "Генерація коду",
             "command": "@github-models generate code",
             "input": "Створити REST API для управління користувачами з аутентифікацією",
-            "description": "Планує та генерує код з тестами та документацією"
+            "description": "Планує та генерує код з тестами та документацією",
         },
         {
             "title": "Аналіз проекту",
             "command": "@github-models project analysis",
             "input": "/path/to/project",
-            "description": "Аналізує структуру проекту та надає рекомендації"
-        }
+            "description": "Аналізує структуру проекту та надає рекомендації",
+        },
     ]
 
     for i, example in enumerate(examples, 1):
@@ -135,7 +138,8 @@ async def main():
     await show_usage_examples()
 
     print("\n🎉 **Переваги нашого MCP сервера:**")
-    print("""
+    print(
+        """
 ✅ Інтеграція з GitHub Models (безкоштовний доступ до GPT-4o)
 ✅ Reasoning capabilities (багатоетапне міркування)
 ✅ Контекстна пам'ять (запам'ятовує історію)
@@ -146,7 +150,9 @@ async def main():
 ✅ Розширюваність (легко додавати нові можливості)
 
 🚀 Готовий до запуску! Встановіть залежності та налаштуйте VS Code.
-""")
+"""
+    )
+
 
 if __name__ == "__main__":
     asyncio.run(main())

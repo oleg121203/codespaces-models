@@ -9,7 +9,7 @@ import json
 import logging
 import os
 import sys
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
 
 import mcp.server.stdio
 import mcp.types as types
@@ -28,12 +28,12 @@ logger = logging.getLogger("github-models-mcp-server")
 server = Server("github-models-mcp-server")
 
 # Глобальні змінні
-github_client: Optional[GitHubModelsClient] = None
-reasoning_agent: Optional[ReasoningAgent] = None
+github_client: GitHubModelsClient | None = None
+reasoning_agent: ReasoningAgent | None = None
 
 
 @server.list_resources()
-async def handle_list_resources() -> List[types.Resource]:
+async def handle_list_resources() -> list[types.Resource]:
     """Список доступних ресурсів."""
     return [
         types.Resource(
@@ -58,35 +58,39 @@ async def handle_read_resource(uri: AnyUrl) -> str:
         raise ValueError(f"Unsupported URI scheme: {uri.scheme}")
 
     if uri.path == "reasoning":
-        return json.dumps({
-            "description": "GitHub Models Reasoning Agent",
-            "capabilities": [
-                "code_analysis",
-                "multi_step_reasoning",
-                "function_calling",
-                "context_awareness"
-            ],
-            "models": ["gpt-4o", "gpt-4o-mini"]
-        })
+        return json.dumps(
+            {
+                "description": "GitHub Models Reasoning Agent",
+                "capabilities": [
+                    "code_analysis",
+                    "multi_step_reasoning",
+                    "function_calling",
+                    "context_awareness",
+                ],
+                "models": ["gpt-4o", "gpt-4o-mini"],
+            }
+        )
     elif uri.path == "models":
-        return json.dumps({
-            "available_models": [
-                {
-                    "name": "gpt-4o",
-                    "description": "Most capable model for complex reasoning"
-                },
-                {
-                    "name": "gpt-4o-mini",
-                    "description": "Fast and efficient model for most tasks"
-                }
-            ]
-        })
+        return json.dumps(
+            {
+                "available_models": [
+                    {
+                        "name": "gpt-4o",
+                        "description": "Most capable model for complex reasoning",
+                    },
+                    {
+                        "name": "gpt-4o-mini",
+                        "description": "Fast and efficient model for most tasks",
+                    },
+                ]
+            }
+        )
     else:
         raise ValueError(f"Unknown resource path: {uri.path}")
 
 
 @server.list_tools()
-async def handle_list_tools() -> List[types.Tool]:
+async def handle_list_tools() -> list[types.Tool]:
     """Список доступних інструментів."""
     return [
         types.Tool(
@@ -95,23 +99,26 @@ async def handle_list_tools() -> List[types.Tool]:
             inputSchema={
                 "type": "object",
                 "properties": {
-                    "code": {
-                        "type": "string",
-                        "description": "Код для аналізу"
-                    },
+                    "code": {"type": "string", "description": "Код для аналізу"},
                     "language": {
                         "type": "string",
                         "description": "Мова програмування",
-                        "default": "python"
+                        "default": "python",
                     },
                     "analysis_type": {
                         "type": "string",
-                        "enum": ["structure", "performance", "security", "readability", "all"],
+                        "enum": [
+                            "structure",
+                            "performance",
+                            "security",
+                            "readability",
+                            "all",
+                        ],
                         "description": "Тип аналізу",
-                        "default": "all"
-                    }
+                        "default": "all",
+                    },
                 },
-                "required": ["code"]
+                "required": ["code"],
             },
         ),
         types.Tool(
@@ -122,20 +129,20 @@ async def handle_list_tools() -> List[types.Tool]:
                 "properties": {
                     "question": {
                         "type": "string",
-                        "description": "Питання для reasoning агента"
+                        "description": "Питання для reasoning агента",
                     },
                     "context": {
                         "type": "string",
                         "description": "Додатковий контекст (код, файли тощо)",
-                        "default": ""
+                        "default": "",
                     },
                     "reasoning_steps": {
                         "type": "integer",
                         "description": "Кількість кроків reasoning",
-                        "default": 3
-                    }
+                        "default": 3,
+                    },
                 },
-                "required": ["question"]
+                "required": ["question"],
             },
         ),
         types.Tool(
@@ -144,22 +151,19 @@ async def handle_list_tools() -> List[types.Tool]:
             inputSchema={
                 "type": "object",
                 "properties": {
-                    "requirements": {
-                        "type": "string",
-                        "description": "Вимоги до коду"
-                    },
+                    "requirements": {"type": "string", "description": "Вимоги до коду"},
                     "language": {
                         "type": "string",
                         "description": "Мова програмування",
-                        "default": "python"
+                        "default": "python",
                     },
                     "include_tests": {
                         "type": "boolean",
                         "description": "Чи включати тести",
-                        "default": True
-                    }
+                        "default": True,
+                    },
                 },
-                "required": ["requirements"]
+                "required": ["requirements"],
             },
         ),
         types.Tool(
@@ -170,16 +174,16 @@ async def handle_list_tools() -> List[types.Tool]:
                 "properties": {
                     "project_path": {
                         "type": "string",
-                        "description": "Шлях до проекту"
+                        "description": "Шлях до проекту",
                     },
                     "analysis_depth": {
                         "type": "string",
                         "enum": ["shallow", "medium", "deep"],
                         "description": "Глибина аналізу",
-                        "default": "medium"
-                    }
+                        "default": "medium",
+                    },
                 },
-                "required": ["project_path"]
+                "required": ["project_path"],
             },
         ),
     ]
@@ -188,13 +192,18 @@ async def handle_list_tools() -> List[types.Tool]:
 @server.call_tool()
 async def handle_call_tool(
     name: str, arguments: dict[str, Any] | None
-) -> List[types.TextContent]:
+) -> list[types.TextContent]:
     """Обробка викликів інструментів."""
     if not reasoning_agent:
-        return [types.TextContent(
-            type="text",
-            text="❌ Reasoning agent не ініціалізований. Перевірте налаштування GitHub токена."
-        )]
+        return [
+            types.TextContent(
+                type="text",
+                text="❌ Reasoning agent не ініціалізований. Перевірте налаштування GitHub токена.",
+            )
+        ]
+
+    if arguments is None:
+        arguments = {}
 
     try:
         if name == "analyze_code":
@@ -210,7 +219,9 @@ async def handle_call_tool(
             context = arguments.get("context", "")
             steps = arguments.get("reasoning_steps", 3)
 
-            result = await reasoning_agent.reasoning_conversation(question, context, steps)
+            result = await reasoning_agent.reasoning_conversation(
+                question, context, steps
+            )
             return [types.TextContent(type="text", text=result)]
 
         elif name == "generate_code":
@@ -218,7 +229,9 @@ async def handle_call_tool(
             language = arguments.get("language", "python")
             include_tests = arguments.get("include_tests", True)
 
-            result = await reasoning_agent.generate_code(requirements, language, include_tests)
+            result = await reasoning_agent.generate_code(
+                requirements, language, include_tests
+            )
             return [types.TextContent(type="text", text=result)]
 
         elif name == "project_analysis":
@@ -229,17 +242,13 @@ async def handle_call_tool(
             return [types.TextContent(type="text", text=result)]
 
         else:
-            return [types.TextContent(
-                type="text",
-                text=f"❌ Невідомий інструмент: {name}"
-            )]
+            return [
+                types.TextContent(type="text", text=f"❌ Невідомий інструмент: {name}")
+            ]
 
     except Exception as e:
         logger.error(f"Помилка при виконанні інструмента {name}: {e}")
-        return [types.TextContent(
-            type="text",
-            text=f"❌ Помилка: {str(e)}"
-        )]
+        return [types.TextContent(type="text", text=f"❌ Помилка: {str(e)}")]
 
 
 async def main():
@@ -275,6 +284,7 @@ async def main():
                 ),
             ),
         )
+
 
 if __name__ == "__main__":
     asyncio.run(main())

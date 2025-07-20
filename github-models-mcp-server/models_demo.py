@@ -3,11 +3,12 @@
 Детальний огляд можливостей GitHub Models з практичними прикладами
 """
 
-from github_models import GitHubModelsClient
 import asyncio
 import os
 import sys
 from pathlib import Path
+
+from github_models import GitHubModelsClient
 
 # Додаємо src до PATH
 sys.path.insert(0, str(Path(__file__).parent / "src"))
@@ -30,7 +31,7 @@ async def demo_model_comparison():
         {
             "name": "Простий запит",
             "prompt": "Поясни що таке функція в програмуванні одним реченням",
-            "models": ["gpt-4o-mini", "gpt-4o"]
+            "models": ["gpt-4o-mini", "gpt-4o"],
         },
         {
             "name": "Аналіз коду",
@@ -44,41 +45,43 @@ def process_data(data):
     return result
 
 Що можна покращити?""",
-            "models": ["gpt-4o-mini", "gpt-4o"]
+            "models": ["gpt-4o-mini", "gpt-4o"],
         },
         {
             "name": "Архітектурне рішення",
             "prompt": """Як організувати архітектуру мікросервісного додатку для інтернет-магазину?
 Потрібно обробляти:
 - Користувачі та аутентифікація
-- Каталог товарів  
+- Каталог товарів
 - Кошик та замовлення
 - Платежі
 - Доставка
 
 Дай детальну архітектуру з обґрунтуванням.""",
-            "models": ["gpt-4o-mini", "gpt-4o"]
-        }
+            "models": ["gpt-4o-mini", "gpt-4o"],
+        },
     ]
 
     for task in tasks:
         print(f"\n📋 Завдання: {task['name']}")
         print("-" * 50)
         print(
-            f"❓ Запит: {task['prompt'][:100]}{'...' if len(task['prompt']) > 100 else ''}")
+            f"❓ Запит: {task['prompt'][:100]}{'...' if len(task['prompt']) > 100 else ''}"
+        )
         print()
 
-        for model in task['models']:
+        for model in task["models"]:
             print(f"🤖 Модель: {model}")
             try:
-                response = await client.chat_completion([
-                    {"role": "user", "content": task['prompt']}
-                ], model=model, max_tokens=500)
+                response = await client.chat_completion(
+                    [{"role": "user", "content": task["prompt"]}],
+                    model=model,
+                    max_tokens=500,
+                )
 
                 content = response.choices[0].message.content
                 print(f"📝 Відповідь ({len(content)} символів):")
-                print(
-                    f"   {content[:200]}{'...' if len(content) > 200 else ''}")
+                print(f"   {content[:200]}{'...' if len(content) > 200 else ''}")
                 print()
 
             except Exception as e:
@@ -107,18 +110,15 @@ async def demo_function_calling():
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "code": {
-                            "type": "string",
-                            "description": "Код для аналізу"
-                        },
+                        "code": {"type": "string", "description": "Код для аналізу"},
                         "language": {
                             "type": "string",
-                            "description": "Мова програмування"
-                        }
+                            "description": "Мова програмування",
+                        },
                     },
-                    "required": ["code", "language"]
-                }
-            }
+                    "required": ["code", "language"],
+                },
+            },
         },
         {
             "type": "function",
@@ -130,18 +130,18 @@ async def demo_function_calling():
                     "properties": {
                         "language": {
                             "type": "string",
-                            "description": "Мова програмування"
+                            "description": "Мова програмування",
                         },
                         "category": {
                             "type": "string",
                             "enum": ["performance", "security", "readability"],
-                            "description": "Категорія best practices"
-                        }
+                            "description": "Категорія best practices",
+                        },
                     },
-                    "required": ["language"]
-                }
-            }
-        }
+                    "required": ["language"],
+                },
+            },
+        },
     ]
 
     prompt = """Проаналізуй цей Python код і дай рекомендації:
@@ -154,13 +154,16 @@ def fibonacci(n):
 Використай доступні функції для аналізу."""
 
     try:
-        response = await client.chat_completion([
-            {"role": "user", "content": prompt}
-        ], model="gpt-4o", tools=tools, tool_choice="auto")
+        response = await client.chat_completion(
+            [{"role": "user", "content": prompt}],
+            model="gpt-4o",
+            tools=tools,
+            tool_choice="auto",
+        )
 
         message = response.choices[0].message
 
-        if hasattr(message, 'tool_calls') and message.tool_calls:
+        if hasattr(message, "tool_calls") and message.tool_calls:
             print("🔧 Модель викликала функції:")
             for tool_call in message.tool_calls:
                 print(f"   • {tool_call.function.name}")
@@ -191,9 +194,9 @@ async def demo_streaming():
     print("-" * 40)
 
     try:
-        async for chunk in client.streaming_completion([
-            {"role": "user", "content": prompt}
-        ], model="gpt-4o-mini"):
+        async for chunk in client.streaming_completion(
+            [{"role": "user", "content": prompt}], model="gpt-4o-mini"
+        ):
 
             if chunk.choices[0].delta.content:
                 print(chunk.choices[0].delta.content, end="", flush=True)
@@ -214,7 +217,7 @@ def show_usage_examples():
     examples = [
         {
             "title": "Базовий запит",
-            "code": '''
+            "code": """
 from github_models import GitHubModelsClient
 
 client = GitHubModelsClient("your_github_token")
@@ -224,18 +227,18 @@ response = await client.chat_completion([
 ])
 
 print(response.choices[0].message.content)
-'''
+""",
         },
         {
             "title": "Function Calling",
-            "code": '''
+            "code": """
 tools = [{
     "type": "function",
     "function": {
         "name": "search_docs",
         "description": "Шукає в документації",
         "parameters": {
-            "type": "object", 
+            "type": "object",
             "properties": {
                 "query": {"type": "string"}
             }
@@ -246,24 +249,24 @@ tools = [{
 response = await client.chat_completion([
     {"role": "user", "content": "Знайди інформацію про asyncio"}
 ], tools=tools)
-'''
+""",
         },
         {
             "title": "Streaming",
-            "code": '''
+            "code": """
 async for chunk in client.streaming_completion([
     {"role": "user", "content": "Розкажи про Python"}
 ]):
     if chunk.choices[0].delta.content:
         print(chunk.choices[0].delta.content, end="")
-'''
-        }
+""",
+        },
     ]
 
     for example in examples:
         print(f"\n📌 {example['title']}:")
         print("```python")
-        print(example['code'].strip())
+        print(example["code"].strip())
         print("```")
 
 
@@ -277,7 +280,7 @@ async def main():
     await demo_streaming()
     show_usage_examples()
 
-    print(f"\n🎯 Підсумок:")
+    print("\n🎯 Підсумок:")
     print("✅ GitHub Models надає безкоштовний доступ до GPT-4o та GPT-4o-mini")
     print("✅ Підтримує всі сучасні можливості: function calling, streaming, тощо")
     print("✅ Ідеально підходить для розробки та експериментів")

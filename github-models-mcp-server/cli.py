@@ -4,13 +4,13 @@ GitHub Models MCP CLI Client
 Інтерактивний CLI клієнт для тестування MCP сервера локально.
 """
 
-from reasoning_agent import ReasoningAgent
-from github_models import GitHubModelsClient
 import asyncio
-import json
 import os
 import sys
 from pathlib import Path
+
+from github_models import GitHubModelsClient
+from reasoning_agent import ReasoningAgent
 
 # Додаємо src до PATH
 sys.path.insert(0, str(Path(__file__).parent / "src"))
@@ -73,8 +73,7 @@ class MCPCLIClient:
 
     async def handle_analyze(self, language="python"):
         """Обробка команди аналізу коду."""
-        print(
-            f"📝 Введіть код для аналізу ({language}). Закінчіть вводом 'END':")
+        print(f"📝 Введіть код для аналізу ({language}). Закінчіть вводом 'END':")
 
         code_lines = []
         while True:
@@ -93,7 +92,8 @@ class MCPCLIClient:
             result = await self.agent.analyze_code(code, language, "all")
             print(f"\n📊 Результат аналізу:\n{result}\n")
             self.history.append(
-                ("analyze", {"code": code, "language": language, "result": result}))
+                ("analyze", {"code": code, "language": language, "result": result})
+            )
         except Exception as e:
             print(f"❌ Помилка аналізу: {e}")
 
@@ -107,8 +107,7 @@ class MCPCLIClient:
         try:
             result = await self.agent.reasoning_conversation(question, "", 3)
             print(f"\n🧠 Результат reasoning:\n{result}\n")
-            self.history.append(
-                ("reasoning", {"question": question, "result": result}))
+            self.history.append(("reasoning", {"question": question, "result": result}))
         except Exception as e:
             print(f"❌ Помилка reasoning: {e}")
 
@@ -123,7 +122,8 @@ class MCPCLIClient:
             result = await self.agent.generate_code(requirements, "python", True)
             print(f"\n💻 Згенерований код:\n{result}\n")
             self.history.append(
-                ("generate", {"requirements": requirements, "result": result}))
+                ("generate", {"requirements": requirements, "result": result})
+            )
         except Exception as e:
             print(f"❌ Помилка генерації: {e}")
 
@@ -154,8 +154,7 @@ class MCPCLIClient:
         print("📜 Історія команд:")
         for i, (command, data) in enumerate(self.history, 1):
             if command == "analyze":
-                print(
-                    f"{i}. Аналіз коду ({data['language']}): {data['code'][:50]}...")
+                print(f"{i}. Аналіз коду ({data['language']}): {data['code'][:50]}...")
             elif command == "reasoning":
                 print(f"{i}. Reasoning: {data['question']}")
             elif command == "generate":

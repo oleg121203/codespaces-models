@@ -3,13 +3,14 @@
 Тестовий скрипт для GitHub Models MCP Server
 """
 
-from reasoning_agent import ReasoningAgent
-from github_models import GitHubModelsClient
 import asyncio
-import json
 import os
 import sys
-sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
+
+from github_models import GitHubModelsClient
+from reasoning_agent import ReasoningAgent
+
+sys.path.append(os.path.join(os.path.dirname(__file__), "src"))
 
 
 async def test_github_models_client():
@@ -34,9 +35,9 @@ async def test_github_models_client():
     # Тест простого запиту
     print("💬 Тестування простого запиту...")
     try:
-        response = await client.chat_completion([
-            {"role": "user", "content": "Привіт! Це тест."}
-        ])
+        response = await client.chat_completion(
+            [{"role": "user", "content": "Привіт! Це тест."}]
+        )
         # type: ignore
         print(f"✅ Відповідь: {response.choices[0].message.content}")
     except Exception as e:
@@ -69,7 +70,7 @@ def fibonacci(n):
 
     try:
         analysis = await agent.analyze_code(test_code, "python", "performance")
-        print(f"✅ Аналіз коду виконано (перші 200 символів):")
+        print("✅ Аналіз коду виконано (перші 200 символів):")
         print(analysis[:200] + "...")
     except Exception as e:
         print(f"❌ Помилка аналізу коду: {e}")
@@ -79,11 +80,9 @@ def fibonacci(n):
     print("\n💭 Тестування reasoning conversation...")
     try:
         result = await agent.reasoning_conversation(
-            "Як оптимізувати функцію Фібоначчі?",
-            context=test_code,
-            steps=2
+            "Як оптимізувати функцію Фібоначчі?", context=test_code, steps=2
         )
-        print(f"✅ Reasoning виконано (перші 200 символів):")
+        print("✅ Reasoning виконано (перші 200 символів):")
         print(result[:200] + "...")
     except Exception as e:
         print(f"❌ Помилка reasoning: {e}")
@@ -108,7 +107,7 @@ async def test_project_analysis():
     current_dir = os.getcwd()
     try:
         result = await agent.analyze_project(current_dir, "shallow")
-        print(f"✅ Аналіз проекту виконано (перші 300 символів):")
+        print("✅ Аналіз проекту виконано (перші 300 символів):")
         print(result[:300] + "...")
     except Exception as e:
         print(f"❌ Помилка аналізу проекту: {e}")
@@ -168,6 +167,7 @@ async def main():
         print("🎉 Всі тести успішно пройдені! MCP Server готовий до використання.")
     else:
         print("⚠️ Деякі тести не пройшли. Перевірте налаштування.")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

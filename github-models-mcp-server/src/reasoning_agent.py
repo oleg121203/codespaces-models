@@ -3,11 +3,9 @@ Reasoning Agent
 Інтелектуальний агент з reasoning capabilities для аналізу коду та проектів.
 """
 
-import asyncio
 import json
-import os
 import pathlib
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 from github_models import GitHubModelsClient
 
@@ -23,13 +21,10 @@ class ReasoningAgent:
             github_client: Клієнт GitHub Models
         """
         self.client = github_client
-        self.conversation_history = []
+        self.conversation_history: list[dict[str, str]] = []
 
     async def analyze_code(
-        self,
-        code: str,
-        language: str = "python",
-        analysis_type: str = "all"
+        self, code: str, language: str = "python", analysis_type: str = "all"
     ) -> str:
         """
         Аналізує код з reasoning capabilities.
@@ -43,18 +38,13 @@ class ReasoningAgent:
             Результат аналізу
         """
         response = await self.client.code_analysis_completion(
-            code=code,
-            language=language,
-            analysis_type=analysis_type
+            code=code, language=language, analysis_type=analysis_type
         )
 
         return response.choices[0].message.content  # type: ignore
 
     async def reasoning_conversation(
-        self,
-        question: str,
-        context: str = "",
-        steps: int = 3
+        self, question: str, context: str = "", steps: int = 3
     ) -> str:
         """
         Веде reasoning conversation.
@@ -73,31 +63,21 @@ class ReasoningAgent:
             full_prompt = f"Контекст: {context}\n\nПитання: {question}"
 
         # Додаємо до історії розмови
-        self.conversation_history.append({
-            "role": "user",
-            "content": full_prompt
-        })
+        self.conversation_history.append({"role": "user", "content": full_prompt})
 
         response = await self.client.reasoning_completion(
-            prompt=full_prompt,
-            steps=steps
+            prompt=full_prompt, steps=steps
         )
 
         answer = response.choices[0].message.content  # type: ignore
 
         # Додаємо відповідь до історії
-        self.conversation_history.append({
-            "role": "assistant",
-            "content": answer
-        })
+        self.conversation_history.append({"role": "assistant", "content": answer})
 
         return answer
 
     async def generate_code(
-        self,
-        requirements: str,
-        language: str = "python",
-        include_tests: bool = True
+        self, requirements: str, language: str = "python", include_tests: bool = True
     ) -> str:
         """
         Генерує код з багатоетапним плануванням.
@@ -112,11 +92,11 @@ class ReasoningAgent:
         """
         planning_prompt = f"""
         Створіть детальний план реалізації наступних вимог:
-        
+
         Вимоги: {requirements}
         Мова: {language}
         Включити тести: {include_tests}
-        
+
         Розбийте завдання на етапи:
         1. Аналіз вимог
         2. Архітектурне планування
@@ -124,23 +104,17 @@ class ReasoningAgent:
         4. Додання обробки помилок
         5. {'Написання тестів' if include_tests else 'Валідація коду'}
         6. Документація
-        
+
         Потім реалізуйте код згідно з планом.
         """
 
         response = await self.client.reasoning_completion(
-            prompt=planning_prompt,
-            steps=6,
-            model="gpt-4o"
+            prompt=planning_prompt, steps=6, model="gpt-4o"
         )
 
         return response.choices[0].message.content  # type: ignore
 
-    async def analyze_project(
-        self,
-        project_path: str,
-        depth: str = "medium"
-    ) -> str:
+    async def analyze_project(self, project_path: str, depth: str = "medium") -> str:
         """
         Аналізує структуру проекту.
 
@@ -156,12 +130,12 @@ class ReasoningAgent:
 
         analysis_prompt = f"""
         Проаналізуйте структуру проекту та надайте детальний звіт:
-        
+
         Структура проекту:
         {json.dumps(project_structure, indent=2, ensure_ascii=False)}
-        
+
         Глибина аналізу: {depth}
-        
+
         Проведіть аналіз:
         1. Архітектурні паттерни
         2. Організація коду
@@ -172,18 +146,14 @@ class ReasoningAgent:
         """
 
         response = await self.client.reasoning_completion(
-            prompt=analysis_prompt,
-            steps=5,
-            model="gpt-4o"
+            prompt=analysis_prompt, steps=5, model="gpt-4o"
         )
 
         return response.choices[0].message.content  # type: ignore
 
     async def _scan_project_structure(
-        self,
-        project_path: str,
-        depth: str
-    ) -> Dict[str, Any]:
+        self, project_path: str, depth: str
+    ) -> dict[str, Any]:
         """
         Сканує структуру проекту.
 
@@ -199,15 +169,13 @@ class ReasoningAgent:
         if not path.exists():
             return {"error": f"Шлях {project_path} не існує"}
 
-        depth_limits = {
-            "shallow": 2,
-            "medium": 3,
-            "deep": 5
-        }
+        depth_limits = {"shallow": 2, "medium": 3, "deep": 5}
 
         max_depth = depth_limits.get(depth, 3)
 
-        def scan_directory(dir_path: pathlib.Path, current_depth: int = 0) -> Dict[str, Any]:
+        def scan_directory(
+            dir_path: pathlib.Path, current_depth: int = 0
+        ) -> dict[str, Any]:
             """Рекурсивно сканує директорію."""
             if current_depth > max_depth:
                 return {"truncated": True}
@@ -216,34 +184,46 @@ class ReasoningAgent:
                 "type": "directory",
                 "name": dir_path.name,
                 "path": str(dir_path),
-                "children": {}
+                "children": {},
             }
 
             try:
                 for item in dir_path.iterdir():
                     # Пропускаємо приховані файли та системні папки
-                    if item.name.startswith('.') and item.name not in ['.env', '.gitignore']:
+                    if item.name.startswith(".") and item.name not in [
+                        ".env",
+                        ".gitignore",
+                    ]:
                         continue
 
-                    if item.name in ['__pycache__', 'node_modules', '.git']:
+                    if item.name in ["__pycache__", "node_modules", ".git"]:
                         continue
 
                     if item.is_dir():  # Виправлено method name
                         structure["children"][item.name] = scan_directory(
-                            item, current_depth + 1)
+                            item, current_depth + 1
+                        )
                     else:
                         # Для файлів записуємо основну інформацію
                         file_info = {
                             "type": "file",
                             "name": item.name,
                             "size": item.stat().st_size,
-                            "extension": item.suffix
+                            "extension": item.suffix,
                         }
 
                         # Для важливих файлів додаємо зміст (частково)
-                        if item.suffix in ['.py', '.js', '.ts', '.md', '.json', '.yaml', '.yml']:
+                        if item.suffix in [
+                            ".py",
+                            ".js",
+                            ".ts",
+                            ".md",
+                            ".json",
+                            ".yaml",
+                            ".yml",
+                        ]:
                             try:
-                                with open(item, 'r', encoding='utf-8') as f:
+                                with open(item, encoding="utf-8") as f:
                                     content = f.read()
                                     if len(content) > 1000:  # Обмежуємо розмір
                                         content = content[:1000] + "..."
@@ -261,10 +241,8 @@ class ReasoningAgent:
         return scan_directory(path)
 
     async def multi_step_reasoning(
-        self,
-        problem: str,
-        steps: Optional[List[str]] = None
-    ) -> Dict[str, Any]:
+        self, problem: str, steps: list[str] | None = None
+    ) -> dict[str, Any]:
         """
         Виконує багатоетапне reasoning.
 
@@ -280,7 +258,7 @@ class ReasoningAgent:
             "Розбиття на підзавдання",
             "Планування рішення",
             "Реалізація",
-            "Валідація результату"
+            "Валідація результату",
         ]
 
         reasoning_steps = steps or default_steps
@@ -289,11 +267,11 @@ class ReasoningAgent:
         for i, step in enumerate(reasoning_steps, 1):
             step_prompt = f"""
             Крок {i}/{len(reasoning_steps)}: {step}
-            
+
             Проблема: {problem}
-            
+
             Попередні кроки: {json.dumps(results, ensure_ascii=False, indent=2) if results else "Немає"}
-            
+
             Виконайте цей крок детально та обґрунтовано.
             """
 
@@ -301,14 +279,11 @@ class ReasoningAgent:
                 messages=[
                     {
                         "role": "system",
-                        "content": "Ви - експертний аналітик, який виконує багатоетапне reasoning. Будьте детальними та логічними."
+                        "content": "Ви - експертний аналітик, який виконує багатоетапне reasoning. Будьте детальними та логічними.",
                     },
-                    {
-                        "role": "user",
-                        "content": step_prompt
-                    }
+                    {"role": "user", "content": step_prompt},
                 ],
-                model="gpt-4o"
+                model="gpt-4o",
             )
 
             # type: ignore
@@ -320,6 +295,6 @@ class ReasoningAgent:
         """Очищає історію розмови."""
         self.conversation_history = []
 
-    def get_conversation_history(self) -> List[Dict[str, str]]:
+    def get_conversation_history(self) -> list[dict[str, str]]:
         """Повертає історію розмови."""
         return self.conversation_history.copy()
