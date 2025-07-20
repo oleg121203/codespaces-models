@@ -130,6 +130,24 @@
             overflow-y: auto;
         }
 
+        .right-panel .panel-content {
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .right-panel .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .right-panel .chat-input {
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-tertiary);
+        }
+
         .file-tree {
             list-style: none;
             padding: 0;
@@ -422,6 +440,9 @@
             <div class="sidebar-item" data-panel="settings" title="Настройки">
                 <i class="fas fa-sliders-h"></i>
             </div>
+            <div class="sidebar-item" data-panel="monitor" title="Мониторинг сервера">
+                <i class="fas fa-chart-line"></i>
+            </div>
         </div>
 
         <!-- Основная область -->
@@ -484,12 +505,14 @@
                     <div class="editor-container">
                         <div id="monacoEditor" style="height: 100%; width: 100%;"></div>
                     </div>
+                </div>
 
-                    <!-- Чат с AI -->
-                    <div class="chat-container">
-                        <div class="panel-header">
-                            <span>Чат с AI моделью</span>
-                        </div>
+                <!-- Правая панель -->
+                <div class="right-panel">
+                    <div class="panel-header">
+                        <span>Чат с AI моделью</span>
+                    </div>
+                    <div class="panel-content">
                         <div class="chat-messages" id="chatMessages">
                             <div class="message message-assistant">
                                 <strong>AI Assistant:</strong> Привіт! Я готовий допомогти вам з кодом. Відкрийте файл в провіднику і я зможу його проаналізувати, знайти помилки та запропонувати покращення. Використовуйте швидкі команди в панелі чату або просто поставте своє запитання!
@@ -500,40 +523,6 @@
                             <button class="btn-server btn-start ms-2" onclick="sendMessage()">
                                 <i class="fas fa-paper-plane"></i>
                             </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Правая панель -->
-                <div class="right-panel">
-                    <div class="panel-header">
-                        <span>Мониторинг сервера</span>
-                    </div>
-                    <div class="panel-content">
-                        <div class="metrics-grid">
-                            <div class="metric-card">
-                                <div class="metric-title">PID</div>
-                                <div class="metric-value" id="pidValue">-</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-title">CPU</div>
-                                <div class="metric-value" id="cpuValue">0%</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-title">Память</div>
-                                <div class="metric-value" id="memoryValue">0 MB</div>
-                            </div>
-                            <div class="metric-card">
-                                <div class="metric-title">Время работы</div>
-                                <div class="metric-value" id="uptimeValue">00:00:00</div>
-                            </div>
-                        </div>
-
-                        <div class="mt-4">
-                            <h6>Логи сервера</h6>
-                            <div style="height: 200px; background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px; overflow-y: auto; font-family: monospace; font-size: 12px;" id="serverLogs">
-                                Логи сервера будут отображаться здесь...
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -930,6 +919,13 @@
             }
         }
 
+        function clearServerLogs() {
+            const serverLogs = document.getElementById('serverLogs');
+            if (serverLogs) {
+                serverLogs.innerHTML = 'Логи очищены...';
+            }
+        }
+
         // Чат функции
         function handleChatKeyPress(event) {
             if (event.key === 'Enter') {
@@ -1224,6 +1220,49 @@
                             </div>
                         </div>
                     `;
+                    break;
+                case 'monitor':
+                    leftPanelTitle.textContent = 'Мониторинг сервера';
+                    leftPanelContent.innerHTML = `
+                        <div>
+                            <div class="metrics-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0;">
+                                <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; text-align: center;">
+                                    <div style="font-size: 12px; color: var(--text-secondary);">PID</div>
+                                    <div style="font-size: 18px; font-weight: bold;" id="pidValue">-</div>
+                                </div>
+                                <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; text-align: center;">
+                                    <div style="font-size: 12px; color: var(--text-secondary);">CPU</div>
+                                    <div style="font-size: 18px; font-weight: bold;" id="cpuValue">0%</div>
+                                </div>
+                                <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; text-align: center;">
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Память</div>
+                                    <div style="font-size: 18px; font-weight: bold;" id="memoryValue">0 MB</div>
+                                </div>
+                                <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; text-align: center;">
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Время работы</div>
+                                    <div style="font-size: 18px; font-weight: bold;" id="uptimeValue">00:00:00</div>
+                                </div>
+                            </div>
+
+                            <div style="margin: 15px 0;">
+                                <h6>Логи сервера</h6>
+                                <div style="height: 300px; background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px; overflow-y: auto; font-family: monospace; font-size: 12px;" id="serverLogs">
+                                    Логи сервера будут отображаться здесь...
+                                </div>
+                            </div>
+                            
+                            <div style="margin: 15px 0;">
+                                <button class="btn-server btn-start" style="width: 100%; margin: 5px 0;" onclick="updateServerStatus()">
+                                    <i class="fas fa-sync"></i> Обновить статус
+                                </button>
+                                <button class="btn-server btn-start" style="width: 100%; margin: 5px 0;" onclick="clearServerLogs()">
+                                    <i class="fas fa-trash"></i> Очистить логи
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    // Обновляем мониторинг при открытии панели
+                    updateServerStatus();
                     break;
             }
         }
