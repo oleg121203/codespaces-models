@@ -15,13 +15,13 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 import customtkinter as ctk
-from components.chat_interface import ChatInterface
-from components.editor import CodeEditor
-from components.file_explorer import FileExplorer
-from components.model_selector import ModelSelector
-from components.server_monitor import ServerMonitor
-from components.settings_window import SettingsWindow
-from components.workflow_manager import WorkflowManager
+from .components.chat_interface import ChatInterface
+from .components.editor import CodeEditor
+from .components.file_explorer import FileExplorer
+from .components.model_selector import ModelSelector
+from .components.server_monitor import ServerMonitor
+from .components.settings_window import SettingsWindow
+from .components.workflow_manager import WorkflowManager
 
 # Настройка внешнего вида CustomTkinter
 ctk.set_appearance_mode("dark")
@@ -32,29 +32,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 # Импорт наших модулей
 try:
-    from github_models_mcp.models.github_models import GitHubModelsClient
-    from github_models_mcp.agents.reasoning_agent import ReasoningAgent
+    from ..models.github_models import GitHubModelsClient
+    from ..agents.reasoning_agent import ReasoningAgent
 except ImportError as e:
     print(f"Ошибка импорта: {e}")
     print("Убедитесь, что вы находитесь в правильной директории")
 
-# Импорт компонентов GUI
-try:
-    from gui.components.chat_interface import ChatInterface
-    from gui.components.editor import CodeEditor
-    from gui.components.file_explorer import FileExplorer
-    from gui.components.model_selector import ModelSelector
-    from gui.components.server_monitor import ServerMonitor
-    from gui.components.settings_window import SettingsWindow
-    from gui.components.workflow_manager import WorkflowManager
-except ImportError:
-    # Fallback для локального запуска
-    from components.chat_interface import ChatInterface
-    from components.editor import CodeEditor
-    from components.file_explorer import FileExplorer
-    from components.model_selector import ModelSelector
-    from components.server_monitor import ServerMonitor
-    from components.workflow_manager import WorkflowManager
+# Компоненты GUI уже импортированы выше с относительными импортами
 
 
 class GitHubModelsGUI:
@@ -571,7 +555,7 @@ class GitHubModelsGUI:
     # Остальные методы
     def open_settings(self):
         """Открытие окна настроек."""
-        from components.settings_window import SettingsWindow
+        from .components.settings_window import SettingsWindow
         SettingsWindow(self.root, self.on_settings_changed)
 
     def on_settings_changed(self, settings):
