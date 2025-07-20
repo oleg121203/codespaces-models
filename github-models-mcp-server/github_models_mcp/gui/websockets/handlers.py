@@ -1,8 +1,8 @@
 """
 WebSocket event handlers
-Обробники подій WebSocket
 """
 
+import asyncio
 import time
 from flask import Request, request
 from flask_socketio import SocketIO, emit
@@ -10,74 +10,68 @@ from typing import Optional, cast, Any, Dict, Tuple
 
 from ..agents import AgentManager
 from ..core.logger import get_websocket_logger
-from ..agents.status import AgentStatus, AgentState
+from ..agents.status import AgentState
 
 logger = get_websocket_logger()
 
-# Глобальні об'єкти
+# Global objects
 socketio_instance: Optional[SocketIO] = None
 agent_manager: Optional[AgentManager] = None
 
 
 def get_client_id() -> str:
-    """Отримання ID клієнта."""
+    """Get client ID."""
     flask_request = cast(Request, request)
     return getattr(flask_request, 'sid', 'unknown')
 
 
 def detect_auto_mode(message: str, context: dict) -> str:
-    """Автоматичне визначення режиму на основі повідомлення та контексту."""
+    """Automatically detect mode based on message and context."""
     message_text = message.lower()
-    
-    # Ключові слова для визначення режиму
+
+    # Keywords to determine the mode
     patterns = {
         'debug': [
-            'помилка', 'ошибка', 'error', 'баг', 'bug', 'не працює', 'не работает', 
-            'проблема', 'виправ', 'исправь', 'відладка', 'отладка', 'debug', 
-            'виключення', 'исключение', 'exception', 'падає', 'падает', 'crash'
+            'error', 'bug', 'fix', 'issue', 'problem', 'doesn\'t work',
+            'not working', 'debug', 'exception', 'crash', 'troubleshoot'
         ],
         'analyze': [
-            'аналіз', 'анализ', 'analyze', 'проаналізуй', 'проанализируй', 
-            'розберися', 'разберись', 'що робить', 'что делает', 'як працює', 
-            'как работает', 'поясни', 'объясни', 'explain', 'зрозуміти', 'понять', 
-            'розбір', 'разбор', 'структура', 'алгоритм'
+            'analyze', 'what does', 'how does', 'explain', 'understand',
+            'analysis', 'breakdown', 'structure', 'algorithm', 'review'
         ],
         'review': [
-            'ревю', 'review', 'перевір', 'проверь', 'подивись', 'посмотри', 
-            'оціни', 'оцени', 'покращ', 'улучши', 'optimize', 'рефакторинг', 
-            'refactor', 'код-ревю', 'якість', 'качество', 'best practices'
+            'review', 'check', 'look at', 'evaluate', 'improve', 'optimize',
+            'refactor', 'code review', 'quality', 'best practices'
         ],
         'code': [
-            'напиши', 'создай', 'створи', 'згенеруй', 'сгенерируй', 'write', 
-            'create', 'generate', 'код', 'code', 'функція', 'функция', 'function', 
-            'клас', 'класс', 'class', 'метод', 'method', 'реалізуй', 'реализуй', 'implement'
+            'write', 'create', 'generate', 'code', 'function', 'class',
+            'method', 'implement', 'build', 'develop'
         ]
     }
-    
-    # Перевіряємо наявність ключових слів
+
+    # Check for keyword presence
     for mode, keywords in patterns.items():
-        for keyword in keywords:
-            if keyword in message_text:
-                return mode
-    
-    # Якщо є активний файл з кодом, за замовчуванням режим analyze
+        if any(keyword in message_text for keyword in keywords):
+            return mode
+
+    # If there is an active file with code, default to 'analyze' mode
     active_file = context.get('activeFile')
-    if active_file and active_file.get('content') and active_file.get('content').strip():
+    if active_file and active_file.get('content', '').strip():
         return 'analyze'
-    
-    # За замовчуванням режим chat
+
+    # Default to 'chat' mode
     return 'chat'
 
 
-def execute_agent_method(method_name: str, data: dict) -> Tuple[Optional[Dict], Optional[str]]:
-    """Виконання методу агента з обробкою помилок.
+async def execute_agent_method_async(method_name: str, data: dict) -> Tuple[Optional[Dict], Optional[str]]:
+    """Asynchronously execute an agent method with error handling.
 
     Args:
-        method_name: Ім'я методу агента для виклику
-        data: Дані для передачі агенту
+        method_name: Name of the agent method to call.
+        data: Data to pass to the agent.
 
     Returns:
-        Tuple[Optional[dict], Optional[str]]: Результат та помилка якщо є
+        Tuple[Optional[dict], Optional[str]]: Result and error if any.
     """
     if agent_manager is None:
         return None, "Agent manager not initialized"
@@ -87,37 +81,40 @@ def execute_agent_method(method_name: str, data: dict) -> Tuple[Optional[Dict], 
         return None, f"Method {method_name} not found in agent manager"
 
     try:
-        # Для різних агентів використовуються різні параметри
+        # For different agents, different parameters are used
         if method_name == 'execute_ultra_deep_agent':
-            result = method(
+            result = await method(
                 project_path=data.get(
                     'project_path', '/workspaces/codespaces-models'),
-                analysis_prompt=data.get('analysis_prompt', data.get('query', 'Виконай комплексний аналіз проекту')),
+                analysis_prompt=data.get('analysis_prompt', data.get(
+                    'query', 'Perform a comprehensive project analysis')),
                 model=data.get('model', 'gpt-4')
             )
         elif method_name == 'execute_behavior_agent':
-            result = method(
+            result = await method(
                 behavior_data=data.get(
                     'behavior_data', {'query': data.get('query', '')}),
                 analysis_type=data.get('analysis_type', 'pattern_analysis'),
                 model=data.get('model', 'gpt-4')
             )
         else:
-            # Для reasoning та code generation агентів
-            result = method(
+            # For reasoning and code generation agents
+            result = await method(
                 query=data['query'],
                 model=data.get('model', 'gpt-4')
             )
         return result, None
     except Exception as e:
+        logger.error(
+            f"Error executing agent method {method_name}: {e}", exc_info=True)
         return None, str(e)
 
 
-def get_task_status(task_id: str) -> Tuple[Optional[AgentStatus], Optional[str]]:
-    """Перевірка статусу завдання з обробкою помилок.
+def get_task_status(task_id: str) -> Tuple[Optional[Dict], Optional[str]]:
+    """Check task status with error handling.
 
     Returns:
-        Tuple[Optional[AgentStatus], Optional[str]]: Статус та помилка якщо є
+        Tuple[Optional[Dict], Optional[str]]: Status as a dictionary and error if any.
     """
     if agent_manager is None:
         return None, "Agent manager not initialized"
@@ -126,20 +123,19 @@ def get_task_status(task_id: str) -> Tuple[Optional[AgentStatus], Optional[str]]
         return None, "Agent executor not initialized"
 
     try:
-        status = agent_manager.executor.get_task_status(task_id)
-        if status is None:
+        status_dict = agent_manager.executor.get_task_status(task_id)
+        if status_dict is None:
             return None, f"Task status not found for task {task_id}"
 
-        if not isinstance(status, AgentStatus):
-            return None, f"Invalid status type for task {task_id}"
-
-        return status, None
+        return status_dict, None
     except Exception as e:
+        logger.error(
+            f"Error getting task status for {task_id}: {e}", exc_info=True)
         return None, str(e)
 
 
-def check_task_status(task_id: str) -> Optional[AgentStatus]:
-    """Перевірка статусу завдання."""
+def check_task_status(task_id: str) -> Optional[Dict]:
+    """Check task status."""
     status, error = get_task_status(task_id)
     if error:
         logger.error(error)
@@ -147,44 +143,75 @@ def check_task_status(task_id: str) -> Optional[AgentStatus]:
 
 
 def _start_progress_monitoring(task_id: str, agent_type: str):
-    """Запуск моніторингу прогресу виконання завдання."""
+    """Start monitoring the progress of a task."""
     if socketio_instance is None:
         logger.error("Socketio not initialized")
         return
 
-    while True:
-        try:
-            status = check_task_status(task_id)
-            if status is None:
-                break
-
-            # Відправка оновлення статусу
-            socketio_instance.emit('agent_progress', status.to_dict())
-
-            # Перевірка чи завершено
-            if status.state is not None and isinstance(status.state, AgentState):
-                if status.state.is_finished():
+    def monitor():
+        while True:
+            try:
+                status_dict = check_task_status(task_id)
+                if status_dict is None:
+                    logger.warning(
+                        f"Status for task {task_id} is None. Stopping monitoring.")
                     break
 
-            # Затримка перед наступною перевіркою
-            time.sleep(1)
+                # Send status update
+                socketio_instance.emit('agent_progress', status_dict)
 
-        except Exception as e:
-            logger.error(f"Помилка моніторингу прогресу: {str(e)}")
-            break
+                # Check if completed
+                state_value = status_dict.get('state')
+                if state_value in [AgentState.COMPLETED.value, AgentState.ERROR.value, AgentState.STOPPED.value]:
+                    final_message = ""
+                    if status_dict.get('message'):
+                        final_message = str(status_dict['message'])
+                    elif state_value == AgentState.COMPLETED.value:
+                        final_message = "✅ Task completed successfully!"
+                    elif state_value == AgentState.ERROR.value:
+                        error_msg = status_dict.get('error', 'Unknown error')
+                        final_message = f"❌ Execution error: {error_msg}"
+                    else:
+                        final_message = "ℹ️ Task finished."
+
+                    # Send as a chat response
+                    socketio_instance.emit('response', {
+                        'type': 'chat_response',
+                        'message': final_message
+                    })
+
+                    # Also send completion event
+                    socketio_instance.emit('agent_completed', {
+                        'agent': agent_type,
+                        'task_id': task_id,
+                        'status': status_dict
+                    })
+                    break
+
+                # Delay before next check
+                time.sleep(1)
+
+            except Exception as e:
+                logger.error(
+                    f"Error during progress monitoring: {str(e)}", exc_info=True)
+                break
+
+    # Run in a separate thread
+    thread = threading.Thread(target=monitor, daemon=True)
+    thread.start()
 
 
 def websocket_agent_handler(agent_name: str, method_name: str):
-    """Декоратор для обробки WebSocket запитів до агентів.
+    """Decorator for handling WebSocket requests to agents.
 
     Args:
-        agent_name: Назва агента для логування та повідомлень
-        method_name: Ім'я методу агента для виклику
+        agent_name: Name of the agent for logging and messages.
+        method_name: Name of the agent method to call.
     """
     def decorator(handler):
-        def wrapper(data):
+        async def wrapper(data):
             try:
-                result, error = execute_agent_method(method_name, data)
+                result, error = await execute_agent_method_async(method_name, data)
                 if error:
                     emit('error', {
                         'type': 'agent_error',
@@ -194,23 +221,24 @@ def websocket_agent_handler(agent_name: str, method_name: str):
                     return
 
                 if isinstance(result, dict) and 'task_id' in result:
-                    # Відправка початкового статусу
+                    # Send initial status
                     emit('agent_started', {
                         'agent': agent_name,
                         'task_id': result.get('task_id'),
                         'message': result.get('message', '')
                     })
 
-                    # Запуск моніторингу прогресу
+                    # Start progress monitoring
                     _start_progress_monitoring(result['task_id'], agent_name)
                 else:
-                    emit('error', {
-                        'type': 'agent_error',
-                        'agent': agent_name,
-                        'message': 'Invalid result format from agent'
+                    # Handle direct responses if no task_id
+                    emit('response', {
+                        'type': f'{agent_name}_response',
+                        'data': result
                     })
             except Exception as e:
-                logger.error(f"Error in {agent_name} handler: {str(e)}")
+                logger.error(
+                    f"Error in {agent_name} handler: {str(e)}", exc_info=True)
                 emit('error', {
                     'type': 'agent_error',
                     'agent': agent_name,
@@ -221,101 +249,102 @@ def websocket_agent_handler(agent_name: str, method_name: str):
 
 
 def register_websocket_handlers(socketio: SocketIO):
-    """Реєстрація всіх WebSocket обробників."""
+    """Register all WebSocket handlers."""
     global agent_manager, socketio_instance
     agent_manager = AgentManager()
     socketio_instance = socketio
 
     @socketio.on('connect')
     def handle_connect():
-        """Обробка підключення клієнта."""
+        """Handle client connection."""
         client_id = get_client_id()
-        logger.info(f"Клієнт підключено: {client_id}")
+        logger.info(f"Client connected: {client_id}")
         emit('status', {
             'type': 'connection',
-            'message': 'Підключення до сервера успішне',
+            'message': 'Successfully connected to the server',
             'client_id': client_id
         })
 
     @socketio.on('disconnect')
     def handle_disconnect():
-        """Обробка відключення клієнта."""
+        """Handle client disconnection."""
         client_id = get_client_id()
-        logger.info(f"Клієнт відключено: {client_id}")
+        logger.info(f"Client disconnected: {client_id}")
 
     @socketio.on('start_reasoning_agent')
     @websocket_agent_handler('reasoning', 'execute_reasoning_agent')
-    def handle_start_reasoning_agent(data):
-        """Запуск reasoning агента через WebSocket."""
-        pass
+    async def handle_start_reasoning_agent(data):
+        """Start reasoning agent via WebSocket."""
+        await asyncio.sleep(0)  # Yield control to allow wrapper to run
 
     @socketio.on('start_ultra_deep_analysis')
     @websocket_agent_handler('ultra_deep', 'execute_ultra_deep_agent')
-    def handle_start_ultra_deep_analysis(data):
-        """Запуск ultra deep аналізу через WebSocket."""
-        pass
+    async def handle_start_ultra_deep_analysis(data):
+        """Start ultra deep analysis via WebSocket."""
+        await asyncio.sleep(0)
 
     @socketio.on('start_behavior_modeling')
     @websocket_agent_handler('behavior', 'execute_behavior_agent')
-    def handle_start_behavior_modeling(data):
-        """Запуск behavior modeling через WebSocket."""
-        pass
+    async def handle_start_behavior_modeling(data):
+        """Start behavior modeling via WebSocket."""
+        await asyncio.sleep(0)
 
     @socketio.on('start_code_generation')
     @websocket_agent_handler('code_generation', 'execute_code_generation_agent')
-    def handle_start_code_generation(data):
-        """Запуск code generation через WebSocket."""
-        pass
+    async def handle_start_code_generation(data):
+        """Start code generation via WebSocket."""
+        await asyncio.sleep(0)
 
     @socketio.on('start_integrated_analysis')
     @websocket_agent_handler('integrated', 'execute_integrated_analysis')
-    def handle_start_integrated_analysis(data):
-        """Запуск інтегрованого аналізу через WebSocket."""
-        pass
+    async def handle_start_integrated_analysis(data):
+        """Start integrated analysis via WebSocket."""
+        await asyncio.sleep(0)
 
     @socketio.on('start_multimodal_analysis')
     @websocket_agent_handler('multimodal', 'execute_multimodal_analysis')
-    def handle_start_multimodal_analysis(data):
-        """Запуск мультимодального аналізу через WebSocket."""
-        pass
+    async def handle_start_multimodal_analysis(data):
+        """Start multimodal analysis via WebSocket."""
+        await asyncio.sleep(0)
 
     @socketio.on('check_task_status')
     def handle_check_task_status(data):
-        """Отримання статусу завдання."""
+        """Get task status."""
         try:
             if not data or 'task_id' not in data:
                 emit('error', {
                     'type': 'validation_error',
-                    'message': 'Не вказано ID завдання'
+                    'message': 'Task ID not provided'
                 })
                 return
 
             status = check_task_status(data['task_id'])
             if status is not None:
-                emit('task_status', status.to_dict())
+                emit('task_status', status)
             else:
                 emit('error', {
                     'type': 'status_error',
-                    'message': 'Status not found'
+                    'message': f"Status not found for task {data['task_id']}"
                 })
 
         except Exception as e:
-            logger.error(f"Error checking task status: {str(e)}")
+            logger.error(
+                f"Error checking task status: {str(e)}", exc_info=True)
             emit('error', {
                 'type': 'status_error',
                 'message': str(e)
             })
 
     @socketio.on('send_message')
-    def handle_send_message(data):
-        """Обробка повідомлення чату з підтримкою різних режимів та автоматичного визначення."""
+    async def handle_send_message(data):
+        """Handle chat messages with different modes and auto-detection."""
         try:
-            logger.info(f"Отримано повідомлення чату: {data}")
+            logger.info(f"Received chat message: {data}")
 
             if not data or 'message' not in data:
                 emit('error', {
                     'type': 'validation_error',
-                    'message': 'Повідомлення не може бути порожнім'
+                    'message': 'Message cannot be empty'
                 })
                 return
 
@@ -325,115 +354,77 @@ def register_websocket_handlers(socketio: SocketIO):
             auto_mode = data.get('autoMode', False)
             context = data.get('context', {})
 
-            logger.info(f"Режим чату: {mode}, модель: {model}, автомат: {auto_mode}")
+            logger.info(
+                f"Chat mode: {mode}, model: {model}, auto: {auto_mode}")
 
-            # Автоматичне визначення режиму якщо увімкнено
+            # Automatically detect mode if enabled
             if auto_mode:
                 mode = detect_auto_mode(message, context)
-                logger.info(f"Автоматично визначений режим: {mode}")
+                logger.info(f"Automatically detected mode: {mode}")
+                emit('mode_update', {'mode': mode})
 
-            # Обробка різних режимів через агентів
-            if mode == 'chat':
-                # Звичайний чат через reasoning агента
-                result, error = execute_agent_method('execute_reasoning_agent', {
-                    'query': message,
-                    'model': model
-                })
-                
-                if error:
-                    # Fallback відповідь якщо агент недоступний
-                    emit('response', {
-                        'type': 'simple_chat',
-                        'message': f"� Вибачте, сервіс тимчасово недоступний. Помилка: {error}"
-                    })
-                else:
-                    emit('response', {'type': 'chat_response', 'data': result})
-
-            elif mode == 'code':
-                # Генерація коду
-                result, error = execute_agent_method('execute_code_generation_agent', {
-                    'query': message,
-                    'model': model
-                })
-                if error:
-                    emit('error', {'type': 'agent_error', 'message': error})
-                else:
-                    emit('response', {'type': 'code_response', 'data': result})
-
-            elif mode == 'analyze':
-                # Аналіз коду
-                active_file = context.get('activeFile')
-                if active_file and active_file.get('content'):
-                    analysis_query = f"Проаналізуй цей код:\n\nФайл: {active_file.get('name', 'unknown')}\n\n{active_file.get('content', '')}\n\nЗапитання користувача: {message}"
-                else:
-                    analysis_query = f"Проаналізуй та поясни: {message}"
-                    
-                result, error = execute_agent_method('execute_ultra_deep_agent', {
-                    'analysis_prompt': analysis_query,
+            # Map modes to agent methods
+            agent_map = {
+                'chat': ('execute_reasoning_agent', {'query': message, 'model': model}),
+                'code': ('execute_code_generation_agent', {'query': message, 'model': model}),
+                'analyze': ('execute_ultra_deep_agent', {
+                    'analysis_prompt': f"Analyze this code:\n\nFile: {context.get('activeFile', {}).get('name', 'unknown')}\n\n{context.get('activeFile', {}).get('content', '')}\n\nUser question: {message}" if context.get('activeFile') else f"Analyze and explain: {message}",
                     'project_path': '/workspaces/codespaces-models',
                     'model': model
-                })
-                if error:
-                    emit('error', {'type': 'agent_error', 'message': error})
-                else:
-                    emit('response', {'type': 'analysis_response', 'data': result})
-
-            elif mode == 'debug':
-                # Дебаг коду
-                active_file = context.get('activeFile')
-                if active_file and active_file.get('content'):
-                    debug_query = f"Знайди та виправ помилки в коді:\n\nФайл: {active_file.get('name', 'unknown')}\n\n{active_file.get('content', '')}\n\nОпис проблеми: {message}"
-                else:
-                    debug_query = f"Допоможи з дебагом: {message}"
-                    
-                result, error = execute_agent_method('execute_reasoning_agent', {
-                    'query': debug_query,
+                }),
+                'debug': ('execute_reasoning_agent', {
+                    'query': f"Find and fix errors in this code:\n\nFile: {context.get('activeFile', {}).get('name', 'unknown')}\n\n{context.get('activeFile', {}).get('content', '')}\n\nProblem description: {message}" if context.get('activeFile') else f"Help me debug: {message}",
                     'model': model
-                })
-                if error:
-                    emit('error', {'type': 'agent_error', 'message': error})
-                else:
-                    emit('response', {'type': 'debug_response', 'data': result})
-
-            elif mode == 'review':
-                # Code review
-                active_file = context.get('activeFile')
-                if active_file and active_file.get('content'):
-                    review_query = f"Зроби детальний code review:\n\nФайл: {active_file.get('name', 'unknown')}\n\n{active_file.get('content', '')}\n\nДодаткові вимоги: {message}"
-                else:
-                    review_query = f"Зроби code review: {message}"
-                    
-                result, error = execute_agent_method('execute_behavior_agent', {
-                    'query': review_query,
-                    'behavior_data': {'query': review_query, 'context': context},
+                }),
+                'review': ('execute_behavior_agent', {
+                    'query': f"Perform a detailed code review:\n\nFile: {context.get('activeFile', {}).get('name', 'unknown')}\n\n{context.get('activeFile', {}).get('content', '')}\n\nAdditional requirements: {message}" if context.get('activeFile') else f"Perform a code review: {message}",
+                    'behavior_data': {'query': message, 'context': context},
                     'analysis_type': 'code_review',
                     'model': model
                 })
-                if error:
-                    emit('error', {'type': 'agent_error', 'message': error})
-                else:
-                    emit('response', {'type': 'review_response', 'data': result})
-            else:
-                emit('error', {
-                    'type': 'validation_error',
-                    'message': f'Невідомий режим: {mode}'
+            }
+
+            if mode not in agent_map:
+                emit('error', {'type': 'validation_error',
+                     'message': f'Unknown mode: {mode}'})
+                return
+
+            method_name, agent_data = agent_map[mode]
+
+            # Awaiting the async method
+            result, error = await execute_agent_method_async(method_name, agent_data)
+
+            if error:
+                emit('error', {'type': 'agent_error',
+                     'agent': mode, 'message': error})
+                return
+
+            if isinstance(result, dict) and 'task_id' in result:
+                emit('agent_started', {
+                    'agent': mode,
+                    'task_id': result['task_id'],
+                    'message': result.get('message', f'{mode.capitalize()} agent started.')
                 })
+                _start_progress_monitoring(result['task_id'], mode)
+            else:
+                # Direct response for simple cases
+                emit('response', {'type': f'{mode}_response', 'data': result})
 
         except Exception as e:
-            logger.error(f"Помилка обробки повідомлення: {str(e)}")
+            logger.error(f"Error processing message: {str(e)}", exc_info=True)
             emit('error', {
                 'type': 'message_error',
-                'message': f'Помилка обробки повідомлення: {str(e)}'
+                'message': f'Error processing message: {str(e)}'
             })
 
     @socketio.on('stop_task')
     def handle_stop_task(data):
-        """Зупинка виконання завдання."""
+        """Stop a running task."""
         try:
             if not data or 'task_id' not in data:
                 emit('error', {
                     'type': 'validation_error',
-                    'message': 'Не вказано ID завдання'
+                    'message': 'Task ID not provided'
                 })
                 return
 
@@ -449,9 +440,11 @@ def register_websocket_handlers(socketio: SocketIO):
                 'task_id': data['task_id'],
                 'success': success
             })
+            logger.info(
+                f"Stop request processed for task {data['task_id']} with success: {success}")
 
         except Exception as e:
-            logger.error(f"Error stopping task: {str(e)}")
+            logger.error(f"Error stopping task: {str(e)}", exc_info=True)
             emit('error', {
                 'type': 'stop_error',
                 'message': str(e)

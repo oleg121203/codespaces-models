@@ -5,9 +5,10 @@ Agent executor for running agent tasks
 
 import asyncio
 import threading
+import inspect
 from collections.abc import Callable
 from datetime import datetime
-from typing import Any
+from typing import Any, Coroutine
 
 from ..core.logger import get_agent_logger
 from .status import AgentState, StatusTracker
@@ -63,9 +64,25 @@ class AgentExecutor:
                     # Оновлення статусу
                     status.update_progress(10, "Виконання агента...")
 
-                    # Виконання агента
+                # Перевіряємо чи функція асинхронна
+                if inspect.iscoroutinefunction(agent_function):
+                    # Виконуємо асинхронну функцію в новому event loop
+                    try:
+                        # Створюємо новий event loop для цього потоку
+                        loop = asyncio.new_event_loop()
+                        asyncio.set_event_loop(loop)
+                        result = loop.run_until_complete(
+                            agent_function(*args, **kwargs))
+                        loop.close()
+                    except Exception as e:
+                        self.logger.error(
+                            f"Помилка виконання асинхронної функції: {str(e)}")
+                        raise
+                else:
+                    # Виконання синхронної функції
                     result = agent_function(*args, **kwargs)
 
+                if status is not None:
                     # Успішне завершення
                     status.set_completed("Агент успішно завершено")
                     self.logger.info(f"Агент {agent_name} успішно завершено")
@@ -79,7 +96,6 @@ class AgentExecutor:
                             f"Помилка збереження результату: {str(e)}")
                 else:
                     # Виконання без статусу
-                    result = agent_function(*args, **kwargs)
                     self.logger.info(
                         f"Агент {agent_name} успішно завершено (без статусу)")
 
