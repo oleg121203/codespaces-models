@@ -43,10 +43,27 @@ def execute_agent_method(method_name: str, data: dict) -> Tuple[Optional[Dict], 
         return None, f"Method {method_name} not found in agent manager"
 
     try:
-        result = method(
-            query=data['query'],
-            model=data.get('model', 'gpt-4')
-        )
+        # Для різних агентів використовуються різні параметри
+        if method_name == 'execute_ultra_deep_agent':
+            result = method(
+                project_path=data.get(
+                    'project_path', '/workspaces/codespaces-models'),
+                analysis_type=data.get('analysis_type', 'comprehensive'),
+                model=data.get('model', 'gpt-4')
+            )
+        elif method_name == 'execute_behavior_agent':
+            result = method(
+                behavior_data=data.get(
+                    'behavior_data', {'query': data.get('query', '')}),
+                analysis_type=data.get('analysis_type', 'pattern_analysis'),
+                model=data.get('model', 'gpt-4')
+            )
+        else:
+            # Для reasoning та code generation агентів
+            result = method(
+                query=data['query'],
+                model=data.get('model', 'gpt-4')
+            )
         return result, None
     except Exception as e:
         return None, str(e)

@@ -133,8 +133,7 @@ class AgentManager:
 
         def _execute():
             return agent.multi_step_reasoning(
-                query=query,
-                model=model
+                problem=query
             )
 
         task_id = self.executor.execute_agent(
