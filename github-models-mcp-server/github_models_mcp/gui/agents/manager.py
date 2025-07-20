@@ -149,7 +149,7 @@ class AgentManager:
     def execute_ultra_deep_agent(
         self,
         project_path: str,
-        analysis_type: str = 'comprehensive',
+        analysis_prompt: str = 'Виконай комплексний аналіз проекту',
         model: str = 'gpt-4o'
     ) -> Dict[str, Any]:
         """Виконання ultra deep агента."""
@@ -161,8 +161,7 @@ class AgentManager:
         def _execute():
             return agent.analyze_project(
                 project_path=project_path,
-                analysis_type=analysis_type,
-                model=model
+                analysis_prompt=analysis_prompt
             )
 
         task_id = self.executor.execute_agent(

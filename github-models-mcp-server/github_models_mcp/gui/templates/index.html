@@ -1045,7 +1045,9 @@
             if (message) {
                 // Определяем режим
                 let chatMode = modeSelect.value;
-                if (autoModeBtn.classList.contains('active')) {
+                const isAutoMode = autoModeBtn.classList.contains('active');
+                
+                if (isAutoMode) {
                     chatMode = detectAutoMode(message);
                     modeSelect.value = chatMode;
                 }
@@ -1071,6 +1073,7 @@
                     message: message,
                     model: selectedModel,
                     mode: chatMode,
+                    autoMode: isAutoMode,
                     context: context
                 });
             }
@@ -1540,6 +1543,32 @@
         window.onload = function() {
             console.log('🚀 GitHub Models MCP Server GUI загружен!');
         };
+
+        // Обработка ResizeObserver ошибок (подавление)
+        window.addEventListener('error', function(e) {
+            if (e.message && e.message.includes('ResizeObserver loop completed with undelivered notifications')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+        });
+
+        // Альтернативный способ подавления ResizeObserver ошибок
+        const resizeObserverErrorHandler = (e) => {
+            if (e.message && e.message.includes('ResizeObserver loop')) {
+                const resizeObserverErrDiv = document.getElementById('webpack-dev-server-client-overlay-div');
+                const resizeObserverErr = document.getElementById('webpack-dev-server-client-overlay');
+                if (resizeObserverErr) {
+                    resizeObserverErr.setAttribute('style', 'display: none');
+                }
+                if (resizeObserverErrDiv) {
+                    resizeObserverErrDiv.setAttribute('style', 'display: none');
+                }
+            }
+        };
+        
+        window.addEventListener('error', resizeObserverErrorHandler);
+        window.addEventListener('unhandledrejection', resizeObserverErrorHandler);
     </script>
 </body>
 </html>

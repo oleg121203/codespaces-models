@@ -60,6 +60,12 @@ def create_app(config_name: str = 'default') -> tuple[Flask, SocketIO]:
         """Головна сторінка."""
         return render_template('index.html')
 
+    # Favicon
+    @app.route('/favicon.ico')
+    def favicon():
+        """Favicon для сайту."""
+        return '', 204
+
     # Сторінка агентів
     @app.route('/agents')
     def agents():

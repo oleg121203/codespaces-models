@@ -25,6 +25,50 @@ def get_client_id() -> str:
     return getattr(flask_request, 'sid', 'unknown')
 
 
+def detect_auto_mode(message: str, context: dict) -> str:
+    """Автоматичне визначення режиму на основі повідомлення та контексту."""
+    message_text = message.lower()
+    
+    # Ключові слова для визначення режиму
+    patterns = {
+        'debug': [
+            'помилка', 'ошибка', 'error', 'баг', 'bug', 'не працює', 'не работает', 
+            'проблема', 'виправ', 'исправь', 'відладка', 'отладка', 'debug', 
+            'виключення', 'исключение', 'exception', 'падає', 'падает', 'crash'
+        ],
+        'analyze': [
+            'аналіз', 'анализ', 'analyze', 'проаналізуй', 'проанализируй', 
+            'розберися', 'разберись', 'що робить', 'что делает', 'як працює', 
+            'как работает', 'поясни', 'объясни', 'explain', 'зрозуміти', 'понять', 
+            'розбір', 'разбор', 'структура', 'алгоритм'
+        ],
+        'review': [
+            'ревю', 'review', 'перевір', 'проверь', 'подивись', 'посмотри', 
+            'оціни', 'оцени', 'покращ', 'улучши', 'optimize', 'рефакторинг', 
+            'refactor', 'код-ревю', 'якість', 'качество', 'best practices'
+        ],
+        'code': [
+            'напиши', 'создай', 'створи', 'згенеруй', 'сгенерируй', 'write', 
+            'create', 'generate', 'код', 'code', 'функція', 'функция', 'function', 
+            'клас', 'класс', 'class', 'метод', 'method', 'реалізуй', 'реализуй', 'implement'
+        ]
+    }
+    
+    # Перевіряємо наявність ключових слів
+    for mode, keywords in patterns.items():
+        for keyword in keywords:
+            if keyword in message_text:
+                return mode
+    
+    # Якщо є активний файл з кодом, за замовчуванням режим analyze
+    active_file = context.get('activeFile')
+    if active_file and active_file.get('content') and active_file.get('content').strip():
+        return 'analyze'
+    
+    # За замовчуванням режим chat
+    return 'chat'
+
+
 def execute_agent_method(method_name: str, data: dict) -> Tuple[Optional[Dict], Optional[str]]:
     """Виконання методу агента з обробкою помилок.
 
@@ -48,7 +92,7 @@ def execute_agent_method(method_name: str, data: dict) -> Tuple[Optional[Dict], 
             result = method(
                 project_path=data.get(
                     'project_path', '/workspaces/codespaces-models'),
-                analysis_type=data.get('analysis_type', 'comprehensive'),
+                analysis_prompt=data.get('analysis_prompt', data.get('query', 'Виконай комплексний аналіз проекту')),
                 model=data.get('model', 'gpt-4')
             )
         elif method_name == 'execute_behavior_agent':
@@ -264,7 +308,7 @@ def register_websocket_handlers(socketio: SocketIO):
 
     @socketio.on('send_message')
     def handle_send_message(data):
-        """Обробка повідомлення чату з підтримкою різних режимів."""
+        """Обробка повідомлення чату з підтримкою різних режимів та автоматичного визначення."""
         try:
             logger.info(f"Отримано повідомлення чату: {data}")
 
@@ -276,64 +320,37 @@ def register_websocket_handlers(socketio: SocketIO):
                 return
 
             message = data['message']
-            model = data.get('model', 'gpt-4')
+            model = data.get('model', 'gpt-4o-mini')
             mode = data.get('mode', 'chat')
+            auto_mode = data.get('autoMode', False)
+            context = data.get('context', {})
 
-            logger.info(f"Режим чату: {mode}, модель: {model}")
+            logger.info(f"Режим чату: {mode}, модель: {model}, автомат: {auto_mode}")
 
-            # Обробка різних режимів
+            # Автоматичне визначення режиму якщо увімкнено
+            if auto_mode:
+                mode = detect_auto_mode(message, context)
+                logger.info(f"Автоматично визначений режим: {mode}")
+
+            # Обробка різних режимів через агентів
             if mode == 'chat':
-                # Простий чат з урахуванням контексту
-                context = data.get('context', {})
-                active_file = context.get('activeFile')
-
-                if active_file and active_file.get('content'):
-                    # Є активний файл - аналізуємо його
-                    file_name = active_file.get('name', 'файл')
-                    file_content = active_file.get('content', '')
-
-                    # Використовуємо reasoning агента для аналізу
-                    result, error = execute_agent_method('execute_reasoning_agent', {
-                        'query': f"Проаналізуй файл {file_name} та дай відповідь на запитання користувача: {message}\n\nКод файлу:\n{file_content[:2000]}...",
-                        'model': model
-                    })
-
-                    if error:
-                        emit('response', {
-                            'type': 'simple_chat',
-                            'message': f"📁 Я бачу, що ви відкрили файл **{file_name}**. Щоб проаналізувати код, спробуйте перемикнути режим на 'Аналіз' або 'Ревью'.\n\n💬 Поки що я можу відповісти: {message}"
-                        })
-                    else:
-                        emit('response', {
-                             'type': 'analysis_response', 'data': result})
-                else:
-                    # Немає активного файлу - звичайна розмова
-                    if "привіт" in message.lower() or "hello" in message.lower():
-                        response_msg = "Привіт! 👋 Я AI-асистент для роботи з кодом. Відкрийте файл в провіднику, і я зможу його проаналізувати, знайти помилки та запропонувати покращення."
-                    elif "що ти можеш" in message.lower() or "what can you do" in message.lower():
-                        response_msg = """🤖 **Мої можливості:**
-
-📝 **Аналіз коду** - знаходжу помилки, пропоную оптимізації
-💻 **Генерація коду** - створюю функції, класи, скрипти  
-🔍 **Дебагінг** - допомагаю знайти та виправити баги
-📋 **Code Review** - перевіряю якість та стиль коду
-💬 **Консультації** - відповідаю на питання про програмування
-
-**Як користуватися:**
-1. Відкрийте файл у файловому провіднику зліва
-2. Оберіть режим роботи (💬 Чат, 💻 Код, 🔍 Аналіз, 🐛 Дебаг, 📝 Ревью)  
-3. Задайте питання або опишіть завдання
-
-Спробуйте відкрити файл з кодом! 📂"""
-                    else:
-                        response_msg = f"💬 {message}\n\nДля кращої допомоги відкрийте файл з кодом або використовуйте спеціальні режими:\n• 💻 **Код** - для генерації\n• 🔍 **Аналіз** - для перевірки\n• 🐛 **Дебаг** - для пошуку помилок"
-
+                # Звичайний чат через reasoning агента
+                result, error = execute_agent_method('execute_reasoning_agent', {
+                    'query': message,
+                    'model': model
+                })
+                
+                if error:
+                    # Fallback відповідь якщо агент недоступний
                     emit('response', {
                         'type': 'simple_chat',
-                        'message': response_msg
+                        'message': f"� Вибачте, сервіс тимчасово недоступний. Помилка: {error}"
                     })
+                else:
+                    emit('response', {'type': 'chat_response', 'data': result})
+
             elif mode == 'code':
-                # Використовуємо code generation агента
+                # Генерація коду
                 result, error = execute_agent_method('execute_code_generation_agent', {
                     'query': message,
                     'model': model
@@ -344,40 +361,58 @@ def register_websocket_handlers(socketio: SocketIO):
                     emit('response', {'type': 'code_response', 'data': result})
 
             elif mode == 'analyze':
-                # Використовуємо ultra deep analyzer
+                # Аналіз коду
+                active_file = context.get('activeFile')
+                if active_file and active_file.get('content'):
+                    analysis_query = f"Проаналізуй цей код:\n\nФайл: {active_file.get('name', 'unknown')}\n\n{active_file.get('content', '')}\n\nЗапитання користувача: {message}"
+                else:
+                    analysis_query = f"Проаналізуй та поясни: {message}"
+                    
                 result, error = execute_agent_method('execute_ultra_deep_agent', {
-                    'query': message,
+                    'analysis_prompt': analysis_query,
+                    'project_path': '/workspaces/codespaces-models',
                     'model': model
                 })
                 if error:
                     emit('error', {'type': 'agent_error', 'message': error})
                 else:
-                    emit('response', {
-                         'type': 'analysis_response', 'data': result})
+                    emit('response', {'type': 'analysis_response', 'data': result})
 
             elif mode == 'debug':
-                # Використовуємо reasoning агента для дебагу
+                # Дебаг коду
+                active_file = context.get('activeFile')
+                if active_file and active_file.get('content'):
+                    debug_query = f"Знайди та виправ помилки в коді:\n\nФайл: {active_file.get('name', 'unknown')}\n\n{active_file.get('content', '')}\n\nОпис проблеми: {message}"
+                else:
+                    debug_query = f"Допоможи з дебагом: {message}"
+                    
                 result, error = execute_agent_method('execute_reasoning_agent', {
-                    'query': f"Допоможи знайти та виправити помилки в коді: {message}",
+                    'query': debug_query,
                     'model': model
                 })
                 if error:
                     emit('error', {'type': 'agent_error', 'message': error})
                 else:
-                    emit('response', {
-                         'type': 'debug_response', 'data': result})
+                    emit('response', {'type': 'debug_response', 'data': result})
 
             elif mode == 'review':
-                # Використовуємо behavior modeling для code review
+                # Code review
+                active_file = context.get('activeFile')
+                if active_file and active_file.get('content'):
+                    review_query = f"Зроби детальний code review:\n\nФайл: {active_file.get('name', 'unknown')}\n\n{active_file.get('content', '')}\n\nДодаткові вимоги: {message}"
+                else:
+                    review_query = f"Зроби code review: {message}"
+                    
                 result, error = execute_agent_method('execute_behavior_agent', {
-                    'query': f"Зроби code review та запропонуй покращення: {message}",
+                    'query': review_query,
+                    'behavior_data': {'query': review_query, 'context': context},
+                    'analysis_type': 'code_review',
                     'model': model
                 })
                 if error:
                     emit('error', {'type': 'agent_error', 'message': error})
                 else:
-                    emit('response', {
-                         'type': 'review_response', 'data': result})
+                    emit('response', {'type': 'review_response', 'data': result})
             else:
                 emit('error', {
                     'type': 'validation_error',
