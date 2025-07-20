@@ -290,7 +290,7 @@ class GitHubModelsGUI:
             if file_path.is_file():
                 # Открытие файла в редакторе
                 if hasattr(self, 'code_editor'):
-                    self.code_editor.open_file(str(file_path))
+                    self.code_editor.open_file_tab(str(file_path))
                 self.logger.info(f"Открыт файл: {file_path}")
             elif file_path.is_dir():
                 # Навигация в папку
@@ -349,7 +349,7 @@ class GitHubModelsGUI:
 
     def new_project(self):
         """Создание нового проекта."""
-        project_name = tk.simpledialog.askstring(
+        project_name = simpledialog.askstring(
             "Новый проект", "Введите имя проекта:")
         if project_name:
             try:

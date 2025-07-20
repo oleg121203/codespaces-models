@@ -1,13 +1,10 @@
 # GUI Requirements for GitHub Models MCP Server
 # Основные GUI библиотеки
-tkinter-tooltip>=2.6.0
 ttkthemes>=3.2.2
-tkcode>=3.1.0
 customtkinter>=5.2.0
 
 # Для синтаксис хайлайтинга
 Pygments>=2.17.0
-tkinter-syntax-highlighting>=1.0.0
 
 # Для веб-интерфейса (встроенный браузер)
 webview>=4.4.0
@@ -24,10 +21,25 @@ gitpython>=3.1.40
 # Для иконок и изображений
 Pillow>=10.1.0
 
-# Для асинхронности в GUI
-asyncio-tkinter-toolkit>=0.4.0
-
 # Для JSON и конфигурации
+jsonschema>=4.20.0
+
+# Для networking
+requests>=2.31.0
+websocket-client>=1.7.0
+
+# Для темизации и стилей
+darkdetect>=0.8.0
+
+# Для уведомлений
+plyer>=2.1.0
+
+# Для работы с markdown
+markdown>=3.5.0
+
+# Для диаграмм и графиков
+matplotlib>=3.8.0
+plotly>=5.17.0
 jsonschema>=4.20.0
 
 # Для логирования
