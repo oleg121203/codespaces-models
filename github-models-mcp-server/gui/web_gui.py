@@ -15,6 +15,7 @@ from pathlib import Path
 import psutil
 from datetime import datetime
 import logging
+import requests
 
 # Настройка приложения
 app = Flask(__name__, template_folder='templates', static_folder='static')
@@ -246,6 +247,71 @@ def get_models():
     return jsonify({'models': models})
 
 
+@app.route('/api/chat', methods=['POST'])
+def chat_with_model():
+    """Отправка сообщения модели и получение ответа."""
+    try:
+        data = request.get_json()
+        message = data.get('message', '')
+        model_id = data.get('model', 'gpt-4o-mini')
+
+        if not message:
+            return jsonify({'error': 'Сообщение не может быть пустым'})
+
+        # Проверяем наличие GitHub токена
+        github_token = os.environ.get('GITHUB_TOKEN')
+        if not github_token:
+            return jsonify({'error': 'GitHub токен не найден. Установите переменную окружения GITHUB_TOKEN'})
+
+        # Подготовка запроса к GitHub Models API
+        headers = {
+            'Authorization': f'Bearer {github_token}',
+            'Content-Type': 'application/json'
+        }
+
+        payload = {
+            'messages': [
+                {
+                    'role': 'user',
+                    'content': message
+                }
+            ],
+            'model': model_id,
+            'max_tokens': 1000,
+            'temperature': 0.7
+        }
+
+        # Отправка запроса к GitHub Models API
+        response = requests.post(
+            'https://models.inference.ai.azure.com/chat/completions',
+            headers=headers,
+            json=payload,
+            timeout=30
+        )
+
+        if response.status_code == 200:
+            response_data = response.json()
+            assistant_message = response_data['choices'][0]['message']['content']
+
+            return jsonify({
+                'success': True,
+                'response': assistant_message,
+                'model': model_id
+            })
+        else:
+            return jsonify({
+                'error': f'Ошибка API: {response.status_code} - {response.text}'
+            })
+
+    except requests.exceptions.Timeout:
+        return jsonify({'error': 'Превышено время ожидания ответа от API'})
+    except requests.exceptions.RequestException as e:
+        return jsonify({'error': f'Ошибка сети: {str(e)}'})
+    except Exception as e:
+        logger.error(f"Ошибка чата: {e}")
+        return jsonify({'error': f'Внутренняя ошибка сервера: {str(e)}'})
+
+
 @socketio.on('connect')
 def handle_connect():
     """Обработка подключения клиента."""
@@ -257,6 +323,83 @@ def handle_connect():
 def handle_disconnect():
     """Обработка отключения клиента."""
     logger.info('Клиент отключился')
+
+
+@socketio.on('send_message')
+def handle_message(data):
+    """Обработка сообщений через WebSocket."""
+    try:
+        message = data.get('message', '')
+        model_id = data.get('model', 'gpt-4o-mini')
+        context = data.get('context', {})
+
+        if not message:
+            emit('chat_error', {'error': 'Сообщение не может быть пустым'})
+            return
+
+        # Отправляем уведомление о начале обработки
+        emit('chat_thinking', {'status': 'thinking'})
+
+        # Проверяем наличие GitHub токена
+        github_token = os.environ.get('GITHUB_TOKEN')
+        if not github_token:
+            emit('chat_error', {
+                 'error': 'GitHub токен не найден. Установите переменную окружения GITHUB_TOKEN'})
+            return
+
+        # Подготовка расширенного контекста для AI
+        system_prompt = build_system_prompt(context)
+        user_message = build_user_message(message, context)
+
+        # Подготовка запроса
+        headers = {
+            'Authorization': f'Bearer {github_token}',
+            'Content-Type': 'application/json'
+        }
+
+        messages = [
+            {
+                'role': 'system',
+                'content': system_prompt
+            },
+            {
+                'role': 'user',
+                'content': user_message
+            }
+        ]
+
+        payload = {
+            'messages': messages,
+            'model': model_id,
+            'max_tokens': 2000,
+            'temperature': 0.7
+        }
+
+        # Отправка запроса
+        response = requests.post(
+            'https://models.inference.ai.azure.com/chat/completions',
+            headers=headers,
+            json=payload,
+            timeout=30
+        )
+
+        if response.status_code == 200:
+            response_data = response.json()
+            assistant_message = response_data['choices'][0]['message']['content']
+
+            emit('chat_response', {
+                'message': assistant_message,
+                'model': model_id,
+                'timestamp': datetime.now().isoformat()
+            })
+        else:
+            emit('chat_error', {
+                'error': f'Ошибка API: {response.status_code}'
+            })
+
+    except Exception as e:
+        logger.error(f"Ошибка WebSocket чата: {e}")
+        emit('chat_error', {'error': f'Ошибка: {str(e)}'})
 
 
 def status_monitor():
@@ -289,6 +432,49 @@ def create_directories():
 def test_page():
     """Тестовая страница."""
     return render_template('test.html')
+
+
+def build_system_prompt(context):
+    """Построение системного промпта с контекстом файлов."""
+    prompt = """Ви - AI асистент для розробки коду в GitHub Models MCP Server IDE. 
+Ви маєте доступ до файлів проекту та можете аналізувати код, допомагати з рефакторингом, знаходити помилки та пропонувати покращення.
+
+Контекст проекту:"""
+
+    if context.get('activeFile'):
+        active_file = context['activeFile']
+        prompt += f"""
+
+АКТИВНИЙ ФАЙЛ: {active_file['name']} ({active_file['language']})
+Шлях: {active_file['path']}
+Контент:
+```{active_file['language']}
+{active_file['content']}
+```"""
+
+    if context.get('openFiles'):
+        prompt += f"\n\nВідкриті файли: {', '.join([f['name'] for f in context['openFiles']])}"
+
+    if context.get('fileStructure'):
+        files_list = [
+            f"{f['type']}: {f['name']}" for f in context['fileStructure'][:10]]
+        prompt += f"\n\nСтруктура проекту: {', '.join(files_list)}"
+
+    prompt += """
+
+Будь ласка, надавайте детальні та корисні відповіді, використовуючи контекст коду."""
+
+    return prompt
+
+
+def build_user_message(message, context):
+    """Построение пользовательского сообщения с контекстом."""
+    if not context.get('activeFile'):
+        return message
+
+    return f"""Запит користувача: {message}
+
+Якщо запит стосується аналізу коду, будь ласка, проаналізуйте активний файл {context['activeFile']['name']}."""
 
 
 if __name__ == '__main__':
