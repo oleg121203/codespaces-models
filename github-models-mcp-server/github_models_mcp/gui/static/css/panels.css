@@ -1,0 +1,129 @@
+/* Панелі */
+.workspace {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+.panels-container {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+}
+
+.left-panel {
+    width: 350px;
+    min-width: 200px;
+    max-width: 800px;
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s ease;
+}
+
+.left-panel.collapsed {
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.center-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 300px;
+}
+
+.right-panel {
+    width: 400px;
+    min-width: 200px;
+    max-width: 800px;
+    background-color: var(--bg-secondary);
+    border-left: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    transition: width 0.3s ease;
+}
+
+.right-panel.collapsed {
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.terminal-panel {
+    height: 300px;
+    min-height: 100px;
+    max-height: 600px;
+    background-color: var(--bg-primary);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    transition: height 0.3s ease;
+}
+
+.terminal-panel.collapsed {
+    height: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.panel-header {
+    height: 40px;
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    font-weight: 600;
+}
+
+.panel-content {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+/* Резайзери */
+.panel-resizer {
+    position: absolute;
+    z-index: 10;
+    background: transparent;
+    transition: background-color 0.2s;
+}
+
+.panel-resizer:hover {
+    background-color: var(--accent-color);
+}
+
+.panel-resizer.vertical {
+    width: 4px;
+    cursor: col-resize;
+    top: 0;
+    bottom: 0;
+}
+
+.panel-resizer.horizontal {
+    height: 4px;
+    cursor: row-resize;
+    left: 0;
+    right: 0;
+}
+
+.panel-resizer.dragging {
+    background-color: var(--accent-color);
+}
+
+.left-resizer {
+    right: -2px;
+}
+
+.right-resizer {
+    left: -2px;
+}
+
+.terminal-resizer {
+    top: -2px;
+}

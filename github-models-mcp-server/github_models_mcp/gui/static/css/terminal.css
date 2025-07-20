@@ -1,0 +1,46 @@
+.terminal-panel .panel-content {
+    padding: 0;
+}
+
+#terminalOutput {
+    font-family: 'Courier New', monospace;
+    padding: 10px;
+    height: 100%;
+    overflow-y: auto;
+    background: #000;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+#terminalCursor {
+    background: #fff;
+    color: #000;
+    animation: blink 1s infinite;
+}
+
+/* Deep Agent стилі */
+#agentStatus {
+    border-left: 4px solid var(--accent-color);
+}
+
+#agentLog {
+    font-family: 'Courier New', monospace;
+}
+
+#agentLog details {
+    cursor: pointer;
+}
+
+#agentLog details summary {
+    font-weight: bold;
+    color: var(--accent-color);
+}
+
+#agentLog pre {
+    background: var(--bg-secondary);
+    padding: 8px;
+    border-radius: 4px;
+    max-height: 200px;
+    overflow-y: auto;
+}
