@@ -40,6 +40,23 @@ except ImportError as e:
     print("Убедитесь, что вы находитесь в правильной директории")
 
 # Импорт компонентов GUI
+try:
+    from gui.components.editor import CodeEditor
+    from gui.components.model_selector import ModelSelector
+    from gui.components.workflow_manager import WorkflowManager
+    from gui.components.server_monitor import ServerMonitor
+    from gui.components.chat_interface import ChatInterface
+    from gui.components.settings_window import SettingsWindow
+    from gui.components.file_explorer import FileExplorer
+except ImportError:
+    # Fallback для локального запуска
+    from components.editor import CodeEditor
+    from components.model_selector import ModelSelector
+    from components.workflow_manager import WorkflowManager
+    from components.server_monitor import ServerMonitor
+    from components.chat_interface import ChatInterface
+    from components.settings_window import SettingsWindow
+    from components.file_explorer import FileExplorer
 
 
 class GitHubModelsGUI:

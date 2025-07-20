@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Models MCP Server GUI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/editor/editor.main.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1e1e1e;
+            --bg-secondary: #252526;
+            --bg-tertiary: #2d2d30;
+            --text-primary: #cccccc;
+            --text-secondary: #969696;
+            --border-color: #3e3e42;
+            --accent-color: #007acc;
+            --success-color: #4caf50;
+            --danger-color: #f44336;
+            --warning-color: #ff9800;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 60px;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .sidebar-expanded {
+            width: 300px;
+        }
+
+        .sidebar-item {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 5px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .sidebar-item:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .sidebar-item.active {
+            background-color: var(--accent-color);
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            height: 50px;
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            justify-content: space-between;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            width: 350px;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .center-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .right-panel {
+            width: 400px;
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            height: 40px;
+            background-color: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            font-weight: 600;
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .file-tree {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .file-tree li {
+            padding: 4px 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin: 1px 0;
+        }
+
+        .file-tree li:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .file-tree li.selected {
+            background-color: var(--accent-color);
+        }
+
+        .editor-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .editor-tabs {
+            height: 40px;
+            background-color: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            overflow-x: auto;
+        }
+
+        .editor-tab {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            margin-right: 2px;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+            white-space: nowrap;
+        }
+
+        .editor-tab.active {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--bg-primary);
+        }
+
+        .tab-close {
+            margin-left: 8px;
+            opacity: 0.6;
+        }
+
+        .tab-close:hover {
+            opacity: 1;
+        }
+
+        .status-bar {
+            height: 24px;
+            background-color: var(--bg-tertiary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+        }
+
+        .server-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-server {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-start {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-stop {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-restart {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-running {
+            background-color: var(--success-color);
+            box-shadow: 0 0 8px var(--success-color);
+        }
+
+        .status-stopped {
+            background-color: var(--danger-color);
+        }
+
+        .chat-container {
+            height: 300px;
+            background-color: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .chat-input {
+            height: 50px;
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .message {
+            margin: 10px 0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+
+        .message-user {
+            background-color: var(--accent-color);
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message-assistant {
+            background-color: var(--bg-tertiary);
+            align-self: flex-start;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .metric-card {
+            background-color: var(--bg-tertiary);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .metric-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .model-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .model-selector select {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 4px;
+        }
+
+        /* Скроллбары */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Боковая панель -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-item active" data-panel="files" title="Файлы">
+                <i class="fas fa-folder"></i>
+            </div>
+            <div class="sidebar-item" data-panel="models" title="Модели">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="sidebar-item" data-panel="workflow" title="Workflow">
+                <i class="fas fa-cogs"></i>
+            </div>
+            <div class="sidebar-item" data-panel="settings" title="Настройки">
+                <i class="fas fa-sliders-h"></i>
+            </div>
+        </div>
+
+        <!-- Основная область -->
+        <div class="content-area">
+            <!-- Верхняя панель -->
+            <div class="top-bar">
+                <div class="d-flex align-items-center">
+                    <h5 class="mb-0">GitHub Models MCP Server</h5>
+                    <div class="server-controls ms-4">
+                        <div class="d-flex align-items-center">
+                            <div class="status-indicator status-stopped" id="statusIndicator"></div>
+                            <span id="serverStatusText">Остановлен</span>
+                        </div>
+                        <button class="btn-server btn-start" id="startBtn" onclick="startServer()">
+                            <i class="fas fa-play"></i> Запустить
+                        </button>
+                        <button class="btn-server btn-stop" id="stopBtn" onclick="stopServer()" disabled>
+                            <i class="fas fa-stop"></i> Остановить
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="model-selector">
+                    <label>Модель:</label>
+                    <select id="modelSelect">
+                        <option value="gpt-4o">GPT-4o</option>
+                        <option value="gpt-4o-mini">GPT-4o Mini</option>
+                        <option value="o1-preview">O1 Preview</option>
+                        <option value="o1-mini">O1 Mini</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Основной контент -->
+            <div class="main-content">
+                <!-- Левая панель -->
+                <div class="left-panel">
+                    <div class="panel-header">
+                        <span id="leftPanelTitle">Проводник файлов</span>
+                    </div>
+                    <div class="panel-content" id="leftPanelContent">
+                        <div id="fileExplorer">
+                            <ul class="file-tree" id="fileTree">
+                                <!-- Файлы будут загружены динамически -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Центральная панель -->
+                <div class="center-panel">
+                    <!-- Вкладки редактора -->
+                    <div class="editor-tabs" id="editorTabs">
+                        <div class="editor-tab active">
+                            <span>Добро пожаловать</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Редактор кода -->
+                    <div class="editor-container">
+                        <div id="monacoEditor" style="height: 100%; width: 100%;"></div>
+                    </div>
+
+                    <!-- Чат с AI -->
+                    <div class="chat-container">
+                        <div class="panel-header">
+                            <span>Чат с AI моделью</span>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message message-assistant">
+                                <strong>AI Assistant:</strong> Привет! Я готов помочь вам с кодом. Выберите файл для редактирования или задайте вопрос.
+                            </div>
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" id="chatInput" placeholder="Введите сообщение..." onkeypress="handleChatKeyPress(event)">
+                            <button class="btn-server btn-start ms-2" onclick="sendMessage()">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая панель -->
+                <div class="right-panel">
+                    <div class="panel-header">
+                        <span>Мониторинг сервера</span>
+                    </div>
+                    <div class="panel-content">
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div class="metric-title">PID</div>
+                                <div class="metric-value" id="pidValue">-</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-title">CPU</div>
+                                <div class="metric-value" id="cpuValue">0%</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-title">Память</div>
+                                <div class="metric-value" id="memoryValue">0 MB</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-title">Время работы</div>
+                                <div class="metric-value" id="uptimeValue">00:00:00</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6>Логи сервера</h6>
+                            <div style="height: 200px; background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px; overflow-y: auto; font-family: monospace; font-size: 12px;" id="serverLogs">
+                                Логи сервера будут отображаться здесь...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статусная строка -->
+            <div class="status-bar">
+                <span>Готов</span>
+                <span class="ms-auto">GitHub Models MCP Server GUI v1.0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипты -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.0/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.js"></script>
+    
+    <script>
+        // Глобальные переменные
+        let socket;
+        let monacoEditor;
+        let currentFiles = {};
+        let activeTab = null;
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSocket();
+            initializeMonacoEditor();
+            loadFileTree();
+            updateServerStatus();
+            
+            // Обновление статуса каждые 5 секунд
+            setInterval(updateServerStatus, 5000);
+        });
+
+        // Инициализация WebSocket соединения
+        function initializeSocket() {
+            socket = io();
+            
+            socket.on('connected', function(data) {
+                console.log('Подключено к серверу:', data.message);
+            });
+            
+            socket.on('status_update', function(data) {
+                updateServerStatusDisplay(data);
+            });
+        }
+
+        // Инициализация Monaco Editor
+        function initializeMonacoEditor() {
+            require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs' }});
+            
+            require(['vs/editor/editor.main'], function() {
+                monacoEditor = monaco.editor.create(document.getElementById('monacoEditor'), {
+                    value: `# Добро пожаловать в GitHub Models MCP Server GUI!
+
+Это современный веб-интерфейс для управления GitHub Models MCP Server.
+
+## Возможности:
+- 📝 Редактор кода с подсветкой синтаксиса
+- 🤖 Интеграция с AI моделями
+- 📁 Проводник файлов
+- 🔧 Управление MCP сервером
+- 💬 Чат с AI ассистентом
+
+## Как начать:
+1. Запустите MCP сервер кнопкой "Запустить"
+2. Откройте файлы в проводнике слева
+3. Начните редактирование кода
+4. Используйте чат для помощи с кодом
+
+Удачного кодинга! 🚀`,
+                    language: 'markdown',
+                    theme: 'vs-dark',
+                    automaticLayout: true,
+                    minimap: { enabled: true },
+                    fontSize: 14,
+                    lineNumbers: 'on',
+                    scrollBeyondLastLine: false,
+                    wordWrap: 'on'
+                });
+                
+                // Обработчик изменений
+                monacoEditor.onDidChangeModelContent(function() {
+                    if (activeTab) {
+                        // Пометить файл как измененный
+                        activeTab.modified = true;
+                        updateTabTitle(activeTab);
+                    }
+                });
+            });
+        }
+
+        // Загрузка дерева файлов
+        async function loadFileTree(path = '') {
+            try {
+                const response = await fetch(`/api/files?path=${encodeURIComponent(path)}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    console.error('Ошибка загрузки файлов:', data.error);
+                    return;
+                }
+                
+                displayFileTree(data.files, data.path);
+            } catch (error) {
+                console.error('Ошибка запроса файлов:', error);
+            }
+        }
+
+        // Отображение дерева файлов
+        function displayFileTree(files, currentPath) {
+            const fileTree = document.getElementById('fileTree');
+            fileTree.innerHTML = '';
+            
+            // Добавить кнопку "Назад" если не в корне
+            if (currentPath !== process.cwd()) {
+                const parentItem = document.createElement('li');
+                parentItem.innerHTML = '<i class="fas fa-arrow-up"></i> ..';
+                parentItem.onclick = () => {
+                    const parentPath = currentPath.split('/').slice(0, -1).join('/');
+                    loadFileTree(parentPath);
+                };
+                fileTree.appendChild(parentItem);
+            }
+            
+            files.forEach(file => {
+                const item = document.createElement('li');
+                const icon = file.type === 'directory' ? 'fa-folder' : 'fa-file';
+                item.innerHTML = `<i class="fas ${icon}"></i> ${file.name}`;
+                
+                item.onclick = () => {
+                    if (file.type === 'directory') {
+                        loadFileTree(file.path);
+                    } else {
+                        openFile(file.path, file.name);
+                    }
+                };
+                
+                fileTree.appendChild(item);
+            });
+        }
+
+        // Открытие файла
+        async function openFile(filePath, fileName) {
+            try {
+                const response = await fetch(`/api/file/content?path=${encodeURIComponent(filePath)}`);
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Ошибка открытия файла: ' + data.error);
+                    return;
+                }
+                
+                // Создать новую вкладку
+                const tab = {
+                    path: filePath,
+                    name: fileName,
+                    content: data.content,
+                    modified: false
+                };
+                
+                createTab(tab);
+                loadContentInEditor(data.content, getLanguageFromFileName(fileName));
+                
+            } catch (error) {
+                console.error('Ошибка загрузки файла:', error);
+            }
+        }
+
+        // Создание вкладки
+        function createTab(tab) {
+            const tabsContainer = document.getElementById('editorTabs');
+            
+            // Удалить активность с других вкладок
+            tabsContainer.querySelectorAll('.editor-tab').forEach(t => t.classList.remove('active'));
+            
+            // Создать новую вкладку
+            const tabElement = document.createElement('div');
+            tabElement.className = 'editor-tab active';
+            tabElement.innerHTML = `
+                <span class="tab-title">${tab.name}</span>
+                <span class="tab-close" onclick="closeTab('${tab.path}')">&times;</span>
+            `;
+            
+            tabElement.onclick = (e) => {
+                if (!e.target.classList.contains('tab-close')) {
+                    switchToTab(tab);
+                }
+            };
+            
+            tabsContainer.appendChild(tabElement);
+            currentFiles[tab.path] = tab;
+            activeTab = tab;
+        }
+
+        // Переключение между вкладками
+        function switchToTab(tab) {
+            activeTab = tab;
+            loadContentInEditor(tab.content, getLanguageFromFileName(tab.name));
+            
+            // Обновить активную вкладку
+            document.querySelectorAll('.editor-tab').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        // Закрытие вкладки
+        function closeTab(filePath) {
+            const tab = currentFiles[filePath];
+            if (tab && tab.modified) {
+                if (!confirm('Файл был изменен. Закрыть без сохранения?')) {
+                    return;
+                }
+            }
+            
+            delete currentFiles[filePath];
+            // Удалить элемент вкладки
+            event.target.parentElement.remove();
+            
+            // Если это была активная вкладка, переключиться на другую
+            if (activeTab === tab) {
+                const remainingTabs = Object.keys(currentFiles);
+                if (remainingTabs.length > 0) {
+                    switchToTab(currentFiles[remainingTabs[0]]);
+                } else {
+                    activeTab = null;
+                    monacoEditor.setValue('');
+                }
+            }
+        }
+
+        // Загрузка контента в редактор
+        function loadContentInEditor(content, language) {
+            const model = monaco.editor.createModel(content, language);
+            monacoEditor.setModel(model);
+        }
+
+        // Определение языка по имени файла
+        function getLanguageFromFileName(fileName) {
+            const ext = fileName.split('.').pop().toLowerCase();
+            const languages = {
+                'js': 'javascript',
+                'ts': 'typescript',
+                'py': 'python',
+                'html': 'html',
+                'css': 'css',
+                'json': 'json',
+                'md': 'markdown',
+                'yml': 'yaml',
+                'yaml': 'yaml',
+                'xml': 'xml',
+                'sh': 'shell'
+            };
+            return languages[ext] || 'plaintext';
+        }
+
+        // Обновление заголовка вкладки
+        function updateTabTitle(tab) {
+            const tabTitle = document.querySelector(`[onclick*="${tab.path}"]`).querySelector('.tab-title');
+            tabTitle.textContent = tab.name + (tab.modified ? ' •' : '');
+        }
+
+        // Управление сервером
+        async function startServer() {
+            try {
+                const response = await fetch('/api/server/start', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Ошибка запуска сервера: ' + data.error);
+                } else {
+                    console.log('Сервер запущен:', data.message);
+                    updateServerStatus();
+                }
+            } catch (error) {
+                console.error('Ошибка запуска сервера:', error);
+            }
+        }
+
+        async function stopServer() {
+            try {
+                const response = await fetch('/api/server/stop', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Ошибка остановки сервера: ' + data.error);
+                } else {
+                    console.log('Сервер остановлен:', data.message);
+                    updateServerStatus();
+                }
+            } catch (error) {
+                console.error('Ошибка остановки сервера:', error);
+            }
+        }
+
+        // Обновление статуса сервера
+        async function updateServerStatus() {
+            try {
+                const response = await fetch('/api/server/status');
+                const data = await response.json();
+                updateServerStatusDisplay(data);
+            } catch (error) {
+                console.error('Ошибка получения статуса:', error);
+            }
+        }
+
+        function updateServerStatusDisplay(data) {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('serverStatusText');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            // Обновление метрик
+            document.getElementById('pidValue').textContent = data.pid || '-';
+            document.getElementById('cpuValue').textContent = data.cpu || '0%';
+            document.getElementById('memoryValue').textContent = data.memory || '0 MB';
+            document.getElementById('uptimeValue').textContent = data.uptime || '00:00:00';
+            
+            if (data.status === 'running') {
+                indicator.className = 'status-indicator status-running';
+                statusText.textContent = 'Работает';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+            } else {
+                indicator.className = 'status-indicator status-stopped';
+                statusText.textContent = 'Остановлен';
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            }
+        }
+
+        // Чат функции
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addChatMessage('user', message);
+                input.value = '';
+                
+                // Симуляция ответа AI
+                setTimeout(() => {
+                    const responses = [
+                        'Я помогу вам с этим вопросом. Какой именно код вы хотите улучшить?',
+                        'Отличный вопрос! Давайте разберем это пошагово.',
+                        'Я вижу, что вы работаете с кодом. Могу предложить несколько улучшений.',
+                        'Для лучшего ответа, покажите мне код, с которым у вас проблемы.'
+                    ];
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    addChatMessage('assistant', randomResponse);
+                }, 1000);
+            }
+        }
+
+        function addChatMessage(sender, message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${sender}`;
+            
+            const senderName = sender === 'user' ? 'Вы' : 'AI Assistant';
+            messageDiv.innerHTML = `<strong>${senderName}:</strong> ${message}`;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Обработчики боковой панели
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // Удалить активность с других элементов
+                document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                const panel = this.dataset.panel;
+                switchPanel(panel);
+            });
+        });
+
+        function switchPanel(panel) {
+            const leftPanelTitle = document.getElementById('leftPanelTitle');
+            const leftPanelContent = document.getElementById('leftPanelContent');
+            
+            switch (panel) {
+                case 'files':
+                    leftPanelTitle.textContent = 'Проводник файлов';
+                    leftPanelContent.innerHTML = '<div id="fileExplorer"><ul class="file-tree" id="fileTree"></ul></div>';
+                    loadFileTree();
+                    break;
+                case 'models':
+                    leftPanelTitle.textContent = 'GitHub Models';
+                    leftPanelContent.innerHTML = `
+                        <div>
+                            <h6>Доступные модели:</h6>
+                            <div style="margin: 10px 0;">
+                                <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; margin: 5px 0;">
+                                    <strong>GPT-4o</strong><br>
+                                    <small>Самая мощная модель OpenAI</small>
+                                </div>
+                                <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; margin: 5px 0;">
+                                    <strong>GPT-4o Mini</strong><br>
+                                    <small>Быстрая и эффективная модель</small>
+                                </div>
+                                <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; margin: 5px 0;">
+                                    <strong>O1 Preview</strong><br>
+                                    <small>Экспериментальная модель с улучшенным рассуждением</small>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'workflow':
+                    leftPanelTitle.textContent = 'Workflow Manager';
+                    leftPanelContent.innerHTML = `
+                        <div>
+                            <h6>Шаблоны Workflow:</h6>
+                            <div style="margin: 10px 0;">
+                                <button class="btn-server btn-start" style="width: 100%; margin: 5px 0;">
+                                    Анализ кода
+                                </button>
+                                <button class="btn-server btn-start" style="width: 100%; margin: 5px 0;">
+                                    Генерация документации
+                                </button>
+                                <button class="btn-server btn-start" style="width: 100%; margin: 5px 0;">
+                                    Рефакторинг
+                                </button>
+                                <button class="btn-server btn-start" style="width: 100%; margin: 5px 0;">
+                                    Создать новый
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'settings':
+                    leftPanelTitle.textContent = 'Настройки';
+                    leftPanelContent.innerHTML = `
+                        <div>
+                            <h6>Общие настройки:</h6>
+                            <div style="margin: 10px 0;">
+                                <label style="display: block; margin: 10px 0;">
+                                    <input type="checkbox" checked> Автосохранение
+                                </label>
+                                <label style="display: block; margin: 10px 0;">
+                                    <input type="checkbox" checked> Тёмная тема
+                                </label>
+                                <label style="display: block; margin: 10px 0;">
+                                    <input type="checkbox"> Показать миникарту
+                                </label>
+                                <label style="display: block; margin: 10px 0;">
+                                    GitHub Token:<br>
+                                    <input type="password" style="width: 100%; margin-top: 5px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px; border-radius: 4px;" placeholder="Введите токен">
+                                </label>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        // Инициализация по умолчанию
+        window.onload = function() {
+            console.log('🚀 GitHub Models MCP Server GUI загружен!');
+        };
+    </script>
+</body>
+</html>
