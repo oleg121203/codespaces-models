@@ -4,20 +4,19 @@ Web-based GUI for GitHub Models MCP Server
 Веб-інтерфейс для GitHub Models MCP Server
 """
 
-from flask import Flask, render_template, request, jsonify, send_from_directory
-from flask_socketio import SocketIO, emit
+import asyncio
+import logging
 import os
-import json
 import subprocess
 import threading
 import time
-from pathlib import Path
-import psutil
 from datetime import datetime
-import logging
+from pathlib import Path
+
+import psutil
 import requests
-import asyncio
-from typing import Dict, List, Optional
+from flask import Flask, jsonify, render_template, request
+from flask_socketio import SocketIO, emit
 
 # Настройка приложения
 app = Flask(__name__, template_folder='templates', static_folder='static')
@@ -181,7 +180,7 @@ def get_file_content():
         if path.stat().st_size > 1024 * 1024:  # 1MB
             return jsonify({'error': 'Файл слишком большой'})
 
-        with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+        with open(path, encoding='utf-8', errors='ignore') as f:
             content = f.read()
 
         return jsonify({
@@ -529,7 +528,7 @@ def test_page():
 
 def build_system_prompt(context):
     """Построение системного промпта с контекстом файлов."""
-    prompt = """Ви - AI асистент для розробки коду в GitHub Models MCP Server IDE. 
+    prompt = """Ви - AI асистент для розробки коду в GitHub Models MCP Server IDE.
 Ви маєте доступ до файлів проекту та можете аналізувати код, допомагати з рефакторингом, знаходити помилки та пропонувати покращення.
 
 Контекст проекту:"""
@@ -573,7 +572,7 @@ def build_user_message(message, context):
 class DeepAgent:
     """AI агент для глибокого аналізу та поетапної роботи з кодом."""
 
-    def __init__(self, session_id: str, context: Dict, model: str = 'gpt-4o'):
+    def __init__(self, session_id: str, context: dict, model: str = 'gpt-4o'):
         self.session_id = session_id
         self.context = context
         self.model = model
@@ -786,7 +785,7 @@ class DeepAgent:
 
         return context_str
 
-    def _parse_plan(self, plan_text: str) -> List[str]:
+    def _parse_plan(self, plan_text: str) -> list[str]:
         """Розбір плану на етапи."""
         lines = plan_text.split('\n')
         plan_items = []
@@ -797,7 +796,7 @@ class DeepAgent:
                 plan_items.append(line.strip())
         return plan_items
 
-    async def _emit_progress(self, data: Dict):
+    async def _emit_progress(self, data: dict):
         """Відправка прогресу через WebSocket."""
         socketio.emit('agent_progress', data)
 

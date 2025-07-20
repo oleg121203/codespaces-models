@@ -5,13 +5,13 @@ Configuration module for GitHub Models MCP Server
 import json
 import os
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Any
 
 
 class Config:
     """Конфігурація для MCP сервера."""
 
-    def __init__(self, config_path: Optional[str] = None):
+    def __init__(self, config_path: str | None = None):
         """
         Ініціалізація конфігурації.
 
@@ -19,7 +19,7 @@ class Config:
             config_path: Шлях до файлу конфігурації
         """
         self.config_path = config_path or self._get_default_config_path()
-        self._config: Dict[str, Any] = {}
+        self._config: dict[str, Any] = {}
         self.load()
 
     def _get_default_config_path(self) -> str:
@@ -30,13 +30,13 @@ class Config:
     def load(self) -> None:
         """Завантажує конфігурацію з файлу."""
         try:
-            with open(self.config_path, 'r', encoding='utf-8') as f:
+            with open(self.config_path, encoding='utf-8') as f:
                 self._config = json.load(f)
         except FileNotFoundError:
             self._config = self._get_default_config()
             self.save()
         except json.JSONDecodeError as e:
-            raise ValueError(f"Помилка парсингу конфігурації: {e}")
+            raise ValueError(f"Помилка парсингу конфігурації: {e}") from e
 
     def save(self) -> None:
         """Зберігає конфігурацію у файл."""
@@ -67,7 +67,7 @@ class Config:
         """
         self._config[key] = value
 
-    def update(self, updates: Dict[str, Any]) -> None:
+    def update(self, updates: dict[str, Any]) -> None:
         """
         Оновлює кілька значень конфігурації.
 
@@ -77,7 +77,7 @@ class Config:
         self._config.update(updates)
 
     @property
-    def github_token(self) -> Optional[str]:
+    def github_token(self) -> str | None:
         """GitHub токен."""
         return self.get("github_token") or os.getenv("GITHUB_TOKEN")
 
@@ -101,7 +101,7 @@ class Config:
         """Рівень логування."""
         return self.get("log_level", "INFO")
 
-    def _get_default_config(self) -> Dict[str, Any]:
+    def _get_default_config(self) -> dict[str, Any]:
         """Отримує конфігурацію за замовчуванням."""
         return {
             "server_name": "github-models-mcp-server",

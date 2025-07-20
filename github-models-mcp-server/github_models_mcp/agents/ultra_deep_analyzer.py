@@ -3,28 +3,26 @@ Ultra Deep Analysis System
 Система багатоетапного глибокого аналізу з файлом поведінки та управлінням пам'яті.
 """
 
-import json
 import asyncio
 import hashlib
-from pathlib import Path
-from typing import Dict, List, Any, Optional
+import json
+from dataclasses import asdict, dataclass
 from datetime import datetime
-from dataclasses import dataclass, asdict
+from pathlib import Path
+from typing import Any
 
 from .behavior_modeling_agent import BehaviorModelingAgent
-from dataclasses import dataclass, asdict
-from datetime import datetime
 
 
 @dataclass
 class AnalysisChunk:
     """Чанк для аналізу файлів."""
     id: str
-    files: List[str]
+    files: list[str]
     token_estimate: int
     status: str  # 'pending', 'processing', 'completed', 'error'
-    result_summary: Optional[str] = None
-    detailed_result_id: Optional[str] = None
+    result_summary: str | None = None
+    detailed_result_id: str | None = None
 
 
 @dataclass
@@ -34,13 +32,13 @@ class BehaviorState:
     task_description: str
     project_path: str
     total_files: int
-    relevant_files: List[str]
-    chunks: List[AnalysisChunk]
+    relevant_files: list[str]
+    chunks: list[AnalysisChunk]
     current_phase: str
-    memory_allocations: Dict[str, str]  # what to remember/forget
-    roadmap: List[str]  # етапи виконання
-    completed_steps: List[str]
-    findings: Dict[str, Any]  # накопичені знахідки
+    memory_allocations: dict[str, str]  # what to remember/forget
+    roadmap: list[str]  # етапи виконання
+    completed_steps: list[str]
+    findings: dict[str, Any]  # накопичені знахідки
     created_at: str
     updated_at: str
 
@@ -68,7 +66,7 @@ class UltraDeepAnalyzer:
         """Генерує унікальний ID для контенту."""
         return hashlib.md5(content.encode()).hexdigest()[:8]
 
-    async def analyze_project(self, project_path: str, analysis_prompt: str) -> Dict[str, Any]:
+    async def analyze_project(self, project_path: str, analysis_prompt: str) -> dict[str, Any]:
         """
         Запускає ультра-глибокий аналіз проекту з поетапною обробкою.
 
@@ -82,9 +80,9 @@ class UltraDeepAnalyzer:
         task_id = self._generate_id(
             f"{project_path}_{analysis_prompt}_{datetime.now()}")
 
-        print(f"🚀 Запуск Ultra Deep аналізу")
+        print("🚀 Запуск Ultra Deep аналізу")
         print(f"📋 Завдання: {analysis_prompt}")
-        print(f"🎯 Мета: детальний аналіз проекту")
+        print("🎯 Мета: детальний аналіз проекту")
         print(f"🆔 Task ID: {task_id}")
 
         # Фаза 1: Сканування та фільтрація файлів
@@ -130,7 +128,7 @@ class UltraDeepAnalyzer:
             "total_files_analyzed": len(relevant_files)
         }
 
-    async def _scan_and_filter_files(self, project_path: str, analysis_goal: str) -> List[str]:
+    async def _scan_and_filter_files(self, project_path: str, analysis_goal: str) -> list[str]:
         """
         Сканує проект та фільтрує релевантні файли.
         """
@@ -156,13 +154,13 @@ class UltraDeepAnalyzer:
         print(f"✅ Відібрано {len(relevant_files)} релевантних файлів")
         return relevant_files
 
-    async def _ai_filter_files(self, files: List[str], goal: str) -> List[str]:
+    async def _ai_filter_files(self, files: list[str], goal: str) -> list[str]:
         """AI фільтрація файлів за релевантністю."""
 
         files_info = []
         for file_path in files[:30]:  # Обмежуємо для початкового аналізу
             try:
-                with open(file_path, 'r', encoding='utf-8') as f:
+                with open(file_path, encoding='utf-8') as f:
                     content = f.read()
                     files_info.append({
                         "path": file_path,
@@ -174,13 +172,13 @@ class UltraDeepAnalyzer:
 
         filter_prompt = f"""
         Мета аналізу: {goal}
-        
+
         Файли проекту:
         {json.dumps(files_info, ensure_ascii=False, indent=2)}
-        
+
         Відберіть найбільш релевантні файли для аналізу цього завдання.
         Поверніть JSON список шляхів до файлів у форматі: {{"relevant_files": ["path1", "path2", ...]}}
-        
+
         Критерії відбору:
         - Основні модулі та класи
         - Файли з потенційними проблемами
@@ -198,10 +196,10 @@ class UltraDeepAnalyzer:
         try:
             result = json.loads(response.choices[0].message.content)
             return result.get("relevant_files", files[:10])  # fallback
-        except:
+        except (json.JSONDecodeError, KeyError, IndexError):
             return files[:10]  # fallback до перших 10 файлів
 
-    async def _create_analysis_chunks(self, files: List[str]) -> List[AnalysisChunk]:
+    async def _create_analysis_chunks(self, files: list[str]) -> list[AnalysisChunk]:
         """
         Розбиває файли на чанки для аналізу.
         """
@@ -247,7 +245,7 @@ class UltraDeepAnalyzer:
         print(f"✅ Створено {len(chunks)} аналітичних чанків")
         return chunks
 
-    async def _execute_analysis_pipeline(self, behavior_state: BehaviorState) -> Dict[str, Any]:
+    async def _execute_analysis_pipeline(self, behavior_state: BehaviorState) -> dict[str, Any]:
         """
         Виконує повний пайплайн аналізу.
         """
@@ -298,7 +296,7 @@ class UltraDeepAnalyzer:
             "total_chunks": len(chunk_results)
         }
 
-    async def _analyze_chunk(self, chunk: AnalysisChunk, task_description: str) -> Dict[str, Any]:
+    async def _analyze_chunk(self, chunk: AnalysisChunk, task_description: str) -> dict[str, Any]:
         """
         Аналізує один чанк файлів.
         """
@@ -306,24 +304,24 @@ class UltraDeepAnalyzer:
         files_content = {}
         for file_path in chunk.files:
             try:
-                with open(file_path, 'r', encoding='utf-8') as f:
+                with open(file_path, encoding='utf-8') as f:
                     files_content[file_path] = f.read()
             except Exception as e:
                 files_content[file_path] = f"Помилка читання: {e}"
 
         analysis_prompt = f"""
         Завдання: {task_description}
-        
+
         Аналіз чанку файлів:
         {json.dumps(files_content, ensure_ascii=False, indent=2)}
-        
+
         Виконайте детальний аналіз:
         1. Виявіть потенційні проблеми
         2. Знайдіть можливості для рефакторингу
         3. Оцініть якість коду
         4. Виявіть залежності між файлами
         5. Запропонуйте покращення
-        
+
         Поверніть результат у JSON форматі:
         {{
             "summary": "короткий опис знахідок",
@@ -343,7 +341,7 @@ class UltraDeepAnalyzer:
 
         try:
             return json.loads(response.choices[0].message.content)
-        except:
+        except (json.JSONDecodeError, KeyError, IndexError):
             return {
                 "summary": "Помилка парсингу результату",
                 "issues": [],
@@ -352,7 +350,7 @@ class UltraDeepAnalyzer:
                 "recommendations": []
             }
 
-    async def _synthesis_phase(self, behavior_state: BehaviorState, chunk_results: List[Dict[str, Any]]) -> str:
+    async def _synthesis_phase(self, behavior_state: BehaviorState, chunk_results: list[dict[str, Any]]) -> str:
         """
         Фаза синтезу всіх результатів.
         """
@@ -370,21 +368,21 @@ class UltraDeepAnalyzer:
 
         synthesis_prompt = f"""
         Завдання: {behavior_state.task_description}
-        
+
         Результати аналізу {len(behavior_state.chunks)} чанків:
-        
+
         Всі виявлені проблеми:
         {json.dumps(all_issues, ensure_ascii=False, indent=2)}
-        
+
         Всі рекомендації:
         {json.dumps(all_recommendations, ensure_ascii=False, indent=2)}
-        
+
         Всі залежності:
         {json.dumps(all_dependencies, ensure_ascii=False, indent=2)}
-        
+
         Створіть фінальний звіт з:
         1. Пріоритизованим списком проблем
-        2. Планом рефакторингу 
+        2. Планом рефакторингу
         3. Покроковими рекомендаціями
         4. Архітектурними пропозиціями
         """
@@ -412,7 +410,7 @@ class UltraDeepAnalyzer:
     async def _create_behavior_model_phase(
         self,
         behavior_state: BehaviorState,
-        chunk_results: List[Dict[str, Any]],
+        chunk_results: list[dict[str, Any]],
         user_goals_description: str
     ):
         """
@@ -456,7 +454,7 @@ class UltraDeepAnalyzer:
             print(f"❌ Помилка створення моделі поведінки: {e}")
             return None
 
-    async def _store_in_memory(self, data: Dict[str, Any], key: str) -> str:
+    async def _store_in_memory(self, data: dict[str, Any], key: str) -> str:
         """Зберігає дані в пам'ять."""
         memory_id = self._generate_id(f"{key}_{datetime.now()}")
         memory_file = self.memory_storage / f"{memory_id}.json"
@@ -466,12 +464,12 @@ class UltraDeepAnalyzer:
 
         return memory_id
 
-    async def _load_from_memory(self, memory_id: str) -> Dict[str, Any]:
+    async def _load_from_memory(self, memory_id: str) -> dict[str, Any]:
         """Завантажує дані з пам'яті."""
         memory_file = self.memory_storage / f"{memory_id}.json"
 
         if memory_file.exists():
-            with open(memory_file, 'r', encoding='utf-8') as f:
+            with open(memory_file, encoding='utf-8') as f:
                 return json.load(f)
         return {}
 
@@ -482,15 +480,15 @@ class UltraDeepAnalyzer:
         with open(self.behavior_file, 'w', encoding='utf-8') as f:
             json.dump(asdict(state), f, ensure_ascii=False, indent=2)
 
-    async def _load_behavior_state(self) -> Optional[BehaviorState]:
+    async def _load_behavior_state(self) -> BehaviorState | None:
         """Завантажує стан поведінки."""
         if self.behavior_file.exists():
-            with open(self.behavior_file, 'r', encoding='utf-8') as f:
+            with open(self.behavior_file, encoding='utf-8') as f:
                 data = json.load(f)
                 return BehaviorState(**data)
         return None
 
-    async def get_task_status(self, task_id: str) -> Dict[str, Any]:
+    async def get_task_status(self, task_id: str) -> dict[str, Any]:
         """Отримує статус завдання."""
         state = await self._load_behavior_state()
 
@@ -507,14 +505,14 @@ class UltraDeepAnalyzer:
 
         return {"error": f"Task {task_id} not found"}
 
-    def _analyze_memory_requirements(self, project_path: str) -> Dict[str, Any]:
+    def _analyze_memory_requirements(self, project_path: str) -> dict[str, Any]:
         """Аналізує вимоги до пам'яті проекту."""
         import os
 
         total_files = 0
         total_size = 0
 
-        for root, dirs, files in os.walk(project_path):
+        for root, _dirs, files in os.walk(project_path):
             for file in files:
                 if self._is_relevant_file(file):
                     file_path = os.path.join(root, file)
@@ -522,7 +520,7 @@ class UltraDeepAnalyzer:
                         size = os.path.getsize(file_path)
                         total_size += size
                         total_files += 1
-                    except (OSError, IOError):
+                    except OSError:
                         continue
 
         estimated_tokens = total_size // 4  # Rough estimate: 4 chars per token
@@ -556,3 +554,191 @@ class UltraDeepAnalyzer:
                 return True
 
         return False
+
+    async def create_integrated_diff(self, behavior_state: BehaviorState, target_file: str | None = None) -> dict[str, Any]:
+        """
+        Створює інтегрований diff на основі результатів ultra deep аналізу та behavior modeling.
+
+        Args:
+            behavior_state: Стан поведінки з результатами аналізу
+            target_file: Конкретний файл для якого створити diff (якщо None, створює для всіх файлів)
+
+        Returns:
+            Результати створення diff
+        """
+        try:
+            print("🔄 Створення інтегрованого diff...")
+
+            # Створюємо модель поведінки на основі результатів аналізу
+            project_analysis = {
+                "task_id": behavior_state.task_id,
+                "project_path": behavior_state.project_path,
+                "total_files": behavior_state.total_files,
+                "relevant_files": behavior_state.relevant_files,
+                "findings": behavior_state.findings,
+                "current_phase": behavior_state.current_phase
+            }
+
+            # Генеруємо цілі на основі знахідок
+            user_goals = []
+            if "issues" in behavior_state.findings:
+                user_goals.extend(
+                    [f"Виправити: {issue}" for issue in behavior_state.findings["issues"][:3]])
+            if "improvements" in behavior_state.findings:
+                user_goals.extend(
+                    [f"Покращити: {imp}" for imp in behavior_state.findings["improvements"][:3]])
+            if not user_goals:
+                user_goals = ["Оптимізувати код",
+                              "Покращити архітектуру", "Підвищити якість"]
+
+            # Створюємо behavior model
+            behavior_model = await self.behavior_agent.create_behavior_model(
+                project_analysis, user_goals
+            )
+
+            # Зберігаємо модель
+            model_path = self.behavior_agent.save_model(behavior_model)
+            print(f"✅ Behavior модель збережена: {model_path}")
+
+            # Створюємо diff для конкретного файлу або для найбільш проблемних
+            diff_results = {}
+
+            if target_file:
+                target_files = [target_file] if Path(
+                    target_file).exists() else []
+            else:
+                # Вибираємо файли з найбільшими проблемами
+                # Топ 5 файлів
+                target_files = behavior_state.relevant_files[:5]
+
+            for file_path in target_files:
+                print(f"🔄 Створення diff для {file_path}...")
+
+                # Створюємо diff запит
+                diff_prompt = f"""
+                Створи unified diff для файлу {file_path} на основі результатів ultra deep аналізу:
+
+                Знахідки аналізу:
+                {json.dumps(behavior_state.findings, ensure_ascii=False, indent=2)}
+
+                Behavior model goals:
+                {[goal.description for goal in behavior_model.goals]}
+
+                Behavior model actions:
+                {[f"{action.name}: {action.description}" for action in behavior_model.actions]}
+
+                Прочитай вміст файлу {file_path} та створи конкретний unified diff, який:
+                1. Виправляє знайдені проблеми
+                2. Реалізує рекомендовані покращення
+                3. Слідує принципам behavior моделі
+                4. Зберігає функціональність коду
+
+                Формат відповіді: unified diff який можна застосувати через `git apply`
+                """
+
+                try:
+                    # Читаємо вміст файлу
+                    with open(file_path, encoding='utf-8') as f:
+                        file_content = f.read()
+
+                    # Додаємо вміст файлу до запиту
+                    full_prompt = f"{diff_prompt}\n\nВміст файлу:\n```\n{file_content}\n```"
+
+                    # Генеруємо diff через reasoning агента
+                    reasoning_result = await self.agent.reason(full_prompt)
+
+                    if reasoning_result.get("status") == "success":
+                        diff_content = reasoning_result.get("conclusion", "")
+
+                        # Зберігаємо diff у файл
+                        diff_filename = f"{Path(file_path).stem}_ultra_deep.diff"
+                        diff_path = self.storage_path / diff_filename
+
+                        with open(diff_path, 'w', encoding='utf-8') as f:
+                            f.write(
+                                f"# Ultra Deep Analysis Diff for {file_path}\n")
+                            f.write(
+                                f"# Generated at: {datetime.now().isoformat()}\n")
+                            f.write(f"# Task ID: {behavior_state.task_id}\n")
+                            f.write(
+                                f"# Behavior Model: {behavior_model.model_id}\n\n")
+                            f.write(diff_content)
+
+                        diff_results[file_path] = {
+                            "diff_path": str(diff_path),
+                            "diff_content": diff_content,
+                            "status": "success"
+                        }
+
+                        print(f"✅ Diff створено: {diff_path}")
+                    else:
+                        diff_results[file_path] = {
+                            "status": "error",
+                            "error": reasoning_result.get("error", "Не вдалося створити diff")
+                        }
+                        print(f"❌ Помилка створення diff для {file_path}")
+
+                except Exception as e:
+                    diff_results[file_path] = {
+                        "status": "error",
+                        "error": str(e)
+                    }
+                    print(f"❌ Помилка обробки файлу {file_path}: {e}")
+
+            # Створюємо загальний diff-скрипт
+            if diff_results:
+                apply_script_path = self.storage_path / \
+                    f"apply_ultra_deep_diffs_{behavior_state.task_id}.sh"
+
+                with open(apply_script_path, 'w', encoding='utf-8') as f:
+                    f.write("#!/bin/bash\n")
+                    f.write("# Ultra Deep Analysis - Apply All Diffs\n")
+                    f.write(f"# Generated at: {datetime.now().isoformat()}\n")
+                    f.write(f"# Task ID: {behavior_state.task_id}\n\n")
+
+                    for file_path, result in diff_results.items():
+                        if result.get("status") == "success":
+                            f.write(
+                                f"echo 'Applying diff for {file_path}...'\n")
+                            f.write(f"git apply '{result['diff_path']}'\n")
+                            f.write(f"echo 'Done: {file_path}'\n\n")
+
+                    f.write("echo 'All Ultra Deep diffs applied!'\n")
+
+                # Робимо скрипт виконуваним
+                import stat
+                apply_script_path.chmod(
+                    apply_script_path.stat().st_mode | stat.S_IEXEC)
+
+                print(f"✅ Скрипт застосування diff: {apply_script_path}")
+
+            # Створюємо підсумковий звіт
+            summary_report = {
+                "task_id": behavior_state.task_id,
+                "behavior_model_id": behavior_model.model_id,
+                "behavior_model_path": model_path,
+                "processed_files": len(diff_results),
+                "successful_diffs": len([r for r in diff_results.values() if r.get("status") == "success"]),
+                "failed_diffs": len([r for r in diff_results.values() if r.get("status") == "error"]),
+                "diff_results": diff_results,
+                "apply_script": str(apply_script_path) if diff_results else None,
+                "created_at": datetime.now().isoformat()
+            }
+
+            # Зберігаємо звіт
+            report_path = self.storage_path / \
+                f"ultra_deep_diff_report_{behavior_state.task_id}.json"
+            with open(report_path, 'w', encoding='utf-8') as f:
+                json.dump(summary_report, f, ensure_ascii=False, indent=2)
+
+            print(f"✅ Звіт збережено: {report_path}")
+
+            return summary_report
+
+        except Exception as e:
+            print(f"❌ Помилка створення інтегрованого diff: {e}")
+            return {
+                "status": "error",
+                "error": str(e),
+                "task_id": behavior_state.task_id if behavior_state else None
+            }

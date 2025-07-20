@@ -4,25 +4,24 @@ GitHub Models MCP Server GUI
 Современный графический интерфейс для управления GitHub Models MCP Server
 """
 
-from components.file_explorer import FileExplorer
-from components.settings_window import SettingsWindow
-from components.chat_interface import ChatInterface
-from components.server_monitor import ServerMonitor
-from components.workflow_manager import WorkflowManager
-from components.model_selector import ModelSelector
-from components.editor import CodeEditor
-import tkinter as tk
-from tkinter import ttk, messagebox, filedialog, simpledialog
-import customtkinter as ctk
-import os
-import sys
 import json
-import threading
-import asyncio
-import subprocess
-from pathlib import Path
-from typing import Dict, List, Optional, Any
 import logging
+import os
+import subprocess
+import sys
+import threading
+import tkinter as tk
+from pathlib import Path
+from tkinter import filedialog, messagebox, simpledialog, ttk
+
+import customtkinter as ctk
+from components.chat_interface import ChatInterface
+from components.editor import CodeEditor
+from components.file_explorer import FileExplorer
+from components.model_selector import ModelSelector
+from components.server_monitor import ServerMonitor
+from components.settings_window import SettingsWindow
+from components.workflow_manager import WorkflowManager
 
 # Настройка внешнего вида CustomTkinter
 ctk.set_appearance_mode("dark")
@@ -33,30 +32,29 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 # Импорт наших модулей
 try:
-    from github_models import GitHubModelsClient
-    from reasoning_agent import ReasoningAgent
+    from github_models_mcp.models.github_models import GitHubModelsClient
+    from github_models_mcp.agents.reasoning_agent import ReasoningAgent
 except ImportError as e:
     print(f"Ошибка импорта: {e}")
     print("Убедитесь, что вы находитесь в правильной директории")
 
 # Импорт компонентов GUI
 try:
-    from gui.components.editor import CodeEditor
-    from gui.components.model_selector import ModelSelector
-    from gui.components.workflow_manager import WorkflowManager
-    from gui.components.server_monitor import ServerMonitor
     from gui.components.chat_interface import ChatInterface
-    from gui.components.settings_window import SettingsWindow
+    from gui.components.editor import CodeEditor
     from gui.components.file_explorer import FileExplorer
+    from gui.components.model_selector import ModelSelector
+    from gui.components.server_monitor import ServerMonitor
+    from gui.components.settings_window import SettingsWindow
+    from gui.components.workflow_manager import WorkflowManager
 except ImportError:
     # Fallback для локального запуска
-    from components.editor import CodeEditor
-    from components.model_selector import ModelSelector
-    from components.workflow_manager import WorkflowManager
-    from components.server_monitor import ServerMonitor
     from components.chat_interface import ChatInterface
-    from components.settings_window import SettingsWindow
+    from components.editor import CodeEditor
     from components.file_explorer import FileExplorer
+    from components.model_selector import ModelSelector
+    from components.server_monitor import ServerMonitor
+    from components.workflow_manager import WorkflowManager
 
 
 class GitHubModelsGUI:
@@ -76,9 +74,9 @@ class GitHubModelsGUI:
         self.current_workflow = tk.StringVar(value="Нет")
 
         # Клиенты и агенты
-        self.github_client: Optional[GitHubModelsClient] = None
-        self.reasoning_agent: Optional[ReasoningAgent] = None
-        self.server_process: Optional[subprocess.Popen] = None
+        self.github_client: GitHubModelsClient | None = None
+        self.reasoning_agent: ReasoningAgent | None = None
+        self.server_process: subprocess.Popen | None = None
 
         # Настройка логирования
         self.setup_logging()
@@ -444,7 +442,7 @@ class GitHubModelsGUI:
         config_path = Path("gui/config/settings.json")
         if config_path.exists():
             try:
-                with open(config_path, 'r') as f:
+                with open(config_path) as f:
                     config = json.load(f)
                     self.github_token.set(config.get('github_token', ''))
                     self.selected_model.set(config.get(
@@ -486,7 +484,7 @@ class GitHubModelsGUI:
         try:
             token = self.github_token.get()
             if token:
-                self.github_client = GitHubModelsClient(api_token=token)
+                self.github_client = GitHubModelsClient(token=token)
                 self.reasoning_agent = ReasoningAgent(self.github_client)
                 self.root.after(0, lambda: self.connection_status.configure(
                     text="Клиенты GitHub Models инициализированы",
@@ -494,8 +492,8 @@ class GitHubModelsGUI:
                 ))
         except Exception as e:
             self.logger.error(f"Ошибка инициализации клиентов: {e}")
-            self.root.after(0, lambda: self.connection_status.configure(
-                text=f"Ошибка подключения: {str(e)}",
+            self.root.after(0, lambda err=e: self.connection_status.configure(
+                text=f"Ошибка подключения: {str(err)}",
                 text_color="red"
             ))
 
@@ -555,8 +553,8 @@ class GitHubModelsGUI:
             self.root.after(0, lambda: messagebox.showinfo(
                 "Модели GitHub", models_info))
         except Exception as e:
-            self.root.after(0, lambda: messagebox.showerror(
-                "Ошибка", f"Не удалось получить список моделей: {e}"))
+            self.root.after(0, lambda err=e: messagebox.showerror(
+                "Ошибка", f"Не удалось получить список моделей: {err}"))
 
     def test_model(self):
         """Тестирование выбранной модели."""
@@ -575,6 +573,15 @@ class GitHubModelsGUI:
         """Открытие окна настроек."""
         from components.settings_window import SettingsWindow
         SettingsWindow(self.root, self.on_settings_changed)
+
+    def on_settings_changed(self, settings):
+        """Обработка изменений настроек."""
+        if 'github_token' in settings:
+            self.github_token.set(settings['github_token'])
+            self.init_clients()
+        if 'selected_model' in settings:
+            self.selected_model.set(settings['selected_model'])
+        # Обновление других настроек по необходимости
 
     def open_code_generator(self):
         """Открытие генератора кода."""
@@ -601,7 +608,7 @@ class GitHubModelsGUI:
         """Показ информации о программе."""
         about_text = """GitHub Models MCP Server GUI v1.0
 
-Современный графический интерфейс для управления 
+Современный графический интерфейс для управления
 GitHub Models MCP Server.
 
 Возможности:

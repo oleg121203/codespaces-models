@@ -17,8 +17,8 @@ from mcp.server import NotificationOptions, Server
 from mcp.server.models import InitializationOptions
 from pydantic import AnyUrl
 
-from ..models.github_models import GitHubModelsClient
 from ..agents.reasoning_agent import ReasoningAgent
+from ..models.github_models import GitHubModelsClient
 
 # Налаштування логування
 logging.basicConfig(level=logging.INFO)

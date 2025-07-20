@@ -4,7 +4,6 @@
 """
 
 import sys
-import os
 from pathlib import Path
 
 # Додаємо шлях до пакету
@@ -88,7 +87,7 @@ def test_package_structure():
             print(f"✅ {file_path}")
 
     if missing_files:
-        print(f"\n❌ Missing files:")
+        print("\n❌ Missing files:")
         for file_path in missing_files:
             print(f"   - {file_path}")
         return False
@@ -138,10 +137,10 @@ def test_utilities():
 
     try:
         from github_models_mcp.utils.helpers import (
+            get_language_from_extension,
             get_project_root,
             is_code_file,
-            get_language_from_extension,
-            validate_github_token
+            validate_github_token,
         )
 
         # Тест get_project_root

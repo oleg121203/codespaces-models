@@ -2,13 +2,12 @@
 Компонент интерфейса чата для общения с GitHub Models
 """
 
-import tkinter as tk
-from tkinter import ttk, scrolledtext
-import customtkinter as ctk
 import threading
-import asyncio
+import tkinter as tk
 from datetime import datetime
-from typing import List, Dict, Optional
+from tkinter import ttk
+
+import customtkinter as ctk
 
 
 class ChatInterface:
@@ -17,7 +16,7 @@ class ChatInterface:
     def __init__(self, parent, main_app):
         self.parent = parent
         self.main_app = main_app
-        self.chat_history: List[Dict] = []
+        self.chat_history: list[dict] = []
 
         # Создание интерфейса
         self.create_interface()

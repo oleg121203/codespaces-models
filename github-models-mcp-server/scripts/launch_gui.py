@@ -6,15 +6,15 @@ GitHub Models MCP Server GUI Launcher
 
 import os
 import sys
-import subprocess
 from pathlib import Path
 
 
 def check_dependencies():
     """Проверка зависимостей."""
     try:
-        import customtkinter
         import tkinter
+
+        import customtkinter
         print("✓ GUI зависимости установлены")
         return True
     except ImportError as e:

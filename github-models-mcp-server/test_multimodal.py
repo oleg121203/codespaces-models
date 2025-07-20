@@ -5,8 +5,9 @@
 
 import asyncio
 import os
-from github_models_mcp.models.github_models import GitHubModelsClient
+
 from github_models_mcp.agents.reasoning_agent import ReasoningAgent
+from github_models_mcp.models.github_models import GitHubModelsClient
 
 
 async def test_multimodal():
@@ -35,7 +36,7 @@ async def test_multimodal():
         print("\n🔍 Запуск ультра-глибокого аналізу з моделлю поведінки...")
         result = await agent.ultra_deep_analyze(project_path, f"аналіз для досягнення цілі: {goal}")
 
-        print(f"\n✅ Результат:")
+        print("\n✅ Результат:")
         print(f"Status: {result.get('status')}")
 
         if result.get('status') == 'success':
@@ -46,7 +47,7 @@ async def test_multimodal():
             # Перевіряємо модель поведінки
             behavior_model = data.get('behavior_model')
             if behavior_model:
-                print(f"\n🧠 Модель поведінки створено!")
+                print("\n🧠 Модель поведінки створено!")
                 print(f"Цілей: {len(behavior_model.get('goals', []))}")
                 print(f"Дій: {len(behavior_model.get('actions', []))}")
                 print(
@@ -55,7 +56,7 @@ async def test_multimodal():
                 # Показуємо деякі цілі
                 goals = behavior_model.get('goals', [])
                 if goals:
-                    print(f"\n🎯 Перші цілі:")
+                    print("\n🎯 Перші цілі:")
                     for i, goal in enumerate(goals[:3], 1):
                         print(
                             f"  {i}. {goal.get('description', 'Опис недоступний')}")

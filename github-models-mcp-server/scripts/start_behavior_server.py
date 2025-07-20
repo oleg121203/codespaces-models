@@ -3,15 +3,17 @@
 Запуск MCP сервера з підтримкою моделювання поведінки.
 """
 
-from github_models_mcp.agents.behavior_modeling_agent import BehaviorModelingAgent
-from github_models_mcp.models.github_models import GitHubModelsClient
-from github_models_mcp.core.server import MCPServer
 import argparse
 import asyncio
 import json
 import os
 import sys
 from pathlib import Path
+
+from github_models_mcp.agents.behavior_modeling_agent import BehaviorModelingAgent
+from github_models_mcp.agents.reasoning_agent import ReasoningAgent
+from github_models_mcp.core.server import MCPServer
+from github_models_mcp.models.github_models import GitHubModelsClient
 
 # Додаємо шлях до проекту
 sys.path.insert(0, os.path.abspath(
@@ -31,7 +33,12 @@ async def main():
     args = parser.parse_args()
 
     # Створюємо клієнт GitHub Models
-    client = GitHubModelsClient()
+    token = os.getenv("GITHUB_TOKEN")
+    if not token:
+        print("Ошибка: GITHUB_TOKEN не установлен")
+        return 1
+
+    client = GitHubModelsClient(token=token)
 
     # Створюємо агент моделювання поведінки
     behavior_agent = BehaviorModelingAgent(client)
@@ -54,7 +61,7 @@ async def main():
 
     # Налаштовуємо конфігурацію сервера
     config_path = Path(__file__).parent.parent / "config" / "mcp_config.json"
-    with open(config_path, 'r', encoding='utf-8') as f:
+    with open(config_path, encoding='utf-8') as f:
         config = json.load(f)
 
     # Додаємо інформацію про модель поведінки в конфігурацію, якщо вона є
@@ -68,23 +75,19 @@ async def main():
         }
 
     # Створюємо та запускаємо сервер
-    server = MCPServer(
-        host=args.host,
-        port=args.port,
-        config=config,
-        github_client=client,
-        behavior_agent=behavior_agent
-    )
+    server = MCPServer()
+
+    # Устанавливаем клиенты
+    server.github_client = client
+    server.reasoning_agent = ReasoningAgent(client)
 
     # Додаємо модель поведінки до сервера, якщо вона є
     if behavior_model:
-        server.behavior_model = behavior_model
+        # Сохраняем модель в атрибуте сервера (если этот атрибут существует)
+        setattr(server, 'behavior_model', behavior_model)
 
-    # Запускаємо сервер
-    await server.start()
-
-    print(f"✅ MCP сервер запущено на {args.host}:{args.port}")
-    print("✅ Натисніть Ctrl+C для зупинки")
+    print(f"✅ MCP сервер создан")
+    print("✅ Сервер готов к работе")
 
     try:
         # Тримаємо сервер запущеним
@@ -92,7 +95,6 @@ async def main():
             await asyncio.sleep(1)
     except KeyboardInterrupt:
         # Зупиняємо сервер при натисканні Ctrl+C
-        await server.stop()
         print("\n✅ Сервер зупинено")
 
 

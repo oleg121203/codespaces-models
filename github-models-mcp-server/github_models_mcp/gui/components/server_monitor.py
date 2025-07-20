@@ -4,17 +4,17 @@ Server Monitor Component
 Компонент для мониторинга состояния MCP сервера
 """
 
-import tkinter as tk
-from tkinter import ttk
-import customtkinter as ctk
+import logging
+import subprocess
 import threading
 import time
-import psutil
-import json
-import subprocess
-import logging
-from typing import Optional, Dict, Any, List
+import tkinter as tk
 from datetime import datetime
+from tkinter import ttk
+from typing import Any
+
+import customtkinter as ctk
+import psutil
 
 
 class ServerMonitor:
@@ -31,8 +31,8 @@ class ServerMonitor:
         self.parent_frame = parent_frame
         self.on_status_change = on_status_change
         self.monitoring_active = False
-        self.server_process: Optional[subprocess.Popen] = None
-        self.server_pid: Optional[int] = None
+        self.server_process: subprocess.Popen | None = None
+        self.server_pid: int | None = None
 
         # Переменные для отображения
         self.status_var = tk.StringVar(value="Остановлен")
@@ -42,7 +42,7 @@ class ServerMonitor:
         self.connections_var = tk.StringVar(value="0")
 
         # Статистика
-        self.start_time: Optional[datetime] = None
+        self.start_time: datetime | None = None
         self.requests_count = 0
         self.errors_count = 0
 
@@ -474,7 +474,7 @@ class ServerMonitor:
         # Заглушка для применения настроек
         self.add_log("Настройки применены")
 
-    def get_server_status(self) -> Dict[str, Any]:
+    def get_server_status(self) -> dict[str, Any]:
         """Получение статуса сервера."""
         return {
             "status": self.status_var.get(),

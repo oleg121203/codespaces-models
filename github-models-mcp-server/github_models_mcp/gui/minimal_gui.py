@@ -3,12 +3,9 @@
 Минимальная версия GUI для тестирования
 """
 
-import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import messagebox
+
 import customtkinter as ctk
-import sys
-import os
-from pathlib import Path
 
 # Настройка CustomTkinter
 ctk.set_appearance_mode("dark")

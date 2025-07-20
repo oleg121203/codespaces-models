@@ -9,10 +9,10 @@ __author__ = "GitHub Models MCP Team"
 
 # Основні компоненти для експорту
 try:
-    from .core.server import MCPServer
-    from .models.github_models import GitHubModelsClient
     from .agents.reasoning_agent import ReasoningAgent
     from .config.settings import config
+    from .core.server import MCPServer
+    from .models.github_models import GitHubModelsClient
     from .utils.helpers import setup_logging
 
     __all__ = [

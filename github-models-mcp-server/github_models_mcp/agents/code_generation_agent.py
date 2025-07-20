@@ -4,9 +4,9 @@ Code Generation Agent
 """
 
 import json
-from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 
 @dataclass
@@ -15,9 +15,9 @@ class CodeGenerationTask:
     task_id: str
     description: str
     target_language: str
-    framework: Optional[str] = None
-    patterns: List[str] = field(default_factory=list)
-    constraints: List[str] = field(default_factory=list)
+    framework: str | None = None
+    patterns: list[str] = field(default_factory=list)
+    constraints: list[str] = field(default_factory=list)
     priority: int = 5  # 1-10
 
 
@@ -27,9 +27,9 @@ class GeneratedCode:
     task_id: str
     code: str
     explanation: str
-    dependencies: List[str]
-    tests: Optional[str] = None
-    documentation: Optional[str] = None
+    dependencies: list[str]
+    tests: str | None = None
+    documentation: str | None = None
     quality_score: int = 0  # 1-10
 
 
@@ -71,8 +71,8 @@ class CodeGenerationAgent:
     async def generate_code_from_behavior_model(
         self,
         behavior_model,
-        generation_tasks: List[CodeGenerationTask]
-    ) -> List[GeneratedCode]:
+        generation_tasks: list[CodeGenerationTask]
+    ) -> list[GeneratedCode]:
         """
         Генерує код на основі моделі поведінки.
 
@@ -119,7 +119,7 @@ class CodeGenerationAgent:
         else:
             return "simple_function"
 
-    def _create_generation_context(self, behavior_model, task: CodeGenerationTask) -> Dict[str, Any]:
+    def _create_generation_context(self, behavior_model, task: CodeGenerationTask) -> dict[str, Any]:
         """Створює контекст для генерації коду."""
         return {
             "project_context": behavior_model.project_context,
@@ -140,28 +140,28 @@ class CodeGenerationAgent:
     async def _generate_code_with_context(
         self,
         task: CodeGenerationTask,
-        context: Dict[str, Any],
-        config: Dict[str, Any]
-    ) -> Optional[GeneratedCode]:
+        context: dict[str, Any],
+        config: dict[str, Any]
+    ) -> GeneratedCode | None:
         """Генерує код з урахуванням контексту."""
 
         generation_prompt = f"""
         Згенеруйте високоякісний код для наступного завдання:
-        
+
         ЗАВДАННЯ: {task.description}
         МОВА: {task.target_language}
         ФРЕЙМВОРК: {task.framework or "Standard library"}
-        
+
         КОНТЕКСТ ПРОЕКТУ:
         {json.dumps(context, ensure_ascii=False, indent=2)}
-        
+
         ВИМОГИ:
         1. Код повинен бути чистим та читабельним
         2. Додайте детальні коментарі
         3. Дотримуйтесь best practices для {task.target_language}
         4. Включіть обробку помилок
         5. Код повинен бути тестованим
-        
+
         ФОРМАТ ВІДПОВІДІ:
         {{
             "code": "згенерований код",
@@ -208,19 +208,19 @@ class CodeGenerationAgent:
 
         evaluation_prompt = f"""
         Оцініть якість наступного коду за шкалою 1-10:
-        
+
         КОД:
         ```{task.target_language}
         {code}
         ```
-        
+
         КРИТЕРІЇ ОЦІНКИ:
         1. Читабельність та структура (1-2 бали)
-        2. Дотримання best practices (1-2 бали)  
+        2. Дотримання best practices (1-2 бали)
         3. Обробка помилок (1-2 бали)
         4. Ефективність (1-2 бали)
         5. Коментарі та документація (1-2 бали)
-        
+
         Поверніть тільки число від 1 до 10.
         """
 
@@ -238,25 +238,25 @@ class CodeGenerationAgent:
         except Exception:
             return 5  # Середня оцінка за замовчуванням
 
-    async def optimize_existing_code(self, code: str, language: str, optimization_goals: List[str]) -> GeneratedCode:
+    async def optimize_existing_code(self, code: str, language: str, optimization_goals: list[str]) -> GeneratedCode:
         """Оптимізує існуючий код."""
         optimization_prompt = f"""
         Оптимізуйте наступний код з урахуванням цілей:
-        
+
         ПОТОЧНИЙ КОД:
         ```{language}
         {code}
         ```
-        
+
         ЦІЛІ ОПТИМІЗАЦІЇ:
         {json.dumps(optimization_goals, ensure_ascii=False)}
-        
+
         ВИМОГИ:
         1. Збережіть функціональність
         2. Покращіть продуктивність
         3. Зробіть код більш читабельним
         4. Додайте коментарі про зміни
-        
+
         ФОРМАТ ВІДПОВІДІ:
         {{
             "code": "оптимізований код",

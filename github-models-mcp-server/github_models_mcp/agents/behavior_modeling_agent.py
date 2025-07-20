@@ -4,9 +4,9 @@ Behavior Modeling Agent
 """
 
 import json
-from typing import Dict, List, Any, Optional
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 
 @dataclass
@@ -15,8 +15,8 @@ class BehaviorGoal:
     goal_id: str
     description: str
     priority: int  # 1-10
-    success_criteria: List[str]
-    dependencies: List[str]
+    success_criteria: list[str]
+    dependencies: list[str]
     estimated_effort: str  # low, medium, high
 
 
@@ -26,9 +26,9 @@ class BehaviorAction:
     action_id: str
     name: str
     description: str
-    preconditions: List[str]
-    effects: List[str]
-    required_resources: List[str]
+    preconditions: list[str]
+    effects: list[str]
+    required_resources: list[str]
     risk_level: str  # low, medium, high
 
 
@@ -37,11 +37,11 @@ class BehaviorModel:
     """Модель поведінки системи."""
     model_id: str
     project_context: str
-    goals: List[BehaviorGoal]
-    actions: List[BehaviorAction]
-    action_sequences: List[List[str]]  # послідовності дій
-    decision_rules: Dict[str, str]
-    constraints: List[str]
+    goals: list[BehaviorGoal]
+    actions: list[BehaviorAction]
+    action_sequences: list[list[str]]  # послідовності дій
+    decision_rules: dict[str, str]
+    constraints: list[str]
     created_at: str
     updated_at: str
 
@@ -56,8 +56,8 @@ class BehaviorModelingAgent:
 
     async def create_behavior_model(
         self,
-        project_analysis: Dict[str, Any],
-        user_goals: List[str]
+        project_analysis: dict[str, Any],
+        user_goals: list[str]
     ) -> BehaviorModel:
         """
         Створює модель поведінки на основі аналізу проекту та цілей користувача.
@@ -109,14 +109,14 @@ class BehaviorModelingAgent:
             updated_at=datetime.now().isoformat()
         )
 
-    async def _analyze_project_context(self, project_analysis: Dict[str, Any]) -> Dict[str, Any]:
+    async def _analyze_project_context(self, project_analysis: dict[str, Any]) -> dict[str, Any]:
         """Аналізує контекст проекту."""
         context_prompt = f"""
         На основі аналізу проекту створіть контекстну модель:
-        
+
         Аналіз проекту:
         {json.dumps(project_analysis, ensure_ascii=False, indent=2)}
-        
+
         Поверніть JSON з:
         1. current_state - поточний стан системи
         2. pain_points - проблемні місця
@@ -140,16 +140,16 @@ class BehaviorModelingAgent:
 
     async def _generate_behavior_goals(
         self,
-        context: Dict[str, Any],
-        user_goals: List[str]
-    ) -> List[BehaviorGoal]:
+        context: dict[str, Any],
+        user_goals: list[str]
+    ) -> list[BehaviorGoal]:
         """Генерує цілі поведінки."""
         goals_prompt = f"""
         Створіть SMART цілі для системи на основі контексту та потреб користувача:
-        
+
         Контекст: {json.dumps(context, ensure_ascii=False)}
         Цілі користувача: {user_goals}
-        
+
         Поверніть JSON масив з об'єктами:
         {{
             "goal_id": "unique_id",
@@ -176,16 +176,16 @@ class BehaviorModelingAgent:
 
     async def _generate_behavior_actions(
         self,
-        context: Dict[str, Any],
-        goals: List[BehaviorGoal]
-    ) -> List[BehaviorAction]:
+        context: dict[str, Any],
+        goals: list[BehaviorGoal]
+    ) -> list[BehaviorAction]:
         """Генерує дії для досягнення цілей."""
         actions_prompt = f"""
         Створіть конкретні дії для досягнення цілей:
-        
+
         Контекст: {json.dumps(context, ensure_ascii=False)}
         Цілі: {[goal.description for goal in goals]}
-        
+
         Для кожної дії поверніть JSON:
         {{
             "action_id": "unique_id",
@@ -213,16 +213,16 @@ class BehaviorModelingAgent:
 
     async def _generate_action_sequences(
         self,
-        goals: List[BehaviorGoal],
-        actions: List[BehaviorAction]
-    ) -> List[List[str]]:
+        goals: list[BehaviorGoal],
+        actions: list[BehaviorAction]
+    ) -> list[list[str]]:
         """Створює оптимальні послідовності дій."""
         sequences_prompt = f"""
         Створіть послідовності дій для досягнення цілей:
-        
+
         Цілі: {[goal.description for goal in goals]}
         Доступні дії: {[action.name for action in actions]}
-        
+
         Поверніть JSON масив послідовностей дій (списки action_id):
         [
             ["action_1", "action_2", "action_3"],
@@ -244,16 +244,16 @@ class BehaviorModelingAgent:
 
     async def _generate_decision_rules(
         self,
-        context: Dict[str, Any],
-        goals: List[BehaviorGoal],
-        actions: List[BehaviorAction]
-    ) -> Dict[str, str]:
+        context: dict[str, Any],
+        goals: list[BehaviorGoal],
+        actions: list[BehaviorAction]
+    ) -> dict[str, str]:
         """Створює правила прийняття рішень."""
         rules_prompt = f"""
         Створіть правила прийняття рішень для системи:
-        
+
         Контекст: {json.dumps(context, ensure_ascii=False)}
-        
+
         Поверніть JSON об'єкт з правилами:
         {{
             "rule_1": "якщо умова А, то дія Б",
@@ -273,13 +273,13 @@ class BehaviorModelingAgent:
         except (json.JSONDecodeError, KeyError):
             return {}
 
-    async def _identify_constraints(self, context: Dict[str, Any]) -> List[str]:
+    async def _identify_constraints(self, context: dict[str, Any]) -> list[str]:
         """Визначає обмеження системи."""
         constraints_prompt = f"""
         Визначте обмеження для системи на основі контексту:
-        
+
         Контекст: {json.dumps(context, ensure_ascii=False)}
-        
+
         Поверніть JSON масив обмежень:
         ["обмеження 1", "обмеження 2", "обмеження 3"]
         """
@@ -300,12 +300,12 @@ class BehaviorModelingAgent:
         """Оптимізує модель поведінки."""
         optimization_prompt = f"""
         Оптимізуйте модель поведінки:
-        
+
         Поточна модель:
         - Цілі: {len(model.goals)}
         - Дії: {len(model.actions)}
         - Послідовності: {len(model.action_sequences)}
-        
+
         Запропонуйте покращення для:
         1. Ефективності виконання
         2. Зменшення ризиків
@@ -313,7 +313,7 @@ class BehaviorModelingAgent:
         4. Покращення досягнення цілей
         """
 
-        response = await self.client.smart_completion(
+        await self.client.smart_completion(
             messages=[{"role": "user", "content": optimization_prompt}],
             task_type="optimization",
             temperature=0.5,
@@ -324,10 +324,10 @@ class BehaviorModelingAgent:
         model.updated_at = datetime.now().isoformat()
         return model
 
-    def load_model(self, model_path: str) -> Optional[BehaviorModel]:
+    def load_model(self, model_path: str) -> BehaviorModel | None:
         """Завантажує модель поведінки з JSON файлу."""
         try:
-            with open(model_path, 'r', encoding='utf-8') as f:
+            with open(model_path, encoding='utf-8') as f:
                 data = json.load(f)
 
             # Парсимо цілі
@@ -383,7 +383,7 @@ class BehaviorModelingAgent:
             print(f"❌ Помилка завантаження моделі поведінки: {e}")
             return None
 
-    def save_model(self, model: BehaviorModel, output_path: Optional[str] = None) -> str:
+    def save_model(self, model: BehaviorModel, output_path: str | None = None) -> str:
         """
         Зберігає модель поведінки у JSON файл.
 
@@ -462,7 +462,7 @@ class BehaviorModelingAgent:
         else:
             return "critical"
 
-    async def analyze_model(self, model: BehaviorModel) -> Dict[str, Any]:
+    async def analyze_model(self, model: BehaviorModel) -> dict[str, Any]:
         """
         Аналізує модель поведінки та надає рекомендації.
 
@@ -474,7 +474,7 @@ class BehaviorModelingAgent:
         """
         analysis_prompt = f"""
         Проаналізуйте модель поведінки та надайте рекомендації:
-        
+
         Модель:
         - ID: {model.model_id}
         - Цілі: {[f"{g.goal_id}: {g.description} (пріоритет: {self._get_priority_name(g.priority)})" for g in model.goals]}
@@ -482,10 +482,10 @@ class BehaviorModelingAgent:
         - Послідовності: {model.action_sequences}
         - Правила: {model.decision_rules}
         - Обмеження: {model.constraints}
-        
+
         Проведіть SWOT-аналіз моделі та надайте рекомендації для покращення.
         Оцініть узгодженість цілей, повноту дій, ефективність послідовностей та покриття правил.
-        
+
         Поверніть результат у форматі JSON:
         {{
             "strengths": ["перевага 1", "перевага 2", ...],
@@ -497,7 +497,7 @@ class BehaviorModelingAgent:
                     "area": "goals|actions|sequences|rules",
                     "description": "опис рекомендації",
                     "priority": "high|medium|low"
-                }}, 
+                }},
                 ...
             ],
             "alignment_score": 0-100,
@@ -527,8 +527,8 @@ class BehaviorModelingAgent:
         model: BehaviorModel,
         file_path: str,
         target_area: str,
-        existing_code: Optional[str] = None
-    ) -> Dict[str, Any]:
+        existing_code: str | None = None
+    ) -> dict[str, Any]:
         """
         Генерує код на основі моделі поведінки.
 
@@ -558,19 +558,19 @@ class BehaviorModelingAgent:
         # Формуємо запит для генерації коду
         generation_prompt = f"""
         Згенеруйте код на основі моделі поведінки:
-        
+
         Файл: {file_path}
         Тип компонента: {target_area}
-        
+
         Цілі:
         {[f"- {g.description} (пріоритет: {self._get_priority_name(g.priority)})" for g in relevant_goals]}
-        
+
         Дії:
         {[f"- {a.name}: {a.description}" for a in relevant_actions]}
-        
+
         Правила:
         {[f"- {k}: {v}" for k, v in model.decision_rules.items()]}
-        
+
         Обмеження:
         {[f"- {c}" for c in model.constraints]}
         """
@@ -597,7 +597,7 @@ class BehaviorModelingAgent:
             generation_prompt += "4. Має добру структуру та документацію"
 
         generation_prompt += """
-        
+
         Поверніть відповідь у форматі JSON:
         {
             "code": "згенерований код",
@@ -630,7 +630,7 @@ class BehaviorModelingAgent:
                 "tests": []
             }
 
-    async def generate_cli_integration(self, model: BehaviorModel) -> Dict[str, Any]:
+    async def generate_cli_integration(self, model: BehaviorModel) -> dict[str, Any]:
         """
         Генерує код для інтеграції моделі поведінки з CLI.
 
@@ -650,23 +650,23 @@ class BehaviorModelingAgent:
         # Формуємо запит для генерації коду CLI
         cli_prompt = f"""
         Згенеруйте код для інтеграції моделі поведінки з CLI:
-        
+
         Модель поведінки: {model.model_id}
-        
+
         Цілі CLI:
         {[f"- {g.description}" for g in cli_goals]}
-        
+
         Дії CLI:
         {[f"- {a.name}: {a.description}" for a in cli_actions]}
-        
+
         Згенеруйте Python код для CLI з використанням argparse або click, який:
         1. Дозволяє користувачу взаємодіяти з моделлю поведінки
         2. Підтримує команди для завантаження, аналізу та застосування моделі
         3. Має зручний та інформативний інтерфейс
         4. Включає належну обробку помилок та допомогу
-        
+
         Код повинен бути готовим до інтеграції з існуючою CLI системою MCP сервера.
-        
+
         Поверніть відповідь у форматі JSON:
         {{
             "code": "згенерований код CLI",
@@ -706,7 +706,7 @@ class BehaviorModelingAgent:
         model: BehaviorModel,
         file_path: str,
         change_type: str = "enhancement"  # "enhancement", "refactoring", "bugfix"
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Застосовує модель поведінки до файлу, створюючи конкретні зміни коду.
 
@@ -720,7 +720,7 @@ class BehaviorModelingAgent:
         """
         try:
             # Читаємо вміст файлу
-            with open(file_path, 'r', encoding='utf-8') as f:
+            with open(file_path, encoding='utf-8') as f:
                 file_content = f.read()
 
             # Визначаємо відповідні цілі та дії
@@ -744,24 +744,24 @@ class BehaviorModelingAgent:
             # Створюємо запит для модифікації коду
             modification_prompt = f"""
             Застосуйте модель поведінки до файлу:
-            
+
             Файл: {file_path}
             Тип зміни: {change_type}
-            
+
             Поточний код:
             ```python
             {file_content}
             ```
-            
+
             Цілі для {change_type}:
             {[f"- {g.description}" for g in relevant_goals]}
-            
+
             Дії для {change_type}:
             {[f"- {a.name}: {a.description}" for a in relevant_actions]}
-            
+
             Правила:
             {[f"- {k}: {v}" for k, v in model.decision_rules.items()]}
-            
+
             На основі моделі поведінки, виконайте {change_type} цього файлу.
             Поверніть результат у форматі JSON:
             {{
@@ -791,7 +791,6 @@ class BehaviorModelingAgent:
                 result = json.loads(response.choices[0].message.content)
 
                 # Зберігаємо резервну копію файлу
-                import os
                 import shutil
                 backup_path = f"{file_path}.bak"
                 shutil.copy2(file_path, backup_path)

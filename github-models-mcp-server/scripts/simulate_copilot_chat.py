@@ -4,10 +4,9 @@
 Этот скрипт эмулирует взаимодействие, которое вы получите в Copilot Chat.
 """
 
+import asyncio
 import os
 import sys
-import asyncio
-from typing import List, Dict, Any
 import time
 
 # Добавляем src в PYTHONPATH

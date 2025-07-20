@@ -3,12 +3,11 @@
 Демонстрация доступных моделей GitHub и их возможностей.
 """
 
-from github_models import GitHubModelsClient
+import asyncio
 import os
 import sys
-import asyncio
-from typing import List, Dict, Any
-from pprint import pprint
+
+from github_models import GitHubModelsClient
 
 # Добавляем src в PYTHONPATH
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
@@ -44,7 +43,7 @@ def fibonacci(n):
     if n <= 1:
         return n
     return fibonacci(n-1) + fibonacci(n-2)
-    
+
 # Вызов функции для вычисления 10-го числа Фибоначчи
 result = fibonacci(10)
 print(f"Fibonacci(10) = {result}")

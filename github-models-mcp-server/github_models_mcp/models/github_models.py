@@ -15,7 +15,7 @@ GitHub Models Client
         }s API з підтримкою reasoning та function calling.
 """
 
-from typing import Any, Union, List, Dict
+from typing import Any
 
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
@@ -88,7 +88,7 @@ class GitHubModelsClient:
 
     async def smart_completion(
         self,
-        messages: List[Dict[str, Any]],
+        messages: list[dict[str, Any]],
         task_type: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
@@ -119,7 +119,7 @@ class GitHubModelsClient:
 
     async def chat_completion(
         self,
-        messages: List[Dict[str, Any]],
+        messages: list[dict[str, Any]],
         model: str | None = None,
         temperature: float = 0.7,
         max_tokens: int = 2000,
@@ -165,7 +165,7 @@ class GitHubModelsClient:
 
     async def streaming_completion(
         self,
-        messages: List[Dict[str, Any]],
+        messages: list[dict[str, Any]],
         model: str | None = None,
         temperature: float = 0.7,
         max_tokens: int = 2000,
@@ -203,7 +203,7 @@ class GitHubModelsClient:
 
     async def function_calling_completion(
         self,
-        messages: List[Dict[str, Any]],
+        messages: list[dict[str, Any]],
         tools: list[dict],
         model: str | None = None,
         **kwargs,

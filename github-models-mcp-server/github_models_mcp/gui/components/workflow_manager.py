@@ -2,14 +2,11 @@
 Компонент менеджера workflow для автоматизации задач
 """
 
-import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
-import customtkinter as ctk
 import json
-import os
-from pathlib import Path
-from typing import Dict, List, Optional, Any
-from datetime import datetime
+import tkinter as tk
+from tkinter import filedialog, messagebox
+
+import customtkinter as ctk
 
 
 class WorkflowManager:
@@ -620,7 +617,7 @@ class WorkflowManager:
 
         if filename:
             try:
-                with open(filename, 'r', encoding='utf-8') as f:
+                with open(filename, encoding='utf-8') as f:
                     loaded_workflows = json.load(f)
 
                 self.workflows.update(loaded_workflows)

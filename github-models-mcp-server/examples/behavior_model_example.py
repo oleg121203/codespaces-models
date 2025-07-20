@@ -3,13 +3,13 @@
 Приклад використання агента моделювання поведінки.
 """
 
-from github_models_mcp.models.github_models import GitHubModelsClient
-from github_models_mcp.agents.behavior_modeling_agent import BehaviorModelingAgent
 import asyncio
 import json
 import os
 import sys
-from typing import Dict, List, Any
+
+from github_models_mcp.agents.behavior_modeling_agent import BehaviorModelingAgent
+from github_models_mcp.models.github_models import GitHubModelsClient
 
 # Додаємо шлях до проекту
 sys.path.insert(0, os.path.abspath(
@@ -18,11 +18,17 @@ sys.path.insert(0, os.path.abspath(
 
 async def main():
     """Демонстрація використання моделей поведінки."""
+    # Отримуємо токен GitHub
+    github_token = os.getenv("GITHUB_TOKEN")
+    if not github_token:
+        print("❌ GITHUB_TOKEN не знайдено в змінних середовища")
+        return
+
     # Створюємо клієнт GitHub Models API
-    client = GitHubModelsClient()
+    client = GitHubModelsClient(token=github_token)
 
     # Створюємо агента моделювання поведінки
-    agent = BehaviorModelingAgent(client)
+    agent = BehaviorModelingAgent(github_client=client)
 
     # Приклад аналізу проекту (спрощений)
     project_analysis = {

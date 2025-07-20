@@ -4,9 +4,8 @@
 Проверяет настройки и наличие необходимых расширений.
 """
 
-import os
 import json
-import sys
+import os
 import subprocess
 from pathlib import Path
 
@@ -31,7 +30,7 @@ def check_vs_code_settings():
 
     # Чтение settings.json
     try:
-        with open(settings_path, 'r') as f:
+        with open(settings_path) as f:
             settings = json.load(f)
 
         # Проверка настроек MCP

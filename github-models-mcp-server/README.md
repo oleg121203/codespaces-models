@@ -5,8 +5,12 @@
 ## 🎯 Особливості
 
 - 🧠 **Reasoning AI**: Інтелектуальний агент з багатоетапним мисленням
-- 🔧 **MCP Protocol**: Повна підтримка Model Context Protocol
-- 💻 **CLI Interface**: Інтерактивний командний рядок
+- � **Ultra Deep Analysis**: Глибокий аналіз проектів з управлінням пам'яті
+- 🎯 **Behavior Modeling**: Створення моделей поведінки для оптимізації
+- 🎨 **Multimodal AI**: Розумний вибір AI моделей для різних задач
+- 🔄 **Integrated Diff Creation**: Автоматичне створення та застосування змін
+- �🔧 **MCP Protocol**: Повна підтримка Model Context Protocol
+- 💻 **Unified CLI**: Єдиний інтерфейс для всіх систем
 - 🎨 **GUI Interface**: Сучасний графічний інтерфейс
 - ⚙️ **Конфігурація**: Централізована система налаштувань
 - 🧪 **Тестування**: Повне покриття тестами
@@ -116,7 +120,56 @@ python scripts/behavior_model_cli.py analyze ultra_deep_storage/behavior_model_*
 python scripts/behavior_model_cli.py apply ultra_deep_storage/behavior_model_*.json path/to/file.py -t refactoring
 ```
 
-Детальніше про [моделювання поведінки](docs/BEHAVIOR_MODELING.md)
+### 🔄 Інтегрований CLI для всіх систем
+
+```bash
+# Запуск інтегрованого CLI
+python scripts/integrated_cli.py
+
+# Приклади команд в інтегрованому CLI:
+> analyze-project ./github_models_mcp     # Ultra Deep аналіз
+> behavior-load model.json                # Завантаження моделі поведінки
+> multimodal analysis "покращити код"     # Мультимодальний аналіз
+> create-diff file.py                     # Створення diff на основі всіх аналізів
+> apply-changes changes.diff              # Застосування змін
+> integrate-all                          # Інтеграція всіх результатів
+```
+
+### 🔄 Workflow інтеграції всіх систем
+
+1. **Ultra Deep Analysis** - глибокий аналіз проекту з управлінням пам'яті
+2. **Behavior Modeling** - створення моделей поведінки на основі аналізу
+3. **Multimodal AI** - інтелектуальний вибір моделей для різних задач
+4. **Integrated Diff Creation** - автоматичне створення diff на основі всіх аналізів
+5. **Git Integration** - застосування змін через git apply
+
+### 🔄 Workflow інтеграції всіх систем
+
+1. **Ultra Deep Analysis** - глибокий аналіз проекту з управлінням пам'яті
+2. **Behavior Modeling** - створення моделей поведінки на основі аналізу
+3. **Multimodal AI** - інтелектуальний вибір моделей для різних задач
+4. **Integrated Diff Creation** - автоматичне створення diff на основі всіх аналізів
+5. **Git Integration** - застосування змін через git apply
+
+### 🚀 Швидкий старт повної інтеграції
+
+```bash
+# Демонстрація повної інтеграції всіх систем
+python examples/full_integration_demo.py
+
+# Запуск інтегрованого CLI
+python scripts/integrated_cli.py
+
+# Приклад повного workflow в CLI:
+> analyze-project ./my-project           # Глибокий аналіз
+> behavior-analyze                       # Створення behavior моделі  
+> multimodal optimization "покращити"    # Мультимодальний аналіз
+> create-diff problematic_file.py        # Створення інтегрованого diff
+> apply-changes file_ultra_deep.diff     # Застосування змін
+> integrate-all                          # Фінальна інтеграція
+```
+
+Детальніше про [моделювання поведінки](docs/BEHAVIOR_MODELING.md) та [повну інтеграцію](docs/FULL_INTEGRATION.md)
 
 # Генерація коду
 > generate REST API для користувачів

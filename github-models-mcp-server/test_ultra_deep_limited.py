@@ -5,8 +5,9 @@
 
 import asyncio
 import os
-from github_models_mcp.models.github_models import GitHubModelsClient
+
 from github_models_mcp.agents.reasoning_agent import ReasoningAgent
+from github_models_mcp.models.github_models import GitHubModelsClient
 
 
 async def test_ultra_deep_limited():
@@ -34,17 +35,17 @@ async def test_ultra_deep_limited():
     try:
         result = await agent.ultra_deep_analyze(project_path, prompt)
 
-        print(f"\n✅ Результат:")
+        print("\n✅ Результат:")
         print(f"Status: {result.get('status')}")
 
         if result.get('status') == 'success':
             data = result.get('data', {})
             print(f"Task ID: {data.get('task_id')}")
             print(f"Файлів аналізовано: {data.get('total_files_analyzed')}")
-            print(f"\n📋 Фінальний аналіз:")
+            print("\n📋 Фінальний аналіз:")
             print(data.get('final_analysis', ''))
 
-            print(f"\n📊 Резюме по етапах:")
+            print("\n📊 Резюме по етапах:")
             for i, summary in enumerate(data.get('stage_summaries', []), 1):
                 print(f"Етап {i}: {summary[:100]}...")
         else:

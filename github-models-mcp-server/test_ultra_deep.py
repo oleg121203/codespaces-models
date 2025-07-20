@@ -5,8 +5,9 @@
 
 import asyncio
 import os
-from github_models_mcp.models.github_models import GitHubModelsClient
+
 from github_models_mcp.agents.reasoning_agent import ReasoningAgent
+from github_models_mcp.models.github_models import GitHubModelsClient
 
 
 async def test_ultra_deep():
@@ -34,7 +35,7 @@ async def test_ultra_deep():
     try:
         result = await agent.ultra_deep_analyze(project_path, prompt)
 
-        print(f"\n✅ Результат:")
+        print("\n✅ Результат:")
         print(f"Status: {result.get('status')}")
 
         if result.get('status') == 'success':

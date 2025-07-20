@@ -4,20 +4,21 @@ Settings Window Component
 Компонент окна настроек
 """
 
-import tkinter as tk
-from tkinter import ttk, messagebox, filedialog, colorchooser
-import customtkinter as ctk
 import json
-import os
-from pathlib import Path
-from typing import Dict, Any, Optional, Callable
 import logging
+import tkinter as tk
+from collections.abc import Callable
+from pathlib import Path
+from tkinter import filedialog, messagebox, ttk
+from typing import Any
+
+import customtkinter as ctk
 
 
 class SettingsWindow:
     """Окно настроек приложения."""
 
-    def __init__(self, parent, on_settings_changed: Optional[Callable] = None):
+    def __init__(self, parent, on_settings_changed: Callable | None = None):
         """
         Инициализация окна настроек.
 
@@ -76,13 +77,13 @@ class SettingsWindow:
         # Текущие настройки
         self.current_settings = self.load_settings()
 
-    def load_settings(self) -> Dict[str, Any]:
+    def load_settings(self) -> dict[str, Any]:
         """Загрузка настроек из файла."""
         settings_file = Path("gui/config/settings.json")
 
         try:
             if settings_file.exists():
-                with open(settings_file, 'r', encoding='utf-8') as f:
+                with open(settings_file, encoding='utf-8') as f:
                     loaded_settings = json.load(f)
 
                 # Объединение с настройками по умолчанию
@@ -96,7 +97,7 @@ class SettingsWindow:
             self.logger.error(f"Ошибка загрузки настроек: {e}")
             return self.default_settings.copy()
 
-    def _deep_update(self, base_dict: Dict, update_dict: Dict):
+    def _deep_update(self, base_dict: dict, update_dict: dict):
         """Глубокое обновление словаря."""
         for key, value in update_dict.items():
             if isinstance(value, dict) and key in base_dict:

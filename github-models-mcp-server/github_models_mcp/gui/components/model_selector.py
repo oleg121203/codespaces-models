@@ -2,12 +2,11 @@
 Компонент для выбора и управления моделями GitHub
 """
 
-import tkinter as tk
-from tkinter import ttk, messagebox
-import customtkinter as ctk
 import threading
-import json
-from typing import Dict, List, Optional
+import tkinter as tk
+from tkinter import messagebox
+
+import customtkinter as ctk
 
 
 class ModelSelector:
@@ -339,8 +338,8 @@ class ModelSelector:
                     0, lambda: self.connection_status.configure(text="🔴 Ошибка подключения"))
 
         except Exception as e:
-            self.main_app.root.after(0, lambda: self.connection_status.configure(
-                text=f"🔴 Ошибка: {str(e)[:20]}..."))
+            self.main_app.root.after(0, lambda err=e: self.connection_status.configure(
+                text=f"🔴 Ошибка: {str(err)[:20]}..."))
 
     def test_model(self):
         """Тестирование выбранной модели."""

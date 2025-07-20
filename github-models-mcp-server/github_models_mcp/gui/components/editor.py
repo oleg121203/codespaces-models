@@ -2,16 +2,23 @@
 Компонент редактора кода с подсветкой синтаксиса
 """
 
-import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
-import customtkinter as ctk
-from pygments import highlight
-from pygments.lexers import get_lexer_for_filename, PythonLexer
-from pygments.formatters import get_formatter_by_name
-from pygments.styles import get_style_by_name
 import os
+import tkinter as tk
 from pathlib import Path
-from typing import Optional, Dict, List
+from tkinter import filedialog, messagebox, ttk
+
+import customtkinter as ctk
+from pygments.lexers import PythonLexer, get_lexer_for_filename
+
+
+class TabFrame(ttk.Frame):
+    """Расширенный фрейм для вкладок редактора."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.text_editor: tk.Text | None = None
+        self.line_numbers: tk.Text | None = None
+        self.filename: str = "Новый файл"
 
 
 class CodeEditor:
@@ -81,7 +88,7 @@ class CodeEditor:
     def create_new_tab(self, filename="Новый файл"):
         """Создание новой вкладки редактора."""
         # Основной фрейм вкладки
-        tab_frame = ttk.Frame(self.notebook)
+        tab_frame = TabFrame(self.notebook)
         self.notebook.add(tab_frame, text=filename)
 
         # Создание текстового редактора с номерами строк
@@ -214,9 +221,9 @@ class CodeEditor:
         try:
             # Получение лексера для языка
             if language == 'python':
-                lexer = PythonLexer()
+                PythonLexer()
             else:
-                lexer = get_lexer_for_filename(f"file.{language}")
+                get_lexer_for_filename(f"file.{language}")
 
             # Удаление старых тегов
             for tag in self.syntax_tags:
@@ -298,7 +305,7 @@ class CodeEditor:
             current_tab = self.notebook.select()
             current_frame = self.notebook.nametowidget(current_tab)
             return current_frame.text_editor
-        except:
+        except Exception:
             return None
 
     def get_current_content(self):
@@ -332,30 +339,55 @@ class CodeEditor:
 
         if filename:
             try:
-                with open(filename, 'r', encoding='utf-8') as file:
+                with open(filename, encoding='utf-8') as file:
                     content = file.read()
 
                 # Создание новой вкладки
                 tab_frame = self.create_new_tab(os.path.basename(filename))
 
                 # Загрузка содержимого
-                tab_frame.text_editor.delete("1.0", "end")
-                tab_frame.text_editor.insert("1.0", content)
+                if tab_frame.text_editor:
+                    tab_frame.text_editor.delete("1.0", "end")
+                    tab_frame.text_editor.insert("1.0", content)
 
-                # Применение подсветки синтаксиса
-                file_ext = Path(filename).suffix[1:]  # убираем точку
-                self.apply_syntax_highlighting(
-                    tab_frame.text_editor, content, file_ext)
+                    # Применение подсветки синтаксиса
+                    file_ext = Path(filename).suffix[1:]  # убираем точку
+                    self.apply_syntax_highlighting(
+                        tab_frame.text_editor, content, file_ext)
 
                 # Сохранение информации о файле
                 tab_frame.filename = filename
                 self.current_file = filename
 
-                # Обновление заголовка вкладки
-                self.notebook.tab(tab_frame, text=os.path.basename(filename))
-
             except Exception as e:
                 messagebox.showerror("Ошибка", f"Не удалось открыть файл: {e}")
+
+    def open_file_tab(self, filepath):
+        """Открытие файла в новой вкладке."""
+        try:
+            with open(filepath, encoding='utf-8') as file:
+                content = file.read()
+
+            # Создание новой вкладки
+            tab_frame = self.create_new_tab(os.path.basename(filepath))
+
+            # Загрузка содержимого
+            if tab_frame.text_editor:
+                tab_frame.text_editor.delete("1.0", "end")
+                tab_frame.text_editor.insert("1.0", content)
+
+                # Применение подсветки синтаксиса
+                file_ext = Path(filepath).suffix[1:]  # убираем точку
+                self.apply_syntax_highlighting(
+                    tab_frame.text_editor, content, file_ext)
+
+            # Сохранение информации о файле
+            tab_frame.filename = filepath
+            self.current_file = filepath
+
+        except Exception as e:
+            messagebox.showerror(
+                "Ошибка", f"Не удалось открыть файл: {str(e)}")
 
     def save_file(self):
         """Сохранение файла."""
@@ -369,11 +401,12 @@ class CodeEditor:
         if hasattr(current_frame, 'filename') and current_frame.filename != "Новый файл":
             # Сохранение существующего файла
             try:
-                content = editor.get("1.0", "end-1c")
-                with open(current_frame.filename, 'w', encoding='utf-8') as file:
-                    file.write(content)
-                messagebox.showinfo("Успех", "Файл сохранен")
-                self.unsaved_changes = False
+                if editor:
+                    content = editor.get("1.0", "end-1c")
+                    with open(current_frame.filename, 'w', encoding='utf-8') as file:
+                        file.write(content)
+                    messagebox.showinfo("Успех", "Файл сохранен")
+                    self.unsaved_changes = False
             except Exception as e:
                 messagebox.showerror(
                     "Ошибка", f"Не удалось сохранить файл: {e}")
@@ -399,22 +432,23 @@ class CodeEditor:
         if filename:
             try:
                 editor = self.get_current_editor()
-                content = editor.get("1.0", "end-1c")
+                if editor:
+                    content = editor.get("1.0", "end-1c")
 
-                with open(filename, 'w', encoding='utf-8') as file:
-                    file.write(content)
+                    with open(filename, 'w', encoding='utf-8') as file:
+                        file.write(content)
 
-                # Обновление информации о файле
-                current_tab = self.notebook.select()
-                current_frame = self.notebook.nametowidget(current_tab)
-                current_frame.filename = filename
-                self.current_file = filename
+                    # Обновление информации о файле
+                    current_tab = self.notebook.select()
+                    current_frame = self.notebook.nametowidget(current_tab)
+                    current_frame.filename = filename
+                    self.current_file = filename
 
-                # Обновление заголовка вкладки
-                self.notebook.tab(
-                    current_frame, text=os.path.basename(filename))
+                    # Обновление заголовка вкладки
+                    self.notebook.tab(
+                        current_frame, text=os.path.basename(filename))
 
-                messagebox.showinfo("Успех", "Файл сохранен")
+                    messagebox.showinfo("Успех", "Файл сохранен")
                 self.unsaved_changes = False
 
             except Exception as e:
@@ -444,7 +478,6 @@ class CodeEditor:
         """Асинхронный анализ кода."""
         try:
             # Здесь будет вызов reasoning agent для анализа кода
-            analysis_prompt = f"Проанализируй этот код и предложи улучшения:\\n\\n{content}"
             # result = await self.main_app.reasoning_agent.process_request(analysis_prompt)
 
             # Пока что показываем заглушку
@@ -455,8 +488,8 @@ class CodeEditor:
                 0, lambda: self.main_app.chat_interface.add_message("AI", result))
 
         except Exception as e:
-            self.main_app.root.after(0, lambda: messagebox.showerror(
-                "Ошибка", f"Ошибка анализа: {e}"))
+            self.main_app.root.after(0, lambda err=e: messagebox.showerror(
+                "Ошибка", f"Ошибка анализа: {err}"))
 
     def format_code(self):
         """Форматирование кода."""

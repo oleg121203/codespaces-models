@@ -2,12 +2,12 @@
 Utility functions for GitHub Models MCP Server
 """
 
+import json
 import logging
 import os
 import sys
 from pathlib import Path
-from typing import Optional, Dict, Any, List
-import json
+from typing import Any
 
 
 def setup_logging(level: str = "INFO") -> logging.Logger:
@@ -41,7 +41,7 @@ def ensure_directory(path: str) -> None:
     os.makedirs(path, exist_ok=True)
 
 
-def load_json_file(path: str, default: Optional[Dict] = None) -> Dict[str, Any]:
+def load_json_file(path: str, default: dict | None = None) -> dict[str, Any]:
     """
     Завантажує JSON файл.
 
@@ -53,13 +53,13 @@ def load_json_file(path: str, default: Optional[Dict] = None) -> Dict[str, Any]:
         Завантажені дані
     """
     try:
-        with open(path, 'r', encoding='utf-8') as f:
+        with open(path, encoding='utf-8') as f:
             return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         return default or {}
 
 
-def save_json_file(path: str, data: Dict[str, Any]) -> None:
+def save_json_file(path: str, data: dict[str, Any]) -> None:
     """
     Зберігає дані у JSON файл.
 
@@ -72,7 +72,7 @@ def save_json_file(path: str, data: Dict[str, Any]) -> None:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
-def get_supported_file_extensions() -> List[str]:
+def get_supported_file_extensions() -> list[str]:
     """Отримує список підтримуваних розширень файлів."""
     return [
         '.py', '.js', '.ts', '.java', '.cpp', '.c', '.h', '.hpp',

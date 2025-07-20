@@ -4,22 +4,23 @@ File Explorer Component
 Компонент проводника файлов
 """
 
-import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
-import customtkinter as ctk
+import logging
+import mimetypes
 import os
 import shutil
-from pathlib import Path
-from typing import Optional, Callable, List, Dict, Any
-import mimetypes
 import subprocess
-import logging
+import tkinter as tk
+from collections.abc import Callable
+from pathlib import Path
+from tkinter import messagebox, ttk
+
+import customtkinter as ctk
 
 
 class FileExplorer:
     """Проводник файлов для GUI."""
 
-    def __init__(self, parent_frame: ctk.CTkFrame, on_file_select: Optional[Callable] = None):
+    def __init__(self, parent_frame: ctk.CTkFrame, on_file_select: Callable | None = None):
         """
         Инициализация проводника файлов.
 
@@ -345,7 +346,7 @@ class FileExplorer:
             modified = self.format_time(path.stat().st_mtime)
 
             # Добавление в дерево
-            item_id = self.tree.insert(
+            self.tree.insert(
                 "",
                 "end",
                 text=f"{icon} {path.name}",
@@ -698,7 +699,7 @@ class FileExplorer:
             self.path_var.set(str(self.current_path))
             self.refresh_tree()
 
-    def get_selected_path(self) -> Optional[Path]:
+    def get_selected_path(self) -> Path | None:
         """Получение пути выбранного элемента."""
         selection = self.tree.selection()
         if selection:
