@@ -51,28 +51,33 @@ github-models-mcp-server/
 ## Встановлення
 
 ```bash
+# Клонування репозиторію
+git clone https://github.com/yourusername/github-models-mcp-server.git
 cd github-models-mcp-server
+
+# Встановлення залежностей
 pip install -r requirements.txt
-python setup.py install
+
+# Швидкий запуск
+./start_mcp_server.sh
 ```
 
-## Налаштування в VS Code
+## Швидке налаштування у VS Code
 
-Додайте до settings.json:
+1. Встановіть розширення Copilot MCP:
+   ```
+   code --install-extension automatalabs.copilot-mcp
+   ```
 
-```json
-{
-  "mcp.servers": {
-    "github-models": {
-      "command": "python",
-      "args": ["/path/to/github-models-mcp-server/src/server.py"],
-      "env": {
-        "GITHUB_TOKEN": "your_github_token"
-      }
-    }
-  }
-}
-```
+2. Настройте `.vscode/settings.json` (деталі в [VSCODE_INTEGRATION.md](VSCODE_INTEGRATION.md))
+
+3. Запустіть сервер через Command Palette: `MCP: Start All Servers`
+
+## Докладні інструкції
+
+- [Інструкції з встановлення](INSTALL.md)
+- [Інтеграція з VS Code](VSCODE_INTEGRATION.md)
+- [Керівництво користувача](USER_GUIDE.md)
 
 ## Використання
 
