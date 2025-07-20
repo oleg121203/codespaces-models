@@ -293,3 +293,43 @@ def list_files():
     except Exception as e:
         logger.error(f"Помилка читання файлів: {str(e)}")
         return jsonify({'error': f'Помилка читання файлів: {str(e)}'}, 500)
+
+
+@api_bp.route('/file/content')
+def get_file_content():
+    """Отримання вмісту файлу."""
+    try:
+        from pathlib import Path
+
+        file_path = request.args.get('path')
+        if not file_path:
+            return jsonify({'error': 'Не вказано шлях до файлу'}), 400
+
+        path = Path(file_path)
+
+        if not path.exists():
+            return jsonify({'error': 'Файл не існує'}), 404
+
+        if not path.is_file():
+            return jsonify({'error': 'Шлях не є файлом'}), 400
+
+        # Перевіряємо чи файл не занадто великий (макс 10MB)
+        if path.stat().st_size > 10 * 1024 * 1024:
+            return jsonify({'error': 'Файл занадто великий для відображення'}), 400
+
+        try:
+            # Спробуємо читати як текст
+            content = path.read_text(encoding='utf-8')
+            return jsonify({
+                'content': content,
+                'path': str(path),
+                'name': path.name,
+                'size': path.stat().st_size
+            })
+        except UnicodeDecodeError:
+            # Якщо не текстовий файл
+            return jsonify({'error': 'Файл не є текстовим'}), 400
+
+    except Exception as e:
+        logger.error(f"Помилка читання файлу: {str(e)}")
+        return jsonify({'error': f'Помилка читання файлу: {str(e)}'}, 500)

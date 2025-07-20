@@ -245,6 +245,135 @@ def register_websocket_handlers(socketio: SocketIO):
                 'message': str(e)
             })
 
+    @socketio.on('send_message')
+    def handle_send_message(data):
+        """Обробка повідомлення чату з підтримкою різних режимів."""
+        try:
+            logger.info(f"Отримано повідомлення чату: {data}")
+
+            if not data or 'message' not in data:
+                emit('error', {
+                    'type': 'validation_error',
+                    'message': 'Повідомлення не може бути порожнім'
+                })
+                return
+
+            message = data['message']
+            model = data.get('model', 'gpt-4')
+            mode = data.get('mode', 'chat')
+
+            logger.info(f"Режим чату: {mode}, модель: {model}")
+
+            # Обробка різних режимів
+            if mode == 'chat':
+                # Простий чат з урахуванням контексту
+                context = data.get('context', {})
+                active_file = context.get('activeFile')
+
+                if active_file and active_file.get('content'):
+                    # Є активний файл - аналізуємо його
+                    file_name = active_file.get('name', 'файл')
+                    file_content = active_file.get('content', '')
+
+                    # Використовуємо reasoning агента для аналізу
+                    result, error = execute_agent_method('execute_reasoning_agent', {
+                        'query': f"Проаналізуй файл {file_name} та дай відповідь на запитання користувача: {message}\n\nКод файлу:\n{file_content[:2000]}...",
+                        'model': model
+                    })
+
+                    if error:
+                        emit('response', {
+                            'type': 'simple_chat',
+                            'message': f"📁 Я бачу, що ви відкрили файл **{file_name}**. Щоб проаналізувати код, спробуйте перемикнути режим на 'Аналіз' або 'Ревью'.\n\n💬 Поки що я можу відповісти: {message}"
+                        })
+                    else:
+                        emit('response', {
+                             'type': 'analysis_response', 'data': result})
+                else:
+                    # Немає активного файлу - звичайна розмова
+                    if "привіт" in message.lower() or "hello" in message.lower():
+                        response_msg = "Привіт! 👋 Я AI-асистент для роботи з кодом. Відкрийте файл в провіднику, і я зможу його проаналізувати, знайти помилки та запропонувати покращення."
+                    elif "що ти можеш" in message.lower() or "what can you do" in message.lower():
+                        response_msg = """🤖 **Мої можливості:**
+
+📝 **Аналіз коду** - знаходжу помилки, пропоную оптимізації
+💻 **Генерація коду** - створюю функції, класи, скрипти  
+🔍 **Дебагінг** - допомагаю знайти та виправити баги
+📋 **Code Review** - перевіряю якість та стиль коду
+💬 **Консультації** - відповідаю на питання про програмування
+
+**Як користуватися:**
+1. Відкрийте файл у файловому провіднику зліва
+2. Оберіть режим роботи (💬 Чат, 💻 Код, 🔍 Аналіз, 🐛 Дебаг, 📝 Ревью)  
+3. Задайте питання або опишіть завдання
+
+Спробуйте відкрити файл з кодом! 📂"""
+                    else:
+                        response_msg = f"💬 {message}\n\nДля кращої допомоги відкрийте файл з кодом або використовуйте спеціальні режими:\n• 💻 **Код** - для генерації\n• 🔍 **Аналіз** - для перевірки\n• 🐛 **Дебаг** - для пошуку помилок"
+
+                    emit('response', {
+                        'type': 'simple_chat',
+                        'message': response_msg
+                    })
+            elif mode == 'code':
+                # Використовуємо code generation агента
+                result, error = execute_agent_method('execute_code_generation_agent', {
+                    'query': message,
+                    'model': model
+                })
+                if error:
+                    emit('error', {'type': 'agent_error', 'message': error})
+                else:
+                    emit('response', {'type': 'code_response', 'data': result})
+
+            elif mode == 'analyze':
+                # Використовуємо ultra deep analyzer
+                result, error = execute_agent_method('execute_ultra_deep_agent', {
+                    'query': message,
+                    'model': model
+                })
+                if error:
+                    emit('error', {'type': 'agent_error', 'message': error})
+                else:
+                    emit('response', {
+                         'type': 'analysis_response', 'data': result})
+
+            elif mode == 'debug':
+                # Використовуємо reasoning агента для дебагу
+                result, error = execute_agent_method('execute_reasoning_agent', {
+                    'query': f"Допоможи знайти та виправити помилки в коді: {message}",
+                    'model': model
+                })
+                if error:
+                    emit('error', {'type': 'agent_error', 'message': error})
+                else:
+                    emit('response', {
+                         'type': 'debug_response', 'data': result})
+
+            elif mode == 'review':
+                # Використовуємо behavior modeling для code review
+                result, error = execute_agent_method('execute_behavior_agent', {
+                    'query': f"Зроби code review та запропонуй покращення: {message}",
+                    'model': model
+                })
+                if error:
+                    emit('error', {'type': 'agent_error', 'message': error})
+                else:
+                    emit('response', {
+                         'type': 'review_response', 'data': result})
+            else:
+                emit('error', {
+                    'type': 'validation_error',
+                    'message': f'Невідомий режим: {mode}'
+                })
+
+        except Exception as e:
+            logger.error(f"Помилка обробки повідомлення: {str(e)}")
+            emit('error', {
+                'type': 'message_error',
+                'message': f'Помилка обробки повідомлення: {str(e)}'
+            })
+
     @socketio.on('stop_task')
     def handle_stop_task(data):
         """Зупинка виконання завдання."""

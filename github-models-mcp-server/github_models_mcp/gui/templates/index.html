@@ -143,9 +143,10 @@
         }
 
         .right-panel .chat-input {
-            padding: 15px;
+            padding: 8px 15px;
             border-top: 1px solid var(--border-color);
             background-color: var(--bg-tertiary);
+            gap: 8px;
         }
 
         .file-tree {
@@ -282,12 +283,55 @@
         }
 
         .chat-input {
-            height: 50px;
+            height: 60px;
             background-color: var(--bg-secondary);
             border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
-            padding: 0 15px;
+            padding: 8px 15px;
+            gap: 8px;
+        }
+
+        .chat-input-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chat-input-controls select {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 6px 8px;
+            font-size: 12px;
+            min-width: 80px;
+        }
+
+        .auto-mode-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 4px;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 12px;
+        }
+
+        .auto-mode-btn:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .auto-mode-btn.active {
+            background: var(--accent-color);
+            color: white;
+            box-shadow: 0 0 8px var(--accent-color);
         }
 
         .chat-input input {
@@ -519,8 +563,20 @@
                             </div>
                         </div>
                         <div class="chat-input">
+                            <div class="chat-input-controls">
+                                <select id="chatModeSelect" title="Режим чата">
+                                    <option value="chat">💬 Чат</option>
+                                    <option value="code">💻 Код</option>
+                                    <option value="analyze">🔍 Анализ</option>
+                                    <option value="debug">🐛 Отладка</option>
+                                    <option value="review">📝 Ревью</option>
+                                </select>
+                                <button id="autoModeBtn" class="auto-mode-btn" onclick="toggleAutoMode()" title="Автоматический выбор режима">
+                                    <i class="fas fa-magic"></i>
+                                </button>
+                            </div>
                             <input type="text" id="chatInput" placeholder="Введите сообщение..." onkeypress="handleChatKeyPress(event)">
-                            <button class="btn-server btn-start ms-2" onclick="sendMessage()">
+                            <button class="btn-server btn-start" onclick="sendMessage()">
                                 <i class="fas fa-paper-plane"></i>
                             </button>
                         </div>
@@ -554,10 +610,33 @@
             initializeMonacoEditor();
             loadFileTree();
             updateServerStatus();
+            initializeChatControls();
             
             // Обновление статуса каждые 5 секунд
             setInterval(updateServerStatus, 5000);
         });
+
+        // Инициализация элементов управления чатом
+        function initializeChatControls() {
+            const modeSelect = document.getElementById('chatModeSelect');
+            const autoModeBtn = document.getElementById('autoModeBtn');
+            
+            // Обработчик изменения режима
+            if (modeSelect) {
+                modeSelect.addEventListener('change', function() {
+                    // Если авто-режим включен, выключаем его при ручном выборе
+                    if (autoModeBtn && autoModeBtn.classList.contains('active')) {
+                        toggleAutoMode();
+                    }
+                });
+            }
+            
+            // Установка начального состояния
+            if (autoModeBtn) {
+                // По умолчанию авто-режим выключен
+                autoModeBtn.title = 'Автоматический выбор режима (выключен)';
+            }
+        }
 
         // Инициализация WebSocket соединения
         function initializeSocket() {
@@ -572,6 +651,23 @@
             });
             
             // Обработчики чата
+            socket.on('response', function(data) {
+                removeLoadingMessage();
+                if (data.type === 'simple_chat') {
+                    addChatMessage('assistant', data.message);
+                } else if (data.data && data.data.result) {
+                    addChatMessage('assistant', data.data.result);
+                } else {
+                    addChatMessage('assistant', 'Отримано відповідь від агента');
+                }
+            });
+            
+            socket.on('error', function(data) {
+                removeLoadingMessage();
+                addChatMessage('assistant', `❌ Помилка: ${data.message}`);
+                console.error('Socket error:', data);
+            });
+            
             socket.on('chat_response', function(data) {
                 removeLoadingMessage();
                 addChatMessage('assistant', data.message);
@@ -900,22 +996,27 @@
             const startBtn = document.getElementById('startBtn');
             const stopBtn = document.getElementById('stopBtn');
             
-            // Обновление метрик
-            document.getElementById('pidValue').textContent = data.pid || '-';
-            document.getElementById('cpuValue').textContent = data.cpu || '0%';
-            document.getElementById('memoryValue').textContent = data.memory || '0 MB';
-            document.getElementById('uptimeValue').textContent = data.uptime || '00:00:00';
+            // Обновление метрик (только если элементы существуют в DOM)
+            const pidElement = document.getElementById('pidValue');
+            const cpuElement = document.getElementById('cpuValue');
+            const memoryElement = document.getElementById('memoryValue');
+            const uptimeElement = document.getElementById('uptimeValue');
+            
+            if (pidElement) pidElement.textContent = data.pid || '-';
+            if (cpuElement) cpuElement.textContent = data.cpu || '0%';
+            if (memoryElement) memoryElement.textContent = data.memory || '0 MB';
+            if (uptimeElement) uptimeElement.textContent = data.uptime || '00:00:00';
             
             if (data.status === 'running') {
-                indicator.className = 'status-indicator status-running';
-                statusText.textContent = 'Работает';
-                startBtn.disabled = true;
-                stopBtn.disabled = false;
+                if (indicator) indicator.className = 'status-indicator status-running';
+                if (statusText) statusText.textContent = 'Работает';
+                if (startBtn) startBtn.disabled = true;
+                if (stopBtn) stopBtn.disabled = false;
             } else {
-                indicator.className = 'status-indicator status-stopped';
-                statusText.textContent = 'Остановлен';
-                startBtn.disabled = false;
-                stopBtn.disabled = true;
+                if (indicator) indicator.className = 'status-indicator status-stopped';
+                if (statusText) statusText.textContent = 'Остановлен';
+                if (startBtn) startBtn.disabled = false;
+                if (stopBtn) stopBtn.disabled = true;
             }
         }
 
@@ -938,21 +1039,38 @@
             const message = input.value.trim();
             const modelSelect = document.getElementById('chatModelSelect');
             const selectedModel = modelSelect ? modelSelect.value : 'gpt-4o-mini';
+            const modeSelect = document.getElementById('chatModeSelect');
+            const autoModeBtn = document.getElementById('autoModeBtn');
             
             if (message) {
+                // Определяем режим
+                let chatMode = modeSelect.value;
+                if (autoModeBtn.classList.contains('active')) {
+                    chatMode = detectAutoMode(message);
+                    modeSelect.value = chatMode;
+                }
+                
                 addChatMessage('user', message);
                 input.value = '';
                 
                 // Збираємо контекст з відкритих файлів та редактора
                 const context = getCodeContext();
                 
-                // Показываем индикатор загрузки
-                addChatMessage('assistant', 'Думаю...', true);
+                // Показываем индикатор загрузки с режимом
+                const modeEmojis = {
+                    'chat': '💬',
+                    'code': '💻',
+                    'analyze': '🔍',
+                    'debug': '🐛',
+                    'review': '📝'
+                };
+                addChatMessage('assistant', `${modeEmojis[chatMode]} Думаю (режим: ${chatMode})...`, true);
                 
-                // Отправляем сообщение через WebSocket с контекстом
+                // Отправляем сообщение через WebSocket с контекстом и режимом
                 socket.emit('send_message', {
                     message: message,
                     model: selectedModel,
+                    mode: chatMode,
                     context: context
                 });
             }
@@ -1274,6 +1392,67 @@
                     <strong>AI Assistant:</strong> Чат очищен. Привіт! Я готовий допомогти вам з кодом. Відкрийте файл для редагування або поставте запитання.
                 </div>
             `;
+        }
+
+        // Функции для автоматического режима
+        function toggleAutoMode() {
+            const autoModeBtn = document.getElementById('autoModeBtn');
+            const modeSelect = document.getElementById('chatModeSelect');
+            
+            if (autoModeBtn.classList.contains('active')) {
+                // Выключаем авто-режим
+                autoModeBtn.classList.remove('active');
+                autoModeBtn.title = 'Автоматический выбор режима (выключен)';
+                modeSelect.style.opacity = '1';
+                modeSelect.disabled = false;
+            } else {
+                // Включаем авто-режим
+                autoModeBtn.classList.add('active');
+                autoModeBtn.title = 'Автоматический выбор режима (включен)';
+                modeSelect.style.opacity = '0.6';
+                modeSelect.disabled = true;
+            }
+        }
+
+        function detectAutoMode(message) {
+            const messageText = message.toLowerCase();
+            
+            // Ключевые слова для определения режима
+            const patterns = {
+                'debug': [
+                    'ошибка', 'error', 'баг', 'bug', 'не работает', 'проблема', 'исправь', 'починить', 
+                    'отладка', 'debug', 'исключение', 'exception', 'падает', 'crash'
+                ],
+                'analyze': [
+                    'анализ', 'analyze', 'проанализируй', 'разберись', 'что делает', 'как работает', 
+                    'объясни', 'explain', 'понять', 'разбор', 'структура', 'алгоритм'
+                ],
+                'review': [
+                    'ревью', 'review', 'проверь', 'посмотри', 'оцени', 'улучши', 'optimize', 
+                    'рефакторинг', 'refactor', 'код-ревью', 'качество', 'best practices'
+                ],
+                'code': [
+                    'напиши', 'создай', 'сгенерируй', 'write', 'create', 'generate', 'код', 'code',
+                    'функция', 'function', 'класс', 'class', 'метод', 'method', 'реализуй', 'implement'
+                ]
+            };
+            
+            // Проверяем наличие ключевых слов
+            for (const [mode, keywords] of Object.entries(patterns)) {
+                for (const keyword of keywords) {
+                    if (messageText.includes(keyword)) {
+                        return mode;
+                    }
+                }
+            }
+            
+            // Если есть активный файл с кодом, по умолчанию режим analyze
+            if (activeTab && activeTab.content && activeTab.content.trim()) {
+                return 'analyze';
+            }
+            
+            // По умолчанию режим chat
+            return 'chat';
         }
 
         function sendQuickMessage(message) {
