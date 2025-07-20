@@ -59,23 +59,35 @@ class AgentExecutor:
             try:
                 self.logger.info(f"Запуск агента {agent_name} з ID {task_id}")
 
-                # Оновлення статусу
-                status.update_progress(10, "Виконання агента...")
+                if status is not None:
+                    # Оновлення статусу
+                    status.update_progress(10, "Виконання агента...")
 
-                # Виконання агента
-                result = agent_function(*args, **kwargs)
+                    # Виконання агента
+                    result = agent_function(*args, **kwargs)
 
-                # Успішне завершення
-                status.set_completed("Агент успішно завершено")
-                self.logger.info(f"Агент {agent_name} успішно завершено")
+                    # Успішне завершення
+                    status.set_completed("Агент успішно завершено")
+                    self.logger.info(f"Агент {agent_name} успішно завершено")
 
-                # Збереження результату в метадані
-                status.metadata['result'] = result
+                    # Збереження результату в метадані
+                    try:
+                        if hasattr(status, 'metadata') and status.metadata is not None:
+                            status.metadata['result'] = result
+                    except Exception as e:
+                        self.logger.error(
+                            f"Помилка збереження результату: {str(e)}")
+                else:
+                    # Виконання без статусу
+                    result = agent_function(*args, **kwargs)
+                    self.logger.info(
+                        f"Агент {agent_name} успішно завершено (без статусу)")
 
             except Exception as e:
                 # Помилка виконання
                 error_msg = f"Помилка виконання агента: {str(e)}"
-                status.set_error(error_msg)
+                if status is not None:
+                    status.set_error(error_msg)
                 self.logger.error(
                     f"Помилка в агенті {agent_name}: {str(e)}", exc_info=True)
 
@@ -189,7 +201,8 @@ class AsyncAgentExecutor:
         """
         # Створення статусу агента
         status = self.status_tracker.create_status(agent_name)
-        status.set_running("Асинхронний запуск агента...")
+        if status is not None:
+            status.set_running("Асинхронний запуск агента...")
 
         # Створення унікального ID завдання
         task_id = f"{agent_name}_async_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
@@ -200,18 +213,27 @@ class AsyncAgentExecutor:
                 self.logger.info(
                     f"Асинхронний запуск агента {agent_name} з ID {task_id}")
 
-                status.update_progress(10, "Виконання асинхронного агента...")
+                if status is not None:
+                    status.update_progress(
+                        10, "Виконання асинхронного агента...")
 
                 # Виконання агента
                 result = await agent_coroutine(*args, **kwargs)
 
                 # Успішне завершення
-                status.set_completed("Асинхронний агент успішно завершено")
+                if status is not None:
+                    status.set_completed("Асинхронний агент успішно завершено")
                 self.logger.info(
                     f"Асинхронний агент {agent_name} успішно завершено")
 
                 # Збереження результату
-                status.metadata['result'] = result
+                if status is not None:
+                    try:
+                        if hasattr(status, 'metadata') and status.metadata is not None:
+                            status.metadata['result'] = result
+                    except Exception as e:
+                        self.logger.error(
+                            f"Помилка збереження результату: {str(e)}")
 
             except Exception as e:
                 error_msg = f"Помилка асинхронного агента: {str(e)}"

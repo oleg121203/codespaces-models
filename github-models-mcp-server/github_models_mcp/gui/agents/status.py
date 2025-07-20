@@ -17,7 +17,7 @@ class AgentState(Enum):
     COMPLETED = "completed"
     ERROR = "error"
     STOPPED = "stopped"
-    
+
     def is_finished(self) -> bool:
         """Перевірка чи стан є завершеним."""
         return self in (AgentState.COMPLETED, AgentState.ERROR, AgentState.STOPPED)
