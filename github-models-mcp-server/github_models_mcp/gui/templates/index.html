@@ -949,33 +949,98 @@
         // Управление сервером
         async function startServer() {
             try {
+                // Показываем индикатор загрузки
+                const startBtn = document.getElementById('startBtn');
+                const originalText = startBtn.innerHTML;
+                startBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Запуск...';
+                startBtn.disabled = true;
+                
                 const response = await fetch('/api/server/start', { method: 'POST' });
                 const data = await response.json();
                 
-                if (data.error) {
-                    alert('Ошибка запуска сервера: ' + data.error);
+                if (data.success) {
+                    console.log('✅ MCP сервер запущен:', data.message);
+                    // Показываем уведомление
+                    showNotification('success', `✅ ${data.message}`);
                 } else {
-                    console.log('Сервер запущен:', data.message);
-                    updateServerStatus();
+                    console.error('❌ Ошибка запуска:', data.message);
+                    showNotification('error', `❌ ${data.message}`);
                 }
+                
+                // Восстанавливаем кнопку
+                startBtn.innerHTML = originalText;
+                
+                // Обновляем статус
+                setTimeout(updateServerStatus, 1000);
+                
             } catch (error) {
                 console.error('Ошибка запуска сервера:', error);
+                showNotification('error', `❌ Ошибка запуска: ${error.message}`);
+                
+                // Восстанавливаем кнопку
+                const startBtn = document.getElementById('startBtn');
+                startBtn.innerHTML = '<i class="fas fa-play"></i> Запустить';
+                startBtn.disabled = false;
             }
         }
 
         async function stopServer() {
             try {
+                // Показываем индикатор загрузки
+                const stopBtn = document.getElementById('stopBtn');
+                const originalText = stopBtn.innerHTML;
+                stopBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Остановка...';
+                stopBtn.disabled = true;
+                
                 const response = await fetch('/api/server/stop', { method: 'POST' });
                 const data = await response.json();
                 
-                if (data.error) {
-                    alert('Ошибка остановки сервера: ' + data.error);
+                if (data.success) {
+                    console.log('✅ MCP сервер остановлен:', data.message);
+                    showNotification('success', `✅ ${data.message}`);
                 } else {
-                    console.log('Сервер остановлен:', data.message);
-                    updateServerStatus();
+                    console.error('❌ Ошибка остановки:', data.message);
+                    showNotification('error', `❌ ${data.message}`);
                 }
+                
+                // Восстанавливаем кнопку
+                stopBtn.innerHTML = originalText;
+                
+                // Обновляем статус
+                setTimeout(updateServerStatus, 1000);
+                
             } catch (error) {
                 console.error('Ошибка остановки сервера:', error);
+                showNotification('error', `❌ Ошибка остановки: ${error.message}`);
+                
+                // Восстанавливаем кнопку
+                const stopBtn = document.getElementById('stopBtn');
+                stopBtn.innerHTML = '<i class="fas fa-stop"></i> Остановить';
+                stopBtn.disabled = false;
+            }
+        }
+
+        async function restartServer() {
+            try {
+                showNotification('info', '🔄 Перезапуск MCP сервера...');
+                
+                const response = await fetch('/api/server/restart', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('✅ MCP сервер перезапущен:', data.message);
+                    showNotification('success', `✅ ${data.message}`);
+                } else {
+                    console.error('❌ Ошибка перезапуска:', data.message);
+                    showNotification('error', `❌ ${data.message}`);
+                }
+                
+                // Обновляем статус
+                setTimeout(updateServerStatus, 2000);
+                
+            } catch (error) {
+                console.error('Ошибка перезапуска сервера:', error);
+                showNotification('error', `❌ Ошибка перезапуска: ${error.message}`);
             }
         }
 
@@ -996,27 +1061,54 @@
             const startBtn = document.getElementById('startBtn');
             const stopBtn = document.getElementById('stopBtn');
             
+            // Элементы для нового API
+            const statusElement = document.getElementById('serverStatus');
+            const statusIcon = document.getElementById('statusIcon');
+            
             // Обновление метрик (только если элементы существуют в DOM)
             const pidElement = document.getElementById('pidValue');
             const cpuElement = document.getElementById('cpuValue');
             const memoryElement = document.getElementById('memoryValue');
             const uptimeElement = document.getElementById('uptimeValue');
             
-            if (pidElement) pidElement.textContent = data.pid || '-';
-            if (cpuElement) cpuElement.textContent = data.cpu || '0%';
-            if (memoryElement) memoryElement.textContent = data.memory || '0 MB';
-            if (uptimeElement) uptimeElement.textContent = data.uptime || '00:00:00';
+            // Используем новую структуру данных от MCPServerManager
+            const isRunning = data.running || (data.status === 'running');
+            const details = data.details || {};
             
-            if (data.status === 'running') {
+            // Обновляем метрики
+            if (pidElement) pidElement.textContent = details.pid || data.pid || '-';
+            if (cpuElement) cpuElement.textContent = 
+                details.cpu_percent !== undefined ? `${details.cpu_percent.toFixed(1)}%` : (data.cpu || '0%');
+            if (memoryElement) memoryElement.textContent = 
+                details.memory_mb !== undefined ? `${details.memory_mb.toFixed(1)} MB` : (data.memory || '0 MB');
+            if (uptimeElement) uptimeElement.textContent = 
+                details.uptime !== undefined ? `${Math.round(details.uptime)}с` : (data.uptime || '00:00:00');
+            
+            // Обновляем старые элементы интерфейса
+            if (isRunning) {
                 if (indicator) indicator.className = 'status-indicator status-running';
                 if (statusText) statusText.textContent = 'Работает';
                 if (startBtn) startBtn.disabled = true;
                 if (stopBtn) stopBtn.disabled = false;
+                
+                // Обновляем новые элементы
+                if (statusElement) {
+                    statusElement.textContent = details.pid ? `Работает (PID: ${details.pid})` : 'Работает';
+                    statusElement.className = 'badge bg-success';
+                }
+                if (statusIcon) statusIcon.className = 'fas fa-check-circle text-success';
             } else {
                 if (indicator) indicator.className = 'status-indicator status-stopped';
                 if (statusText) statusText.textContent = 'Остановлен';
                 if (startBtn) startBtn.disabled = false;
                 if (stopBtn) stopBtn.disabled = true;
+                
+                // Обновляем новые элементы
+                if (statusElement) {
+                    statusElement.textContent = 'Остановлен';
+                    statusElement.className = 'badge bg-danger';
+                }
+                if (statusIcon) statusIcon.className = 'fas fa-times-circle text-danger';
             }
         }
 
@@ -1025,6 +1117,90 @@
             if (serverLogs) {
                 serverLogs.innerHTML = 'Логи очищены...';
             }
+        }
+
+        // Функция для показа уведомлений пользователю
+        function showNotification(type, message) {
+            // Создаем контейнер для уведомлений если его нет
+            let notificationContainer = document.getElementById('notification-container');
+            if (!notificationContainer) {
+                notificationContainer = document.createElement('div');
+                notificationContainer.id = 'notification-container';
+                notificationContainer.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    z-index: 9999;
+                    max-width: 400px;
+                `;
+                document.body.appendChild(notificationContainer);
+            }
+
+            // Создаем уведомление
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                background: ${type === 'success' ? '#d4edda' : type === 'error' ? '#f8d7da' : '#d1ecf1'};
+                color: ${type === 'success' ? '#155724' : type === 'error' ? '#721c24' : '#0c5460'};
+                border: 1px solid ${type === 'success' ? '#c3e6cb' : type === 'error' ? '#f5c6cb' : '#bee5eb'};
+                border-radius: 6px;
+                padding: 12px 16px;
+                margin-bottom: 10px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                animation: slideIn 0.3s ease-out;
+                cursor: pointer;
+                font-size: 14px;
+                line-height: 1.4;
+            `;
+            
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation-triangle' : 'info'}" 
+                   style="margin-right: 8px;"></i>
+                ${message}
+            `;
+
+            // Добавляем стили анимации если их нет
+            if (!document.getElementById('notification-styles')) {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            // Добавляем уведомление
+            notificationContainer.appendChild(notification);
+
+            // Автоматически убираем через 5 секунд
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOut 0.3s ease-in';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }
+            }, 5000);
+
+            // Убираем при клике
+            notification.addEventListener('click', () => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOut 0.3s ease-in';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }
+            });
         }
 
         // Чат функции

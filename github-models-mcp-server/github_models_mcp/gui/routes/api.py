@@ -225,33 +225,67 @@ def system_health():
 
 @api_bp.route('/server/status')
 def server_status():
-    """Статус MCP сервера (compatibility endpoint)."""
-    return jsonify({
-        'status': 'active',
-        'message': 'Модульний веб-сервер працює',
-        'pid': None,
-        'cpu': '0%',
-        'memory': '0 MB',
-        'uptime': '00:00:00'
-    })
+    """Статус сервера з реальними даними."""
+    try:
+        from ..core.server_manager import server_manager
+        status = server_manager.get_status()
+        return jsonify(status)
+    except Exception as e:
+        logger.error(f"Помилка отримання статусу: {e}")
+        return jsonify({
+            'status': 'error',
+            'message': f'Помилка отримання статусу: {str(e)}',
+            'pid': None,
+            'cpu': '0%',
+            'memory': '0 MB',
+            'uptime': '00:00:00'
+        })
 
 
 @api_bp.route('/server/start', methods=['POST'])
 def server_start():
-    """Запуск сервера (compatibility endpoint)."""
-    return jsonify({
-        'success': True,
-        'message': 'Модульний веб-сервер вже працює'
-    })
+    """Запуск MCP сервера."""
+    try:
+        from ..core.server_manager import server_manager
+        result = server_manager.start_server()
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"Помилка запуску сервера: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Помилка запуску: {str(e)}',
+            'pid': None
+        })
 
 
 @api_bp.route('/server/stop', methods=['POST'])
 def server_stop():
-    """Зупинка сервера (compatibility endpoint)."""
-    return jsonify({
-        'success': False,
-        'message': 'Неможливо зупинити модульний веб-сервер'
-    })
+    """Зупинка MCP сервера."""
+    try:
+        from ..core.server_manager import server_manager
+        result = server_manager.stop_server()
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"Помилка зупинки сервера: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Помилка зупинки: {str(e)}'
+        })
+
+
+@api_bp.route('/server/restart', methods=['POST'])
+def server_restart():
+    """Перезапуск MCP сервера."""
+    try:
+        from ..core.server_manager import server_manager
+        result = server_manager.restart_server()
+        return jsonify(result)
+    except Exception as e:
+        logger.error(f"Помилка перезапуску сервера: {e}")
+        return jsonify({
+            'success': False,
+            'message': f'Помилка перезапуску: {str(e)}'
+        })
 
 
 @api_bp.route('/files')
