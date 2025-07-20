@@ -587,9 +587,12 @@
 
         // Загрузка дерева файлов
         async function loadFileTree(path = '') {
+            console.log('Loading file tree for path:', path);
             try {
                 const response = await fetch(`/api/files?path=${encodeURIComponent(path)}`);
                 const data = await response.json();
+                
+                console.log('File tree response:', data);
                 
                 if (data.error) {
                     console.error('Ошибка загрузки файлов:', data.error);
@@ -604,15 +607,16 @@
 
         // Отображение дерева файлов
         function displayFileTree(files, currentPath) {
+            console.log('Displaying file tree:', files, 'Current path:', currentPath);
             const fileTree = document.getElementById('fileTree');
             fileTree.innerHTML = '';
             
-            // Добавить кнопку "Назад" если не в корне
-            if (currentPath !== process.cwd()) {
+            // Добавить кнопку "Назад" если не в корне (проверяем наличие родительского пути)
+            if (currentPath && currentPath.includes('/') && currentPath !== '/') {
                 const parentItem = document.createElement('li');
                 parentItem.innerHTML = '<i class="fas fa-arrow-up"></i> ..';
                 parentItem.onclick = () => {
-                    const parentPath = currentPath.split('/').slice(0, -1).join('/');
+                    const parentPath = currentPath.split('/').slice(0, -1).join('/') || '/';
                     loadFileTree(parentPath);
                 };
                 fileTree.appendChild(parentItem);
@@ -633,6 +637,8 @@
                 
                 fileTree.appendChild(item);
             });
+            
+            console.log('File tree updated with', files.length, 'items');
         }
 
         // Открытие файла

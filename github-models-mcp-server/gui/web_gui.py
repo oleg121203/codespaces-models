@@ -80,12 +80,13 @@ def start_server():
             return jsonify({'error': 'Сервер уже запущен'})
 
         # Команда для запуска сервера
-        cmd = ['python', '-m', 'src.github_models_server']
+        cmd = ['python', 'src/server.py']
         server_process = subprocess.Popen(
             cmd,
-            cwd=str(Path.cwd().parent),
+            cwd=str(Path.cwd()),
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE
+            stderr=subprocess.PIPE,
+            env=dict(os.environ, PYTHONPATH=str(Path.cwd() / "src"))
         )
 
         server_status = "running"
@@ -260,14 +261,15 @@ def handle_disconnect():
 
 def status_monitor():
     """Мониторинг статуса сервера в фоне."""
-    while True:
-        try:
-            status_data = get_server_status().get_json()
-            socketio.emit('status_update', status_data)
-            time.sleep(5)
-        except Exception as e:
-            logger.error(f"Ошибка мониторинга: {e}")
-            time.sleep(5)
+    with app.app_context():
+        while True:
+            try:
+                status_data = get_server_status().get_json()
+                socketio.emit('status_update', status_data)
+                time.sleep(5)
+            except Exception as e:
+                logger.error(f"Ошибка мониторинга: {e}")
+                time.sleep(5)
 
 # Создание папок для статических файлов
 
@@ -283,6 +285,12 @@ def create_directories():
     (static_dir / 'js').mkdir(exist_ok=True)
 
 
+@app.route('/test')
+def test_page():
+    """Тестовая страница."""
+    return render_template('test.html')
+
+
 if __name__ == '__main__':
     create_directories()
 
@@ -291,7 +299,7 @@ if __name__ == '__main__':
     monitor_thread.start()
 
     print("🌐 Запуск веб-интерфейса GitHub Models MCP Server...")
-    print("📱 Откройте браузер и перейдите по адресу: http://localhost:5000")
+    print("📱 Откройте браузер и перейдите по адресу: http://localhost:8080")
 
     # Запуск веб-сервера
-    socketio.run(app, host='0.0.0.0', port=5000, debug=True)
+    socketio.run(app, host='0.0.0.0', port=8080, debug=True)

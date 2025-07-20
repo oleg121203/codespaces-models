@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test File Tree</title>
+</head>
+<body>
+    <h1>File Tree Test</h1>
+    <div id="fileTree"></div>
+    
+    <script>
+        async function testFileTree() {
+            try {
+                const response = await fetch('/api/files');
+                const data = await response.json();
+                console.log('API response:', data);
+                
+                const fileTree = document.getElementById('fileTree');
+                fileTree.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('fileTree').innerHTML = 'Error: ' + error.message;
+            }
+        }
+        
+        testFileTree();
+    </script>
+</body>
+</html>
