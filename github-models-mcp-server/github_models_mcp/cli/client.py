@@ -8,7 +8,7 @@ import asyncio
 import os
 import sys
 from pathlib import Path
-from typing import List, Tuple, Any
+from typing import List, Tuple, Any, Optional
 
 from ..models.github_models import GitHubModelsClient
 from ..agents.reasoning_agent import ReasoningAgent
@@ -19,8 +19,8 @@ class MCPCLIClient:
 
     def __init__(self):
         """Ініціалізація CLI клієнта."""
-        self.client = None
-        self.agent = None
+        self.client: Optional[GitHubModelsClient] = None
+        self.agent: Optional[ReasoningAgent] = None
         self.history: List[Tuple[str, dict[str, Any]]] = []
 
     async def initialize(self) -> bool:
@@ -52,16 +52,20 @@ class MCPCLIClient:
 2. reasoning <question>   - Reasoning conversation
 3. generate <requirements> - Генерація коду
 4. project <path>         - Аналіз проекту
-5. help                   - Ця довідка
-6. history                - Історія команд
-7. clear                  - Очистити історію
-8. exit/quit              - Вихід
+5. ultra_deep <path> <prompt> - Ультра-глибокий аналіз проекту
+6. multimodal <path> <goal> - Повний мультимодальний аналіз + модель поведінки + генерація
+7. help                   - Ця довідка
+8. history                - Історія команд
+9. clear                  - Очистити історію
+10. exit/quit             - Вихід
 
 📝 Приклади:
 > analyze python
 > reasoning Як покращити продуктивність цього алгоритму?
 > generate REST API для управління користувачами
 > project /workspaces/codespaces-models
+> ultra_deep /path/to/project "знайти проблеми безпеки та рефакторинг"
+> multimodal /path/to/project "створити REST API для користувачів"
 
 ============================================================
 """
@@ -69,6 +73,10 @@ class MCPCLIClient:
 
     async def handle_analyze(self, language: str = "python"):
         """Обробка команди аналізу коду."""
+        if not self.agent:
+            print("❌ Агент не ініціалізовано")
+            return
+
         print(
             f"📝 Введіть код для аналізу ({language}). Закінчіть вводом 'END':")
 
@@ -97,6 +105,10 @@ class MCPCLIClient:
 
     async def handle_reasoning(self, question: str):
         """Обробка reasoning conversation."""
+        if not self.agent:
+            print("❌ Агент не ініціалізовано")
+            return
+
         if not question:
             print("❌ Введіть питання")
             return
@@ -112,6 +124,10 @@ class MCPCLIClient:
 
     async def handle_generate(self, requirements: str):
         """Обробка генерації коду."""
+        if not self.agent:
+            print("❌ Агент не ініціалізовано")
+            return
+
         if not requirements:
             print("❌ Введіть вимоги до коду")
             return
@@ -128,6 +144,10 @@ class MCPCLIClient:
 
     async def handle_project(self, path: str):
         """Обробка аналізу проекту."""
+        if not self.agent:
+            print("❌ Агент не ініціалізовано")
+            return
+
         if not path:
             print("❌ Введіть шлях до проекту")
             return
@@ -138,11 +158,133 @@ class MCPCLIClient:
 
         print(f"📁 Аналізую проект: {path}")
         try:
-            result = await self.agent.analyze_project(path, "medium")
+            result = await self.agent.analyze_project(path, 2)
             print(f"\n📋 Аналіз проекту:\n{result}\n")
             self.history.append(("project", {"path": path, "result": result}))
         except Exception as e:
             print(f"❌ Помилка аналізу проекту: {e}")
+
+    async def handle_ultra_deep(self, path: str, prompt: str):
+        """Обробка ультра-глибокого аналізу проекту."""
+        if not self.agent:
+            print("❌ Агент не ініціалізовано")
+            return
+
+        if not path:
+            print("❌ Введіть шлях до проекту")
+            return
+
+        if not prompt:
+            print("❌ Введіть prompt для аналізу")
+            return
+
+        if not os.path.exists(path):
+            print(f"❌ Шлях не існує: {path}")
+            return
+
+        print(f"🚀 Запускаю ультра-глибокий аналіз проекту: {path}")
+        print(f"📋 Завдання: {prompt}")
+
+        try:
+            result = await self.agent.ultra_deep_analyze(path, prompt)
+
+            if result.get("status") == "success":
+                data = result.get("data", {})
+                print(f"\n🎉 Ультра-глибокий аналіз завершено!")
+                print(f"📊 Task ID: {data.get('task_id', 'N/A')}")
+                print(
+                    f"💾 Аналізовано файлів: {data.get('total_files_analyzed', 0)}")
+                print(
+                    f"\n📋 Фінальний аналіз:\n{data.get('final_analysis', '')}")
+
+                self.history.append(("ultra_deep", {
+                    "path": path,
+                    "prompt": prompt,
+                    "result": data
+                }))
+            else:
+                print(f"❌ {result.get('message', 'Невідома помилка')}")
+
+        except Exception as e:
+            print(f"❌ Помилка ультра-глибокого аналізу: {e}")
+
+    async def handle_multimodal(self, path: str, goal: str):
+        """Обробка повного мультимодального аналізу."""
+        if not self.agent:
+            print("❌ Агент не ініціалізовано")
+            return
+
+        if not path:
+            print("❌ Введіть шлях до проекту")
+            return
+
+        if not goal:
+            print("❌ Введіть ціль для досягнення")
+            return
+
+        if not os.path.exists(path):
+            print(f"❌ Шлях не існує: {path}")
+            return
+
+        print(f"🌟 Запускаю повний мультимодальний аналіз проекту: {path}")
+        print(f"🎯 Ціль: {goal}")
+        print("📋 Етапи: Аналіз → Модель поведінки → Генерація коду → Оптимізація")
+
+        try:
+            # Крок 1: Ультра-глибокий аналіз
+            print("\n🔍 Крок 1: Ультра-глибокий аналіз...")
+            analysis_result = await self.agent.ultra_deep_analyze(path, f"аналіз для досягнення цілі: {goal}")
+
+            if analysis_result.get("status") != "success":
+                print(f"❌ Аналіз не вдався: {analysis_result.get('message')}")
+                return
+
+            data = analysis_result.get("data", {})
+            behavior_model = data.get("behavior_model")
+
+            if behavior_model:
+                print(f"\n✅ Мультимодальний аналіз завершено!")
+                print(f"📊 Task ID: {data.get('task_id', 'N/A')}")
+                print(
+                    f"💾 Аналізовано файлів: {data.get('total_files_analyzed', 0)}")
+                print(
+                    f"🧠 Модель поведінки створено з {len(behavior_model.get('goals', []))} цілями")
+                print(
+                    f"🔧 Запропоновано {len(behavior_model.get('actions', []))} дій")
+
+                print(
+                    f"\n📋 Фінальний аналіз:\n{data.get('final_analysis', '')}")
+
+                # Показуємо цілі та дії з моделі поведінки
+                if behavior_model.get('goals'):
+                    print(f"\n🎯 Основні цілі:")
+                    for i, goal in enumerate(behavior_model['goals'][:3], 1):
+                        if isinstance(goal, dict):
+                            goal_desc = goal.get(
+                                'description', 'Ціль не описана')
+                        else:
+                            goal_desc = str(goal)
+                        print(f"  {i}. {goal_desc}")
+
+                if behavior_model.get('actions'):
+                    print(f"\n🔧 Рекомендовані дії:")
+                    for i, action in enumerate(behavior_model['actions'][:3], 1):
+                        if isinstance(action, dict):
+                            action_name = action.get('name', 'Дія не названа')
+                        else:
+                            action_name = str(action)
+                        print(f"  {i}. {action_name}")
+
+                self.history.append(("multimodal", {
+                    "path": path,
+                    "goal": goal,
+                    "result": data
+                }))
+            else:
+                print("⚠️ Модель поведінки не була створена")
+
+        except Exception as e:
+            print(f"❌ Помилка мультимодального аналізу: {e}")
 
     def handle_history(self):
         """Показує історію команд."""
@@ -161,6 +303,12 @@ class MCPCLIClient:
                 print(f"{i}. Генерація: {data['requirements']}")
             elif command == "project":
                 print(f"{i}. Проект: {data['path']}")
+            elif command == "ultra_deep":
+                print(
+                    f"{i}. Ultra Deep: {data['path']} - {data['prompt'][:30]}...")
+            elif command == "multimodal":
+                print(
+                    f"{i}. Multimodal: {data['path']} - {data['goal'][:30]}...")
 
     def handle_clear(self):
         """Очищає історію."""
@@ -201,6 +349,34 @@ class MCPCLIClient:
                     await self.handle_generate(args)
                 elif command == "project":
                     await self.handle_project(args)
+                elif command == "ultra_deep":
+                    # Розбираємо аргументи: шлях та prompt
+                    if args:
+                        parts = args.split(" ", 1)
+                        if len(parts) >= 2:
+                            path = parts[0]
+                            prompt = parts[1]
+                            await self.handle_ultra_deep(path, prompt)
+                        else:
+                            print("❌ Формат: ultra_deep <path> <prompt>")
+                            print(
+                                "💡 Приклад: ultra_deep /path/to/project 'знайти проблеми безпеки'")
+                    else:
+                        print("❌ Формат: ultra_deep <path> <prompt>")
+                elif command == "multimodal":
+                    # Розбираємо аргументи: шлях та ціль
+                    if args:
+                        parts = args.split(" ", 1)
+                        if len(parts) >= 2:
+                            path = parts[0]
+                            goal = parts[1]
+                            await self.handle_multimodal(path, goal)
+                        else:
+                            print("❌ Формат: multimodal <path> <goal>")
+                            print(
+                                "💡 Приклад: multimodal /path/to/project 'створити REST API'")
+                    else:
+                        print("❌ Формат: multimodal <path> <goal>")
                 elif command == "history":
                     self.handle_history()
                 elif command == "clear":

@@ -3,7 +3,7 @@ GitHub Models Client
 Клієнт для роботи з GitHub Models API з підтримкою reasoning та function calling.
 """
 
-from typing import Any
+from typing import Any, Union, List, Dict
 
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
@@ -32,13 +32,90 @@ class GitHubModelsClient:
         self.models = {
             "gpt-4o": "openai/gpt-4o",
             "gpt-4o-mini": "openai/gpt-4o-mini",
+            "gpt-3.5-turbo": "openai/gpt-3.5-turbo",
+            "claude-3-5-sonnet": "anthropic/claude-3.5-sonnet",
+            "llama-3.1-405b": "meta/llama-3.1-405b-instruct",
+            "llama-3.1-70b": "meta/llama-3.1-70b-instruct",
+            "llama-3.1-8b": "meta/llama-3.1-8b-instruct",
+            "phi-3.5-mini": "microsoft/phi-3.5-mini-instruct",
+            "mistral-7b": "mistralai/mistral-7b-instruct",
+            "mistral-nemo": "mistralai/mistral-nemo",
+        }
+
+        # Конфігурація моделей за завданнями
+        self.model_config = {
+            "light_analysis": "gpt-4o-mini",      # Легкий аналіз
+            "deep_analysis": "gpt-4o",            # Глибокий аналіз
+            "behavior_modeling": "claude-3-5-sonnet",  # Моделювання поведінки
+            "code_generation": "gpt-4o",          # Генерація коду
+            "reasoning": "gpt-4o",                # Міркування
+            "filtering": "llama-3.1-8b",          # Фільтрація файлів
+            "summarization": "phi-3.5-mini",     # Підсумки
+            "optimization": "llama-3.1-70b",     # Оптимізація
+            "architecture": "claude-3.5-sonnet",  # Архітектурні рішення
+            "security": "gpt-4o",                # Безпека
         }
 
         self.default_model = "gpt-4o-mini"
 
+    def get_model_for_task(self, task_type: str) -> str:
+        """
+        Повертає оптимальну модель для конкретного завдання.
+
+        Args:
+            task_type: Тип завдання
+
+        Returns:
+            Назва моделі
+        """
+        return self.model_config.get(task_type, self.default_model)
+
+    def get_model_full_name(self, model_name: str) -> str:
+        """
+        Повертає повну назву моделі для API.
+
+        Args:
+            model_name: Коротка назва моделі
+
+        Returns:
+            Повна назва моделі
+        """
+        return self.models.get(model_name, self.models[self.default_model])
+
+    async def smart_completion(
+        self,
+        messages: List[Dict[str, Any]],
+        task_type: str,
+        temperature: float = 0.7,
+        max_tokens: int = 2000,
+        **kwargs,
+    ) -> dict[str, Any]:
+        """
+        Виконує completion з автоматичним вибором моделі за типом завдання.
+
+        Args:
+            messages: Повідомлення для моделі
+            task_type: Тип завдання для вибору оптимальної моделі
+            temperature: Температура генерації
+            max_tokens: Максимальна кількість токенів
+            **kwargs: Додаткові параметри
+
+        Returns:
+            Відповідь від моделі
+        """
+        optimal_model = self.get_model_for_task(task_type)
+
+        return await self.chat_completion(
+            messages=messages,
+            model=optimal_model,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            **kwargs,
+        )
+
     async def chat_completion(
         self,
-        messages: list[dict[str, str]],
+        messages: List[Dict[str, Any]],
         model: str | None = None,
         temperature: float = 0.7,
         max_tokens: int = 2000,
@@ -77,12 +154,13 @@ class GitHubModelsClient:
             request_params["tools"] = tools
             request_params["tool_choice"] = tool_choice or "auto"
 
-        response = await self.client.chat.completions.create(**request_params)
+        # type: ignore
+        response = await self.client.chat.completions.create(**request_params)  # type: ignore
         return response
 
     async def streaming_completion(
         self,
-        messages: list[dict[str, str]],
+        messages: List[Dict[str, Any]],
         model: str | None = None,
         temperature: float = 0.7,
         max_tokens: int = 2000,
@@ -105,9 +183,9 @@ class GitHubModelsClient:
             model or self.default_model, self.models[self.default_model]
         )
 
-        stream = await self.client.chat.completions.create(
+        stream = await self.client.chat.completions.create(  # type: ignore
             model=model_name,
-            messages=messages,
+            messages=messages,  # type: ignore
             temperature=temperature,
             max_tokens=max_tokens,
             stream=True,
@@ -120,7 +198,7 @@ class GitHubModelsClient:
 
     async def function_calling_completion(
         self,
-        messages: list[dict[str, str]],
+        messages: List[Dict[str, Any]],
         tools: list[dict],
         model: str | None = None,
         **kwargs,

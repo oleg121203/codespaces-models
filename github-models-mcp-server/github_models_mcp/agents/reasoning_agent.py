@@ -8,6 +8,7 @@ import pathlib
 from typing import Any
 
 from ..models.github_models import GitHubModelsClient
+from .ultra_deep_analyzer import UltraDeepAnalyzer
 
 
 class ReasoningAgent:
@@ -116,7 +117,35 @@ class ReasoningAgent:
 
         return response.choices[0].message.content  # type: ignore
 
-    async def analyze_project(self, project_path: str, depth: str = "medium") -> str:
+    async def ultra_deep_analyze(self, project_path: str, prompt: str) -> dict:
+        """Perform ultra-deep analysis of a project using staged processing"""
+        try:
+            ultra_analyzer = UltraDeepAnalyzer(self)  # Передаємо весь агент
+            results = await ultra_analyzer.analyze_project(project_path, prompt)
+
+            # Format results for MCP response
+            formatted_results = {
+                "analysis_type": "ultra_deep",
+                "project_path": project_path,
+                "prompt": prompt,
+                "memory_info": results.get("memory_info", {}),
+                "final_analysis": results.get("final_analysis", ""),
+                "stage_summaries": results.get("stage_summaries", []),
+                "behavior_states": results.get("behavior_states", [])
+            }
+
+            return {
+                "status": "success",
+                "data": formatted_results
+            }
+
+        except Exception as e:
+            return {
+                "status": "error",
+                "message": f"Ultra deep analysis failed: {str(e)}"
+            }
+
+    async def analyze_project(self, project_path: str, depth: int = 2) -> dict:
         """
         Аналізує структуру проекту.
 
@@ -148,13 +177,13 @@ class ReasoningAgent:
         """
 
         response = await self.client.reasoning_completion(
-            prompt=analysis_prompt, steps=5, model="gpt-4o"
+            prompt=analysis_prompt, steps=5, model="gpt-4o-mini"
         )
 
         return response.choices[0].message.content  # type: ignore
 
     async def _scan_project_structure(
-        self, project_path: str, depth: str
+        self, project_path: str, depth: int
     ) -> dict[str, Any]:
         """
         Сканує структуру проекту.
@@ -171,9 +200,9 @@ class ReasoningAgent:
         if not path.exists():
             return {"error": f"Шлях {project_path} не існує"}
 
-        depth_limits = {"shallow": 2, "medium": 3, "deep": 5}
-
-        max_depth = depth_limits.get(depth, 3)
+        depth_limits = {1: 1, 2: 2, 3: 3}  # Мапінг числового depth
+        # Використовуємо depth як є, якщо не знайдено в мапі
+        max_depth = depth_limits.get(depth, depth)
 
         def scan_directory(
             dir_path: pathlib.Path, current_depth: int = 0
@@ -198,7 +227,7 @@ class ReasoningAgent:
                     ]:
                         continue
 
-                    if item.name in ["__pycache__", "node_modules", ".git"]:
+                    if item.name in ["__pycache__", "node_modules", ".git", "github_models_mcp_server.egg-info", "tests", "docs", "examples"]:
                         continue
 
                     if item.is_dir():  # Виправлено method name
@@ -214,21 +243,16 @@ class ReasoningAgent:
                             "extension": item.suffix,
                         }
 
-                        # Для важливих файлів додаємо зміст (частково)
+                        # Для важливих файлів додаємо зміст (частково) - тільки для shallow
                         if item.suffix in [
                             ".py",
-                            ".js",
-                            ".ts",
-                            ".md",
                             ".json",
-                            ".yaml",
-                            ".yml",
-                        ]:
+                        ] and depth == "shallow" and item.stat().st_size < 5000:  # Тільки маленькі файли
                             try:
                                 with open(item, encoding="utf-8") as f:
                                     content = f.read()
-                                    if len(content) > 1000:  # Обмежуємо розмір
-                                        content = content[:1000] + "..."
+                                    if len(content) > 100:  # Зменшуємо до 100 символів
+                                        content = content[:100] + "..."
                                     file_info["content_preview"] = content
                             except Exception:
                                 pass
@@ -289,7 +313,8 @@ class ReasoningAgent:
             )
 
             # type: ignore
-            results[f"step_{i}_{step}"] = response.choices[0].message.content
+            results[f"step_{i}_{step}"] = response.get(
+                "content", response.get("analysis", "No content"))
 
         return results
 

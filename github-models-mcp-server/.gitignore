@@ -51,6 +51,21 @@ cover/
 *.mo
 *.pot
 
+# Ultra Deep Analyzer storage
+ultra_deep_storage/
+./ultra_deep_storage/
+**/ultra_deep_storage/
+behavior_state.json
+memory/
+*.behavior.json
+*.memory.json
+
+# MCP Storage and cache
+mcp_storage/
+mcp_cache/
+behavior_states/
+analysis_memory/
+
 # Django stuff:
 *.log
 local_settings.py
