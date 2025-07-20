@@ -33,7 +33,69 @@
 
         .main-container {
             display: flex;
+            flex-direction: column;
             height: 100vh;
+        }
+
+        /* Верхняя панель инструментов подобная VS Code */
+        .toolbar {
+            height: 35px;
+            background-color: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            gap: 5px;
+        }
+
+        .toolbar-section {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .toolbar-separator {
+            width: 1px;
+            height: 20px;
+            background-color: var(--border-color);
+            margin: 0 8px;
+        }
+
+        .toolbar-btn {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .toolbar-btn:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .toolbar-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .toolbar-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Основная рабочая область */
+        .workspace {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
         }
 
         .sidebar {
@@ -44,9 +106,10 @@
             flex-direction: column;
             align-items: center;
             padding: 10px 0;
+            transition: width 0.3s ease;
         }
 
-        .sidebar-expanded {
+        .sidebar.expanded {
             width: 300px;
         }
 
@@ -76,6 +139,7 @@
             flex-direction: column;
         }
 
+        /* Панель управления */
         .top-bar {
             height: 50px;
             background-color: var(--bg-secondary);
@@ -86,32 +150,107 @@
             justify-content: space-between;
         }
 
-        .main-content {
+        .panels-container {
             flex: 1;
             display: flex;
             overflow: hidden;
+            position: relative;
         }
 
         .left-panel {
             width: 350px;
+            min-width: 200px;
+            max-width: 800px;
             background-color: var(--bg-secondary);
             border-right: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
+            transition: width 0.3s ease;
+        }
+
+        .left-panel.collapsed {
+            width: 0;
+            min-width: 0;
+            overflow: hidden;
         }
 
         .center-panel {
             flex: 1;
             display: flex;
             flex-direction: column;
+            min-width: 300px;
         }
 
         .right-panel {
             width: 400px;
+            min-width: 200px;
+            max-width: 800px;
             background-color: var(--bg-secondary);
             border-left: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
+            transition: width 0.3s ease;
+        }
+
+        .right-panel.collapsed {
+            width: 0;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        /* Терминальная панель внизу */
+        .terminal-panel {
+            height: 300px;
+            min-height: 100px;
+            max-height: 600px;
+            background-color: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: height 0.3s ease;
+        }
+
+        .terminal-panel.collapsed {
+            height: 0;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* Резайзеры для изменения размера панелей */
+        .panel-resizer {
+            position: absolute;
+            z-index: 10;
+            background: transparent;
+        }
+
+        .panel-resizer:hover {
+            background-color: var(--accent-color);
+        }
+
+        .panel-resizer.vertical {
+            width: 4px;
+            cursor: col-resize;
+            top: 0;
+            bottom: 0;
+        }
+
+        .panel-resizer.horizontal {
+            height: 4px;
+            cursor: row-resize;
+            left: 0;
+            right: 0;
+        }
+
+        .left-resizer {
+            right: -2px;
+        }
+
+        .right-resizer {
+            left: -2px;
+        }
+
+        .terminal-resizer {
+            top: -2px;
         }
 
         .panel-header {
@@ -290,6 +429,51 @@
             align-items: center;
             padding: 8px 15px;
             gap: 8px;
+            position: relative;
+        }
+
+        .chat-settings-panel {
+            position: absolute;
+            left: 0;
+            bottom: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px 8px 0 0;
+            padding: 10px;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .chat-settings-panel.active {
+            transform: translateX(0);
+        }
+
+        .settings-toggle-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .settings-toggle-btn:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: rotate(180deg);
+        }
+
+        .settings-toggle-btn.active {
+            background: var(--accent-color);
+            color: white;
+            transform: rotate(180deg);
         }
 
         .chat-input-controls {
@@ -461,6 +645,63 @@
             background: var(--text-secondary);
         }
 
+        /* Терминал стили */
+        .terminal-panel .panel-content {
+            padding: 0;
+        }
+
+        #terminalOutput {
+            font-family: 'Courier New', monospace;
+            padding: 10px;
+            height: 100%;
+            overflow-y: auto;
+            background: #000;
+            color: #fff;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        #terminalCursor {
+            background: #fff;
+            color: #000;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Анимация для панелей */
+        .panel-transition {
+            transition: all 0.3s ease;
+        }
+
+        /* Кнопки панелей в активном состоянии */
+        .toolbar-btn.panel-active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        /* Особенности layout для резайзеров */
+        .panels-container {
+            position: relative;
+        }
+
+        .panel-resizer {
+            position: absolute;
+            z-index: 10;
+            transition: background-color 0.2s;
+        }
+
+        .panel-resizer:hover {
+            background-color: var(--accent-color);
+        }
+
+        .panel-resizer.dragging {
+            background-color: var(--accent-color);
+        }
+
         /* MCP Panel стили */
         .mode-toggle-btn {
             transition: all 0.2s ease;
@@ -545,75 +786,141 @@
 </head>
 <body>
     <div class="main-container">
-        <!-- Боковая панель -->
-        <div class="sidebar" id="sidebar">
-            <div class="sidebar-item active" data-panel="files" title="Файлы">
-                <i class="fas fa-folder"></i>
+        <!-- Панель инструментов как в VS Code -->
+        <div class="toolbar">
+            <div class="toolbar-section">
+                <button class="toolbar-btn active" id="leftPanelToggle" onclick="togglePanel('left')" title="Левая панель (Ctrl+B)">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <button class="toolbar-btn" id="explorerBtn" onclick="showLeftPanel('files')" title="Проводник">
+                    <i class="fas fa-folder"></i>
+                </button>
+                <button class="toolbar-btn" id="searchBtn" onclick="showLeftPanel('search')" title="Поиск">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button class="toolbar-btn" id="gitBtn" onclick="showLeftPanel('git')" title="Git">
+                    <i class="fas fa-code-branch"></i>
+                </button>
+                <button class="toolbar-btn" id="extensionsBtn" onclick="showLeftPanel('extensions')" title="Расширения">
+                    <i class="fas fa-puzzle-piece"></i>
+                </button>
             </div>
-            <div class="sidebar-item" data-panel="models" title="Модели">
-                <i class="fas fa-robot"></i>
+            
+            <div class="toolbar-separator"></div>
+            
+            <div class="toolbar-section">
+                <button class="toolbar-btn" id="modelsBtn" onclick="showLeftPanel('models')" title="Модели">
+                    <i class="fas fa-robot"></i>
+                </button>
+                <button class="toolbar-btn" id="mcpBtn" onclick="showLeftPanel('mcp')" title="MCP Панель">
+                    <i class="fas fa-network-wired"></i>
+                </button>
+                <button class="toolbar-btn" id="agentBtn" onclick="showLeftPanel('agent')" title="Deep Agent">
+                    <i class="fas fa-brain"></i>
+                </button>
             </div>
-            <div class="sidebar-item" data-panel="chat" title="Чат">
-                <i class="fas fa-comments"></i>
+            
+            <div class="toolbar-separator"></div>
+            
+            <div class="toolbar-section">
+                <button class="toolbar-btn active" id="rightPanelToggle" onclick="togglePanel('right')" title="Правая панель">
+                    <i class="fas fa-sidebar"></i>
+                </button>
+                <button class="toolbar-btn" id="chatBtn" onclick="showRightPanel('chat')" title="Чат">
+                    <i class="fas fa-comments"></i>
+                </button>
+                <button class="toolbar-btn" id="settingsBtn" onclick="showRightPanel('settings')" title="Настройки">
+                    <i class="fas fa-sliders-h"></i>
+                </button>
+                <button class="toolbar-btn" id="monitorBtn" onclick="showRightPanel('monitor')" title="Мониторинг">
+                    <i class="fas fa-chart-line"></i>
+                </button>
             </div>
-            <div class="sidebar-item" data-panel="agent" title="Deep Agent">
-                <i class="fas fa-brain"></i>
+            
+            <div class="toolbar-separator"></div>
+            
+            <div class="toolbar-section">
+                <button class="toolbar-btn active" id="terminalToggle" onclick="togglePanel('terminal')" title="Терминал (Ctrl+`)">
+                    <i class="fas fa-terminal"></i>
+                </button>
+                <button class="toolbar-btn" id="problemsBtn" onclick="showTerminalPanel('problems')" title="Проблемы">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </button>
+                <button class="toolbar-btn" id="outputBtn" onclick="showTerminalPanel('output')" title="Вывод">
+                    <i class="fas fa-list"></i>
+                </button>
+                <button class="toolbar-btn" id="debugBtn" onclick="showTerminalPanel('debug')" title="Консоль отладки">
+                    <i class="fas fa-bug"></i>
+                </button>
             </div>
-            <div class="sidebar-item" data-panel="workflow" title="Workflow">
-                <i class="fas fa-cogs"></i>
-            </div>
-            <div class="sidebar-item" data-panel="mcp" title="MCP Панель">
-                <i class="fas fa-network-wired"></i>
-            </div>
-            <div class="sidebar-item" data-panel="settings" title="Настройки">
-                <i class="fas fa-sliders-h"></i>
-            </div>
-            <div class="sidebar-item" data-panel="monitor" title="Мониторинг сервера">
-                <i class="fas fa-chart-line"></i>
+
+            <div style="flex: 1;"></div>
+
+            <!-- Статус MCP сервера -->
+            <div class="toolbar-section">
+                <div class="status-indicator" id="statusIndicator"></div>
+                <span id="serverStatusText" style="font-size: 12px; margin-right: 10px;">Проверка...</span>
+                <button class="toolbar-btn" id="startBtn" onclick="startServer()" title="Запустить MCP сервер">
+                    <i class="fas fa-play"></i>
+                </button>
+                <button class="toolbar-btn" id="stopBtn" onclick="stopServer()" title="Остановить MCP сервер">
+                    <i class="fas fa-stop"></i>
+                </button>
             </div>
         </div>
 
-        <!-- Основная область -->
-        <div class="content-area">
-            <!-- Верхняя панель -->
-            <div class="top-bar">
-                <div class="d-flex align-items-center">
-                    <h5 class="mb-0">GitHub Models MCP Server</h5>
-                    <div style="margin-left: 20px; font-size: 12px; color: var(--text-secondary);">
-                        Используйте MCP панель для управления сервером
-                    </div>
+        <!-- Рабочая область -->
+        <div class="workspace">
+            <!-- Боковая панель (актуальные разделы) -->
+            <div class="sidebar" id="sidebar">
+                <div class="sidebar-item active" data-panel="files" title="Файлы">
+                    <i class="fas fa-folder"></i>
                 </div>
-                
-                <div class="model-selector">
-                    <label>Модель:</label>
-                    <select id="modelSelect" onchange="syncFromMainModel(this.value)">
-                        <option value="gpt-4o">GPT-4o</option>
-                        <option value="gpt-4o-mini">GPT-4o Mini</option>
-                        <option value="o1-preview">O1 Preview</option>
-                        <option value="o1-mini">O1 Mini</option>
-                    </select>
+                <div class="sidebar-item" data-panel="models" title="Модели">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="sidebar-item" data-panel="chat" title="Чат">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="sidebar-item" data-panel="agent" title="Deep Agent">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div class="sidebar-item" data-panel="workflow" title="Workflow">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div class="sidebar-item" data-panel="mcp" title="MCP Панель">
+                    <i class="fas fa-network-wired"></i>
+                </div>
+                <div class="sidebar-item" data-panel="settings" title="Настройки">
+                    <i class="fas fa-sliders-h"></i>
+                </div>
+                <div class="sidebar-item" data-panel="monitor" title="Мониторинг сервера">
+                    <i class="fas fa-chart-line"></i>
                 </div>
             </div>
 
-            <!-- Основной контент -->
-            <div class="main-content">
-                <!-- Левая панель -->
-                <div class="left-panel">
-                    <div class="panel-header">
-                        <span id="leftPanelTitle">Проводник файлов</span>
-                    </div>
-                    <div class="panel-content" id="leftPanelContent">
-                        <div id="fileExplorer">
-                            <ul class="file-tree" id="fileTree">
-                                <!-- Файлы будут загружены динамически -->
-                            </ul>
+            <!-- Основная область с панелями -->
+            <div class="content-area">
+                <!-- Контейнер панелей -->
+                <div class="panels-container">
+                    <!-- Левая панель -->
+                    <div class="left-panel" id="leftPanel">
+                        <div class="panel-resizer vertical left-resizer" id="leftResizer"></div>
+                        <div class="panel-header">
+                            <span id="leftPanelTitle">Проводник файлов</span>
+                        </div>
+                        <div class="panel-content" id="leftPanelContent">
+                            <div id="fileExplorer">
+                                <ul class="file-tree" id="fileTree">
+                                    <!-- Файлы будут загружены динамически -->
+                                </ul>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Центральная панель -->
-                <div class="center-panel">
-                    <!-- Вкладки редактора -->
+                    <!-- Центральная панель -->
+                    <div class="center-panel">
+                        <!-- Вкладки редактора -->
                     <div class="editor-tabs" id="editorTabs">
                         <div class="editor-tab active">
                             <span>Добро пожаловать</span>
@@ -627,29 +934,53 @@
                 </div>
 
                 <!-- Правая панель -->
-                <div class="right-panel">
+                <div class="right-panel" id="rightPanel">
+                    <div class="panel-resizer vertical right-resizer" id="rightResizer"></div>
                     <div class="panel-header">
-                        <span>Чат с AI моделью</span>
+                        <span id="rightPanelTitle">Чат с AI моделью</span>
                     </div>
-                    <div class="panel-content">
+                    <div class="panel-content" id="rightPanelContent">
                         <div class="chat-messages" id="chatMessages">
                             <div class="message message-assistant">
                                 <strong>AI Assistant:</strong> Привіт! Я готовий допомогти вам з кодом. Відкрийте файл в провіднику і я зможу його проаналізувати, знайти помилки та запропонувати покращення. Використовуйте швидкі команди в панелі чату або просто поставте своє запитання!
                             </div>
                         </div>
                         <div class="chat-input">
-                            <div class="chat-input-controls">
-                                <select id="chatModeSelect" title="Режим чата">
-                                    <option value="chat">💬 Чат</option>
-                                    <option value="code">💻 Код</option>
-                                    <option value="analyze">🔍 Анализ</option>
-                                    <option value="debug">🐛 Отладка</option>
-                                    <option value="review">📝 Ревью</option>
-                                </select>
-                                <button id="autoModeBtn" class="auto-mode-btn" onclick="toggleAutoMode()" title="Автоматический выбор режима">
-                                    <i class="fas fa-magic"></i>
-                                </button>
+                            <!-- Выдвижная панель настроек -->
+                            <div class="chat-settings-panel" id="chatSettingsPanel">
+                                <div class="chat-input-controls">
+                                    <select id="chatModeSelect" title="Режим чата">
+                                        <option value="chat">💬 Чат</option>
+                                        <option value="code">💻 Код</option>
+                                        <option value="analyze">🔍 Анализ</option>
+                                        <option value="debug">🐛 Отладка</option>
+                                        <option value="review">📝 Ревью</option>
+                                    </select>
+                                    <button id="autoModeBtn" class="auto-mode-btn" onclick="toggleAutoMode()" title="Автоматический выбор режима">
+                                        <i class="fas fa-magic"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Индикатор режима API/MCP -->
+                                <div style="margin-top: 10px; padding: 8px; background: var(--bg-primary); border-radius: 4px; border: 1px solid var(--border-color);">
+                                    <div style="font-size: 11px; font-weight: bold; margin-bottom: 5px;">Режим подключения:</div>
+                                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                                        <div id="connectionModeIndicator" style="display: flex; align-items: center; gap: 5px;">
+                                            <div id="connectionModeIcon" class="fas fa-bolt" style="color: var(--accent-color);"></div>
+                                            <span id="connectionModeText" style="font-size: 12px;">Прямой API</span>
+                                        </div>
+                                        <button onclick="toggleAPIMode()" style="background: none; border: 1px solid var(--border-color); border-radius: 12px; padding: 2px 8px; font-size: 10px; color: var(--text-secondary); cursor: pointer;">
+                                            Переключить
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
+                            
+                            <!-- Кнопка для показа/скрытия настроек -->
+                            <button class="settings-toggle-btn" id="settingsToggleBtn" onclick="toggleChatSettings()" title="Настройки чата">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                            
                             <input type="text" id="chatInput" placeholder="Введите сообщение..." onkeypress="handleChatKeyPress(event)">
                             <button class="btn-server btn-start" onclick="sendMessage()">
                                 <i class="fas fa-paper-plane"></i>
@@ -659,10 +990,30 @@
                 </div>
             </div>
 
-            <!-- Статусная строка -->
-            <div class="status-bar">
-                <span>Готов</span>
-                <span class="ms-auto">GitHub Models MCP Server GUI v1.0</span>
+            <!-- Терминальная панель -->
+            <div class="terminal-panel" id="terminalPanel">
+                <div class="panel-resizer horizontal terminal-resizer" id="terminalResizer"></div>
+                <div class="panel-header">
+                    <span id="terminalPanelTitle">Терминал</span>
+                    <div style="margin-left: auto; display: flex; gap: 5px;">
+                        <button class="toolbar-btn" onclick="clearTerminal()" title="Очистить терминал">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <button class="toolbar-btn" onclick="newTerminal()" title="Новый терминал">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content" id="terminalPanelContent">
+                    <div id="terminalOutput" style="font-family: 'Courier New', monospace; padding: 10px; height: 100%; overflow-y: auto; background: #000; color: #fff;">
+                        <div style="color: #4CAF50;">GitHub Models MCP Server Terminal</div>
+                        <div style="color: #888;">Версия: 1.0.0</div>
+                        <div style="color: #888;">Готов к работе</div>
+                        <div style="margin-top: 10px;">
+                            <span style="color: #2196F3;">user@codespaces-models:~$</span> <span id="terminalCursor" style="background: #fff; color: #000;">█</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -686,6 +1037,8 @@
             loadFileTree();
             updateServerStatus();
             initializeChatControls();
+            initializePanelResizers();
+            initializeKeyboardShortcuts();
             
             // Обновление статуса каждые 5 секунд
             setInterval(updateServerStatus, 5000);
@@ -1025,7 +1378,7 @@
         async function startServer() {
             try {
                 // Показываем индикатор загрузки
-                const startBtn = document.getElementById('startBtn');
+                const startBtn = document.getElementById('mcpStartBtn');
                 const originalText = startBtn.innerHTML;
                 startBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Запуск...';
                 startBtn.disabled = true;
@@ -1053,7 +1406,7 @@
                 showNotification('error', `❌ Ошибка запуска: ${error.message}`);
                 
                 // Восстанавливаем кнопку
-                const startBtn = document.getElementById('startBtn');
+                const startBtn = document.getElementById('mcpStartBtn');
                 startBtn.innerHTML = '<i class="fas fa-play"></i> Запустить';
                 startBtn.disabled = false;
             }
@@ -1062,7 +1415,7 @@
         async function stopServer() {
             try {
                 // Показываем индикатор загрузки
-                const stopBtn = document.getElementById('stopBtn');
+                const stopBtn = document.getElementById('mcpStopBtn');
                 const originalText = stopBtn.innerHTML;
                 stopBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Остановка...';
                 stopBtn.disabled = true;
@@ -1089,7 +1442,7 @@
                 showNotification('error', `❌ Ошибка остановки: ${error.message}`);
                 
                 // Восстанавливаем кнопку
-                const stopBtn = document.getElementById('stopBtn');
+                const stopBtn = document.getElementById('mcpStopBtn');
                 stopBtn.innerHTML = '<i class="fas fa-stop"></i> Остановить';
                 stopBtn.disabled = false;
             }
@@ -1133,8 +1486,8 @@
         function updateServerStatusDisplay(data) {
             const indicator = document.getElementById('statusIndicator');
             const statusText = document.getElementById('serverStatusText');
-            const startBtn = document.getElementById('startBtn');
-            const stopBtn = document.getElementById('stopBtn');
+            const startBtn = document.getElementById('mcpStartBtn');
+            const stopBtn = document.getElementById('mcpStopBtn');
             
             // Элементы для нового API
             const statusElement = document.getElementById('serverStatus');
@@ -1579,34 +1932,6 @@
                                 <h6 style="margin: 0;">Model Context Protocol</h6>
                             </div>
                             
-                            <!-- Управление MCP сервером -->
-                            <div style="margin: 15px 0; padding: 12px; background: var(--bg-tertiary); border-radius: 6px; border: 1px solid var(--border-color);">
-                                <h6 style="margin-bottom: 12px; display: flex; align-items: center;">
-                                    <i class="fas fa-server" style="margin-right: 8px;"></i>
-                                    Управление сервером
-                                </h6>
-                                
-                                <div style="display: flex; align-items: center; margin-bottom: 12px;">
-                                    <div class="status-indicator status-stopped" id="mcpStatusIndicator" style="margin-right: 10px;"></div>
-                                    <span id="mcpServerStatusText" style="font-weight: 500;">Остановлен</span>
-                                </div>
-                                
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0;">
-                                    <button class="btn-server btn-start" id="mcpStartBtn" onclick="startServer()" 
-                                            style="font-size: 12px; padding: 8px 12px;">
-                                        <i class="fas fa-play"></i> Запустить
-                                    </button>
-                                    <button class="btn-server btn-stop" id="mcpStopBtn" onclick="stopServer()" disabled
-                                            style="font-size: 12px; padding: 8px 12px;">
-                                        <i class="fas fa-stop"></i> Остановить
-                                    </button>
-                                </div>
-                                
-                                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 8px;" id="mcpServerDetails">
-                                    Нажмите "Запустить" для активации MCP сервера
-                                </div>
-                            </div>
-                            
                             <!-- Настройки чата -->
                             <div style="margin: 15px 0; padding: 12px; background: var(--bg-tertiary); border-radius: 6px; border: 1px solid var(--border-color);">
                                 <h6 style="margin-bottom: 12px; display: flex; align-items: center;">
@@ -1773,6 +2098,34 @@
                                 </div>
                             </div>
                             
+                            <!-- Управление MCP сервером -->
+                            <div style="margin: 15px 0; padding: 12px; background: var(--bg-tertiary); border-radius: 6px; border: 1px solid var(--border-color);">
+                                <h6 style="margin-bottom: 12px; display: flex; align-items: center;">
+                                    <i class="fas fa-server" style="margin-right: 8px;"></i>
+                                    Управление сервером
+                                </h6>
+                                
+                                <div style="display: flex; align-items: center; margin-bottom: 12px;">
+                                    <div class="status-indicator status-stopped" id="mcpStatusIndicator" style="margin-right: 10px;"></div>
+                                    <span id="mcpServerStatusText" style="font-weight: 500;">Остановлен</span>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0;">
+                                    <button class="btn-server btn-start" id="mcpStartBtn" onclick="startServer()" 
+                                            style="font-size: 12px; padding: 8px 12px;">
+                                        <i class="fas fa-play"></i> Запустить
+                                    </button>
+                                    <button class="btn-server btn-stop" id="mcpStopBtn" onclick="stopServer()" disabled
+                                            style="font-size: 12px; padding: 8px 12px;">
+                                        <i class="fas fa-stop"></i> Остановить
+                                    </button>
+                                </div>
+                                
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 8px;" id="mcpServerDetails">
+                                    Нажмите "Запустить" для активации MCP сервера
+                                </div>
+                            </div>
+
                             <div style="margin: 20px 0; padding: 10px; background: var(--bg-tertiary); border-radius: 4px; font-size: 11px; color: var(--text-secondary);">
                                 <strong>💡 О MCP:</strong><br>
                                 Model Context Protocol позволяет подключать AI к различным источникам данных и инструментам. 
@@ -1879,6 +2232,279 @@
             }
         }
 
+        // Функция для переключения панели настроек чата
+        function toggleChatSettings() {
+            const panel = document.getElementById('chatSettingsPanel');
+            const toggleBtn = document.getElementById('settingsToggleBtn');
+            
+            if (panel.classList.contains('active')) {
+                panel.classList.remove('active');
+                toggleBtn.classList.remove('active');
+            } else {
+                panel.classList.add('active');
+                toggleBtn.classList.add('active');
+            }
+        }
+
+        // Функция для быстрого переключения между API и MCP режимами
+        function toggleAPIMode() {
+            if (currentChatMode === 'direct') {
+                switchChatMode('mcp');
+            } else {
+                switchChatMode('direct');
+            }
+        }
+
+        // === ФУНКЦИИ УПРАВЛЕНИЯ ПАНЕЛЯМИ ===
+        
+        // Состояние панелей
+        let panelStates = {
+            left: true,
+            right: true,
+            terminal: true,
+            sidebar: false
+        };
+
+        // Размеры панелей
+        let panelSizes = {
+            left: 350,
+            right: 400,
+            terminal: 300
+        };
+
+        // Функция переключения панелей
+        function togglePanel(panelName) {
+            const panel = document.getElementById(panelName + 'Panel');
+            const toggleBtn = document.getElementById(panelName + 'PanelToggle');
+            
+            if (!panel) return;
+            
+            panelStates[panelName] = !panelStates[panelName];
+            
+            if (panelStates[panelName]) {
+                panel.classList.remove('collapsed');
+                if (toggleBtn) toggleBtn.classList.add('active');
+                
+                // Восстанавливаем размер
+                if (panelName === 'left' || panelName === 'right') {
+                    panel.style.width = panelSizes[panelName] + 'px';
+                } else if (panelName === 'terminal') {
+                    panel.style.height = panelSizes[panelName] + 'px';
+                }
+            } else {
+                panel.classList.add('collapsed');
+                if (toggleBtn) toggleBtn.classList.remove('active');
+                
+                // Сохраняем текущий размер перед сворачиванием
+                if (panelName === 'left' || panelName === 'right') {
+                    panelSizes[panelName] = parseInt(panel.style.width) || panelSizes[panelName];
+                } else if (panelName === 'terminal') {
+                    panelSizes[panelName] = parseInt(panel.style.height) || panelSizes[panelName];
+                }
+            }
+        }
+
+        // Функции для отображения конкретных панелей
+        function showLeftPanel(type) {
+            const leftPanel = document.getElementById('leftPanel');
+            if (leftPanel.classList.contains('collapsed')) {
+                togglePanel('left');
+            }
+            switchPanel(type);
+            updateToolbarButtons('left', type);
+        }
+
+        function showRightPanel(type) {
+            const rightPanel = document.getElementById('rightPanel');
+            if (rightPanel.classList.contains('collapsed')) {
+                togglePanel('right');
+            }
+            switchRightPanel(type);
+            updateToolbarButtons('right', type);
+        }
+
+        function showTerminalPanel(type) {
+            const terminalPanel = document.getElementById('terminalPanel');
+            if (terminalPanel.classList.contains('collapsed')) {
+                togglePanel('terminal');
+            }
+            switchTerminalPanel(type);
+            updateToolbarButtons('terminal', type);
+        }
+
+        // Функция для переключения правой панели
+        function switchRightPanel(panel) {
+            const rightPanelTitle = document.getElementById('rightPanelTitle');
+            const rightPanelContent = document.getElementById('rightPanelContent');
+            
+            if (!rightPanelTitle || !rightPanelContent) return;
+
+            switch(panel) {
+                case 'chat':
+                    rightPanelTitle.textContent = 'Чат с AI моделью';
+                    // Сохраняем существующий контент чата
+                    break;
+                case 'settings':
+                    rightPanelTitle.textContent = 'Настройки';
+                    rightPanelContent.innerHTML = `
+                        <div style="padding: 15px;">
+                            <h6>Настройки интерфейса</h6>
+                            <div style="margin: 15px 0;">
+                                <label style="display: block; margin: 10px 0;">
+                                    <input type="checkbox" checked onchange="toggleTheme()"> Тёмная тема
+                                </label>
+                                <label style="display: block; margin: 10px 0;">
+                                    <input type="checkbox" checked> Автосохранение
+                                </label>
+                                <label style="display: block; margin: 10px 0;">
+                                    <input type="checkbox"> Показать миникарту редактора
+                                </label>
+                            </div>
+                            
+                            <h6>Настройки API</h6>
+                            <div style="margin: 15px 0;">
+                                <label style="display: block; margin: 10px 0;">
+                                    GitHub Token:<br>
+                                    <input type="password" id="githubToken" style="width: 100%; margin-top: 5px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); padding: 8px; border-radius: 4px;" placeholder="Введите токен GitHub">
+                                </label>
+                                <button onclick="saveGitHubToken()" style="background: var(--accent-color); color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">
+                                    Сохранить токен
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'monitor':
+                    rightPanelTitle.textContent = 'Мониторинг системы';
+                    rightPanelContent.innerHTML = `
+                        <div style="padding: 15px;">
+                            <div class="metrics-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0;">
+                                <div style="padding: 15px; background: var(--bg-tertiary); border-radius: 6px; text-align: center;">
+                                    <div style="font-size: 12px; color: var(--text-secondary);">PID</div>
+                                    <div style="font-size: 20px; font-weight: bold;" id="pidValueRight">-</div>
+                                </div>
+                                <div style="padding: 15px; background: var(--bg-tertiary); border-radius: 6px; text-align: center;">
+                                    <div style="font-size: 12px; color: var(--text-secondary);">CPU</div>
+                                    <div style="font-size: 20px; font-weight: bold;" id="cpuValueRight">0%</div>
+                                </div>
+                                <div style="padding: 15px; background: var(--bg-tertiary); border-radius: 6px; text-align: center;">
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Память</div>
+                                    <div style="font-size: 20px; font-weight: bold;" id="memoryValueRight">0 MB</div>
+                                </div>
+                                <div style="padding: 15px; background: var(--bg-tertiary); border-radius: 6px; text-align: center;">
+                                    <div style="font-size: 12px; color: var(--text-secondary);">Статус</div>
+                                    <div style="font-size: 20px; font-weight: bold;" id="statusValueRight">●</div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="updateServerStatus()" style="width: 100%; background: var(--accent-color); color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; margin: 10px 0;">
+                                <i class="fas fa-sync"></i> Обновить статус
+                            </button>
+                        </div>
+                    `;
+                    updateServerStatus();
+                    break;
+            }
+        }
+
+        // Функция для переключения терминальной панели
+        function switchTerminalPanel(panel) {
+            const terminalPanelTitle = document.getElementById('terminalPanelTitle');
+            const terminalPanelContent = document.getElementById('terminalPanelContent');
+            
+            if (!terminalPanelTitle || !terminalPanelContent) return;
+
+            switch(panel) {
+                case 'terminal':
+                    terminalPanelTitle.textContent = 'Терминал';
+                    // Сохраняем существующий терминал
+                    break;
+                case 'problems':
+                    terminalPanelTitle.textContent = 'Проблемы';
+                    terminalPanelContent.innerHTML = `
+                        <div style="padding: 10px; height: 100%; overflow-y: auto;">
+                            <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 10px;">
+                                Проблемы не найдены
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'output':
+                    terminalPanelTitle.textContent = 'Вывод';
+                    terminalPanelContent.innerHTML = `
+                        <div style="padding: 10px; height: 100%; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 12px;">
+                            <div style="color: var(--success-color);">[INFO] GitHub Models MCP Server запущен</div>
+                            <div style="color: var(--text-secondary);">[DEBUG] Инициализация завершена</div>
+                            <div style="color: var(--success-color);">[INFO] Готов к работе</div>
+                        </div>
+                    `;
+                    break;
+                case 'debug':
+                    terminalPanelTitle.textContent = 'Консоль отладки';
+                    terminalPanelContent.innerHTML = `
+                        <div style="padding: 10px; height: 100%; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 12px;">
+                            <div style="color: var(--accent-color);">> Консоль отладки готова</div>
+                            <div style="color: var(--text-secondary);">> Здесь будут отображаться отладочные сообщения</div>
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        // Обновление активных кнопок в тулбаре
+        function updateToolbarButtons(panelType, activeType) {
+            const buttons = document.querySelectorAll('.toolbar-btn');
+            buttons.forEach(btn => {
+                if (btn.id.includes(activeType + 'Btn')) {
+                    btn.classList.add('panel-active');
+                } else if (btn.id.endsWith('Btn') && btn.id !== panelType + 'PanelToggle') {
+                    btn.classList.remove('panel-active');
+                }
+            });
+        }
+
+        // Функции для терминала
+        function clearTerminal() {
+            const terminalOutput = document.getElementById('terminalOutput');
+            if (terminalOutput) {
+                terminalOutput.innerHTML = `
+                    <div style="color: #4CAF50;">GitHub Models MCP Server Terminal</div>
+                    <div style="color: #888;">Терминал очищен</div>
+                    <div style="margin-top: 10px;">
+                        <span style="color: #2196F3;">user@codespaces-models:~$</span> <span id="terminalCursor" style="background: #fff; color: #000;">█</span>
+                    </div>
+                `;
+            }
+        }
+
+        function newTerminal() {
+            // Создаём новую вкладку терминала (упрощённая реализация)
+            clearTerminal();
+            const terminalOutput = document.getElementById('terminalOutput');
+            if (terminalOutput) {
+                const newSession = document.createElement('div');
+                newSession.style.color = '#4CAF50';
+                newSession.textContent = 'Новая сессия терминала запущена';
+                terminalOutput.appendChild(newSession);
+            }
+        }
+
+        // Функция сохранения GitHub токена
+        function saveGitHubToken() {
+            const tokenInput = document.getElementById('githubToken');
+            if (tokenInput && tokenInput.value) {
+                localStorage.setItem('github_token', tokenInput.value);
+                showNotification('success', '✅ GitHub токен сохранён');
+                tokenInput.value = '';
+            }
+        }
+
+        // Переключение темы
+        function toggleTheme() {
+            // Пока что просто показываем уведомление
+            showNotification('info', '🎨 Функция смены темы будет добавлена в следующей версии');
+        }
+
         function detectAutoMode(message) {
             const messageText = message.toLowerCase();
             
@@ -1932,6 +2558,10 @@
             const directSettings = document.getElementById('directSettings');
             const modeDescription = document.getElementById('modeDescription');
             
+            // Обновляем индикатор в основном чате
+            const connectionModeIcon = document.getElementById('connectionModeIcon');
+            const connectionModeText = document.getElementById('connectionModeText');
+            
             if (mode === 'direct') {
                 // Активируем режим прямого API
                 directBtn.style.background = 'var(--accent-color)';
@@ -1942,6 +2572,15 @@
                 mcpSettings.style.display = 'none';
                 directSettings.style.display = 'block';
                 modeDescription.textContent = 'Используется прямой вызов GitHub Models API для быстрых ответов';
+                
+                // Обновляем индикатор
+                if (connectionModeIcon) {
+                    connectionModeIcon.className = 'fas fa-bolt';
+                    connectionModeIcon.style.color = 'var(--accent-color)';
+                }
+                if (connectionModeText) {
+                    connectionModeText.textContent = 'Прямой API';
+                }
                 
                 showNotification('info', '💬 Переключено на прямой режим API');
             } else if (mode === 'mcp') {
@@ -1954,6 +2593,15 @@
                 mcpSettings.style.display = 'block';
                 directSettings.style.display = 'none';
                 modeDescription.textContent = 'Используется MCP сервер с расширенными возможностями и доступом к файлам';
+                
+                // Обновляем индикатор
+                if (connectionModeIcon) {
+                    connectionModeIcon.className = 'fas fa-network-wired';
+                    connectionModeIcon.style.color = 'var(--success-color)';
+                }
+                if (connectionModeText) {
+                    connectionModeText.textContent = 'MCP Сервер';
+                }
                 
                 showNotification('info', '🔌 Переключено на режим MCP сервера');
                 updateMCPConnectionStatus();

@@ -120,13 +120,13 @@ def start_server():
             return jsonify({'error': 'Сервер уже запущен'})
 
         # Команда для запуска сервера
-        cmd = ['python', 'github_models_mcp/core/server.py']
+        cmd = ['python', '-m', 'github_models_mcp.core.server']
         server_process = subprocess.Popen(
             cmd,
             cwd=str(Path.cwd()),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            env=dict(os.environ, PYTHONPATH=str(Path.cwd() / "src"))
+            env=dict(os.environ, PYTHONPATH=str(Path.cwd()))
         )
 
         server_status = "running"
