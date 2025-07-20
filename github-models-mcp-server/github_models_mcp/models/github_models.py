@@ -155,7 +155,8 @@ class GitHubModelsClient:
             request_params["tool_choice"] = tool_choice or "auto"
 
         # type: ignore
-        response = await self.client.chat.completions.create(**request_params)  # type: ignore
+        # type: ignore
+        response = await self.client.chat.completions.create(**request_params)
         return response
 
     async def streaming_completion(
