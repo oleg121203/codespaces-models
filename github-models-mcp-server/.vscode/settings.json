@@ -1,13 +1,13 @@
 {
     "mcp.servers": {
         "github-models": {
-            "command": "python",
+            "command": "/workspaces/codespaces-models/.venv/bin/python",
             "args": [
-                "${workspaceFolder}/src/server.py"
+                "-m",
+                "github_models_mcp.core.server"
             ],
             "env": {
-                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}",
-                "PYTHONPATH": "${workspaceFolder}/src"
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
             },
             "cwd": "${workspaceFolder}"
         }

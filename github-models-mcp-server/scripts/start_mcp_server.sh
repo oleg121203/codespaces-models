@@ -30,4 +30,4 @@ fi
 echo "🚀 Запуск GitHub Models MCP Server..."
 echo "💡 Для использования в VS Code настройте .vscode/settings.json согласно VSCODE_INTEGRATION.md"
 echo ""
-python "$SCRIPT_DIR/src/server.py"
+python "$SCRIPT_DIR/../github_models_mcp/core/server.py"

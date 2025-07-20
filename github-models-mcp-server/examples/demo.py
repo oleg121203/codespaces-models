@@ -82,7 +82,7 @@ def create_vs_code_settings():
             "github-models": {
                 "command": "python",
                 "args": [
-                    "/workspaces/codespaces-models/github-models-mcp-server/src/server.py"
+                    "/workspaces/codespaces-models/github-models-mcp-server/github_models_mcp/core/server.py"
                 ],
                 "env": {"GITHUB_TOKEN": "${env:GITHUB_TOKEN}"},
             }

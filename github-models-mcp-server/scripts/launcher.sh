@@ -105,7 +105,7 @@ run_server() {
     print_color $YELLOW "💡 Сервер працюватиме в режимі stdio для інтеграції з VS Code"
     print_color $YELLOW "💡 Для зупинки натисніть Ctrl+C"
     echo
-    python src/server.py
+    python github_models_mcp/core/server.py
 }
 
 # Функція для показу допомоги
@@ -138,7 +138,7 @@ $(print_color $CYAN '{
   "mcp.servers": {
     "github-models": {
       "command": "python",
-      "args": ["'$(pwd)'/src/server.py"],
+      "args": ["'$(pwd)'/github_models_mcp/core/server.py"],
       "env": {"GITHUB_TOKEN": "${env:GITHUB_TOKEN}"}
     }
   }
@@ -160,10 +160,10 @@ check_system() {
     
     # Перевірка структури проекту
     print_color $BLUE "📁 Структура проекту:"
-    if [ -d "src" ] && [ -f "src/server.py" ]; then
-        print_color $GREEN "  ✅ src/server.py"
+    if [ -d "github_models_mcp/core" ] && [ -f "github_models_mcp/core/server.py" ]; then
+        print_color $GREEN "  ✅ github_models_mcp/core/server.py"
     else
-        print_color $RED "  ❌ src/server.py"
+        print_color $RED "  ❌ github_models_mcp/core/server.py"
     fi
     
     if [ -f "requirements.txt" ]; then
