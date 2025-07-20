@@ -222,7 +222,8 @@ class GitHubModelsClient:
             "all": "Проведіть повний аналіз коду: структура, продуктивність, безпека, читабельність",
         }
 
-        analysis_prompt = analysis_prompts.get(analysis_type, analysis_prompts["all"])
+        analysis_prompt = analysis_prompts.get(
+            analysis_type, analysis_prompts["all"])
 
         messages = [
             {

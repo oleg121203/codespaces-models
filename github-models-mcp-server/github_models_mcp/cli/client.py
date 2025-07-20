@@ -8,14 +8,10 @@ import asyncio
 import os
 import sys
 from pathlib import Path
+from typing import List, Tuple, Any
 
-from github_models import GitHubModelsClient
-from reasoning_agent import ReasoningAgent
-
-# Додаємо src до PATH
-sys.path.insert(0, str(Path(__file__).parent / "src"))
-
-sys.path.append(str(Path(__file__).parent / "src"))
+from ..models.github_models import GitHubModelsClient
+from ..agents.reasoning_agent import ReasoningAgent
 
 
 class MCPCLIClient:
@@ -25,9 +21,9 @@ class MCPCLIClient:
         """Ініціалізація CLI клієнта."""
         self.client = None
         self.agent = None
-        self.history = []
+        self.history: List[Tuple[str, dict[str, Any]]] = []
 
-    async def initialize(self):
+    async def initialize(self) -> bool:
         """Ініціалізація клієнтів."""
         github_token = os.getenv("GITHUB_TOKEN")
         if not github_token:
@@ -71,9 +67,10 @@ class MCPCLIClient:
 """
         print(help_text)
 
-    async def handle_analyze(self, language="python"):
+    async def handle_analyze(self, language: str = "python"):
         """Обробка команди аналізу коду."""
-        print(f"📝 Введіть код для аналізу ({language}). Закінчіть вводом 'END':")
+        print(
+            f"📝 Введіть код для аналізу ({language}). Закінчіть вводом 'END':")
 
         code_lines = []
         while True:
@@ -92,12 +89,13 @@ class MCPCLIClient:
             result = await self.agent.analyze_code(code, language, "all")
             print(f"\n📊 Результат аналізу:\n{result}\n")
             self.history.append(
-                ("analyze", {"code": code, "language": language, "result": result})
+                ("analyze", {"code": code,
+                 "language": language, "result": result})
             )
         except Exception as e:
             print(f"❌ Помилка аналізу: {e}")
 
-    async def handle_reasoning(self, question):
+    async def handle_reasoning(self, question: str):
         """Обробка reasoning conversation."""
         if not question:
             print("❌ Введіть питання")
@@ -107,11 +105,12 @@ class MCPCLIClient:
         try:
             result = await self.agent.reasoning_conversation(question, "", 3)
             print(f"\n🧠 Результат reasoning:\n{result}\n")
-            self.history.append(("reasoning", {"question": question, "result": result}))
+            self.history.append(
+                ("reasoning", {"question": question, "result": result}))
         except Exception as e:
             print(f"❌ Помилка reasoning: {e}")
 
-    async def handle_generate(self, requirements):
+    async def handle_generate(self, requirements: str):
         """Обробка генерації коду."""
         if not requirements:
             print("❌ Введіть вимоги до коду")
@@ -127,7 +126,7 @@ class MCPCLIClient:
         except Exception as e:
             print(f"❌ Помилка генерації: {e}")
 
-    async def handle_project(self, path):
+    async def handle_project(self, path: str):
         """Обробка аналізу проекту."""
         if not path:
             print("❌ Введіть шлях до проекту")
@@ -154,7 +153,8 @@ class MCPCLIClient:
         print("📜 Історія команд:")
         for i, (command, data) in enumerate(self.history, 1):
             if command == "analyze":
-                print(f"{i}. Аналіз коду ({data['language']}): {data['code'][:50]}...")
+                print(
+                    f"{i}. Аналіз коду ({data['language']}): {data['code'][:50]}...")
             elif command == "reasoning":
                 print(f"{i}. Reasoning: {data['question']}")
             elif command == "generate":

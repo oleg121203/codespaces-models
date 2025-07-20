@@ -20,8 +20,7 @@ setup(
     description="Model Context Protocol server для інтеграції GitHub Models з VS Code",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    packages=find_packages(where="src"),
-    package_dir={"": "src"},
+    packages=find_packages(),
     classifiers=[
         "Development Status :: 4 - Beta",
         "Intended Audience :: Developers",
@@ -38,7 +37,8 @@ setup(
     install_requires=requirements,
     entry_points={
         "console_scripts": [
-            "github-models-mcp-server=server:main",
+            "github-models-mcp-server=github_models_mcp.core.server:main",
+            "github-models-cli=github_models_mcp.cli.client:main",
         ],
     },
     include_package_data=True,

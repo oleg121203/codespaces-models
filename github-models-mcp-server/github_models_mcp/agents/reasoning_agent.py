@@ -7,7 +7,7 @@ import json
 import pathlib
 from typing import Any
 
-from github_models import GitHubModelsClient
+from ..models.github_models import GitHubModelsClient
 
 
 class ReasoningAgent:
@@ -63,7 +63,8 @@ class ReasoningAgent:
             full_prompt = f"Контекст: {context}\n\nПитання: {question}"
 
         # Додаємо до історії розмови
-        self.conversation_history.append({"role": "user", "content": full_prompt})
+        self.conversation_history.append(
+            {"role": "user", "content": full_prompt})
 
         response = await self.client.reasoning_completion(
             prompt=full_prompt, steps=steps
@@ -72,7 +73,8 @@ class ReasoningAgent:
         answer = response.choices[0].message.content  # type: ignore
 
         # Додаємо відповідь до історії
-        self.conversation_history.append({"role": "assistant", "content": answer})
+        self.conversation_history.append(
+            {"role": "assistant", "content": answer})
 
         return answer
 

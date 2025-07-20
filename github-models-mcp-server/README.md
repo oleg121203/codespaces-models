@@ -1,105 +1,158 @@
 # GitHub Models MCP Server
 
-Цей проект створює Model Context Protocol (MCP) сервер для інтеграції GitHub Models з VS Code та іншими MCP-сумісними додатками.
+Модульний сервер Model Context Protocol для інтеграції GitHub Models з VS Code та іншими MCP клієнтами.
 
-## Особливості
+## 🎯 Особливості
 
-- 🧠 **Reasoning Agent**: Багатоетапне міркування над завданнями
-- 🔧 **Function Calling**: Підтримка викликів функцій через GitHub Models
-- 📝 **Code Analysis**: Інтелектуальний аналіз коду
-- 🚀 **GitHub Models Integration**: Повна інтеграція з GitHub Models API
-- 🛠️ **VS Code Compatible**: Працює як MCP сервер в VS Code
+- 🧠 **Reasoning AI**: Інтелектуальний агент з багатоетапним мисленням
+- 🔧 **MCP Protocol**: Повна підтримка Model Context Protocol
+- 💻 **CLI Interface**: Інтерактивний командний рядок
+- 🎨 **GUI Interface**: Сучасний графічний інтерфейс
+- ⚙️ **Конфігурація**: Централізована система налаштувань
+- 🧪 **Тестування**: Повне покриття тестами
 
-## Архітектура
+## 📁 Структура проекту
 
 ```
 github-models-mcp-server/
-├── src/
-│   ├── server.py           # Основний MCP сервер
-│   ├── github_models.py    # Клієнт для GitHub Models
-│   ├── reasoning_agent.py  # Логіка reasoning агента
-│   ├── tools/             # Інструменти для function calling
-│   │   ├── code_analyzer.py
-│   │   ├── project_scanner.py
-│   │   └── documentation_generator.py
-│   └── utils/
-│       └── prompts.py     # Системні промпти
-├── config/
-│   └── mcp_config.json   # Конфігурація MCP
-├── requirements.txt
-├── setup.py
-└── README.md
+├── github_models_mcp/          # Основний Python пакет
+│   ├── core/                  # MCP сервер
+│   ├── models/                # AI моделі та клієнти
+│   ├── agents/                # Reasoning агенти
+│   ├── cli/                   # CLI інтерфейс
+│   ├── gui/                   # Графічний інтерфейс
+│   ├── config/                # Система конфігурації
+│   └── utils/                 # Утиліти
+├── scripts/                   # Скрипти запуску
+├── tests/                     # Тести
+├── examples/                  # Приклади використання
+├── docs/                      # Документація
+├── setup.py                   # Встановлення пакету
+└── requirements.txt           # Залежності
 ```
 
-## Можливості Reasoning Agent
+## 🚀 Швидкий старт
 
-1. **Code Analysis & Reasoning**: 
-   - Аналізує структуру проекту
-   - Розуміє архітектурні паттерни
-   - Виявляє потенційні проблеми
-
-2. **Multi-step Problem Solving**:
-   - Розбиває складні завдання на кроки
-   - Планує реалізацію features
-   - Генерує код поетапно
-
-3. **Context-Aware Responses**:
-   - Враховує весь контекст проекту
-   - Пам'ятає попередні взаємодії
-   - Адаптує відповіді під стиль проекту
-
-## Встановлення
+### 1. Встановлення
 
 ```bash
-# Клонування репозиторію
-git clone https://github.com/yourusername/github-models-mcp-server.git
+# Клонування
+git clone <repository-url>
 cd github-models-mcp-server
 
 # Встановлення залежностей
 pip install -r requirements.txt
 
-# Швидкий запуск
-./start_mcp_server.sh
+# Встановлення пакету
+pip install -e .
 ```
 
-## Швидке налаштування у VS Code
+### 2. Налаштування
 
-1. Встановіть розширення Copilot MCP:
-   ```
-   code --install-extension automatalabs.copilot-mcp
-   ```
+```bash
+# Встановіть GitHub токен
+export GITHUB_TOKEN=your_github_token
+```
 
-2. Настройте `.vscode/settings.json` (деталі в [VSCODE_INTEGRATION.md](VSCODE_INTEGRATION.md))
+### 3. Запуск
 
-3. Запустіть сервер через Command Palette: `MCP: Start All Servers`
+#### MCP Сервер
+```bash
+github-models-mcp-server
+# або
+python scripts/start_server.py
+```
 
-## Докладні інструкції
+#### CLI Клієнт
+```bash
+github-models-cli
+# або  
+python scripts/start_cli.py
+```
 
-- [Інструкції з встановлення](INSTALL.md)
-- [Інтеграція з VS Code](VSCODE_INTEGRATION.md)
-- [Керівництво користувача](USER_GUIDE.md)
+#### GUI
+```bash
+python scripts/launch_gui.py
+```
 
-## Використання у Copilot Chat
+## 💻 Використання
 
-Для використання GitHub Models Assistant у Copilot Chat:
+### Як бібліотека
+```python
+from github_models_mcp import MCPServer, GitHubModelsClient, ReasoningAgent
 
-1. **Виберіть асистента** - У верхній частині панелі Copilot Chat виберіть "GitHub Models Assistant"
+# Створення клієнта
+client = GitHubModelsClient(token)
 
-2. **Задайте питання** - Просто введіть запит у поле повідомлення, наприклад:
-   ```
-   Проаналізуй код цієї функції та запропонуй оптимізації
-   ```
+# Створення reasoning агента
+agent = ReasoningAgent(client)
 
-3. **Пряме звернення** - Або використовуйте префікс `@github-models` з будь-якого асистента:
-   ```
-   @github-models поясни архітектуру цього проекту
-   ```
+# Аналіз коду
+result = await agent.analyze_code(code, "python", "all")
+```
 
-👉 [Детальна інструкція з використання у Copilot Chat](COPILOT_CHAT_USAGE.md)
+### CLI команди
+```bash
+# Аналіз коду
+> analyze python
 
-## Приклади команд
+# Reasoning діалог  
+> reasoning Як покращити цей алгоритм?
 
-- `@github-models analyze project structure`
-- `@github-models refactor this function to use async/await`
-- `@github-models generate comprehensive tests for this module`
-- `@github-models explain the architecture and suggest improvements`
+# Генерація коду
+> generate REST API для користувачів
+
+# Аналіз проекту
+> project /path/to/project
+```
+
+## 🧪 Тестування
+
+```bash
+# Валідація структури
+python tests/test_refactoring.py
+
+# Інші тести
+python tests/simple_test.py
+python tests/test_server.py
+```
+
+## 📚 Документація
+
+- [Керівництво по встановленню](docs/INSTALL.md)
+- [Швидкий старт](docs/QUICKSTART.md)
+- [Посібник користувача](docs/USER_GUIDE.md)
+- [FAQ](docs/FAQ.md)
+- [Міграційний гід](MIGRATION_GUIDE.md)
+
+## 🛠️ Розробка
+
+### Додання нових модулів
+1. Створіть новий модуль у відповідній папці
+2. Оновіть `__init__.py` для експорту
+3. Додайте тести
+4. Оновіть документацію
+
+### Архітектура
+- **Core**: MCP протокол та сервер
+- **Models**: Інтеграція з AI моделями
+- **Agents**: Логіка AI агентів
+- **CLI/GUI**: Користувацькі інтерфейси
+- **Config**: Централізована конфігурація
+- **Utils**: Загальні утиліти
+
+## 📄 Ліцензія
+
+MIT License
+
+## 🤝 Внесок
+
+1. Fork проекту
+2. Створіть feature branch
+3. Зробіть зміни
+4. Додайте тести
+5. Створіть Pull Request
+
+---
+
+**Проект має чисту модульну архітектуру з правильним розділенням обов'язків та організацією файлів.**
