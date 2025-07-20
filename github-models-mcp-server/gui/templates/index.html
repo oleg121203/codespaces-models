@@ -354,6 +354,32 @@
             100% { opacity: 1; }
         }
 
+        /* Deep Agent стили */
+        #agentStatus {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        #agentLog {
+            font-family: 'Courier New', monospace;
+        }
+
+        #agentLog details {
+            cursor: pointer;
+        }
+
+        #agentLog details summary {
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        #agentLog pre {
+            background: var(--bg-secondary);
+            padding: 8px;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
         /* Скроллбары */
         ::-webkit-scrollbar {
             width: 8px;
@@ -386,6 +412,9 @@
             </div>
             <div class="sidebar-item" data-panel="chat" title="Чат">
                 <i class="fas fa-comments"></i>
+            </div>
+            <div class="sidebar-item" data-panel="agent" title="Deep Agent">
+                <i class="fas fa-brain"></i>
             </div>
             <div class="sidebar-item" data-panel="workflow" title="Workflow">
                 <i class="fas fa-cogs"></i>
@@ -566,6 +595,49 @@
             
             socket.on('chat_thinking', function(data) {
                 // Уже показываем индикатор загрузки при отправке
+            });
+            
+            // Обработчики Deep Agent
+            socket.on('agent_started', function(data) {
+                updateAgentUI(true, 'planning', 'Агент розпочав роботу...', '0/6');
+                addAgentLog(`🚀 ${data.message}`);
+            });
+            
+            socket.on('agent_progress', function(data) {
+                const phaseEmojis = {
+                    'planning': '📋',
+                    'analyzing': '🔍', 
+                    'implementing': '⚡',
+                    'reviewing': '✅'
+                };
+                
+                const phaseNames = {
+                    'planning': 'Планування',
+                    'analyzing': 'Аналіз',
+                    'implementing': 'Реалізація', 
+                    'reviewing': 'Перевірка'
+                };
+                
+                const emoji = phaseEmojis[data.phase] || '🤖';
+                const phaseName = phaseNames[data.phase] || data.phase;
+                
+                updateAgentUI(true, data.phase, `${emoji} ${phaseName}`, data.progress || `${data.iteration}/6`);
+                addAgentLog(`${emoji} ${data.message}`);
+                
+                if (data.details) {
+                    addAgentLog(`<details style="margin: 5px 0;"><summary>Детальний звіт:</summary><pre style="white-space: pre-wrap; font-size: 10px;">${data.details}</pre></details>`);
+                }
+            });
+            
+            socket.on('agent_stopped', function(data) {
+                updateAgentUI(false, 'stopped', 'Зупинено', '');
+                addAgentLog(`🛑 ${data.message}`);
+            });
+            
+            socket.on('agent_error', function(data) {
+                updateAgentUI(false, 'error', 'Помилка', '');
+                addAgentLog(`❌ ${data.error}`);
+                alert('Помилка Deep Agent: ' + data.error);
             });
         }
 
@@ -1055,6 +1127,59 @@
                         </div>
                     `;
                     break;
+                case 'agent':
+                    leftPanelTitle.textContent = 'Deep Agent';
+                    leftPanelContent.innerHTML = `
+                        <div>
+                            <h6>🧠 AI Агент-Розробник</h6>
+                            <p style="font-size: 12px; color: var(--text-secondary); margin: 10px 0;">
+                                Deep Agent працює як справжній розробник - ретельно аналізує, планує та поетапно реалізує завдання протягом ~30 хвилин.
+                            </p>
+                            
+                            <div style="margin: 15px 0;">
+                                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Завдання для агента:</label>
+                                <textarea id="agentTask" rows="3" style="width: 100%; background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 8px; border-radius: 4px; resize: vertical;" placeholder="Опишіть детально що потрібно зробити..."></textarea>
+                            </div>
+                            
+                            <div style="margin: 10px 0;">
+                                <label style="display: block; margin-bottom: 5px;">Модель:</label>
+                                <select id="agentModel" style="width: 100%; background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 8px; border-radius: 4px;">
+                                    <option value="gpt-4o" selected>GPT-4o (Найкраща)</option>
+                                    <option value="gpt-4o-mini">GPT-4o Mini</option>
+                                    <option value="o1-preview">O1 Preview</option>
+                                </select>
+                            </div>
+                            
+                            <div style="margin: 15px 0;">
+                                <button id="startAgentBtn" class="btn-server btn-start" style="width: 100%; margin: 5px 0;" onclick="startDeepAgent()">
+                                    🚀 Запустити Deep Agent
+                                </button>
+                                <button id="stopAgentBtn" class="btn-server btn-stop" style="width: 100%; margin: 5px 0; display: none;" onclick="stopDeepAgent()">
+                                    🛑 Зупинити Agent
+                                </button>
+                            </div>
+                            
+                            <div id="agentStatus" style="margin: 15px 0; padding: 10px; background: var(--bg-tertiary); border-radius: 4px; display: none;">
+                                <div style="font-weight: bold; margin-bottom: 5px;">Статус:</div>
+                                <div id="agentPhase">Готовий до роботи</div>
+                                <div id="agentProgress" style="margin-top: 5px; font-size: 12px; color: var(--text-secondary);"></div>
+                            </div>
+                            
+                            <div id="agentLog" style="margin: 15px 0; max-height: 300px; overflow-y: auto; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px; font-size: 12px; display: none;">
+                                <div style="font-weight: bold; margin-bottom: 10px;">🔍 Лог роботи агента:</div>
+                                <div id="agentLogContent"></div>
+                            </div>
+                            
+                            <div style="margin: 20px 0; padding: 10px; background: var(--bg-tertiary); border-radius: 4px; font-size: 11px; color: var(--text-secondary);">
+                                <strong>💡 Як працює:</strong><br>
+                                1. Планування (5 хв)<br>
+                                2. Аналіз → Реалізація → Перевірка (x6 циклів)<br>
+                                3. Кожна ітерація ~4 хвилини<br>
+                                4. Загалом ~30 хвилин глибокої роботи
+                            </div>
+                        </div>
+                    `;
+                    break;
                 case 'workflow':
                     leftPanelTitle.textContent = 'Workflow Manager';
                     leftPanelContent.innerHTML = `
@@ -1116,6 +1241,81 @@
             const input = document.getElementById('chatInput');
             input.value = message;
             sendMessage();
+        }
+
+        // Deep Agent функції
+        function startDeepAgent() {
+            const taskInput = document.getElementById('agentTask');
+            const modelSelect = document.getElementById('agentModel');
+            const task = taskInput.value.trim();
+            
+            if (!task) {
+                alert('Будь ласка, опишіть завдання для агента');
+                return;
+            }
+            
+            // Збираємо контекст
+            const context = getCodeContext();
+            
+            // Відправляємо запит на запуск агента
+            socket.emit('start_deep_agent', {
+                task: task,
+                context: context,
+                model: modelSelect.value,
+                session_id: 'main'
+            });
+            
+            // Оновлюємо UI
+            updateAgentUI(true, 'starting', 'Ініціалізація...', '0/6');
+            document.getElementById('agentLog').style.display = 'block';
+            addAgentLog('🤖 Запуск Deep Agent...');
+        }
+
+        function stopDeepAgent() {
+            socket.emit('stop_deep_agent', {
+                session_id: 'main'
+            });
+        }
+
+        function updateAgentUI(isActive, phase, message, progress) {
+            const startBtn = document.getElementById('startAgentBtn');
+            const stopBtn = document.getElementById('stopAgentBtn');
+            const status = document.getElementById('agentStatus');
+            const phaseElement = document.getElementById('agentPhase');
+            const progressElement = document.getElementById('agentProgress');
+            
+            if (isActive) {
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'block';
+                status.style.display = 'block';
+                phaseElement.textContent = message;
+                progressElement.textContent = progress ? `Прогрес: ${progress}` : '';
+            } else {
+                startBtn.style.display = 'block';
+                stopBtn.style.display = 'none';
+                if (phase === 'stopped' || phase === 'error') {
+                    status.style.display = 'block';
+                    phaseElement.textContent = message;
+                    progressElement.textContent = '';
+                } else {
+                    status.style.display = 'none';
+                }
+            }
+        }
+
+        function addAgentLog(message) {
+            const logContent = document.getElementById('agentLogContent');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.style.margin = '3px 0';
+            logEntry.style.paddingLeft = '5px';
+            logEntry.style.borderLeft = '2px solid var(--accent-color)';
+            logEntry.innerHTML = `[${timestamp}] ${message}`;
+            logContent.appendChild(logEntry);
+            
+            // Автоскрол
+            const agentLog = document.getElementById('agentLog');
+            agentLog.scrollTop = agentLog.scrollHeight;
         }
 
         // Инициализация по умолчанию

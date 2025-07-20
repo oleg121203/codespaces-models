@@ -16,16 +16,22 @@ import psutil
 from datetime import datetime
 import logging
 import requests
+import asyncio
+from typing import Dict, List, Optional
 
 # Настройка приложения
 app = Flask(__name__, template_folder='templates', static_folder='static')
 app.config['SECRET_KEY'] = 'github-models-mcp-secret-key'
 socketio = SocketIO(app, cors_allowed_origins="*")
 
-# Глобальные переменные
+# Глобальні змінні
 server_process = None
 server_status = "stopped"
 project_path = Path.cwd()
+
+# Глобальні змінні для Deep Agent
+agent_sessions = {}
+agent_tasks = {}
 
 # Настройка логирования
 logging.basicConfig(level=logging.INFO)
@@ -402,6 +408,93 @@ def handle_message(data):
         emit('chat_error', {'error': f'Ошибка: {str(e)}'})
 
 
+@socketio.on('start_deep_agent')
+def handle_deep_agent(data):
+    """Запуск Deep Agent режиму."""
+    try:
+        task = data.get('task', '')
+        context = data.get('context', {})
+        model = data.get('model', 'gpt-4o')
+        session_id = data.get('session_id', 'default')
+
+        if not task:
+            emit('agent_error', {'error': 'Завдання не може бути пустим'})
+            return
+
+        # Перевіряємо чи не працює вже агент
+        if session_id in agent_sessions and agent_sessions[session_id].is_active:
+            emit('agent_error', {
+                 'error': 'Deep Agent вже працює. Зупиніть поточну сесію.'})
+            return
+
+        # Створюємо нового агента
+        agent = DeepAgent(session_id, context, model)
+        agent_sessions[session_id] = agent
+
+        # Запускаємо агента в окремому потоці
+        def run_agent():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                loop.run_until_complete(agent.start_deep_work(task))
+            finally:
+                loop.close()
+
+        agent_thread = threading.Thread(target=run_agent, daemon=True)
+        agent_thread.start()
+
+        emit('agent_started', {
+            'session_id': session_id,
+            'task': task,
+            'message': 'Deep Agent розпочав роботу. Очікуйте детальний аналіз протягом ~30 хвилин.'
+        })
+
+    except Exception as e:
+        logger.error(f"Помилка запуску Deep Agent: {e}")
+        emit('agent_error', {'error': f'Помилка: {str(e)}'})
+
+
+@socketio.on('stop_deep_agent')
+def handle_stop_agent(data):
+    """Зупинка Deep Agent."""
+    try:
+        session_id = data.get('session_id', 'default')
+
+        if session_id in agent_sessions:
+            agent_sessions[session_id].stop()
+            del agent_sessions[session_id]
+
+        emit('agent_stopped', {'message': 'Deep Agent зупинено.'})
+
+    except Exception as e:
+        logger.error(f"Помилка зупинки агента: {e}")
+        emit('agent_error', {'error': f'Помилка: {str(e)}'})
+
+
+@socketio.on('get_agent_status')
+def handle_agent_status(data):
+    """Отримання статусу агента."""
+    try:
+        session_id = data.get('session_id', 'default')
+
+        if session_id in agent_sessions:
+            agent = agent_sessions[session_id]
+            emit('agent_status', {
+                'active': agent.is_active,
+                'phase': agent.phase,
+                'iteration': agent.iteration,
+                'max_iterations': agent.max_iterations,
+                'task': agent.current_task,
+                'progress': f"{agent.iteration}/{agent.max_iterations}"
+            })
+        else:
+            emit('agent_status', {'active': False})
+
+    except Exception as e:
+        logger.error(f"Помилка отримання статусу: {e}")
+        emit('agent_error', {'error': f'Помилка: {str(e)}'})
+
+
 def status_monitor():
     """Мониторинг статуса сервера в фоне."""
     with app.app_context():
@@ -475,6 +568,242 @@ def build_user_message(message, context):
     return f"""Запит користувача: {message}
 
 Якщо запит стосується аналізу коду, будь ласка, проаналізуйте активний файл {context['activeFile']['name']}."""
+
+
+class DeepAgent:
+    """AI агент для глибокого аналізу та поетапної роботи з кодом."""
+
+    def __init__(self, session_id: str, context: Dict, model: str = 'gpt-4o'):
+        self.session_id = session_id
+        self.context = context
+        self.model = model
+        self.phase = 'planning'  # planning, analyzing, implementing, reviewing, testing
+        self.iteration = 0
+        self.max_iterations = 6  # ~30 хвилин при 5 хвилинах на ітерацію
+        self.plan = []
+        self.progress = []
+        self.is_active = False
+        self.current_task = ""
+
+    async def start_deep_work(self, task: str):
+        """Запуск глибокої роботи агента."""
+        self.is_active = True
+        self.current_task = task
+        self.phase = 'planning'
+        self.iteration = 0
+
+        try:
+            # Фаза 1: Планування (5-7 хвилин)
+            await self.planning_phase()
+            await asyncio.sleep(300)  # 5 хвилин
+
+            # Основний цикл роботи
+            while self.iteration < self.max_iterations and self.is_active:
+                self.iteration += 1
+
+                # Фаза 2: Глибокий аналіз (3-4 хвилини)
+                await self.analysis_phase()
+                await asyncio.sleep(180)  # 3 хвилини
+
+                # Фаза 3: Реалізація змін (2-3 хвилини)
+                await self.implementation_phase()
+                await asyncio.sleep(120)  # 2 хвилини
+
+                # Фаза 4: Перевірка та тестування (2-3 хвилини)
+                await self.review_phase()
+                await asyncio.sleep(150)  # 2.5 хвилини
+
+                # Пауза між ітераціями
+                if self.iteration < self.max_iterations:
+                    await asyncio.sleep(60)  # 1 хвилина відпочинку
+
+        except Exception as e:
+            logger.error(f"Помилка в роботі Deep Agent: {e}")
+        finally:
+            self.is_active = False
+
+    async def planning_phase(self):
+        """Фаза планування - створення детального плану роботи."""
+        self.phase = 'planning'
+
+        prompt = f"""Ви - експертний AI архітектор коду. Ваше завдання: "{self.current_task}"
+
+Проаналізуйте наданий контекст та створіть ДЕТАЛЬНИЙ покроковий план роботи на наступні 30 хвилин.
+
+Контекст проекту:
+{self._format_context()}
+
+Створіть план у форматі:
+1. АНАЛІЗ (що потрібно вивчити)
+2. АРХІТЕКТУРА (як структурувати рішення)
+3. РЕАЛІЗАЦІЯ (конкретні кроки імплементації)
+4. ТЕСТУВАННЯ (як перевірити результат)
+5. ОПТИМІЗАЦІЯ (як покращити)
+
+Кожен пункт має містити 2-3 конкретні підзадачі. Будьте максимально детальними та ретельними."""
+
+        response = await self._call_ai(prompt)
+        self.plan = self._parse_plan(response)
+
+        await self._emit_progress({
+            'phase': 'planning',
+            'message': f"📋 План створено: {len(self.plan)} етапів роботи",
+            'details': response,
+            'iteration': 0
+        })
+
+    async def analysis_phase(self):
+        """Фаза аналізу - глибоке вивчення коду та контексту."""
+        self.phase = 'analyzing'
+
+        prompt = f"""Ітерація {self.iteration}/6 - ГЛИБОКИЙ АНАЛІЗ
+
+Поточне завдання: {self.current_task}
+План роботи: {self.plan}
+
+Проведіть детальний аналіз:
+1. Архітектурний аналіз поточного коду
+2. Виявлення потенційних проблем
+3. Аналіз залежностей та зв'язків
+4. Оцінка складності реалізації
+5. Виявлення ризиків та обмежень
+
+Контекст:
+{self._format_context()}
+
+Надайте детальний звіт з конкретними висновками та рекомендаціями."""
+
+        response = await self._call_ai(prompt)
+
+        await self._emit_progress({
+            'phase': 'analyzing',
+            'message': f"🔍 Аналіз завершено (ітерація {self.iteration})",
+            'details': response,
+            'iteration': self.iteration
+        })
+
+    async def implementation_phase(self):
+        """Фаза реалізації - внесення конкретних змін."""
+        self.phase = 'implementing'
+
+        prompt = f"""Ітерація {self.iteration}/6 - РЕАЛІЗАЦІЯ ЗМІН
+
+На основі проведеного аналізу, запропонуйте КОНКРЕТНІ зміни коду:
+
+1. Які саме файли потрібно змінити
+2. Які конкретні функції/класи додати/модифікувати
+3. Приклади коду для імплементації
+4. Послідовність внесення змін
+
+Контекст:
+{self._format_context()}
+
+Зосередьтесь на якісній реалізації однієї-двох ключових функцій замість поверхневих змін."""
+
+        response = await self._call_ai(prompt)
+
+        await self._emit_progress({
+            'phase': 'implementing',
+            'message': f"⚡ Реалізація запропонована (ітерація {self.iteration})",
+            'details': response,
+            'iteration': self.iteration
+        })
+
+    async def review_phase(self):
+        """Фаза перевірки - тестування та валідація змін."""
+        self.phase = 'reviewing'
+
+        prompt = f"""Ітерація {self.iteration}/6 - ПЕРЕВІРКА ТА ТЕСТУВАННЯ
+
+Проведіть ретельну перевірку запропонованих змін:
+
+1. Перевірка логіки та архітектури
+2. Виявлення потенційних багів
+3. Оцінка продуктивності
+4. Перевірка сумісності
+5. Рекомендації по тестуванню
+
+Попередні зміни: {self.progress[-1] if self.progress else 'Немає'}
+
+Надайте детальний звіт з оцінкою якості та рекомендаціями для наступної ітерації."""
+
+        response = await self._call_ai(prompt)
+        self.progress.append(response)
+
+        await self._emit_progress({
+            'phase': 'reviewing',
+            'message': f"✅ Перевірка завершена (ітерація {self.iteration})",
+            'details': response,
+            'iteration': self.iteration,
+            'progress': f"{self.iteration}/{self.max_iterations}"
+        })
+
+    async def _call_ai(self, prompt: str) -> str:
+        """Виклик AI API з промптом."""
+        github_token = os.environ.get('GITHUB_TOKEN')
+        if not github_token:
+            return "Помилка: GitHub токен не знайдено"
+
+        headers = {
+            'Authorization': f'Bearer {github_token}',
+            'Content-Type': 'application/json'
+        }
+
+        payload = {
+            'messages': [
+                {'role': 'system', 'content': 'Ви - експертний AI розробник, який працює глибоко та ретельно.'},
+                {'role': 'user', 'content': prompt}
+            ],
+            'model': self.model,
+            'max_tokens': 3000,
+            'temperature': 0.3  # Низька температура для більш точних результатів
+        }
+
+        try:
+            response = requests.post(
+                'https://models.inference.ai.azure.com/chat/completions',
+                headers=headers,
+                json=payload,
+                timeout=60
+            )
+
+            if response.status_code == 200:
+                return response.json()['choices'][0]['message']['content']
+            else:
+                return f"Помилка API: {response.status_code}"
+        except Exception as e:
+            return f"Помилка запиту: {str(e)}"
+
+    def _format_context(self) -> str:
+        """Форматування контексту для промпту."""
+        context_str = ""
+        if self.context.get('activeFile'):
+            af = self.context['activeFile']
+            context_str += f"\nАКТИВНИЙ ФАЙЛ: {af['name']}\n{af['content'][:2000]}...\n"
+
+        if self.context.get('openFiles'):
+            context_str += f"\nВідкриті файли: {', '.join([f['name'] for f in self.context['openFiles']])}\n"
+
+        return context_str
+
+    def _parse_plan(self, plan_text: str) -> List[str]:
+        """Розбір плану на етапи."""
+        lines = plan_text.split('\n')
+        plan_items = []
+        for line in lines:
+            if line.strip() and (line.startswith('1.') or line.startswith('2.') or
+                                 line.startswith('3.') or line.startswith('4.') or
+                                 line.startswith('5.')):
+                plan_items.append(line.strip())
+        return plan_items
+
+    async def _emit_progress(self, data: Dict):
+        """Відправка прогресу через WebSocket."""
+        socketio.emit('agent_progress', data)
+
+    def stop(self):
+        """Зупинка агента."""
+        self.is_active = False
 
 
 if __name__ == '__main__':
