@@ -792,16 +792,16 @@
                 <button class="toolbar-btn active" id="leftPanelToggle" onclick="togglePanel('left')" title="Левая панель (Ctrl+B)">
                     <i class="fas fa-bars"></i>
                 </button>
-                <button class="toolbar-btn" id="explorerBtn" onclick="showLeftPanel('files')" title="Проводник">
+                <button class="toolbar-btn" id="explorerBtn" onclick="showLeftPanel('files')" title="Проводник (Ctrl+Shift+E)">
                     <i class="fas fa-folder"></i>
                 </button>
-                <button class="toolbar-btn" id="searchBtn" onclick="showLeftPanel('search')" title="Поиск">
+                <button class="toolbar-btn" id="searchBtn" onclick="showLeftPanel('search')" title="Поиск (Ctrl+Shift+F)">
                     <i class="fas fa-search"></i>
                 </button>
-                <button class="toolbar-btn" id="gitBtn" onclick="showLeftPanel('git')" title="Git">
+                <button class="toolbar-btn" id="gitBtn" onclick="showLeftPanel('git')" title="Git (Ctrl+Shift+G)">
                     <i class="fas fa-code-branch"></i>
                 </button>
-                <button class="toolbar-btn" id="extensionsBtn" onclick="showLeftPanel('extensions')" title="Расширения">
+                <button class="toolbar-btn" id="extensionsBtn" onclick="showLeftPanel('extensions')" title="Расширения (Ctrl+Shift+X)">
                     <i class="fas fa-puzzle-piece"></i>
                 </button>
             </div>
@@ -826,10 +826,10 @@
                 <button class="toolbar-btn active" id="rightPanelToggle" onclick="togglePanel('right')" title="Правая панель">
                     <i class="fas fa-sidebar"></i>
                 </button>
-                <button class="toolbar-btn" id="chatBtn" onclick="showRightPanel('chat')" title="Чат">
+                <button class="toolbar-btn panel-active" id="chatBtn" onclick="showRightPanel('chat')" title="Чат">
                     <i class="fas fa-comments"></i>
                 </button>
-                <button class="toolbar-btn" id="settingsBtn" onclick="showRightPanel('settings')" title="Настройки">
+                <button class="toolbar-btn" id="settingsBtn" onclick="showRightPanel('settings')" title="Настройки (Ctrl+,)">
                     <i class="fas fa-sliders-h"></i>
                 </button>
                 <button class="toolbar-btn" id="monitorBtn" onclick="showRightPanel('monitor')" title="Мониторинг">
@@ -846,10 +846,10 @@
                 <button class="toolbar-btn" id="problemsBtn" onclick="showTerminalPanel('problems')" title="Проблемы">
                     <i class="fas fa-exclamation-triangle"></i>
                 </button>
-                <button class="toolbar-btn" id="outputBtn" onclick="showTerminalPanel('output')" title="Вывод">
+                <button class="toolbar-btn" id="outputBtn" onclick="showTerminalPanel('output')" title="Вывод (Ctrl+Shift+U)">
                     <i class="fas fa-list"></i>
                 </button>
-                <button class="toolbar-btn" id="debugBtn" onclick="showTerminalPanel('debug')" title="Консоль отладки">
+                <button class="toolbar-btn" id="debugBtn" onclick="showTerminalPanel('debug')" title="Консоль отладки (F12)">
                     <i class="fas fa-bug"></i>
                 </button>
             </div>
@@ -2200,6 +2200,170 @@
                     // Обновляем мониторинг при открытии панели
                     updateServerStatus();
                     break;
+                case 'search':
+                    leftPanelTitle.textContent = 'Поиск';
+                    leftPanelContent.innerHTML = `
+                        <div style="padding: 10px;">
+                            <div style="margin-bottom: 15px;">
+                                <input type="text" id="searchInput" placeholder="Поиск в файлах..." 
+                                       style="width: 100%; background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 8px; border-radius: 4px; margin-bottom: 10px;"
+                                       onkeypress="handleSearchKeyPress(event)">
+                                <div style="display: flex; gap: 5px;">
+                                    <button class="btn-server btn-start" style="flex: 1; font-size: 12px; padding: 6px;" onclick="performSearch()">
+                                        <i class="fas fa-search"></i> Поиск
+                                    </button>
+                                    <button class="btn-server" style="flex: 1; font-size: 12px; padding: 6px; background: var(--bg-tertiary);" onclick="clearSearch()">
+                                        <i class="fas fa-times"></i> Очистить
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 10px;">
+                                <label style="display: block; margin: 5px 0; font-size: 12px;">
+                                    <input type="checkbox" id="searchRegex"> Регулярные выражения
+                                </label>
+                                <label style="display: block; margin: 5px 0; font-size: 12px;">
+                                    <input type="checkbox" id="searchCaseSensitive"> Учитывать регистр
+                                </label>
+                                <label style="display: block; margin: 5px 0; font-size: 12px;">
+                                    <input type="checkbox" id="searchWholeWord"> Целые слова
+                                </label>
+                            </div>
+                            
+                            <div id="searchResults" style="margin-top: 15px; max-height: 400px; overflow-y: auto;">
+                                <div style="color: var(--text-secondary); text-align: center; padding: 20px; font-size: 12px;">
+                                    Введите поисковый запрос
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'git':
+                    leftPanelTitle.textContent = 'Git';
+                    leftPanelContent.innerHTML = `
+                        <div style="padding: 10px;">
+                            <div style="margin-bottom: 15px;">
+                                <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                                    <i class="fas fa-code-branch" style="margin-right: 8px; color: var(--accent-color);"></i>
+                                    <strong>main</strong>
+                                    <span style="margin-left: auto; font-size: 12px; color: var(--text-secondary);">origin/main</span>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 10px 0;">
+                                    <button class="btn-server btn-start" style="font-size: 11px; padding: 6px;" onclick="gitPull()">
+                                        <i class="fas fa-download"></i> Pull
+                                    </button>
+                                    <button class="btn-server btn-start" style="font-size: 11px; padding: 6px;" onclick="gitPush()">
+                                        <i class="fas fa-upload"></i> Push
+                                    </button>
+                                    <button class="btn-server" style="font-size: 11px; padding: 6px; background: var(--bg-tertiary);" onclick="gitStatus()">
+                                        <i class="fas fa-info"></i> Status
+                                    </button>
+                                    <button class="btn-server" style="font-size: 11px; padding: 6px; background: var(--bg-tertiary);" onclick="gitLog()">
+                                        <i class="fas fa-history"></i> Log
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 15px;">
+                                <h6 style="margin-bottom: 10px;">Изменения</h6>
+                                <div id="gitChanges" style="background: var(--bg-tertiary); padding: 10px; border-radius: 4px; min-height: 60px;">
+                                    <div style="color: var(--text-secondary); font-size: 12px; text-align: center;">
+                                        Нет изменений
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 15px;">
+                                <input type="text" id="commitMessage" placeholder="Сообщение коммита..." 
+                                       style="width: 100%; background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 8px; border-radius: 4px; margin-bottom: 10px;">
+                                <button class="btn-server btn-start" style="width: 100%; font-size: 12px;" onclick="gitCommit()">
+                                    <i class="fas fa-check"></i> Commit & Push
+                                </button>
+                            </div>
+                            
+                            <div id="gitOutput" style="background: var(--bg-primary); padding: 10px; border-radius: 4px; font-family: monospace; font-size: 11px; max-height: 200px; overflow-y: auto;">
+                                <div style="color: var(--success-color);">Git готов к работе</div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'extensions':
+                    leftPanelTitle.textContent = 'Расширения';
+                    leftPanelContent.innerHTML = `
+                        <div style="padding: 10px;">
+                            <div style="margin-bottom: 15px;">
+                                <input type="text" id="extensionSearch" placeholder="Поиск расширений..." 
+                                       style="width: 100%; background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 8px; border-radius: 4px;">
+                            </div>
+                            
+                            <div style="margin-bottom: 15px;">
+                                <h6>Рекомендуемые расширения</h6>
+                                <div style="margin: 10px 0;">
+                                    <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; margin: 5px 0;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                                            <div>
+                                                <strong style="font-size: 12px;">GitHub Copilot</strong><br>
+                                                <small style="color: var(--text-secondary);">AI pair programmer</small>
+                                            </div>
+                                            <button class="btn-server btn-start" style="font-size: 10px; padding: 4px 8px;">
+                                                Установить
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; margin: 5px 0;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                                            <div>
+                                                <strong style="font-size: 12px;">Python</strong><br>
+                                                <small style="color: var(--text-secondary);">Python language support</small>
+                                            </div>
+                                            <button class="btn-server" style="font-size: 10px; padding: 4px 8px; background: var(--success-color);">
+                                                Установлено
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; margin: 5px 0;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                                            <div>
+                                                <strong style="font-size: 12px;">JavaScript (ES6)</strong><br>
+                                                <small style="color: var(--text-secondary);">Code snippets</small>
+                                            </div>
+                                            <button class="btn-server" style="font-size: 10px; padding: 4px 8px; background: var(--success-color);">
+                                                Установлено
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; margin: 5px 0;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                                            <div>
+                                                <strong style="font-size: 12px;">Live Server</strong><br>
+                                                <small style="color: var(--text-secondary);">Launch a local server</small>
+                                            </div>
+                                            <button class="btn-server btn-start" style="font-size: 10px; padding: 4px 8px;">
+                                                Установить
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="padding: 10px; background: var(--bg-tertiary); border-radius: 4px; margin: 5px 0;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                                            <div>
+                                                <strong style="font-size: 12px;">GitLens</strong><br>
+                                                <small style="color: var(--text-secondary);">Git supercharged</small>
+                                            </div>
+                                            <button class="btn-server btn-start" style="font-size: 10px; padding: 4px 8px;">
+                                                Установить
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
             }
         }
 
@@ -2503,6 +2667,276 @@
         function toggleTheme() {
             // Пока что просто показываем уведомление
             showNotification('info', '🎨 Функция смены темы будет добавлена в следующей версии');
+        }
+
+        // === ИНИЦИАЛИЗАЦИЯ РЕЗАЙЗЕРОВ И КЛАВИАТУРНЫХ СКОРОЧЕНИЙ ===
+        
+        // Инициализация резайзеров панелей
+        function initializePanelResizers() {
+            // Резайзер левой панели
+            const leftResizer = document.getElementById('leftResizer');
+            if (leftResizer) {
+                makeResizable(leftResizer, 'left');
+            }
+            
+            // Резайзер правой панели
+            const rightResizer = document.getElementById('rightResizer');
+            if (rightResizer) {
+                makeResizable(rightResizer, 'right');
+            }
+            
+            // Резайзер терминала
+            const terminalResizer = document.getElementById('terminalResizer');
+            if (terminalResizer) {
+                makeResizable(terminalResizer, 'terminal');
+            }
+        }
+
+        // Функция для создания резайзера
+        function makeResizable(resizer, panelType) {
+            let isResizing = false;
+            let startPos = 0;
+            let startSize = 0;
+
+            resizer.addEventListener('mousedown', function(e) {
+                isResizing = true;
+                resizer.classList.add('dragging');
+                
+                if (panelType === 'terminal') {
+                    startPos = e.clientY;
+                    const terminalPanel = document.getElementById('terminalPanel');
+                    startSize = parseInt(window.getComputedStyle(terminalPanel).height);
+                } else {
+                    startPos = e.clientX;
+                    const panel = document.getElementById(panelType + 'Panel');
+                    startSize = parseInt(window.getComputedStyle(panel).width);
+                }
+                
+                document.addEventListener('mousemove', resize);
+                document.addEventListener('mouseup', stopResize);
+                e.preventDefault();
+            });
+
+            function resize(e) {
+                if (!isResizing) return;
+                
+                const panel = document.getElementById(panelType + 'Panel');
+                
+                if (panelType === 'terminal') {
+                    const diff = startPos - e.clientY;
+                    const newHeight = Math.max(100, Math.min(600, startSize + diff));
+                    panel.style.height = newHeight + 'px';
+                    panelSizes.terminal = newHeight;
+                } else if (panelType === 'left') {
+                    const diff = e.clientX - startPos;
+                    const newWidth = Math.max(200, Math.min(800, startSize + diff));
+                    panel.style.width = newWidth + 'px';
+                    panelSizes.left = newWidth;
+                } else if (panelType === 'right') {
+                    const diff = startPos - e.clientX;
+                    const newWidth = Math.max(200, Math.min(800, startSize + diff));
+                    panel.style.width = newWidth + 'px';
+                    panelSizes.right = newWidth;
+                }
+            }
+
+            function stopResize() {
+                isResizing = false;
+                resizer.classList.remove('dragging');
+                document.removeEventListener('mousemove', resize);
+                document.removeEventListener('mouseup', stopResize);
+            }
+        }
+
+        // Инициализация клавиатурных скорочений
+        function initializeKeyboardShortcuts() {
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+B - Переключение левой панели
+                if (e.ctrlKey && e.key === 'b') {
+                    e.preventDefault();
+                    togglePanel('left');
+                }
+                
+                // Ctrl+` - Переключение терминала
+                if (e.ctrlKey && e.key === '`') {
+                    e.preventDefault();
+                    togglePanel('terminal');
+                }
+                
+                // Ctrl+Shift+E - Проводник
+                if (e.ctrlKey && e.shiftKey && e.key === 'E') {
+                    e.preventDefault();
+                    showLeftPanel('files');
+                }
+                
+                // Ctrl+Shift+F - Поиск
+                if (e.ctrlKey && e.shiftKey && e.key === 'F') {
+                    e.preventDefault();
+                    showLeftPanel('search');
+                }
+                
+                // Ctrl+Shift+G - Git
+                if (e.ctrlKey && e.shiftKey && e.key === 'G') {
+                    e.preventDefault();
+                    showLeftPanel('git');
+                }
+                
+                // Ctrl+Shift+X - Расширения
+                if (e.ctrlKey && e.shiftKey && e.key === 'X') {
+                    e.preventDefault();
+                    showLeftPanel('extensions');
+                }
+                
+                // Ctrl+, - Настройки
+                if (e.ctrlKey && e.key === ',') {
+                    e.preventDefault();
+                    showRightPanel('settings');
+                }
+                
+                // Ctrl+Shift+U - Вывод
+                if (e.ctrlKey && e.shiftKey && e.key === 'U') {
+                    e.preventDefault();
+                    showTerminalPanel('output');
+                }
+                
+                // Ctrl+Shift+Y - Консоль отладки
+                if (e.ctrlKey && e.shiftKey && e.key === 'Y') {
+                    e.preventDefault();
+                    showTerminalPanel('debug');
+                }
+                
+                // F12 - Консоль отладки
+                if (e.key === 'F12') {
+                    e.preventDefault();
+                    showTerminalPanel('debug');
+                }
+            });
+        }
+
+        // Обновление заголовков панелей с хоткеями
+        function updatePanelTitles() {
+            // Добавляем хоткеи в подсказки кнопок
+            const leftToggle = document.getElementById('leftPanelToggle');
+            if (leftToggle) leftToggle.title = 'Левая панель (Ctrl+B)';
+            
+            const terminalToggle = document.getElementById('terminalToggle');
+            if (terminalToggle) terminalToggle.title = 'Терминал (Ctrl+`)';
+            
+            const explorerBtn = document.getElementById('explorerBtn');
+            if (explorerBtn) explorerBtn.title = 'Проводник (Ctrl+Shift+E)';
+            
+            const searchBtn = document.getElementById('searchBtn');
+            if (searchBtn) searchBtn.title = 'Поиск (Ctrl+Shift+F)';
+            
+            const settingsBtn = document.getElementById('settingsBtn');
+            if (settingsBtn) settingsBtn.title = 'Настройки (Ctrl+,)';
+        }
+
+        // Вызываем обновление заголовков после загрузки
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(updatePanelTitles, 100);
+        });
+
+        // === ФУНКЦИИ ДЛЯ НОВЫХ ПАНЕЛЕЙ ===
+
+        // Функции поиска
+        function handleSearchKeyPress(event) {
+            if (event.key === 'Enter') {
+                performSearch();
+            }
+        }
+
+        function performSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchResults = document.getElementById('searchResults');
+            const query = searchInput.value.trim();
+            
+            if (!query) {
+                searchResults.innerHTML = '<div style="color: var(--text-secondary); text-align: center; padding: 20px; font-size: 12px;">Введите поисковый запрос</div>';
+                return;
+            }
+            
+            // Симуляция поиска
+            searchResults.innerHTML = `
+                <div style="margin-bottom: 10px; padding: 8px; background: var(--bg-tertiary); border-radius: 4px;">
+                    <div style="font-size: 12px; color: var(--accent-color); margin-bottom: 4px;">README.md:15</div>
+                    <div style="font-size: 11px; color: var(--text-secondary);">GitHub Models MCP <span style="background: var(--warning-color); color: #000; padding: 0 2px;">${query}</span> Server</div>
+                </div>
+                <div style="margin-bottom: 10px; padding: 8px; background: var(--bg-tertiary); border-radius: 4px;">
+                    <div style="font-size: 12px; color: var(--accent-color); margin-bottom: 4px;">package.json:3</div>
+                    <div style="font-size: 11px; color: var(--text-secondary);">"name": "github-models-<span style="background: var(--warning-color); color: #000; padding: 0 2px;">${query}</span>-server"</div>
+                </div>
+                <div style="margin-top: 15px; padding: 10px; background: var(--bg-primary); border-radius: 4px; text-align: center;">
+                    <div style="color: var(--success-color); font-size: 12px;">Найдено 2 результата</div>
+                </div>
+            `;
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchResults = document.getElementById('searchResults');
+            
+            searchInput.value = '';
+            searchResults.innerHTML = '<div style="color: var(--text-secondary); text-align: center; padding: 20px; font-size: 12px;">Введите поисковый запрос</div>';
+        }
+
+        // Функции Git
+        function gitPull() {
+            const gitOutput = document.getElementById('gitOutput');
+            gitOutput.innerHTML += '<div style="color: var(--accent-color);">> git pull origin main</div>';
+            gitOutput.innerHTML += '<div style="color: var(--success-color);">Already up to date.</div>';
+            gitOutput.scrollTop = gitOutput.scrollHeight;
+        }
+
+        function gitPush() {
+            const gitOutput = document.getElementById('gitOutput');
+            gitOutput.innerHTML += '<div style="color: var(--accent-color);">> git push origin main</div>';
+            gitOutput.innerHTML += '<div style="color: var(--success-color);">Everything up-to-date</div>';
+            gitOutput.scrollTop = gitOutput.scrollHeight;
+        }
+
+        function gitStatus() {
+            const gitOutput = document.getElementById('gitOutput');
+            const gitChanges = document.getElementById('gitChanges');
+            
+            gitOutput.innerHTML += '<div style="color: var(--accent-color);">> git status</div>';
+            gitOutput.innerHTML += '<div style="color: var(--success-color);">On branch main</div>';
+            gitOutput.innerHTML += '<div style="color: var(--text-primary);">nothing to commit, working tree clean</div>';
+            gitOutput.scrollTop = gitOutput.scrollHeight;
+            
+            gitChanges.innerHTML = '<div style="color: var(--success-color); font-size: 12px; text-align: center;">Рабочее дерево чистое</div>';
+        }
+
+        function gitLog() {
+            const gitOutput = document.getElementById('gitOutput');
+            gitOutput.innerHTML += '<div style="color: var(--accent-color);">> git log --oneline -5</div>';
+            gitOutput.innerHTML += '<div style="color: var(--warning-color);">a1b2c3d</div><div style="color: var(--text-primary);"> Улучшение интерфейса VS Code</div>';
+            gitOutput.innerHTML += '<div style="color: var(--warning-color);">e4f5g6h</div><div style="color: var(--text-primary);"> Добавлена панель терминала</div>';
+            gitOutput.innerHTML += '<div style="color: var(--warning-color);">i7j8k9l</div><div style="color: var(--text-primary);"> Реализованы резайзеры панелей</div>';
+            gitOutput.scrollTop = gitOutput.scrollHeight;
+        }
+
+        function gitCommit() {
+            const commitMessage = document.getElementById('commitMessage');
+            const gitOutput = document.getElementById('gitOutput');
+            
+            if (!commitMessage.value.trim()) {
+                showNotification('warning', '⚠️ Введите сообщение коммита');
+                return;
+            }
+            
+            gitOutput.innerHTML += `<div style="color: var(--accent-color);">> git add -A</div>`;
+            gitOutput.innerHTML += `<div style="color: var(--accent-color);">> git commit -m "${commitMessage.value}"</div>`;
+            gitOutput.innerHTML += `<div style="color: var(--success-color);">[main a1b2c3d] ${commitMessage.value}</div>`;
+            gitOutput.innerHTML += `<div style="color: var(--text-primary);"> 1 file changed, 5 insertions(+)</div>`;
+            gitOutput.innerHTML += `<div style="color: var(--accent-color);">> git push origin main</div>`;
+            gitOutput.innerHTML += `<div style="color: var(--success-color);">Enumerating objects: 3, done.</div>`;
+            gitOutput.innerHTML += `<div style="color: var(--success-color);">To https://github.com/user/repo.git</div>`;
+            gitOutput.innerHTML += `<div style="color: var(--success-color);">   a1b2c3d..e4f5g6h  main -> main</div>`;
+            gitOutput.scrollTop = gitOutput.scrollHeight;
+            
+            commitMessage.value = '';
+            showNotification('success', '✅ Изменения зафиксированы и отправлены');
         }
 
         function detectAutoMode(message) {
