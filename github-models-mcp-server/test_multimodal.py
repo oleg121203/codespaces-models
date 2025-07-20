@@ -24,9 +24,9 @@ async def test_multimodal():
     client = GitHubModelsClient(github_token)
     agent = ReasoningAgent(client)
 
-    # Тестуємо на невеликому проекті (папка cookbooks)
-    project_path = "/workspaces/codespaces-models/cookbooks/python"
-    goal = "створити систему аналізу та обробки даних"
+    # Тестуємо на поточному проекті
+    project_path = "/workspaces/codespaces-models/github-models-mcp-server/github_models_mcp"
+    goal = "оптимізувати архітектуру та покращити продуктивність"
 
     print(f"📁 Проект: {project_path}")
     print(f"🎯 Ціль: {goal}")

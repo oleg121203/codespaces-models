@@ -1,6 +1,18 @@
 """
 GitHub Models Client
-Клієнт для роботи з GitHub Models API з підтримкою reasoning та function calling.
+Клієнт для роботи з        # Конфігурація моделей за завданнями
+        self.model_config = {
+            "light_analysis": "gpt-4o-mini",      # Легкий аналіз
+            "deep_analysis": "gpt-4o",            # Глибокий аналіз
+            "behavior_modeling": "gpt-4o",        # Моделювання поведінки
+            "code_generation": "gpt-4o",          # Генерація коду
+            "reasoning": "gpt-4o",                # Міркування
+            "filtering": "gpt-4o-mini",           # Фільтрація файлів
+            "summarization": "gpt-4o-mini",       # Підсумки
+            "optimization": "gpt-4o",             # Оптимізація
+            "architecture": "gpt-4o",             # Архітектурні рішення
+            "security": "gpt-4o",                 # Безпека
+        }s API з підтримкою reasoning та function calling.
 """
 
 from typing import Any, Union, List, Dict
@@ -30,16 +42,8 @@ class GitHubModelsClient:
 
         # Доступні моделі
         self.models = {
-            "gpt-4o": "openai/gpt-4o",
-            "gpt-4o-mini": "openai/gpt-4o-mini",
-            "gpt-3.5-turbo": "openai/gpt-3.5-turbo",
-            "claude-3-5-sonnet": "anthropic/claude-3.5-sonnet",
-            "llama-3.1-405b": "meta/llama-3.1-405b-instruct",
-            "llama-3.1-70b": "meta/llama-3.1-70b-instruct",
-            "llama-3.1-8b": "meta/llama-3.1-8b-instruct",
-            "phi-3.5-mini": "microsoft/phi-3.5-mini-instruct",
-            "mistral-7b": "mistralai/mistral-7b-instruct",
-            "mistral-nemo": "mistralai/mistral-nemo",
+            "gpt-4o": "gpt-4o",
+            "gpt-4o-mini": "gpt-4o-mini",
         }
 
         # Конфігурація моделей за завданнями

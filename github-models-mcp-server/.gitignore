@@ -198,3 +198,10 @@ logs/
 temp/
 .pytest_cache/
 .coverage
+
+# Behavior modeling files
+ultra_deep_storage/
+behavior_model_*.json
+*_analysis.json
+*_generated_code.py
+*_cli.py

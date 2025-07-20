@@ -99,6 +99,25 @@ result = await agent.analyze_code(code, "python", "all")
 # Reasoning діалог  
 > reasoning Як покращити цей алгоритм?
 
+# Моделювання поведінки
+> behavior-model analyze path/to/model.json
+```
+
+### 🧪 Використання моделювання поведінки
+
+```bash
+# Створення моделі поведінки на основі аналізу проекту
+python examples/behavior_model_example.py
+
+# Аналіз моделі поведінки
+python scripts/behavior_model_cli.py analyze ultra_deep_storage/behavior_model_*.json
+
+# Застосування моделі до файлу
+python scripts/behavior_model_cli.py apply ultra_deep_storage/behavior_model_*.json path/to/file.py -t refactoring
+```
+
+Детальніше про [моделювання поведінки](docs/BEHAVIOR_MODELING.md)
+
 # Генерація коду
 > generate REST API для користувачів
 
