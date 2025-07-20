@@ -1,23 +1,23 @@
-           // Структура файлів (якщо доступна)
-            const fileTree = document.getElementById('fileTree');
-            if (fileTree) {
-                const items = Array.from(fileTree.children).map(item => {
-                    const isFolder = item.innerHTML.includes('fa-folder');
-                    return {
-                        name: item.textContent.trim(),
-                        type: isFolder ? 'folder' : 'file'
-                    };
-                });
-                context.fileStructure = items;
-            }
-
-            return context;
-        }
-
-        function addChatMessage(sender, message, isLoading = false) {
-            const chatMessages = document.getElementById('chatMessages');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message message-${sender}`;
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Models MCP Server GUI - Legacy</title>
+    
+    <!-- Це резервна копія старого інтерфейсу -->
+    <!-- Використовуйте index.html для основного інтерфейсу -->
+</head>
+<body>
+    <div style="display: flex; align-items: center; justify-content: center; height: 100vh; font-family: Arial, sans-serif;">
+        <div style="text-align: center;">
+            <h1>Legacy Interface</h1>
+            <p>Цей інтерфейс більше не підтримується.</p>
+            <p>Будь ласка, використовуйте <a href="/">новий інтерфейс</a>.</p>
+        </div>
+    </div>
+</body>
+</html>
             
             if (isLoading) {
                 messageDiv.id = 'loadingMessage';

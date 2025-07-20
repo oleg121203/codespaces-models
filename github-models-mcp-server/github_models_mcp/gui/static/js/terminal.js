@@ -1,13 +1,13 @@
 /* filepath: /workspaces/codespaces-models/github-models-mcp-server/github_models_mcp/gui/static/js/terminal.js */
 // === ФУНКЦІЇ ТЕРМІНАЛУ ===
 
-// Очищення терміналу
+// Очистити термінал
 function clearTerminal() {
     const terminalOutput = document.getElementById('terminalOutput');
     if (terminalOutput) {
         terminalOutput.innerHTML = `
             <div style="color: #4CAF50;">GitHub Models MCP Server Terminal</div>
-            <div style="color: #888;">Термінал очищений</div>
+            <div style="color: #888;">Термінал очищено</div>
             <div style="margin-top: 10px;">
                 <span style="color: #2196F3;">user@codespaces-models:~$</span> <span id="terminalCursor" style="background: #fff; color: #000;">█</span>
             </div>
@@ -15,9 +15,8 @@ function clearTerminal() {
     }
 }
 
-// Створення нового терміналу
+// Створити новий термінал
 function newTerminal() {
-    // Створюємо нову вкладку терміналу (спрощена реалізація)
     clearTerminal();
     const terminalOutput = document.getElementById('terminalOutput');
     if (terminalOutput) {
@@ -28,57 +27,7 @@ function newTerminal() {
     }
 }
 
-// Додавання виводу в термінал
-function appendToTerminal(text, color = '#fff') {
-    const terminalOutput = document.getElementById('terminalOutput');
-    if (terminalOutput) {
-        const line = document.createElement('div');
-        line.style.color = color;
-        line.textContent = text;
-        terminalOutput.appendChild(line);
-        terminalOutput.scrollTop = terminalOutput.scrollHeight;
-    }
-}
-
-// Виконання команди в терміналі
-function executeCommand(command) {
-    appendToTerminal(`$ ${command}`, '#2196F3');
-    
-    // Симуляція виконання команд
-    switch(command.toLowerCase()) {
-        case 'help':
-            appendToTerminal('Доступні команди:', '#4CAF50');
-            appendToTerminal('  help - показати цю довідку');
-            appendToTerminal('  clear - очистити термінал');
-            appendToTerminal('  status - статус MCP сервера');
-            appendToTerminal('  start - запустити MCP сервер');
-            appendToTerminal('  stop - зупинити MCP сервер');
-            break;
-        case 'clear':
-            clearTerminal();
-            break;
-        case 'status':
-            if (window.ServerManager) {
-                window.ServerManager.updateServerStatus();
-                appendToTerminal('Оновлення статусу...', '#888');
-            }
-            break;
-        case 'start':
-            if (window.ServerManager) {
-                window.ServerManager.startServer();
-            }
-            break;
-        case 'stop':
-            if (window.ServerManager) {
-                window.ServerManager.stopServer();
-            }
-            break;
-        default:
-            appendToTerminal(`Команда не знайдена: ${command}`, '#f44336');
-    }
-}
-
-// Функція переключення термінальної панелі
+// Переключення панелі терміналу
 function switchTerminalPanel(panel) {
     const terminalPanelTitle = document.getElementById('terminalPanelTitle');
     const terminalPanelContent = document.getElementById('terminalPanelContent');
@@ -89,14 +38,25 @@ function switchTerminalPanel(panel) {
         case 'terminal':
             terminalPanelTitle.textContent = 'Термінал';
             // Зберігаємо існуючий термінал
+            if (!document.getElementById('terminalOutput')) {
+                terminalPanelContent.innerHTML = `
+                    <div id="terminalOutput" style="font-family: 'Courier New', monospace; padding: 10px; height: 100%; overflow-y: auto; background: #000; color: #fff;">
+                        <div style="color: #4CAF50;">GitHub Models MCP Server Terminal</div>
+                        <div style="color: #888;">Версія: 1.0.0</div>
+                        <div style="color: #888;">Готовий до роботи</div>
+                        <div style="margin-top: 10px;">
+                            <span style="color: #2196F3;">user@codespaces-models:~$</span> <span id="terminalCursor" style="background: #fff; color: #000;">█</span>
+                        </div>
+                    </div>
+                `;
+            }
             break;
         case 'problems':
             terminalPanelTitle.textContent = 'Проблеми';
             terminalPanelContent.innerHTML = `
-                <div style="padding: 15px;">
-                    <div style="color: var(--success-color); text-align: center;">
-                        <i class="fas fa-check-circle" style="font-size: 24px;"></i>
-                        <div style="margin-top: 10px;">Проблем не знайдено</div>
+                <div style="padding: 10px; height: 100%; overflow-y: auto;">
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-bottom: 10px;">
+                        Проблеми не знайдено
                     </div>
                 </div>
             `;
@@ -104,27 +64,58 @@ function switchTerminalPanel(panel) {
         case 'output':
             terminalPanelTitle.textContent = 'Вивід';
             terminalPanelContent.innerHTML = `
-                <div id="outputLog" style="font-family: 'Courier New', monospace; padding: 10px; height: 100%; overflow-y: auto; background: var(--bg-primary); color: var(--text-primary);">
-                    <div style="color: var(--text-secondary);">Вивід консолі...</div>
+                <div style="padding: 10px; height: 100%; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 12px;">
+                    <div style="color: var(--success-color);">[INFO] GitHub Models MCP Server запущено</div>
+                    <div style="color: var(--text-secondary);">[DEBUG] Ініціалізація завершена</div>
+                    <div style="color: var(--success-color);">[INFO] Готовий до роботи</div>
                 </div>
             `;
             break;
         case 'debug':
             terminalPanelTitle.textContent = 'Консоль налагодження';
             terminalPanelContent.innerHTML = `
-                <div id="debugConsole" style="font-family: 'Courier New', monospace; padding: 10px; height: 100%; overflow-y: auto; background: var(--bg-primary); color: var(--text-primary);">
-                    <div style="color: var(--accent-color);">[DEBUG] Консоль налагодження активна</div>
+                <div style="padding: 10px; height: 100%; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 12px;">
+                    <div style="color: var(--accent-color);">> Консоль налагодження готова</div>
+                    <div style="color: var(--text-secondary);">> Тут будуть відображатися налагоджувальні повідомлення</div>
                 </div>
             `;
             break;
     }
 }
 
+// Додати повідомлення в термінал
+function addTerminalMessage(message, type = 'info') {
+    const terminalOutput = document.getElementById('terminalOutput');
+    if (!terminalOutput) return;
+    
+    const messageDiv = document.createElement('div');
+    const timestamp = new Date().toLocaleTimeString();
+    
+    switch(type) {
+        case 'error':
+            messageDiv.style.color = 'var(--danger-color)';
+            break;
+        case 'success':
+            messageDiv.style.color = 'var(--success-color)';
+            break;
+        case 'warning':
+            messageDiv.style.color = 'var(--warning-color)';
+            break;
+        default:
+            messageDiv.style.color = 'var(--text-primary)';
+    }
+    
+    messageDiv.textContent = `[${timestamp}] ${message}`;
+    terminalOutput.appendChild(messageDiv);
+    
+    // Автоскрол
+    terminalOutput.scrollTop = terminalOutput.scrollHeight;
+}
+
 // Експортуємо функції
 window.TerminalManager = {
     clearTerminal,
     newTerminal,
-    appendToTerminal,
-    executeCommand,
-    switchTerminalPanel
+    switchTerminalPanel,
+    addTerminalMessage
 };
