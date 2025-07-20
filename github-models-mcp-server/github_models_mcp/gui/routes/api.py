@@ -1,0 +1,295 @@
+"""
+API routes for agent interactions
+API маршрути для взаємодії з агентами
+"""
+
+from flask import Blueprint, request, jsonify, current_app
+from typing import Dict, Any
+import asyncio
+import json
+
+from ..core.logger import get_gui_logger
+from ..agents import AgentManager
+
+logger = get_gui_logger()
+api_bp = Blueprint('api', __name__)
+
+
+@api_bp.route('/reasoning/analyze', methods=['POST'])
+def reasoning_analyze():
+    """API для аналізу за допомогою reasoning агента."""
+    try:
+        data = request.get_json()
+        if not data or 'query' not in data:
+            return jsonify({
+                'success': False,
+                'error': 'Не вказано запит для аналізу'
+            }), 400
+
+        agent_manager = AgentManager()
+        result = agent_manager.execute_reasoning_agent(
+            query=data['query'],
+            model=data.get('model', 'gpt-4o')
+        )
+
+        return jsonify({
+            'success': True,
+            'result': result
+        })
+
+    except Exception as e:
+        logger.error(f"Помилка reasoning аналізу: {str(e)}", exc_info=True)
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@api_bp.route('/ultra-deep/analyze', methods=['POST'])
+def ultra_deep_analyze():
+    """API для ультра-глибокого аналізу."""
+    try:
+        data = request.get_json()
+        if not data or 'project_path' not in data:
+            return jsonify({
+                'success': False,
+                'error': 'Не вказано шлях до проекту'
+            }), 400
+
+        agent_manager = AgentManager()
+        result = agent_manager.execute_ultra_deep_agent(
+            project_path=data['project_path'],
+            analysis_type=data.get('analysis_type', 'comprehensive'),
+            model=data.get('model', 'gpt-4o')
+        )
+
+        return jsonify({
+            'success': True,
+            'result': result
+        })
+
+    except Exception as e:
+        logger.error(f"Помилка ultra deep аналізу: {str(e)}", exc_info=True)
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@api_bp.route('/behavior/model', methods=['POST'])
+def behavior_model():
+    """API для моделювання поведінки."""
+    try:
+        data = request.get_json()
+        if not data or 'behavior_data' not in data:
+            return jsonify({
+                'success': False,
+                'error': 'Не вказано дані поведінки'
+            }), 400
+
+        agent_manager = AgentManager()
+        result = agent_manager.execute_behavior_agent(
+            behavior_data=data['behavior_data'],
+            analysis_type=data.get('analysis_type', 'pattern_analysis'),
+            model=data.get('model', 'gpt-4o')
+        )
+
+        return jsonify({
+            'success': True,
+            'result': result
+        })
+
+    except Exception as e:
+        logger.error(f"Помилка behavior modeling: {str(e)}", exc_info=True)
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@api_bp.route('/code/generate', methods=['POST'])
+def code_generate():
+    """API для генерації коду."""
+    try:
+        data = request.get_json()
+        if not data or 'requirements' not in data:
+            return jsonify({
+                'success': False,
+                'error': 'Не вказано вимоги до коду'
+            }), 400
+
+        agent_manager = AgentManager()
+        result = agent_manager.execute_code_generation_agent(
+            requirements=data['requirements'],
+            language=data.get('language', 'python'),
+            style=data.get('style', 'clean'),
+            model=data.get('model', 'gpt-4o-mini')
+        )
+
+        return jsonify({
+            'success': True,
+            'result': result
+        })
+
+    except Exception as e:
+        logger.error(f"Помилка генерації коду: {str(e)}", exc_info=True)
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@api_bp.route('/integrated/analyze', methods=['POST'])
+def integrated_analyze():
+    """API для інтегрованого аналізу."""
+    try:
+        data = request.get_json()
+        if not data or 'project_path' not in data:
+            return jsonify({
+                'success': False,
+                'error': 'Не вказано шлях до проекту'
+            }), 400
+
+        agent_manager = AgentManager()
+        result = agent_manager.execute_integrated_analysis(
+            project_path=data['project_path'],
+            analysis_options=data.get('analysis_options', {}),
+            model=data.get('model', 'gpt-4o')
+        )
+
+        return jsonify({
+            'success': True,
+            'result': result
+        })
+
+    except Exception as e:
+        logger.error(f"Помилка інтегрованого аналізу: {str(e)}", exc_info=True)
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@api_bp.route('/multimodal/analyze', methods=['POST'])
+def multimodal_analyze():
+    """API для мультимодального аналізу."""
+    try:
+        data = request.get_json()
+        if not data or 'content' not in data:
+            return jsonify({
+                'success': False,
+                'error': 'Не вказано контент для аналізу'
+            }), 400
+
+        agent_manager = AgentManager()
+        result = agent_manager.execute_multimodal_analysis(
+            content=data['content'],
+            content_type=data.get('content_type', 'mixed'),
+            model=data.get('model', 'gpt-4o')
+        )
+
+        return jsonify({
+            'success': True,
+            'result': result
+        })
+
+    except Exception as e:
+        logger.error(
+            f"Помилка мультимодального аналізу: {str(e)}", exc_info=True)
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@api_bp.route('/system/health')
+def system_health():
+    """Перевірка здоров'я системи."""
+    try:
+        agent_manager = AgentManager()
+        health_status = agent_manager.get_system_health()
+
+        return jsonify({
+            'success': True,
+            'health': health_status,
+            'timestamp': agent_manager.get_current_time()
+        })
+
+    except Exception as e:
+        logger.error(f"Помилка перевірки здоров'я системи: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+
+@api_bp.route('/server/status')
+def server_status():
+    """Статус MCP сервера (compatibility endpoint)."""
+    return jsonify({
+        'status': 'active',
+        'message': 'Модульний веб-сервер працює',
+        'pid': None,
+        'cpu': '0%',
+        'memory': '0 MB',
+        'uptime': '00:00:00'
+    })
+
+
+@api_bp.route('/server/start', methods=['POST'])
+def server_start():
+    """Запуск сервера (compatibility endpoint)."""
+    return jsonify({
+        'success': True,
+        'message': 'Модульний веб-сервер вже працює'
+    })
+
+
+@api_bp.route('/server/stop', methods=['POST'])
+def server_stop():
+    """Зупинка сервера (compatibility endpoint)."""
+    return jsonify({
+        'success': False,
+        'message': 'Неможливо зупинити модульний веб-сервер'
+    })
+
+
+@api_bp.route('/files')
+def list_files():
+    """Список файлів проекту."""
+    try:
+        from pathlib import Path
+        import os
+        from datetime import datetime
+
+        path = request.args.get('path', str(Path.cwd()))
+        path = Path(path) if path else Path.cwd()
+
+        if not path.exists() or not path.is_dir():
+            return jsonify({'error': 'Шлях не існує'}), 404
+
+        files = []
+        for item in path.iterdir():
+            try:
+                files.append({
+                    'name': item.name,
+                    'path': str(item),
+                    'type': 'directory' if item.is_dir() else 'file',
+                    'size': item.stat().st_size if item.is_file() else 0,
+                    'modified': datetime.fromtimestamp(item.stat().st_mtime).isoformat()
+                })
+            except (OSError, PermissionError):
+                # Пропускаємо файли без доступу
+                continue
+
+        # Сортування: спочатку папки, потім файли
+        files.sort(key=lambda x: (x['type'] != 'directory', x['name'].lower()))
+
+        return jsonify({
+            'path': str(path),
+            'files': files
+        })
+
+    except Exception as e:
+        logger.error(f"Помилка читання файлів: {str(e)}")
+        return jsonify({'error': f'Помилка читання файлів: {str(e)}'}, 500)

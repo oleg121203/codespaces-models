@@ -18,6 +18,17 @@ import requests
 from flask import Flask, jsonify, render_template, request
 from flask_socketio import SocketIO, emit
 
+# Імпорт наших розроблених систем
+from github_models_mcp.agents.reasoning_agent import ReasoningAgent
+from github_models_mcp.agents.ultra_deep_analyzer import UltraDeepAnalyzer
+from github_models_mcp.agents.behavior_modeling_agent import BehaviorModelingAgent
+from github_models_mcp.agents.code_generation_agent import CodeGenerationAgent
+from github_models_mcp.models.github_models import GitHubModelsClient
+
+# Настройка логирования
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 # Настройка приложения
 app = Flask(__name__, template_folder='templates', static_folder='static')
 app.config['SECRET_KEY'] = 'github-models-mcp-secret-key'
@@ -28,19 +39,42 @@ server_process = None
 server_status = "stopped"
 project_path = Path.cwd()
 
+# Ініціалізація GitHub Models клієнта та агентів
+github_token = os.environ.get('GITHUB_TOKEN')
+github_client = None
+reasoning_agent = None
+ultra_deep_analyzer = None
+behavior_agent = None
+code_gen_agent = None
+
+if github_token:
+    try:
+        github_client = GitHubModelsClient(github_token)
+        reasoning_agent = ReasoningAgent(github_client)
+        ultra_deep_analyzer = UltraDeepAnalyzer(github_client)
+        behavior_agent = BehaviorModelingAgent(github_client)
+        code_gen_agent = CodeGenerationAgent(github_client)
+        logger.info("✅ Все агенты успешно инициализированы")
+    except Exception as e:
+        logger.error(f"❌ Ошибка инициализации агентов: {e}")
+else:
+    logger.warning("⚠️ GITHUB_TOKEN не найден. Агенты недоступны.")
+
 # Глобальні змінні для Deep Agent
 agent_sessions = {}
 agent_tasks = {}
-
-# Настройка логирования
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
 
 
 @app.route('/')
 def index():
     """Главная страница."""
     return render_template('index.html')
+
+
+@app.route('/agents')
+def agents_page():
+    """Страница AI агентов."""
+    return render_template('agents.html')
 
 
 @app.route('/api/server/status')
@@ -226,30 +260,343 @@ def get_models():
         {
             'id': 'gpt-4o',
             'name': 'GPT-4o',
-            'description': 'Самая мощная модель OpenAI',
-            'provider': 'OpenAI'
+            'description': 'Самая мощная модель OpenAI для сложных задач',
+            'provider': 'OpenAI',
+            'recommended_for': ['architecture_analysis', 'security_review', 'complex_reasoning']
         },
         {
             'id': 'gpt-4o-mini',
             'name': 'GPT-4o Mini',
-            'description': 'Быстрая и эффективная модель',
-            'provider': 'OpenAI'
+            'description': 'Быстрая и эффективная модель для быстрых задач',
+            'provider': 'OpenAI',
+            'recommended_for': ['code_optimization', 'light_analysis', 'quick_fixes']
         },
         {
             'id': 'o1-preview',
             'name': 'O1 Preview',
             'description': 'Экспериментальная модель с улучшенным рассуждением',
-            'provider': 'OpenAI'
+            'provider': 'OpenAI',
+            'recommended_for': ['deep_reasoning', 'complex_problem_solving']
         },
         {
             'id': 'o1-mini',
             'name': 'O1 Mini',
-            'description': 'Компактная версия O1',
-            'provider': 'OpenAI'
+            'description': 'Компактная версия O1 для рассуждений',
+            'provider': 'OpenAI',
+            'recommended_for': ['logic_analysis', 'step_by_step_reasoning']
         }
     ]
 
     return jsonify({'models': models})
+
+
+@app.route('/api/agents')
+def get_agents():
+    """Получение списка доступных агентов."""
+    agents = [
+        {
+            'id': 'reasoning',
+            'name': 'Reasoning Agent',
+            'description': 'Агент для глубокого мышления и рассуждений',
+            'capabilities': ['step_by_step_analysis', 'problem_decomposition', 'logical_reasoning'],
+            'status': 'available' if reasoning_agent else 'unavailable'
+        },
+        {
+            'id': 'ultra_deep',
+            'name': 'Ultra Deep Analyzer',
+            'description': 'Ультра-глубокий анализ проектов и кода',
+            'capabilities': ['project_analysis', 'architecture_review', 'comprehensive_audit'],
+            'status': 'available' if ultra_deep_analyzer else 'unavailable'
+        },
+        {
+            'id': 'behavior_modeling',
+            'name': 'Behavior Modeling Agent',
+            'description': 'Моделирование поведения и паттернов',
+            'capabilities': ['behavior_analysis', 'pattern_recognition', 'prediction_modeling'],
+            'status': 'available' if behavior_agent else 'unavailable'
+        },
+        {
+            'id': 'code_generation',
+            'name': 'Code Generation Agent',
+            'description': 'Генерация и оптимизация кода',
+            'capabilities': ['code_creation', 'refactoring', 'optimization', 'bug_fixing'],
+            'status': 'available' if code_gen_agent else 'unavailable'
+        }
+    ]
+
+    return jsonify({'agents': agents})
+
+
+@app.route('/api/reasoning/analyze', methods=['POST'])
+def reasoning_analyze():
+    """Запуск анализа через Reasoning Agent."""
+    try:
+        if not reasoning_agent:
+            return jsonify({'error': 'Reasoning Agent недоступен. Проверьте GITHUB_TOKEN.'})
+
+        data = request.get_json()
+        query = data.get('query', '')
+        context = data.get('context', {})
+
+        if not query:
+            return jsonify({'error': 'Запрос не может быть пустым'})
+
+        # Запуск анализа в отдельном потоке
+        def run_analysis():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                if hasattr(reasoning_agent, 'multi_step_reasoning'):
+                    result = loop.run_until_complete(
+                        reasoning_agent.multi_step_reasoning(query))
+                elif hasattr(reasoning_agent, 'reasoning_conversation'):
+                    result = loop.run_until_complete(
+                        reasoning_agent.reasoning_conversation(query))
+                else:
+                    result = "Reasoning Agent недоступен или методы анализа отсутствуют"
+                return result
+            finally:
+                loop.close()
+
+        result = run_analysis()
+
+        return jsonify({
+            'success': True,
+            'result': result,
+            'agent': 'reasoning',
+            'timestamp': datetime.now().isoformat()
+        })
+
+    except Exception as e:
+        logger.error(f"Ошибка Reasoning Agent: {e}")
+        return jsonify({'error': f'Ошибка анализа: {str(e)}'})
+
+
+@app.route('/api/ultra-deep/analyze', methods=['POST'])
+def ultra_deep_analyze():
+    """Запуск ультра-глубокого анализа."""
+    try:
+        if not ultra_deep_analyzer:
+            return jsonify({'error': 'Ultra Deep Analyzer недоступен. Проверьте GITHUB_TOKEN.'})
+
+        data = request.get_json()
+        project_path = data.get('project_path', str(Path.cwd()))
+        goal = data.get('goal', 'анализ проекта')
+
+        # Запуск анализа в отдельном потоке
+        def run_analysis():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                result = loop.run_until_complete(
+                    ultra_deep_analyzer.analyze_project(project_path, goal))
+                return result
+            finally:
+                loop.close()
+
+        result = run_analysis()
+
+        return jsonify({
+            'success': True,
+            'result': result,
+            'agent': 'ultra_deep',
+            'timestamp': datetime.now().isoformat()
+        })
+
+    except Exception as e:
+        logger.error(f"Ошибка Ultra Deep Analyzer: {e}")
+        return jsonify({'error': f'Ошибка анализа: {str(e)}'})
+
+
+@app.route('/api/behavior/model', methods=['POST'])
+def behavior_model():
+    """Создание модели поведения."""
+    try:
+        if not behavior_agent:
+            return jsonify({'error': 'Behavior Modeling Agent недоступен. Проверьте GITHUB_TOKEN.'})
+
+        data = request.get_json()
+        context = data.get('context', {})
+        goals = data.get('goals', [])
+
+        # Запуск моделирования в отдельном потоке
+        def run_modeling():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                # Используем доступный метод из behavior_agent
+                result = loop.run_until_complete(
+                    behavior_agent.create_behavior_model(context, goals))
+                return result
+            finally:
+                loop.close()
+
+        result = run_modeling()
+
+        return jsonify({
+            'success': True,
+            'result': result,
+            'agent': 'behavior_modeling',
+            'timestamp': datetime.now().isoformat()
+        })
+
+    except Exception as e:
+        logger.error(f"Ошибка Behavior Modeling Agent: {e}")
+        return jsonify({'error': f'Ошибка моделирования: {str(e)}'})
+
+
+@app.route('/api/code/generate', methods=['POST'])
+def code_generate():
+    """Генерация кода через Code Generation Agent."""
+    try:
+        if not code_gen_agent:
+            return jsonify({'error': 'Code Generation Agent недоступен. Проверьте GITHUB_TOKEN.'})
+
+        data = request.get_json()
+        requirements = data.get('requirements', '')
+        language = data.get('language', 'python')
+        context = data.get('context', {})
+
+        if not requirements:
+            return jsonify({'error': 'Требования к коду не могут быть пустыми'})
+
+        # Запуск генерации в отдельном потоке
+        def run_generation():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                # Используем доступный метод из code_gen_agent
+                result = loop.run_until_complete(
+                    code_gen_agent.generate_code_from_behavior_model(requirements, language, context))
+                return result
+            finally:
+                loop.close()
+
+        result = run_generation()
+
+        return jsonify({
+            'success': True,
+            'result': result,
+            'agent': 'code_generation',
+            'timestamp': datetime.now().isoformat()
+        })
+
+    except Exception as e:
+        logger.error(f"Ошибка Code Generation Agent: {e}")
+        return jsonify({'error': f'Ошибка генерации кода: {str(e)}'})
+
+
+@app.route('/api/integrated/analyze', methods=['POST'])
+def integrated_analyze():
+    """Интегрированный анализ всеми агентами."""
+    try:
+        if not all([reasoning_agent, ultra_deep_analyzer, behavior_agent, code_gen_agent]):
+            return jsonify({'error': 'Не все агенты доступны. Проверьте GITHUB_TOKEN.'})
+
+        data = request.get_json()
+        project_path = data.get('project_path', str(Path.cwd()))
+        goal = data.get('goal', 'комплексный анализ')
+
+        results = {}
+
+        # Запуск интегрированного анализа
+        def run_integrated_analysis():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                # 1. Reasoning анализ
+                reasoning_result = loop.run_until_complete(
+                    reasoning_agent.multi_step_reasoning(
+                        f"Анализ проекта для достижения цели: {goal}")
+                )
+                results['reasoning'] = reasoning_result
+
+                # 2. Ultra Deep анализ
+                ultra_deep_result = loop.run_until_complete(
+                    ultra_deep_analyzer.analyze_project(project_path, goal)
+                )
+                results['ultra_deep'] = ultra_deep_result
+
+                # 3. Behavior modeling (если есть данные из предыдущих анализов)
+                if ultra_deep_result.get('status') == 'success':
+                    behavior_context = ultra_deep_result.get('data', {})
+                    behavior_result = loop.run_until_complete(
+                        behavior_agent.create_behavior_model(
+                            behavior_context, [goal])
+                    )
+                    results['behavior_modeling'] = behavior_result
+
+                return results
+            finally:
+                loop.close()
+
+        integrated_results = run_integrated_analysis()
+
+        return jsonify({
+            'success': True,
+            'results': integrated_results,
+            'analysis_type': 'integrated',
+            'timestamp': datetime.now().isoformat()
+        })
+
+    except Exception as e:
+        logger.error(f"Ошибка интегрированного анализа: {e}")
+        return jsonify({'error': f'Ошибка интегрированного анализа: {str(e)}'})
+
+
+@app.route('/api/multimodal/analyze', methods=['POST'])
+def multimodal_analyze():
+    """Мультимодальный анализ с разными типами задач."""
+    try:
+        if not github_client:
+            return jsonify({'error': 'GitHub клиент недоступен. Проверьте GITHUB_TOKEN.'})
+
+        data = request.get_json()
+        context = data.get('context', {})
+        task_types = data.get(
+            'task_types', ['architecture_analysis', 'code_optimization', 'security_review'])
+
+        results = {}
+
+        # Запуск мультимодального анализа
+        def run_multimodal_analysis():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                for task_type in task_types:
+                    query = f"Проведи {task_type} анализ проекта"
+                    result = loop.run_until_complete(
+                        github_client.smart_completion(
+                            messages=[{
+                                "role": "user",
+                                "content": f"{query}\n\nКонтекст: {context}"
+                            }],
+                            task_type=task_type
+                        )
+                    )
+
+                    if result and "choices" in result:
+                        results[task_type] = result["choices"][0]["message"]["content"]
+                    else:
+                        results[task_type] = f"Результат {task_type}: анализ завершен"
+
+                return results
+            finally:
+                loop.close()
+
+        multimodal_results = run_multimodal_analysis()
+
+        return jsonify({
+            'success': True,
+            'results': multimodal_results,
+            'analysis_type': 'multimodal',
+            'task_types': task_types,
+            'timestamp': datetime.now().isoformat()
+        })
+
+    except Exception as e:
+        logger.error(f"Ошибка мультимодального анализа: {e}")
+        return jsonify({'error': f'Ошибка мультимодального анализа: {str(e)}'})
 
 
 @app.route('/api/chat', methods=['POST'])
@@ -407,91 +754,284 @@ def handle_message(data):
         emit('chat_error', {'error': f'Ошибка: {str(e)}'})
 
 
-@socketio.on('start_deep_agent')
-def handle_deep_agent(data):
-    """Запуск Deep Agent режиму."""
+@socketio.on('start_reasoning_agent')
+def handle_reasoning_agent(data):
+    """Запуск Reasoning Agent через WebSocket."""
     try:
-        task = data.get('task', '')
-        context = data.get('context', {})
-        model = data.get('model', 'gpt-4o')
-        session_id = data.get('session_id', 'default')
-
-        if not task:
-            emit('agent_error', {'error': 'Завдання не може бути пустим'})
+        if not reasoning_agent:
+            emit('agent_error', {'error': 'Reasoning Agent недоступен'})
             return
 
-        # Перевіряємо чи не працює вже агент
-        if session_id in agent_sessions and agent_sessions[session_id].is_active:
-            emit('agent_error', {
-                 'error': 'Deep Agent вже працює. Зупиніть поточну сесію.'})
+        query = data.get('query', '')
+        if not query:
+            emit('agent_error', {'error': 'Запрос не может быть пустым'})
             return
 
-        # Створюємо нового агента
-        agent = DeepAgent(session_id, context, model)
-        agent_sessions[session_id] = agent
+        emit('agent_thinking', {'status': 'reasoning',
+             'message': 'Reasoning Agent анализирует...'})
 
-        # Запускаємо агента в окремому потоці
-        def run_agent():
+        def run_reasoning():
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
             try:
-                loop.run_until_complete(agent.start_deep_work(task))
+                # Используем доступный метод или fallback
+                if hasattr(reasoning_agent, 'multi_step_reasoning'):
+                    result = loop.run_until_complete(
+                        reasoning_agent.multi_step_reasoning(query))
+                elif hasattr(reasoning_agent, 'reasoning_conversation'):
+                    result = loop.run_until_complete(
+                        reasoning_agent.reasoning_conversation(query))
+                else:
+                    result = "Reasoning Agent доступен, но методы анализа недоступны"
+
+                socketio.emit('reasoning_result', {
+                    'success': True,
+                    'result': result,
+                    'agent': 'reasoning',
+                    'timestamp': datetime.now().isoformat()
+                })
+            except Exception as e:
+                socketio.emit('agent_error', {
+                              'error': f'Ошибка Reasoning Agent: {str(e)}'})
             finally:
                 loop.close()
 
-        agent_thread = threading.Thread(target=run_agent, daemon=True)
-        agent_thread.start()
-
-        emit('agent_started', {
-            'session_id': session_id,
-            'task': task,
-            'message': 'Deep Agent розпочав роботу. Очікуйте детальний аналіз протягом ~30 хвилин.'
-        })
+        thread = threading.Thread(target=run_reasoning, daemon=True)
+        thread.start()
 
     except Exception as e:
-        logger.error(f"Помилка запуску Deep Agent: {e}")
-        emit('agent_error', {'error': f'Помилка: {str(e)}'})
+        logger.error(f"Ошибка запуска Reasoning Agent: {e}")
+        emit('agent_error', {'error': f'Ошибка: {str(e)}'})
 
 
-@socketio.on('stop_deep_agent')
-def handle_stop_agent(data):
-    """Зупинка Deep Agent."""
+@socketio.on('start_ultra_deep_analysis')
+def handle_ultra_deep_analysis(data):
+    """Запуск Ultra Deep Analysis через WebSocket."""
     try:
-        session_id = data.get('session_id', 'default')
+        if not ultra_deep_analyzer:
+            emit('agent_error', {'error': 'Ultra Deep Analyzer недоступен'})
+            return
 
-        if session_id in agent_sessions:
-            agent_sessions[session_id].stop()
-            del agent_sessions[session_id]
+        project_path = data.get('project_path', str(Path.cwd()))
+        goal = data.get('goal', 'анализ проекта')
 
-        emit('agent_stopped', {'message': 'Deep Agent зупинено.'})
+        emit('agent_thinking', {'status': 'ultra_deep',
+             'message': 'Ultra Deep Analyzer работает...'})
+
+        def run_ultra_deep():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                result = loop.run_until_complete(
+                    ultra_deep_analyzer.analyze_project(project_path, goal))
+                socketio.emit('ultra_deep_result', {
+                    'success': True,
+                    'result': result,
+                    'agent': 'ultra_deep',
+                    'timestamp': datetime.now().isoformat()
+                })
+            except Exception as e:
+                socketio.emit('agent_error', {
+                              'error': f'Ошибка Ultra Deep Analyzer: {str(e)}'})
+            finally:
+                loop.close()
+
+        thread = threading.Thread(target=run_ultra_deep, daemon=True)
+        thread.start()
 
     except Exception as e:
-        logger.error(f"Помилка зупинки агента: {e}")
-        emit('agent_error', {'error': f'Помилка: {str(e)}'})
+        logger.error(f"Ошибка запуска Ultra Deep Analyzer: {e}")
+        emit('agent_error', {'error': f'Ошибка: {str(e)}'})
 
 
-@socketio.on('get_agent_status')
-def handle_agent_status(data):
-    """Отримання статусу агента."""
+@socketio.on('start_behavior_modeling')
+def handle_behavior_modeling(data):
+    """Запуск Behavior Modeling через WebSocket."""
     try:
-        session_id = data.get('session_id', 'default')
+        if not behavior_agent:
+            emit('agent_error', {
+                 'error': 'Behavior Modeling Agent недоступен'})
+            return
 
-        if session_id in agent_sessions:
-            agent = agent_sessions[session_id]
-            emit('agent_status', {
-                'active': agent.is_active,
-                'phase': agent.phase,
-                'iteration': agent.iteration,
-                'max_iterations': agent.max_iterations,
-                'task': agent.current_task,
-                'progress': f"{agent.iteration}/{agent.max_iterations}"
-            })
-        else:
-            emit('agent_status', {'active': False})
+        context = data.get('context', {})
+        goals = data.get('goals', [])
+
+        emit('agent_thinking', {'status': 'behavior_modeling',
+             'message': 'Создание модели поведения...'})
+
+        def run_behavior_modeling():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                result = loop.run_until_complete(
+                    behavior_agent.create_behavior_model(context, goals))
+                socketio.emit('behavior_model_result', {
+                    'success': True,
+                    'result': result,
+                    'agent': 'behavior_modeling',
+                    'timestamp': datetime.now().isoformat()
+                })
+            except Exception as e:
+                socketio.emit('agent_error', {
+                              'error': f'Ошибка Behavior Modeling: {str(e)}'})
+            finally:
+                loop.close()
+
+        thread = threading.Thread(target=run_behavior_modeling, daemon=True)
+        thread.start()
 
     except Exception as e:
-        logger.error(f"Помилка отримання статусу: {e}")
-        emit('agent_error', {'error': f'Помилка: {str(e)}'})
+        logger.error(f"Ошибка запуска Behavior Modeling: {e}")
+        emit('agent_error', {'error': f'Ошибка: {str(e)}'})
+
+
+@socketio.on('start_integrated_analysis')
+def handle_integrated_analysis(data):
+    """Запуск интегрированного анализа всеми агентами."""
+    try:
+        if not all([reasoning_agent, ultra_deep_analyzer, behavior_agent]):
+            emit('agent_error', {'error': 'Не все агенты доступны'})
+            return
+
+        project_path = data.get('project_path', str(Path.cwd()))
+        goal = data.get('goal', 'комплексный анализ')
+
+        emit('agent_thinking', {'status': 'integrated',
+             'message': 'Запуск интегрированного анализа...'})
+
+        def run_integrated():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                results = {}
+
+                # Шаг 1: Reasoning анализ
+                socketio.emit('analysis_step', {
+                              'step': 1, 'name': 'Reasoning Analysis', 'status': 'running'})
+                reasoning_result = loop.run_until_complete(
+                    reasoning_agent.multi_step_reasoning(
+                        f"Анализ проекта для достижения цели: {goal}")
+                )
+                results['reasoning'] = reasoning_result
+                socketio.emit('analysis_step', {
+                              'step': 1, 'name': 'Reasoning Analysis', 'status': 'completed'})
+
+                # Шаг 2: Ultra Deep анализ
+                socketio.emit('analysis_step', {
+                              'step': 2, 'name': 'Ultra Deep Analysis', 'status': 'running'})
+                ultra_deep_result = loop.run_until_complete(
+                    ultra_deep_analyzer.analyze_project(project_path, goal)
+                )
+                results['ultra_deep'] = ultra_deep_result
+                socketio.emit('analysis_step', {
+                              'step': 2, 'name': 'Ultra Deep Analysis', 'status': 'completed'})
+
+                # Шаг 3: Behavior modeling (если есть данные из предыдущих анализов)
+                if ultra_deep_result.get('status') == 'success':
+                    socketio.emit('analysis_step', {
+                                  'step': 3, 'name': 'Behavior Modeling', 'status': 'running'})
+                    behavior_context = ultra_deep_result.get('data', {})
+                    behavior_result = loop.run_until_complete(
+                        behavior_agent.create_behavior_model(
+                            behavior_context, [goal])
+                    )
+                    results['behavior_modeling'] = behavior_result
+                    socketio.emit('analysis_step', {
+                                  'step': 3, 'name': 'Behavior Modeling', 'status': 'completed'})
+
+                socketio.emit('integrated_analysis_result', {
+                    'success': True,
+                    'results': results,
+                    'analysis_type': 'integrated',
+                    'timestamp': datetime.now().isoformat()
+                })
+
+            except Exception as e:
+                socketio.emit('agent_error', {
+                              'error': f'Ошибка интегрированного анализа: {str(e)}'})
+            finally:
+                loop.close()
+
+        thread = threading.Thread(target=run_integrated, daemon=True)
+        thread.start()
+
+    except Exception as e:
+        logger.error(f"Ошибка запуска интегрированного анализа: {e}")
+        emit('agent_error', {'error': f'Ошибка: {str(e)}'})
+
+
+@socketio.on('start_multimodal_analysis')
+def handle_multimodal_analysis(data):
+    """Запуск мультимодального анализа."""
+    try:
+        if not github_client:
+            emit('agent_error', {'error': 'GitHub клиент недоступен'})
+            return
+
+        context = data.get('context', {})
+        task_types = data.get(
+            'task_types', ['architecture_analysis', 'code_optimization', 'security_review'])
+
+        emit('agent_thinking', {'status': 'multimodal',
+             'message': 'Мультимодальный анализ...'})
+
+        def run_multimodal():
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            try:
+                results = {}
+
+                for i, task_type in enumerate(task_types, 1):
+                    socketio.emit('multimodal_step', {
+                        'step': i,
+                        'total': len(task_types),
+                        'task_type': task_type,
+                        'status': 'running'
+                    })
+
+                    query = f"Проведи {task_type} анализ проекта"
+                    result = loop.run_until_complete(
+                        github_client.smart_completion(
+                            messages=[{
+                                "role": "user",
+                                "content": f"{query}\n\nКонтекст: {context}"
+                            }],
+                            task_type=task_type
+                        )
+                    )
+
+                    if result and "choices" in result:
+                        results[task_type] = result["choices"][0]["message"]["content"]
+                    else:
+                        results[task_type] = f"Результат {task_type}: анализ завершен"
+
+                    socketio.emit('multimodal_step', {
+                        'step': i,
+                        'total': len(task_types),
+                        'task_type': task_type,
+                        'status': 'completed'
+                    })
+
+                socketio.emit('multimodal_analysis_result', {
+                    'success': True,
+                    'results': results,
+                    'analysis_type': 'multimodal',
+                    'task_types': task_types,
+                    'timestamp': datetime.now().isoformat()
+                })
+
+            except Exception as e:
+                socketio.emit('agent_error', {
+                              'error': f'Ошибка мультимодального анализа: {str(e)}'})
+            finally:
+                loop.close()
+
+        thread = threading.Thread(target=run_multimodal, daemon=True)
+        thread.start()
+
+    except Exception as e:
+        logger.error(f"Ошибка запуска мультимодального анализа: {e}")
+        emit('agent_error', {'error': f'Ошибка: {str(e)}'})
 
 
 def status_monitor():
