@@ -716,6 +716,12 @@
             color: white !important;
         }
 
+        .mode-toggle-btn.inactive {
+            background: var(--bg-tertiary) !important;
+            color: #888 !important;
+            cursor: not-allowed;
+        }
+
         #mcpSettings, #directSettings {
             transition: all 0.3s ease;
         }
@@ -789,9 +795,6 @@
         <!-- Панель инструментов как в VS Code -->
         <div class="toolbar">
             <div class="toolbar-section">
-                <button class="toolbar-btn active" id="leftPanelToggle" onclick="togglePanel('left')" title="Левая панель (Ctrl+B)">
-                    <i class="fas fa-bars"></i>
-                </button>
                 <button class="toolbar-btn" id="explorerBtn" onclick="showLeftPanel('files')" title="Проводник (Ctrl+Shift+E)">
                     <i class="fas fa-folder"></i>
                 </button>
@@ -823,9 +826,6 @@
             <div class="toolbar-separator"></div>
             
             <div class="toolbar-section">
-                <button class="toolbar-btn active" id="rightPanelToggle" onclick="togglePanel('right')" title="Правая панель">
-                    <i class="fas fa-sidebar"></i>
-                </button>
                 <button class="toolbar-btn panel-active" id="chatBtn" onclick="showRightPanel('chat')" title="Чат">
                     <i class="fas fa-comments"></i>
                 </button>
@@ -840,9 +840,6 @@
             <div class="toolbar-separator"></div>
             
             <div class="toolbar-section">
-                <button class="toolbar-btn active" id="terminalToggle" onclick="togglePanel('terminal')" title="Терминал (Ctrl+`)">
-                    <i class="fas fa-terminal"></i>
-                </button>
                 <button class="toolbar-btn" id="problemsBtn" onclick="showTerminalPanel('problems')" title="Проблемы">
                     <i class="fas fa-exclamation-triangle"></i>
                 </button>
@@ -856,7 +853,22 @@
 
             <div style="flex: 1;"></div>
 
-            <!-- Статус MCP сервера -->
+            <!-- Кнопки управления панелями -->
+            <div class="toolbar-section">
+                <button class="toolbar-btn active" id="leftPanelToggleMain" onclick="togglePanel('left')" title="Показать/скрыть левую панель (Ctrl+B)">
+                    <i class="fas fa-sidebar"></i>
+                </button>
+                <button class="toolbar-btn active" id="rightPanelToggleMain" onclick="togglePanel('right')" title="Показать/скрыть правую панель">
+                    <i class="fas fa-sidebar fa-flip-horizontal"></i>
+                </button>
+                <button class="toolbar-btn active" id="terminalToggleMain" onclick="togglePanel('terminal')" title="Показать/скрыть терминал (Ctrl+`)">
+                    <i class="fas fa-window-maximize fa-rotate-180"></i>
+                </button>
+            </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- Статус и управление MCP сервером -->
             <div class="toolbar-section">
                 <div class="status-indicator" id="statusIndicator"></div>
                 <span id="serverStatusText" style="font-size: 12px; margin-right: 10px;">Проверка...</span>
@@ -937,7 +949,7 @@
                 <div class="right-panel" id="rightPanel">
                     <div class="panel-resizer vertical right-resizer" id="rightResizer"></div>
                     <div class="panel-header">
-                        <span id="rightPanelTitle">Чат с AI моделью</span>
+                        <span id="rightPanelTitle">Чат</span>
                     </div>
                     <div class="panel-content" id="rightPanelContent">
                         <div class="chat-messages" id="chatMessages">
@@ -1024,6 +1036,42 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.js"></script>
     
     <script>
+        // === ИНИЦИАЛИЗАЦИЯ MCP ПАНЕЛИ ===
+        function initializeMCPPanel() {
+            console.log('🔧 initializeMCPPanel: Инициализация MCP панели');
+            
+            // Проверяем, что все элементы MCP панели загружены
+            setTimeout(() => {
+                const mcpEndpoint = document.getElementById('mcpEndpoint');
+                const statusIcon = document.getElementById('statusIcon');
+                const connectionStatus = document.getElementById('connectionStatus');
+                const statusDetails = document.getElementById('statusDetails');
+                const mcpAgentSelect = document.getElementById('mcpAgentSelect');
+                
+                if (mcpEndpoint && statusIcon && connectionStatus && statusDetails && mcpAgentSelect) {
+                    console.log('✅ initializeMCPPanel: Все элементы MCP панели найдены');
+                    
+                    // Устанавливаем значения по умолчанию
+                    if (!mcpEndpoint.value) {
+                        mcpEndpoint.value = 'http://localhost:3001';
+                    }
+                    
+                    // Инициализируем статус
+                    updateMCPConnectionStatus();
+                } else {
+                    console.warn('⚠️ initializeMCPPanel: Некоторые элементы MCP панели не найдены:', {
+                        mcpEndpoint: !!mcpEndpoint,
+                        statusIcon: !!statusIcon,
+                        connectionStatus: !!connectionStatus,
+                        statusDetails: !!statusDetails,
+                        mcpAgentSelect: !!mcpAgentSelect
+                    });
+                }
+            }, 1000);
+        }
+
+        // === ОСНОВНАЯ ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ ===
+        
         // Глобальные переменные
         let socket;
         let monacoEditor;
@@ -1039,6 +1087,39 @@
             initializeChatControls();
             initializePanelResizers();
             initializeKeyboardShortcuts();
+            initializePanelStates(); // Добавляем инициализацию состояния панелей
+            initializeMCPPanel(); // Добавляем инициализацию MCP панели
+            
+            // Принудительно показываем правую панель с чатом
+            setTimeout(() => {
+                console.log('Принудительное отображение правой панели...');
+                showRightPanel('chat');
+            }, 100);
+            
+            // Инициализация кнопок режима по умолчанию - откладываем на 2 секунды
+            setTimeout(() => {
+                console.log('Инициализация режима чата через 2 секунды...');
+                console.log('DOM состояние:', document.readyState);
+                switchChatMode('direct');
+            }, 2000);
+            
+            // Дополнительная попытка найти кнопки через 5 секунд
+            setTimeout(() => {
+                console.log('Дополнительная проверка кнопок через 5 секунд...');
+                const directBtn = document.getElementById('directModeBtn');
+                const mcpBtn = document.getElementById('mcpModeBtn');
+                
+                if (!directBtn || !mcpBtn) {
+                    console.log('Кнопки всё ещё не найдены, ищем альтернативные способы...');
+                    console.log('Все элементы с классом mode-toggle-btn:');
+                    document.querySelectorAll('.mode-toggle-btn').forEach((btn, i) => {
+                        console.log(`${i}: id="${btn.id}", text="${btn.textContent.trim()}"`);
+                    });
+                } else {
+                    console.log('Кнопки найдены! Инициализируем режим...');
+                    switchChatMode('direct');
+                }
+            }, 5000);
             
             // Обновление статуса каждые 5 секунд
             setInterval(updateServerStatus, 5000);
@@ -2398,15 +2479,30 @@
 
         // Функция для переключения панели настроек чата
         function toggleChatSettings() {
+            console.log('🔧 toggleChatSettings: Переключение панели настроек');
+            
             const panel = document.getElementById('chatSettingsPanel');
             const toggleBtn = document.getElementById('settingsToggleBtn');
+            
+            if (!panel) {
+                console.error('❌ toggleChatSettings: Элемент chatSettingsPanel не найден');
+                return;
+            }
+            if (!toggleBtn) {
+                console.error('❌ toggleChatSettings: Элемент settingsToggleBtn не найден');
+                return;
+            }
+            
+            console.log('🔧 toggleChatSettings: Текущее состояние panel.active:', panel.classList.contains('active'));
             
             if (panel.classList.contains('active')) {
                 panel.classList.remove('active');
                 toggleBtn.classList.remove('active');
+                console.log('✅ toggleChatSettings: Панель скрыта');
             } else {
                 panel.classList.add('active');
                 toggleBtn.classList.add('active');
+                console.log('✅ toggleChatSettings: Панель показана');
             }
         }
 
@@ -2436,18 +2532,93 @@
             terminal: 300
         };
 
+        // Функция инициализации состояния панелей
+        function initializePanelStates() {
+            console.log('Инициализация состояния панелей...');
+            
+            // Синхронизируем состояние с DOM
+            const leftPanel = document.getElementById('leftPanel');
+            const rightPanel = document.getElementById('rightPanel');
+            const terminalPanel = document.getElementById('terminalPanel');
+            
+            console.log('Найденные панели:', {
+                leftPanel: !!leftPanel,
+                rightPanel: !!rightPanel,
+                terminalPanel: !!terminalPanel
+            });
+            
+            // Проверяем реальное состояние панелей в DOM
+            panelStates.left = leftPanel && !leftPanel.classList.contains('collapsed');
+            panelStates.right = rightPanel && !rightPanel.classList.contains('collapsed');
+            panelStates.terminal = terminalPanel && !terminalPanel.classList.contains('collapsed');
+            
+            console.log('Синхронизированные состояния:', panelStates);
+            
+            // Обновляем кнопки согласно состоянию
+            updateToggleButtons();
+        }
+
+        // Функция для принудительной синхронизации состояния
+        function syncPanelStates() {
+            console.log('Принудительная синхронизация состояния панелей...');
+            
+            const leftPanel = document.getElementById('leftPanel');
+            const rightPanel = document.getElementById('rightPanel');
+            const terminalPanel = document.getElementById('terminalPanel');
+            
+            if (leftPanel) {
+                const isCollapsed = leftPanel.classList.contains('collapsed');
+                panelStates.left = !isCollapsed;
+                console.log(`Левая панель: collapsed=${isCollapsed}, state=${panelStates.left}`);
+            }
+            
+            if (rightPanel) {
+                const isCollapsed = rightPanel.classList.contains('collapsed');
+                panelStates.right = !isCollapsed;
+                console.log(`Правая панель: collapsed=${isCollapsed}, state=${panelStates.right}`);
+            }
+            
+            if (terminalPanel) {
+                const isCollapsed = terminalPanel.classList.contains('collapsed');
+                panelStates.terminal = !isCollapsed;
+                console.log(`Терминал: collapsed=${isCollapsed}, state=${panelStates.terminal}`);
+            }
+            
+            updateToggleButtons();
+        }
+
+        // Функция обновления состояния кнопок переключения
+        function updateToggleButtons() {
+            console.log('🔄 updateToggleButtons вызвана');
+            console.log('📊 Текущие состояния панелей:', panelStates);
+            
+            // Используем новую функцию для обновления каждой кнопки
+            updateSingleToggleButton('left');
+            updateSingleToggleButton('right');
+            updateSingleToggleButton('terminal');
+        }
+
         // Функция переключения панелей
         function togglePanel(panelName) {
+            console.log(`🔄 togglePanel вызван для: ${panelName}`);
+            console.log(`📊 Текущее состояние ${panelName}:`, panelStates[panelName]);
+            
             const panel = document.getElementById(panelName + 'Panel');
-            const toggleBtn = document.getElementById(panelName + 'PanelToggle');
             
-            if (!panel) return;
+            if (!panel) {
+                console.error(`❌ Панель ${panelName}Panel не найдена!`);
+                return;
+            }
             
+            // Переключаем состояние ТОЛЬКО для запрошенной панели
             panelStates[panelName] = !panelStates[panelName];
             
+            console.log(`✅ Новое состояние ${panelName}:`, panelStates[panelName]);
+            
             if (panelStates[panelName]) {
+                // Показываем панель
                 panel.classList.remove('collapsed');
-                if (toggleBtn) toggleBtn.classList.add('active');
+                console.log(`📂 Панель ${panelName} показана`);
                 
                 // Восстанавливаем размер
                 if (panelName === 'left' || panelName === 'right') {
@@ -2456,17 +2627,83 @@
                     panel.style.height = panelSizes[panelName] + 'px';
                 }
             } else {
+                // Скрываем панель
                 panel.classList.add('collapsed');
-                if (toggleBtn) toggleBtn.classList.remove('active');
+                console.log(`📁 Панель ${panelName} скрыта`);
                 
                 // Сохраняем текущий размер перед сворачиванием
                 if (panelName === 'left' || panelName === 'right') {
-                    panelSizes[panelName] = parseInt(panel.style.width) || panelSizes[panelName];
+                    const currentWidth = parseInt(window.getComputedStyle(panel).width);
+                    if (currentWidth > 50) { // Минимальная ширина
+                        panelSizes[panelName] = currentWidth;
+                    }
                 } else if (panelName === 'terminal') {
-                    panelSizes[panelName] = parseInt(panel.style.height) || panelSizes[panelName];
+                    const currentHeight = parseInt(window.getComputedStyle(panel).height);
+                    if (currentHeight > 50) { // Минимальная высота
+                        panelSizes[panelName] = currentHeight;
+                    }
                 }
             }
+            
+            // Обновляем ТОЛЬКО кнопку для текущей панели
+            updateSingleToggleButton(panelName);
+            console.log('🔘 Кнопка обновлена');
         }
+
+        // Новая функция для обновления только одной кнопки
+        function updateSingleToggleButton(panelName) {
+            let toggleBtn;
+            
+            switch(panelName) {
+                case 'left':
+                    toggleBtn = document.getElementById('leftPanelToggleMain');
+                    break;
+                case 'right':
+                    toggleBtn = document.getElementById('rightPanelToggleMain');
+                    break;
+                case 'terminal':
+                    toggleBtn = document.getElementById('terminalToggleMain');
+                    break;
+            }
+            
+            if (toggleBtn) {
+                if (panelStates[panelName]) {
+                    toggleBtn.classList.add('active');
+                } else {
+                    toggleBtn.classList.remove('active');
+                }
+                console.log(`🔘 Кнопка ${panelName} обновлена, active:`, panelStates[panelName]);
+            } else {
+                console.warn(`⚠️ Кнопка для панели ${panelName} не найдена`);
+            }
+        }
+
+        // Глобальная функция для отладки (можно вызвать из консоли браузера)
+        window.debugPanels = function() {
+            console.log('=== ОТЛАДКА ПАНЕЛЕЙ ===');
+            console.log('Состояния панелей:', panelStates);
+            console.log('Размеры панелей:', panelSizes);
+            
+            const leftPanel = document.getElementById('leftPanel');
+            const rightPanel = document.getElementById('rightPanel');
+            const terminalPanel = document.getElementById('terminalPanel');
+            
+            console.log('DOM состояния:');
+            console.log('Левая панель collapsed:', leftPanel?.classList.contains('collapsed'));
+            console.log('Правая панель collapsed:', rightPanel?.classList.contains('collapsed'));
+            console.log('Терминал collapsed:', terminalPanel?.classList.contains('collapsed'));
+            
+            const leftToggle = document.getElementById('leftPanelToggleMain');
+            const rightToggle = document.getElementById('rightPanelToggleMain');
+            const terminalToggle = document.getElementById('terminalToggleMain');
+            
+            console.log('Состояния кнопок:');
+            console.log('Левая кнопка active:', leftToggle?.classList.contains('active'));
+            console.log('Правая кнопка active:', rightToggle?.classList.contains('active'));
+            console.log('Кнопка терминала active:', terminalToggle?.classList.contains('active'));
+            
+            syncPanelStates();
+        };
 
         // Функции для отображения конкретных панелей
         function showLeftPanel(type) {
@@ -2505,8 +2742,77 @@
 
             switch(panel) {
                 case 'chat':
-                    rightPanelTitle.textContent = 'Чат с AI моделью';
-                    // Сохраняем существующий контент чата
+                    rightPanelTitle.textContent = 'Чат';
+                    rightPanelContent.innerHTML = `
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message message-assistant">
+                                <strong>AI Assistant:</strong> Привіт! Я готовий допомогти вам з кодом. Відкрийте файл в провіднику і я зможу його проаналізувати, знайти помилки та запропонувати покращення. Використовуйте швидкі команди в панелі чату або просто поставте своє запитання!
+                            </div>
+                        </div>
+                        
+                        <!-- Панель переключения режимов -->
+                        <div style="margin: 10px; padding: 10px; background: var(--bg-tertiary); border-radius: 4px; border: 1px solid var(--border-color);">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                                <span style="font-weight: bold; font-size: 12px;">Режим работы:</span>
+                                <div id="chatModeToggle" style="display: flex; background: var(--bg-primary); border-radius: 20px; padding: 2px;">
+                                    <button id="directModeBtn" class="mode-toggle-btn active" onclick="switchChatMode('direct')" 
+                                            style="padding: 6px 12px; border: none; border-radius: 18px; background: var(--accent-color); color: white; font-size: 11px; cursor: pointer; transition: all 0.2s;">
+                                        Прямой API
+                                    </button>
+                                    <button id="mcpModeBtn" class="mode-toggle-btn" onclick="switchChatMode('mcp')" 
+                                            style="padding: 6px 12px; border: none; border-radius: 18px; background: transparent; color: var(--text-secondary); font-size: 11px; cursor: pointer; transition: all 0.2s;">
+                                        MCP Сервер
+                                    </button>
+                                </div>
+                            </div>
+                            <p style="font-size: 11px; color: var(--text-secondary); margin: 0;">
+                                <span id="modeDescription">Используется прямой вызов GitHub Models API для быстрых ответов</span>
+                            </p>
+                        </div>
+
+                        <div class="chat-input">
+                            <!-- Выдвижная панель настроек -->
+                            <div class="chat-settings-panel" id="chatSettingsPanel">
+                                <div class="chat-input-controls">
+                                    <select id="chatModeSelect" title="Режим чата">
+                                        <option value="chat">💬 Чат</option>
+                                        <option value="code">💻 Код</option>
+                                        <option value="analyze">🔍 Анализ</option>
+                                        <option value="debug">🐛 Отладка</option>
+                                        <option value="review">📝 Ревью</option>
+                                    </select>
+                                    <button id="autoModeBtn" class="auto-mode-btn" onclick="toggleAutoMode()" title="Автоматический выбор режима">
+                                        <i class="fas fa-magic"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Индикатор режима API/MCP -->
+                                <div style="margin-top: 10px; padding: 8px; background: var(--bg-primary); border-radius: 4px; border: 1px solid var(--border-color);">
+                                    <div style="font-size: 11px; font-weight: bold; margin-bottom: 5px;">Режим подключения:</div>
+                                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                                        <div id="connectionModeIndicator" style="display: flex; align-items: center; gap: 5px;">
+                                            <div id="connectionModeIcon" class="fas fa-bolt" style="color: var(--accent-color);"></div>
+                                            <span id="connectionModeText" style="font-size: 11px; font-weight: 500;">Прямой API</span>
+                                        </div>
+                                        <button onclick="toggleAPIMode()" style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 3px; padding: 3px 8px; font-size: 10px; cursor: pointer; color: var(--text-secondary);" title="Быстрое переключение режима">
+                                            ⚡
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="settings-toggle-btn" id="chatSettingsToggle" onclick="toggleChatSettings()">
+                                <i class="fas fa-cog"></i>
+                            </div>
+                            
+                            <input type="text" id="chatInput" placeholder="Введите ваше сообщение..." 
+                                   onkeypress="if(event.key==='Enter') sendMessage()">
+                                   
+                            <button onclick="sendMessage()" style="background: var(--accent-color); border: none; border-radius: 4px; color: white; padding: 8px 12px; cursor: pointer; margin-left: 8px;">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    `;
                     break;
                 case 'settings':
                     rightPanelTitle.textContent = 'Настройки';
@@ -2984,6 +3290,7 @@
         let currentChatMode = 'direct'; // 'direct' или 'mcp'
 
         function switchChatMode(mode) {
+            console.log('switchChatMode викликана для режиму:', mode);
             currentChatMode = mode;
             
             const directBtn = document.getElementById('directModeBtn');
@@ -2992,20 +3299,32 @@
             const directSettings = document.getElementById('directSettings');
             const modeDescription = document.getElementById('modeDescription');
             
+            console.log('Знайдені елементи:', {
+                directBtn: !!directBtn,
+                mcpBtn: !!mcpBtn,
+                mcpSettings: !!mcpSettings,
+                directSettings: !!directSettings,
+                modeDescription: !!modeDescription
+            });
+            
             // Обновляем индикатор в основном чате
             const connectionModeIcon = document.getElementById('connectionModeIcon');
             const connectionModeText = document.getElementById('connectionModeText');
             
             if (mode === 'direct') {
                 // Активируем режим прямого API
-                directBtn.style.background = 'var(--accent-color)';
-                directBtn.style.color = 'white';
-                mcpBtn.style.background = 'transparent';
-                mcpBtn.style.color = 'var(--text-secondary)';
+                if (directBtn) {
+                    directBtn.classList.add('active');
+                    directBtn.classList.remove('inactive');
+                }
+                if (mcpBtn) {
+                    mcpBtn.classList.add('inactive');
+                    mcpBtn.classList.remove('active');
+                }
                 
-                mcpSettings.style.display = 'none';
-                directSettings.style.display = 'block';
-                modeDescription.textContent = 'Используется прямой вызов GitHub Models API для быстрых ответов';
+                if (mcpSettings) mcpSettings.style.display = 'none';
+                if (directSettings) directSettings.style.display = 'block';
+                if (modeDescription) modeDescription.textContent = 'Используется прямой вызов GitHub Models API для быстрых ответов';
                 
                 // Обновляем индикатор
                 if (connectionModeIcon) {
@@ -3019,14 +3338,18 @@
                 showNotification('info', '💬 Переключено на прямой режим API');
             } else if (mode === 'mcp') {
                 // Активируем режим MCP
-                mcpBtn.style.background = 'var(--accent-color)';
-                mcpBtn.style.color = 'white';
-                directBtn.style.background = 'transparent';
-                directBtn.style.color = 'var(--text-secondary)';
+                if (mcpBtn) {
+                    mcpBtn.classList.add('active');
+                    mcpBtn.classList.remove('inactive');
+                }
+                if (directBtn) {
+                    directBtn.classList.add('inactive');
+                    directBtn.classList.remove('active');
+                }
                 
-                mcpSettings.style.display = 'block';
-                directSettings.style.display = 'none';
-                modeDescription.textContent = 'Используется MCP сервер с расширенными возможностями и доступом к файлам';
+                if (mcpSettings) mcpSettings.style.display = 'block';
+                if (directSettings) directSettings.style.display = 'none';
+                if (modeDescription) modeDescription.textContent = 'Используется MCP сервер с расширенными возможностями и доступом к файлам';
                 
                 // Обновляем индикатор
                 if (connectionModeIcon) {
@@ -3038,15 +3361,40 @@
                 }
                 
                 showNotification('info', '🔌 Переключено на режим MCP сервера');
-                updateMCPConnectionStatus();
+                if (typeof updateMCPConnectionStatus === 'function') {
+                    updateMCPConnectionStatus();
+                }
             }
         }
 
         async function testMCPConnection() {
-            const endpoint = document.getElementById('mcpEndpoint').value;
+            console.log('🔧 testMCPConnection: Начало проверки соединения');
+            
+            const mcpEndpoint = document.getElementById('mcpEndpoint');
             const statusIcon = document.getElementById('statusIcon');
             const connectionStatus = document.getElementById('connectionStatus');
             const statusDetails = document.getElementById('statusDetails');
+            
+            // Проверяем наличие всех элементов
+            if (!mcpEndpoint) {
+                console.error('❌ testMCPConnection: Элемент mcpEndpoint не найден');
+                return;
+            }
+            if (!statusIcon) {
+                console.error('❌ testMCPConnection: Элемент statusIcon не найден');
+                return;
+            }
+            if (!connectionStatus) {
+                console.error('❌ testMCPConnection: Элемент connectionStatus не найден');
+                return;
+            }
+            if (!statusDetails) {
+                console.error('❌ testMCPConnection: Элемент statusDetails не найден');
+                return;
+            }
+            
+            const endpoint = mcpEndpoint.value;
+            console.log('🔧 testMCPConnection: Проверяем endpoint:', endpoint);
             
             // Показываем процесс подключения
             statusIcon.className = 'fas fa-spinner fa-spin';
@@ -3084,13 +3432,38 @@
         }
 
         async function updateMCPConnectionStatus() {
+            console.log('🔧 updateMCPConnectionStatus: Обновление статуса соединения');
             // Автоматически обновляем статус при открытии MCP панели
-            setTimeout(testMCPConnection, 500);
+            setTimeout(() => {
+                if (document.getElementById('mcpEndpoint')) {
+                    testMCPConnection();
+                } else {
+                    console.warn('⚠️ updateMCPConnectionStatus: MCP элементы еще не доступны');
+                }
+            }, 500);
         }
 
         async function runMCPAgent() {
-            const agentType = document.getElementById('mcpAgentSelect').value;
-            const endpoint = document.getElementById('mcpEndpoint').value;
+            console.log('🔧 runMCPAgent: Запуск MCP агента');
+            
+            const agentSelectElement = document.getElementById('mcpAgentSelect');
+            const mcpEndpointElement = document.getElementById('mcpEndpoint');
+            
+            if (!agentSelectElement) {
+                console.error('❌ runMCPAgent: Элемент mcpAgentSelect не найден');
+                showNotification('error', '❌ Ошибка: элементы MCP панели не найдены');
+                return;
+            }
+            if (!mcpEndpointElement) {
+                console.error('❌ runMCPAgent: Элемент mcpEndpoint не найден');
+                showNotification('error', '❌ Ошибка: элементы MCP панели не найдены');
+                return;
+            }
+            
+            const agentType = agentSelectElement.value;
+            const endpoint = mcpEndpointElement.value;
+            
+            console.log('🔧 runMCPAgent: Тип агента:', agentType, 'Endpoint:', endpoint);
             
             // Проверяем, что MCP сервер запущен
             try {
