@@ -1345,6 +1345,298 @@ class DeepAgent:
         self.is_active = False
 
 
+# API эндпоинты для MCP панели
+
+@app.route('/api/mcp/connection/test', methods=['POST'])
+def test_mcp_connection():
+    """Тестирование соединения с MCP сервером."""
+    try:
+        data = request.get_json() or {}
+        endpoint = data.get('endpoint', 'http://localhost:3000')
+
+        # Проверяем статус внутреннего MCP сервера
+        status_response = get_server_status()
+        status_data = status_response.get_json()
+
+        return jsonify({
+            'success': True,
+            'connected': status_data.get('status') == 'running' or status_data.get('running', False),
+            'endpoint': endpoint,
+            'details': status_data,
+            'message': 'Соединение с MCP сервером установлено' if status_data.get('running') else 'MCP сервер не запущен'
+        })
+
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'connected': False,
+            'error': f'Ошибка проверки соединения: {str(e)}'
+        })
+
+
+@app.route('/api/mcp/agents/list', methods=['GET'])
+def list_mcp_agents():
+    """Получение списка доступных MCP агентов."""
+    agents = [
+        {
+            'id': 'reasoning',
+            'name': 'Reasoning Agent',
+            'description': 'Агент для глубокого мышления и рассуждений',
+            'capabilities': ['step_by_step_analysis', 'problem_decomposition', 'logical_reasoning'],
+            'status': 'available' if reasoning_agent else 'unavailable',
+            'endpoint': '/api/reasoning/analyze'
+        },
+        {
+            'id': 'ultra_deep',
+            'name': 'Ultra Deep Analyzer',
+            'description': 'Ультра-глубокий анализ проектов и кода',
+            'capabilities': ['project_analysis', 'architecture_review', 'comprehensive_audit'],
+            'status': 'available' if ultra_deep_analyzer else 'unavailable',
+            'endpoint': '/api/ultra-deep/analyze'
+        },
+        {
+            'id': 'behavior_modeling',
+            'name': 'Behavior Modeling Agent',
+            'description': 'Моделирование поведения и паттернов',
+            'capabilities': ['behavior_analysis', 'pattern_recognition', 'prediction_modeling'],
+            'status': 'available' if behavior_agent else 'unavailable',
+            'endpoint': '/api/behavior/model'
+        },
+        {
+            'id': 'code_generation',
+            'name': 'Code Generation Agent',
+            'description': 'Генерация и оптимизация кода',
+            'capabilities': ['code_creation', 'refactoring', 'optimization', 'bug_fixing'],
+            'status': 'available' if code_gen_agent else 'unavailable',
+            'endpoint': '/api/code/generate'
+        },
+        {
+            'id': 'integrated',
+            'name': 'Integrated Analysis',
+            'description': 'Интегрированный анализ всеми агентами',
+            'capabilities': ['comprehensive_analysis', 'multi_agent_coordination', 'full_workflow'],
+            'status': 'available' if all([reasoning_agent, ultra_deep_analyzer, behavior_agent]) else 'unavailable',
+            'endpoint': '/api/integrated/analyze'
+        },
+        {
+            'id': 'multimodal',
+            'name': 'Multimodal Analysis',
+            'description': 'Мультимодальный анализ с разными типами задач',
+            'capabilities': ['architecture_analysis', 'code_optimization', 'security_review'],
+            'status': 'available' if github_client else 'unavailable',
+            'endpoint': '/api/multimodal/analyze'
+        }
+    ]
+
+    return jsonify({
+        'success': True,
+        'agents': agents,
+        'total': len(agents),
+        'available': len([a for a in agents if a['status'] == 'available'])
+    })
+
+
+@app.route('/api/mcp/agent/run', methods=['POST'])
+def run_mcp_agent():
+    """Запуск указанного MCP агента."""
+    try:
+        data = request.get_json()
+        agent_id = data.get('agent_id')
+        context = data.get('context', {})
+        parameters = data.get('parameters', {})
+
+        if not agent_id:
+            return jsonify({'success': False, 'error': 'Не указан ID агента'})
+
+        # Маршрутизация к соответствующему агенту
+        agent_routes = {
+            'reasoning': reasoning_analyze,
+            'ultra_deep': ultra_deep_analyze,
+            'behavior_modeling': behavior_model,
+            'code_generation': code_generate,
+            'integrated': integrated_analyze,
+            'multimodal': multimodal_analyze
+        }
+
+        if agent_id not in agent_routes:
+            return jsonify({'success': False, 'error': f'Неизвестный агент: {agent_id}'})
+
+        # Подготавливаем данные для агента
+        agent_data = {
+            'query': parameters.get('query', 'Анализ проекта'),
+            'context': context,
+            **parameters
+        }
+
+        # Симулируем POST запрос к агенту
+        with app.test_request_context(json=agent_data, method='POST'):
+            result = agent_routes[agent_id]()
+            return result
+
+    except Exception as e:
+        logger.error(f"Ошибка запуска MCP агента: {e}")
+        return jsonify({
+            'success': False,
+            'error': f'Ошибка запуска агента: {str(e)}'
+        })
+
+
+@app.route('/api/mcp/config', methods=['GET', 'POST'])
+def mcp_config():
+    """Управление конфигурацией MCP."""
+    if request.method == 'GET':
+        # Возвращаем текущую конфигурацию
+        config = {
+            'endpoint': 'http://localhost:3000',
+            'timeout': 30,
+            'max_retries': 3,
+            'default_agent': 'reasoning',
+            'enable_file_access': True,
+            'enable_websockets': True,
+            'github_token_configured': bool(os.environ.get('GITHUB_TOKEN')),
+            'server_status': get_server_status().get_json()
+        }
+        return jsonify({'success': True, 'config': config})
+
+    elif request.method == 'POST':
+        # Обновляем конфигурацию
+        try:
+            data = request.get_json()
+            new_config = data.get('config', {})
+
+            # Здесь можно добавить логику сохранения конфигурации
+            # Пока что просто возвращаем успешный ответ
+
+            return jsonify({
+                'success': True,
+                'message': 'Конфигурация MCP обновлена',
+                'config': new_config
+            })
+
+        except Exception as e:
+            return jsonify({
+                'success': False,
+                'error': f'Ошибка обновления конфигурации: {str(e)}'
+            })
+
+
+@app.route('/api/mcp/commands/quick', methods=['POST'])
+def run_quick_mcp_command():
+    """Запуск быстрой команды MCP."""
+    try:
+        data = request.get_json()
+        command = data.get('command')
+        context = data.get('context', {})
+
+        # Определяем команды
+        commands = {
+            'analyze_project': {
+                'agent': 'reasoning',
+                'query': 'Проанализируй текущий проект и предложи улучшения',
+                'description': 'Анализ проекта'
+            },
+            'generate_docs': {
+                'agent': 'code_generation',
+                'query': 'Создай документацию для этого кода',
+                'description': 'Генерация документации'
+            },
+            'review_code': {
+                'agent': 'ultra_deep',
+                'query': 'Проведи ревью кода и найди возможные проблемы',
+                'description': 'Ревью кода'
+            },
+            'optimize': {
+                'agent': 'reasoning',
+                'query': 'Оптимизируй этот код для лучшей производительности',
+                'description': 'Оптимизация кода'
+            }
+        }
+
+        if command not in commands:
+            return jsonify({'success': False, 'error': f'Неизвестная команда: {command}'})
+
+        cmd_config = commands[command]
+
+        # Запускаем соответствующего агента
+        agent_data = {
+            'agent_id': cmd_config['agent'],
+            'context': context,
+            'parameters': {
+                'query': cmd_config['query']
+            }
+        }
+
+        with app.test_request_context(json=agent_data, method='POST'):
+            result = run_mcp_agent()
+            return result
+
+    except Exception as e:
+        logger.error(f"Ошибка выполнения быстрой команды MCP: {e}")
+        return jsonify({
+            'success': False,
+            'error': f'Ошибка выполнения команды: {str(e)}'
+        })
+
+
+# WebSocket события для MCP режима
+@socketio.on('mcp_agent_request')
+def handle_mcp_agent_request(data):
+    """Обработка запросов к MCP агентам через WebSocket."""
+    try:
+        agent_id = data.get('agent_id')
+        query = data.get('query', '')
+        context = data.get('context', {})
+
+        if not agent_id or not query:
+            emit('mcp_error', {'error': 'Не указан агент или запрос'})
+            return
+
+        emit('mcp_thinking', {
+            'status': 'processing',
+            'agent': agent_id,
+            'message': f'Обрабатываю запрос через {agent_id}...'
+        })
+
+        # Запускаем агента в отдельном потоке
+        def run_mcp_agent_async():
+            try:
+                agent_data = {
+                    'agent_id': agent_id,
+                    'context': context,
+                    'parameters': {
+                        'query': query
+                    }
+                }
+
+                with app.test_request_context(json=agent_data, method='POST'):
+                    result = run_mcp_agent()
+                    result_data = result.get_json()
+
+                    if result_data.get('success'):
+                        socketio.emit('mcp_result', {
+                            'success': True,
+                            'agent': agent_id,
+                            'result': result_data.get('result'),
+                            'timestamp': datetime.now().isoformat()
+                        })
+                    else:
+                        socketio.emit('mcp_error', {
+                            'error': result_data.get('error', 'Неизвестная ошибка MCP агента')
+                        })
+
+            except Exception as e:
+                socketio.emit('mcp_error', {
+                    'error': f'Ошибка выполнения MCP агента: {str(e)}'
+                })
+
+        thread = threading.Thread(target=run_mcp_agent_async, daemon=True)
+        thread.start()
+
+    except Exception as e:
+        logger.error(f"Ошибка MCP WebSocket: {e}")
+        emit('mcp_error', {'error': f'Ошибка WebSocket: {str(e)}'})
+
+
 if __name__ == '__main__':
     create_directories()
 
