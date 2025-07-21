@@ -49,6 +49,9 @@ def create_app(config_name: str = 'default') -> tuple[Flask, SocketIO]:
     # Реєстрація blueprints
     _register_blueprints(app)
 
+    # Ініціалізація VS Code controller
+    _register_vscode_controller(app, socketio)
+
     # Реєстрація WebSocket обробників
     _register_websocket_handlers(socketio)
 
@@ -98,10 +101,23 @@ def _register_blueprints(app: Flask):
     """Реєстрація blueprints."""
     from ..routes import agents_bp, api_bp
     from ..api.chat import chat_api
+    from ...api.vscode_controller import vscode_api
 
     app.register_blueprint(agents_bp, url_prefix='/agents')
     app.register_blueprint(api_bp, url_prefix='/api')
     app.register_blueprint(chat_api)
+    app.register_blueprint(vscode_api)
+
+
+def _register_vscode_controller(app: Flask, socketio: SocketIO):
+    """Ініціалізація VS Code controller."""
+    from ...api.vscode_controller import init_vscode_controller
+    
+    # Ініціалізуємо VS Code controller
+    vscode_controller = init_vscode_controller(app, socketio)
+    
+    # Зберігаємо в app context для доступу
+    app.vscode_controller = vscode_controller
 
 
 def _register_websocket_handlers(socketio: SocketIO):
