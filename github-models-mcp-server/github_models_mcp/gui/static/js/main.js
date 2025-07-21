@@ -62,19 +62,106 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Примусово показуємо праву панель з чатом
     setTimeout(() => {
-        console.log('Примусове відображення правої панелі...');
+        console.log('🔄 Примусове відображення правої панелі...');
+        console.log('📊 PanelManager доступний:', !!window.PanelManager);
+        console.log('📊 AdvancedChatManager доступний:', !!window.AdvancedChatManager);
+        
         if (window.PanelManager) {
             window.PanelManager.showRightPanel('chat');
+        } else {
+            console.error('❌ PanelManager не знайдений!');
         }
     }, 100);
     
+    // Додаткова перевірка через 1 секунду
+    setTimeout(() => {
+        console.log('🔍 Перевірка через 1 секунду...');
+        const chatContainer = document.getElementById('advancedChatContainer');
+        const rightPanelContent = document.getElementById('rightPanelContent');
+        
+        console.log('📊 Chat container:', !!chatContainer);
+        console.log('📊 Right panel content:', !!rightPanelContent);
+        
+        if (rightPanelContent) {
+            console.log('📄 Right panel HTML:', rightPanelContent.innerHTML.substring(0, 200));
+        }
+        
+        // Якщо чат не ініціалізований, спробуємо ще раз
+        if (!chatContainer && window.AdvancedChatManager) {
+            console.log('🔄 Повторна ініціалізація чату...');
+            window.PanelManager?.showRightPanel('chat');
+        }
+    }, 1000);
+    
     // Ініціалізація режиму чату за замовчуванням
     setTimeout(() => {
-        console.log('Ініціалізація режиму чату через 2 секунди...');
+        console.log('🔄 Ініціалізація режиму чату через 2 секунди...');
+        console.log('📊 ChatManager доступний:', !!window.ChatManager);
+        console.log('📊 AdvancedChatManager доступний:', !!window.AdvancedChatManager);
+        
         if (window.ChatManager) {
             window.ChatManager.switchChatMode('direct');
         }
+        
+        // Додаткова перевірка чату
+        const rightPanelTitle = document.getElementById('rightPanelTitle');
+        const rightPanelContent = document.getElementById('rightPanelContent');
+        
+        console.log('📄 Panel title:', rightPanelTitle?.textContent);
+        console.log('📄 Panel content HTML:', rightPanelContent?.innerHTML.substring(0, 100));
+        
+        // Якщо чат не завантажений, примусово завантажуємо
+        if (rightPanelTitle?.textContent === 'Розширений чат' && 
+            !document.getElementById('advancedChatContainer')) {
+            console.log('🔄 Примусова ініціалізація чату...');
+            if (window.PanelManager) {
+                window.PanelManager.showRightPanel('chat');
+            }
+        }
     }, 2000);
+    
+    // Додаткова перевірка через 5 секунд
+    setTimeout(() => {
+        console.log('🔍 Фінальна перевірка через 5 секунд...');
+        
+        const chatContainer = document.getElementById('advancedChatContainer');
+        const rightPanelContent = document.getElementById('rightPanelContent');
+        
+        if (!chatContainer && rightPanelContent) {
+            console.log('❌ Чат не ініціалізований! Виконуємо emergency init...');
+            
+            // Emergency ініціалізація
+            rightPanelContent.innerHTML = `
+                <div id="advancedChatContainer" class="advanced-chat-container">
+                    <div style="padding: 20px; text-align: center;">
+                        <h3>🤖 GitHub Models MCP Server</h3>
+                        <p>Ініціалізація чату...</p>
+                        <div class="loading-spinner" style="margin: 20px auto; width: 40px; height: 40px; border: 4px solid #333; border-top: 4px solid #007acc; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                    </div>
+                </div>
+            `;
+            
+            // Спробуємо ініціалізувати чат
+            setTimeout(() => {
+                if (window.AdvancedChatManager) {
+                    console.log('🔄 Emergency ініціалізація AdvancedChatManager...');
+                    window.AdvancedChatManager.initialize('advancedChatContainer');
+                }
+            }, 500);
+        } else if (chatContainer) {
+            console.log('✅ Чат успішно ініціалізований!');
+        }
+    }, 5000);
+    
+    // CSS для анімації завантаження
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    `;
+    document.head.appendChild(style);
     
     // Оновлення статусу кожні 5 секунд
     setInterval(() => {

@@ -851,7 +851,9 @@ class TerminalManager {
         const terminalOutput = document.getElementById('terminalOutput');
         if (terminalOutput) {
             terminalOutput.innerHTML = '';
-            window.terminalManager.addPromptLine();
+            if (window.terminalManager) {
+                window.terminalManager.addPromptLine();
+            }
         }
     }
 }

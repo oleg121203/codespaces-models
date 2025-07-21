@@ -23,6 +23,94 @@
     <link href="{{ url_for('static', filename='css/terminal-monitoring.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/components.css') }}" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.35/dist/codicon.css" rel="stylesheet">
+    <!-- Резервний варіант для іконок -->
+    <style>
+        .codicon::before {
+            font-family: 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif;
+            font-weight: 900;
+        }
+        .codicon-files::before { content: '\f07b'; }
+        .codicon-search::before { content: '\f002'; }
+        .codicon-source-control::before { content: '\f126'; }
+        .codicon-extensions::before { content: '\f12e'; }
+        .codicon-robot::before { content: '\f544'; }
+        .codicon-plug::before { content: '\f1e6'; }
+        .codicon-brain::before { content: '\f5dc'; }
+        .codicon-settings-gear::before { content: '\f013'; }
+        .codicon-graph::before { content: '\f080'; }
+        .codicon-comment-discussion::before { content: '\f086'; }
+        .codicon-terminal::before { content: '\f120'; }
+        .codicon-warning::before { content: '\f071'; }
+        .codicon-output::before { content: '\f0c7'; }
+        .codicon-debug-console::before { content: '\f188'; }
+        .codicon-chevron-up::before { content: '\f077'; }
+        .codicon-clear-all::before { content: '\f12d'; }
+        .codicon-export::before { content: '\f019'; }
+        .codicon-comment::before { content: '\f075'; }
+        .codicon-lightbulb::before { content: '\f0eb'; }
+        .codicon-person::before { content: '\f007'; }
+        .codicon-info::before { content: '\f05a'; }
+        .codicon-error::before { content: '\f06a'; }
+        .codicon-attach::before { content: '\f0c6'; }
+        .codicon-mic::before { content: '\f130'; }
+        .codicon-send::before { content: '\f1d8'; }
+        
+        /* Додаткові іконки для кращого покриття */
+        .codicon-folder::before { content: '\f07b'; }
+        .codicon-folder-opened::before { content: '\f07c'; }
+        .codicon-file::before { content: '\f15b'; }
+        .codicon-file-code::before { content: '\f1c9'; }
+        .codicon-file-text::before { content: '\f15c'; }
+        .codicon-file-media::before { content: '\f1c5'; }
+        .codicon-archive::before { content: '\f187'; }
+        .codicon-chevron-right::before { content: '\f054'; }
+        .codicon-chevron-down::before { content: '\f078'; }
+        .codicon-chevron-left::before { content: '\f053'; }
+        .codicon-close::before { content: '\f00d'; }
+        .codicon-gear::before { content: '\f013'; }
+        .codicon-home::before { content: '\f015'; }
+        .codicon-refresh::before { content: '\f021'; }
+        .codicon-play::before { content: '\f04b'; }
+        .codicon-stop::before { content: '\f04d'; }
+        .codicon-pause::before { content: '\f04c'; }
+        .codicon-check::before { content: '\f00c'; }
+        .codicon-x::before { content: '\f00d'; }
+        .codicon-plus::before { content: '\f067'; }
+        .codicon-minus::before { content: '\f068'; }
+        
+        /* Забезпечуємо видимість всіх іконок */
+        .codicon {
+            font-family: 'codicon', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif !important;
+            font-size: 16px !important;
+            display: inline-block !important;
+            text-rendering: auto !important;
+            -webkit-font-smoothing: antialiased !important;
+            font-weight: normal !important;
+            font-style: normal !important;
+            line-height: 1 !important;
+        }
+        
+        .toolbar-btn .codicon {
+            font-size: 18px !important;
+        }
+        
+        /* Забезпечуємо відображення іконок навіть якщо codicon не завантажився */
+        .codicon:before {
+            font-family: 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif !important;
+            font-weight: 900 !important;
+            display: inline-block !important;
+        }
+        
+        /* Анімації */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+    </style>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/editor/editor.main.css" rel="stylesheet">
     
     <!-- Внутрішні стилі -->

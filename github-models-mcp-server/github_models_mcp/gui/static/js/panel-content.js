@@ -248,19 +248,52 @@ function loadRightPanelContent(panelName) {
     
     if (!rightPanelTitle || !rightPanelContent) return;
     
+    // Сохраняем состояние чата при переключении
+    if (window.AdvancedChatManager && rightPanelTitle.textContent === 'Розширений чат') {
+        window.AdvancedChatManager.saveCurrentState();
+    }
+    
     switch(panelName) {
         case 'chat':
+            console.log('📱 Завантажуємо панель чату...');
             rightPanelTitle.textContent = 'Розширений чат';
             rightPanelContent.innerHTML = `
                 <div id="advancedChatContainer" class="advanced-chat-container">
-                    <!-- Контент буде завантажений через AdvancedChatManager -->
+                    <div class="chat-header" style="padding: 15px; border-bottom: 1px solid var(--border-color);">
+                        <h3 style="margin: 0; color: var(--text-primary); font-size: 16px;">🤖 GitHub Models MCP Server</h3>
+                        <p style="margin: 5px 0 0 0; color: var(--text-secondary); font-size: 12px;">Розширений чат з підтримкою різних режимів</p>
+                    </div>
+                    <div class="chat-loading" style="padding: 40px 20px; text-align: center;">
+                        <div class="loading-spinner" style="margin: 0 auto 20px auto; width: 40px; height: 40px; border: 4px solid var(--border-color); border-top: 4px solid var(--accent-color); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                        <p style="color: var(--text-secondary); margin: 0; font-size: 14px;">Ініціалізація чату...</p>
+                    </div>
                 </div>
             `;
             
-            // Ініціалізація розширеного чату
+            // Ініціалізація розширеного чату з покращеною обробкою
             setTimeout(() => {
-                if (window.advancedChatManager) {
-                    window.advancedChatManager.initialize('advancedChatContainer');
+                console.log('🔄 Запускаємо ініціалізацію AdvancedChatManager...');
+                const container = document.getElementById('advancedChatContainer');
+                
+                if (container && window.AdvancedChatManager) {
+                    console.log('✅ Контейнер знайдено, ініціалізуємо чат...');
+                    window.AdvancedChatManager.initialize('advancedChatContainer');
+                    
+                    // Додаткова перевірка через секунду
+                    setTimeout(() => {
+                        const chatMessages = container.querySelector('.chat-messages');
+                        if (!chatMessages) {
+                            console.log('⚠️ Чат не ініціалізувався, пробуємо повторно...');
+                            window.AdvancedChatManager.initialize('advancedChatContainer');
+                        } else {
+                            console.log('✅ Чат успішно ініціалізовано!');
+                        }
+                    }, 1000);
+                } else {
+                    console.error('❌ Не вдалося знайти контейнер або AdvancedChatManager:', {
+                        container: !!container,
+                        chatManager: !!window.AdvancedChatManager
+                    });
                 }
             }, 100);
             break;

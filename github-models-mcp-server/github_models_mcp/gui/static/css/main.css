@@ -1,4 +1,5 @@
 :root {
+    /* Original variables */
     --bg-primary: #1e1e1e;
     --bg-secondary: #252526;
     --bg-tertiary: #2d2d30;
@@ -15,6 +16,46 @@
     --tab-inactive-bg: var(--bg-secondary);
     --sidebar-bg: var(--bg-secondary);
     --panel-bg: var(--bg-primary);
+    
+    /* VS Code Theme Variables */
+    --vscode-editor-background: #1e1e1e;
+    --vscode-editor-foreground: #d4d4d4;
+    --vscode-tab-activeBackground: #2d2d30;
+    --vscode-tab-inactiveBackground: #252526;
+    --vscode-tab-activeForeground: #ffffff;
+    --vscode-tab-inactiveForeground: #969696;
+    --vscode-tab-border: #3e3e42;
+    --vscode-toolbar-hoverBackground: rgba(90, 93, 94, 0.31);
+    --vscode-button-background: #0e639c;
+    --vscode-button-foreground: #ffffff;
+    --vscode-button-hoverBackground: #1177bb;
+    --vscode-button-secondaryBackground: #3c3c3c;
+    --vscode-button-secondaryForeground: #d4d4d4;
+    --vscode-button-secondaryBorder: #3e3e42;
+    --vscode-button-secondaryHoverBackground: rgba(90, 93, 94, 0.31);
+    --vscode-button-secondaryHoverBorder: #5a5a5a;
+    --vscode-input-background: #3c3c3c;
+    --vscode-input-foreground: #d4d4d4;
+    --vscode-input-border: #3e3e42;
+    --vscode-input-placeholderForeground: #969696;
+    --vscode-focusBorder: #007fd4;
+    --vscode-panel-background: #252526;
+    --vscode-panel-border: #3e3e42;
+    --vscode-sideBar-background: #252526;
+    --vscode-dropdown-background: #3c3c3c;
+    --vscode-dropdown-foreground: #d4d4d4;
+    --vscode-dropdown-border: #3e3e42;
+    --vscode-foreground: #d4d4d4;
+    --vscode-descriptionForeground: #969696;
+    --vscode-textLink-foreground: #3794ff;
+    --vscode-textCodeBlock-background: #1e1e1e;
+    --vscode-textPreformat-foreground: #d7ba7d;
+    --vscode-inputValidation-errorBackground: #5a1d1d;
+    --vscode-inputValidation-errorBorder: #be1100;
+    --vscode-inputValidation-errorForeground: #f48771;
+    --vscode-scrollbarSlider-background: rgba(121, 121, 121, 0.4);
+    --vscode-scrollbarSlider-hoverBackground: rgba(100, 100, 100, 0.7);
+    --vscode-scrollbarSlider-activeBackground: rgba(191, 191, 191, 0.4);
 }
 
 * {

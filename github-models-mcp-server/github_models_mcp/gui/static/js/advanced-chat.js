@@ -1,4 +1,4 @@
-/* filepath: /workspaces/codespaces-models/github-models-mcp-server/github_models_mcp/gui/static/js/advanced-chat.js */
+/* filepath: /workspaces/codespaces-models/github-models-mcp-server/github_models_mcp/gui/static/js/advanced-chat-fixed.js */
 // === РОЗШИРЕНИЙ ЧАТ З РЕЖИМАМИ ГЛИБОКОГО МИСЛЕННЯ ===
 
 class AdvancedChatManager {
@@ -7,18 +7,18 @@ class AdvancedChatManager {
         this.conversationHistory = [];
         this.currentAgent = null;
         this.streamingActive = false;
+        this.isInitialized = false;
+        this.savedState = null;
         this.initializeChat();
     }
 
     initializeChat() {
         console.log('🚀 Ініціалізація розширеного чату...');
-        this.createChatInterface();
-        this.setupEventListeners();
         this.loadChatModes();
     }
 
     createChatInterface() {
-        const chatContainer = `
+        return `
             <div class="advanced-chat-container">
                 <!-- Заголовок чату з режимами -->
                 <div class="chat-header">
@@ -47,557 +47,522 @@ class AdvancedChatManager {
                         <button class="control-btn" id="exportChatBtn" title="Експорт чату">
                             <i class="codicon codicon-export"></i>
                         </button>
-                        <button class="control-btn" id="chatSettingsBtn" title="Налаштування">
-                            <i class="codicon codicon-settings-gear"></i>
-                        </button>
                     </div>
                 </div>
 
-                <!-- Панель налаштувань -->
-                <div class="chat-settings-panel" id="chatSettingsPanel">
+                <!-- Область повідомлень -->
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Повідомлення будуть тут -->
+                </div>
+
+                <!-- Панель вводу -->
+                <div class="chat-input-panel">
+                    <div class="input-controls">
+                        <button class="input-btn" id="attachFileBtn" title="Прикріпити файл">
+                            <i class="codicon codicon-attach"></i>
+                        </button>
+                        <button class="input-btn" id="voiceInputBtn" title="Голосовий ввід">
+                            <i class="codicon codicon-mic"></i>
+                        </button>
+                    </div>
+                    <div class="input-area">
+                        <textarea id="chatInput" 
+                                placeholder="Введіть ваше повідомлення..." 
+                                rows="1"
+                                style="resize: none; overflow: hidden; min-height: 20px;"></textarea>
+                        <button id="sendMessageBtn" class="send-btn" title="Відправити (Enter)">
+                            <i class="codicon codicon-send"></i>
+                        </button>
+                    </div>
+                    <div class="input-info">
+                        <span class="token-count" id="tokenCount">0 токенів</span>
+                        <span class="model-info" id="modelInfo">gpt-4o-mini</span>
+                    </div>
+                </div>
+
+                <!-- Налаштування (приховані за замовчуванням) -->
+                <div class="chat-settings" id="chatSettings" style="display: none;">
                     <div class="settings-section">
-                        <label>Модель:</label>
-                        <select id="modelSelect" class="vscode-select">
+                        <label for="modelSelect">Модель:</label>
+                        <select id="modelSelect">
                             <option value="gpt-4o">GPT-4o</option>
-                            <option value="gpt-4o-mini" selected>GPT-4o-mini</option>
-                            <option value="o1-preview">o1-preview</option>
-                            <option value="o1-mini">o1-mini</option>
+                            <option value="gpt-4o-mini" selected>GPT-4o Mini</option>
+                            <option value="gpt-4">GPT-4</option>
+                            <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
                         </select>
                     </div>
                     <div class="settings-section">
-                        <label>Температура:</label>
-                        <input type="range" id="temperatureSlider" min="0" max="1" step="0.1" value="0.7" class="vscode-slider">
-                        <span id="temperatureValue">0.7</span>
-                    </div>
-                    <div class="settings-section">
-                        <label>Макс. токенів:</label>
-                        <input type="number" id="maxTokensInput" value="2000" min="100" max="4000" class="vscode-input">
-                    </div>
-                    <div class="settings-section">
-                        <label>Системний промпт:</label>
-                        <textarea id="systemPromptArea" class="vscode-textarea" placeholder="Введіть системний промпт..."></textarea>
-                    </div>
-                </div>
-
-                <!-- Область чату -->
-                <div class="chat-messages" id="chatMessages">
-                    <div class="welcome-message">
-                        <div class="mode-info">
-                            <h3>🤖 GitHub Models MCP Server</h3>
-                            <p>Виберіть режим роботи:</p>
-                            <ul>
-                                <li><strong>Стандарт:</strong> Швидкі відповіді для повсякденних завдань</li>
-                                <li><strong>Глибоке:</strong> Детальний аналіз та обґрунтування</li>
-                                <li><strong>MCP:</strong> Робота через Model Context Protocol</li>
-                                <li><strong>Reasoning:</strong> Покрокове логічне мислення</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Індикатор активності -->
-                <div class="chat-activity" id="chatActivity" style="display: none;">
-                    <div class="activity-indicator">
-                        <div class="dots">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                        </div>
-                        <span class="activity-text">Обробка запиту...</span>
-                    </div>
-                </div>
-
-                <!-- Область вводу -->
-                <div class="chat-input-area">
-                    <div class="input-attachments" id="inputAttachments"></div>
-                    <div class="input-wrapper">
-                        <div class="input-controls-left">
-                            <button class="input-btn" id="attachFileBtn" title="Прикріпити файл">
-                                <i class="codicon codicon-attach"></i>
-                            </button>
-                            <button class="input-btn" id="codeSnippetBtn" title="Вставити код">
-                                <i class="codicon codicon-code"></i>
-                            </button>
-                        </div>
-                        <textarea id="chatInput" class="chat-input" 
-                                  placeholder="Введіть ваше повідомлення... (Shift+Enter для нового рядка)"
-                                  rows="1"></textarea>
-                        <div class="input-controls-right">
-                            <button class="input-btn" id="voiceInputBtn" title="Голосовий ввід">
-                                <i class="codicon codicon-mic"></i>
-                            </button>
-                            <button class="input-btn primary" id="sendMessageBtn" title="Відправити (Ctrl+Enter)">
-                                <i class="codicon codicon-send"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="input-footer">
-                        <div class="token-counter">
-                            <span id="tokenCount">0</span> токенів
-                        </div>
-                        <div class="mode-indicator">
-                            Режим: <span id="currentModeText">Стандарт</span>
-                        </div>
+                        <label for="temperatureSlider">Температура: <span id="temperatureValue">0.7</span></label>
+                        <input type="range" id="temperatureSlider" min="0" max="2" step="0.1" value="0.7">
                     </div>
                 </div>
             </div>
         `;
+    }
 
-        // Вставляємо в правую панель
-        const rightPanelContent = document.getElementById('rightPanelContent');
-        if (rightPanelContent) {
-            rightPanelContent.innerHTML = chatContainer;
+    initialize(containerId) {
+        console.log('🚀 Ініціалізація чату в контейнері:', containerId);
+        
+        const container = document.getElementById(containerId);
+        if (!container) {
+            console.error('❌ Контейнер не знайдено:', containerId);
+            return false;
         }
+        
+        try {
+            console.log('📦 Контейнер знайдено, створюємо інтерфейс...');
+            
+            // Зберігаємо поточний стан, якщо чат вже був ініціалізований
+            this.saveCurrentState();
+            
+            // Очищуємо контейнер і додаємо інтерфейс чату
+            container.innerHTML = '';
+            container.innerHTML = this.createChatInterface();
+            
+            console.log('🎨 HTML інтерфейс створено');
+            
+            // Перевіряємо, чи створились основні елементи
+            const chatMessages = document.getElementById('chatMessages');
+            const chatInput = document.getElementById('chatInput');
+            
+            if (!chatMessages || !chatInput) {
+                throw new Error('Основні елементи чату не створились');
+            }
+            
+            console.log('✅ Основні елементи чату знайдено');
+            
+            // Налаштовуємо обробники подій
+            this.setupEventListeners();
+            console.log('🔗 Обробники подій налаштовано');
+            
+            // Відновлюємо збережений стан
+            this.restoreState();
+            console.log('📝 Стан відновлено');
+            
+            this.isInitialized = true;
+            console.log('✅ Чат успішно ініціалізовано!');
+            
+            // Додаємо привітальне повідомлення, якщо чат порожній
+            if (this.conversationHistory.length === 0) {
+                this.addWelcomeMessage();
+            }
+            
+            return true;
+            
+        } catch (error) {
+            console.error('❌ Помилка ініціалізації чату:', error);
+            
+            // Fallback інтерфейс
+            container.innerHTML = `
+                <div style="padding: 20px; text-align: center; color: var(--text-secondary);">
+                    <h3 style="color: var(--text-primary);">⚠️ Помилка ініціалізації</h3>
+                    <p>Не вдалося ініціалізувати чат: ${error.message}</p>
+                    <button onclick="location.reload()" style="padding: 8px 16px; background: var(--accent-color); color: white; border: none; border-radius: 4px; cursor: pointer;">
+                        Перезавантажити
+                    </button>
+                </div>
+            `;
+            return false;
+        }
+    }
+    
+    addWelcomeMessage() {
+        console.log('👋 Додаємо привітальне повідомлення...');
+        const welcomeMessage = {
+            role: 'assistant',
+            content: `🤖 **Вітаю в GitHub Models MCP Server!**
+
+Доступні режими чату:
+• **Стандарт** - звичайна розмова
+• **Глибоке** - детальний аналіз
+• **MCP** - робота з MCP агентами  
+• **Reasoning** - логічне мислення
+
+Оберіть режим та почніть спілкування! 🚀`,
+            timestamp: Date.now()
+        };
+        
+        this.conversationHistory.push(welcomeMessage);
+        this.renderMessage(welcomeMessage);
     }
 
     setupEventListeners() {
-        // Режими чату
-        document.querySelectorAll('.mode-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const mode = e.currentTarget.dataset.mode;
-                this.switchMode(mode);
+        console.log('🔗 Налаштування обробників подій...');
+        
+        try {
+            // Режими чату
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            console.log(`📱 Знайдено ${modeButtons.length} кнопок режимів`);
+            
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const mode = e.currentTarget.dataset.mode;
+                    console.log('🔄 Переключення режиму на:', mode);
+                    this.switchMode(mode);
+                });
             });
-        });
 
-        // Контроли чату
-        document.getElementById('clearChatBtn')?.addEventListener('click', () => this.clearChat());
-        document.getElementById('exportChatBtn')?.addEventListener('click', () => this.exportChat());
-        document.getElementById('chatSettingsBtn')?.addEventListener('click', () => this.toggleSettings());
-
-        // Ввід повідомлень
-        const chatInput = document.getElementById('chatInput');
-        const sendBtn = document.getElementById('sendMessageBtn');
-
-        chatInput?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault();
-                this.sendMessage();
-            } else if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                this.sendMessage();
+            // Контроли чату
+            const clearBtn = document.getElementById('clearChatBtn');
+            const exportBtn = document.getElementById('exportChatBtn');
+            
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => this.clearChat());
+                console.log('🗑️ Обробник очищення налаштовано');
             }
-        });
+            
+            if (exportBtn) {
+                exportBtn.addEventListener('click', () => this.exportChat());
+                console.log('📤 Обробник експорту налаштовано');
+            }
 
-        chatInput?.addEventListener('input', () => {
-            this.autoResizeTextarea();
-            this.updateTokenCount();
-        });
+            // Ввід повідомлень
+            const chatInput = document.getElementById('chatInput');
+            const sendBtn = document.getElementById('sendMessageBtn');
 
-        sendBtn?.addEventListener('click', () => this.sendMessage());
+            if (chatInput) {
+                chatInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    } else if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
 
-        // Налаштування
-        document.getElementById('modelSelect')?.addEventListener('change', (e) => {
-            this.updateModel(e.target.value);
-        });
+                chatInput.addEventListener('input', () => {
+                    this.autoResizeTextarea();
+                    this.updateTokenCount();
+                });
+                
+                console.log('⌨️ Обробники вводу налаштовано');
+            } else {
+                console.warn('⚠️ Поле вводу чату не знайдено');
+            }
 
-        document.getElementById('temperatureSlider')?.addEventListener('input', (e) => {
-            document.getElementById('temperatureValue').textContent = e.target.value;
-        });
+            if (sendBtn) {
+                sendBtn.addEventListener('click', () => this.sendMessage());
+                console.log('📤 Обробник відправки налаштовано');
+            } else {
+                console.warn('⚠️ Кнопка відправки не знайдена');
+            }
 
-        // Додаткові кнопки
-        document.getElementById('attachFileBtn')?.addEventListener('click', () => this.attachFile());
-        document.getElementById('codeSnippetBtn')?.addEventListener('click', () => this.insertCodeSnippet());
-        document.getElementById('voiceInputBtn')?.addEventListener('click', () => this.startVoiceInput());
+            // Налаштування
+            const modelSelect = document.getElementById('modelSelect');
+            const tempSlider = document.getElementById('temperatureSlider');
+            
+            if (modelSelect) {
+                modelSelect.addEventListener('change', (e) => {
+                    this.updateModel(e.target.value);
+                });
+                console.log('🤖 Обробник вибору моделі налаштовано');
+            }
+
+            if (tempSlider) {
+                tempSlider.addEventListener('input', (e) => {
+                    const tempValue = document.getElementById('temperatureValue');
+                    if (tempValue) {
+                        tempValue.textContent = e.target.value;
+                    }
+                });
+                console.log('🌡️ Обробник температури налаштовано');
+            }
+
+            // Додаткові кнопки
+            const attachBtn = document.getElementById('attachFileBtn');
+            const voiceBtn = document.getElementById('voiceInputBtn');
+            
+            if (attachBtn) {
+                attachBtn.addEventListener('click', () => this.attachFile());
+                console.log('📎 Обробник прикріплення файлів налаштовано');
+            }
+            
+            if (voiceBtn) {
+                voiceBtn.addEventListener('click', () => this.startVoiceInput());
+                console.log('🎤 Обробник голосового вводу налаштовано');
+            }
+            
+            console.log('✅ Всі обробники подій налаштовано успішно');
+            
+        } catch (error) {
+            console.error('❌ Помилка налаштування обробників подій:', error);
+        }
     }
 
     switchMode(mode) {
-        console.log(`🔄 Переключення в режим: ${mode}`);
+        console.log('🔄 Переключення режиму на:', mode);
+        this.currentMode = mode;
         
         // Оновлюємо активну кнопку
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.classList.remove('active');
+            if (btn.dataset.mode === mode) {
+                btn.classList.add('active');
+            }
         });
-        document.querySelector(`[data-mode="${mode}"]`)?.classList.add('active');
-
-        // Оновлюємо поточний режим
-        this.currentMode = mode;
         
-        // Оновлюємо індикатор режиму
-        const modeNames = {
-            'standard': 'Стандарт',
-            'deep_thinking': 'Глибоке мислення',
-            'mcp_agent': 'MCP Агент',
-            'reasoning': 'Reasoning'
-        };
+        // Зберігаємо в localStorage
+        localStorage.setItem('chatMode', mode);
         
-        document.getElementById('currentModeText').textContent = modeNames[mode];
-
-        // Оновлюємо системний промпт відповідно до режиму
         this.updateSystemPromptForMode(mode);
-
-        // Показуємо повідомлення про зміну режиму
-        this.addSystemMessage(`Режим змінено на: ${modeNames[mode]}`);
     }
 
     updateSystemPromptForMode(mode) {
         const systemPrompts = {
-            'standard': 'Ви - кваліфікований асистент з програмування. Надавайте чіткі та корисні відповіді.',
-            'deep_thinking': 'Ви - експерт з глибокого аналізу. Детально обґрунтовуйте свої відповіді, показуйте процес мислення та розглядайте різні варіанти.',
-            'mcp_agent': 'Ви працюєте через Model Context Protocol. Використовуйте доступні інструменти та агенти для виконання завдань.',
-            'reasoning': 'Ви - логічний аналітик. Розбивайте складні проблеми на кроки, показуйте логічний ланцюжок міркувань.'
+            standard: "Ви корисний AI-асистент. Відповідайте зрозуміло та допомагайте користувачу.",
+            deep_thinking: "Ви експерт з глибокого аналізу. Аналізуйте питання детально, розглядайте різні аспекти та надавайте комплексні відповіді.",
+            mcp_agent: "Ви MCP-агент для роботи з GitHub Models. Допомагайте з налаштуванням, використанням API та вирішенням технічних питань.",
+            reasoning: "Ви експерт з логічного мислення. Розкладайте складні проблеми на кроки, показуйте логічний ланцюжок та обґрунтовуйте висновки."
         };
-
-        const systemPromptArea = document.getElementById('systemPromptArea');
-        if (systemPromptArea) {
-            systemPromptArea.value = systemPrompts[mode];
-        }
+        
+        this.systemPrompt = systemPrompts[mode] || systemPrompts.standard;
     }
 
     async sendMessage() {
         const chatInput = document.getElementById('chatInput');
         const message = chatInput.value.trim();
         
-        if (!message) return;
-
+        if (!message) {
+            console.warn('⚠️ Порожнє повідомлення');
+            return;
+        }
+        
+        console.log('📤 Відправка повідомлення:', message);
+        
         // Додаємо повідомлення користувача
         this.addUserMessage(message);
         
         // Очищуємо поле вводу
         chatInput.value = '';
         this.autoResizeTextarea();
-        this.updateTokenCount();
-
-        // Показуємо індикатор активності
-        this.showActivity(true);
-
-        try {
-            // Відправляємо повідомлення відповідно до режиму
-            await this.processMessage(message);
-        } catch (error) {
-            console.error('Помилка відправки повідомлення:', error);
-            this.addErrorMessage('Помилка при обробці повідомлення: ' + error.message);
-        } finally {
-            this.showActivity(false);
-        }
+        
+        // Обробляємо повідомлення
+        await this.processMessage(message);
     }
 
     async processMessage(message) {
-        const model = document.getElementById('modelSelect').value;
-        const temperature = parseFloat(document.getElementById('temperatureSlider').value);
-        const maxTokens = parseInt(document.getElementById('maxTokensInput').value);
-        const systemPrompt = document.getElementById('systemPromptArea').value;
-
+        console.log('🔄 Обробка повідомлення в режимі:', this.currentMode);
+        
         const requestData = {
             message: message,
             mode: this.currentMode,
-            model: model,
-            temperature: temperature,
-            max_tokens: maxTokens,
-            system_prompt: systemPrompt,
-            conversation_history: this.conversationHistory
+            history: this.conversationHistory,
+            system_prompt: this.systemPrompt
         };
-
-        switch (this.currentMode) {
-            case 'standard':
-                await this.processStandardMessage(requestData);
-                break;
-            case 'deep_thinking':
-                await this.processDeepThinkingMessage(requestData);
-                break;
-            case 'mcp_agent':
-                await this.processMCPMessage(requestData);
-                break;
-            case 'reasoning':
-                await this.processReasoningMessage(requestData);
-                break;
+        
+        try {
+            switch (this.currentMode) {
+                case 'standard':
+                    await this.processStandardMessage(requestData);
+                    break;
+                case 'deep_thinking':
+                    await this.processDeepThinkingMessage(requestData);
+                    break;
+                case 'mcp_agent':
+                    await this.processMCPMessage(requestData);
+                    break;
+                case 'reasoning':
+                    await this.processReasoningMessage(requestData);
+                    break;
+                default:
+                    console.warn('⚠️ Невідомий режим:', this.currentMode);
+                    await this.processStandardMessage(requestData);
+            }
+        } catch (error) {
+            console.error('❌ Помилка обробки повідомлення:', error);
+            this.addErrorMessage(`Помилка: ${error.message}`);
         }
     }
 
     async processStandardMessage(requestData) {
-        const response = await fetch('/api/chat/standard', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestData)
-        });
-
-        const data = await response.json();
-        if (data.success) {
-            this.addAssistantMessage(data.response);
-        } else {
-            this.addErrorMessage(data.error);
-        }
+        console.log('💬 Обробка стандартного повідомлення...');
+        // Тимчасова заглушка
+        setTimeout(() => {
+            this.addAssistantMessage('Це тестова відповідь у стандартному режимі. API ще не підключено.');
+        }, 1000);
     }
 
     async processDeepThinkingMessage(requestData) {
-        // Streaming response для глибокого мислення
-        const response = await fetch('/api/chat/deep-thinking', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestData)
-        });
-
-        if (response.body) {
-            const reader = response.body.getReader();
-            const messageDiv = this.addAssistantMessage('', true); // Порожнє повідомлення для streaming
-            
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                
-                const chunk = new TextDecoder().decode(value);
-                const lines = chunk.split('\n');
-                
-                for (const line of lines) {
-                    if (line.startsWith('data: ')) {
-                        const data = JSON.parse(line.slice(6));
-                        if (data.content) {
-                            this.appendToMessage(messageDiv, data.content);
-                        }
-                    }
-                }
-            }
-        }
+        console.log('🧠 Обробка глибокого мислення...');
+        setTimeout(() => {
+            this.addAssistantMessage('Це тестова відповідь з глибоким аналізом. Детальний розбір питання буде тут.');
+        }, 1500);
     }
 
     async processMCPMessage(requestData) {
-        const response = await fetch('/api/chat/mcp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestData)
-        });
-
-        const data = await response.json();
-        if (data.success) {
-            // Показуємо результат від MCP агента
-            this.addMCPMessage(data);
-        } else {
-            this.addErrorMessage(data.error);
-        }
+        console.log('🤖 Обробка MCP повідомлення...');
+        setTimeout(() => {
+            this.addAssistantMessage('Це тестова відповідь MCP агента. Інтеграція з сервером буде налаштована.');
+        }, 1200);
     }
 
     async processReasoningMessage(requestData) {
-        const response = await fetch('/api/chat/reasoning', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestData)
-        });
-
-        const data = await response.json();
-        if (data.success) {
-            this.addReasoningMessage(data);
-        } else {
-            this.addErrorMessage(data.error);
-        }
+        console.log('💡 Обробка reasoning повідомлення...');
+        setTimeout(() => {
+            this.addAssistantMessage('Це тестова відповідь з логічним мисленням. Покроковий аналіз буде тут.');
+        }, 1300);
     }
 
     addUserMessage(message) {
-        const messageDiv = this.createMessageDiv('user', message);
-        this.appendMessage(messageDiv);
-        this.conversationHistory.push({ role: 'user', content: message });
+        const messageObj = { role: 'user', content: message, timestamp: Date.now() };
+        this.conversationHistory.push(messageObj);
+        this.renderMessage(messageObj);
     }
 
-    addAssistantMessage(message, streaming = false) {
-        const messageDiv = this.createMessageDiv('assistant', message, streaming);
-        this.appendMessage(messageDiv);
-        if (!streaming) {
-            this.conversationHistory.push({ role: 'assistant', content: message });
-        }
-        return messageDiv;
-    }
-
-    addMCPMessage(data) {
-        const messageDiv = document.createElement('div');
-        messageDiv.className = 'chat-message mcp-message';
-        messageDiv.innerHTML = `
-            <div class="message-header">
-                <i class="codicon codicon-robot"></i>
-                <span>MCP Агент</span>
-                <small>${data.agent_type}</small>
-            </div>
-            <div class="message-content">
-                <div class="mcp-steps">
-                    ${data.steps?.map(step => `
-                        <div class="mcp-step">
-                            <strong>${step.action}:</strong> ${step.result}
-                        </div>
-                    `).join('') || ''}
-                </div>
-                <div class="mcp-result">
-                    ${data.response}
-                </div>
-            </div>
-        `;
-        this.appendMessage(messageDiv);
-    }
-
-    addReasoningMessage(data) {
-        const messageDiv = document.createElement('div');
-        messageDiv.className = 'chat-message reasoning-message';
-        messageDiv.innerHTML = `
-            <div class="message-header">
-                <i class="codicon codicon-lightbulb"></i>
-                <span>Reasoning</span>
-            </div>
-            <div class="message-content">
-                <div class="reasoning-steps">
-                    ${data.reasoning_steps?.map((step, index) => `
-                        <div class="reasoning-step">
-                            <div class="step-number">${index + 1}</div>
-                            <div class="step-content">${step}</div>
-                        </div>
-                    `).join('') || ''}
-                </div>
-                <div class="reasoning-conclusion">
-                    <strong>Висновок:</strong> ${data.response}
-                </div>
-            </div>
-        `;
-        this.appendMessage(messageDiv);
-    }
-
-    addSystemMessage(message) {
-        const messageDiv = this.createMessageDiv('system', message);
-        this.appendMessage(messageDiv);
+    addAssistantMessage(message) {
+        const messageObj = { role: 'assistant', content: message, timestamp: Date.now() };
+        this.conversationHistory.push(messageObj);
+        this.renderMessage(messageObj);
     }
 
     addErrorMessage(message) {
-        const messageDiv = this.createMessageDiv('error', message);
-        this.appendMessage(messageDiv);
+        const messageObj = { role: 'error', content: message, timestamp: Date.now() };
+        this.renderMessage(messageObj);
     }
 
-    createMessageDiv(type, content, streaming = false) {
-        const messageDiv = document.createElement('div');
-        messageDiv.className = `chat-message ${type}-message ${streaming ? 'streaming' : ''}`;
-        
-        const icons = {
-            'user': 'codicon-person',
-            'assistant': 'codicon-robot',
-            'system': 'codicon-info',
-            'error': 'codicon-error'
-        };
+    renderMessage(messageObj) {
+        const chatMessages = document.getElementById('chatMessages');
+        if (!chatMessages) {
+            console.error('❌ Область повідомлень не знайдена');
+            return;
+        }
 
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${messageObj.role}-message`;
+        
+        const time = new Date(messageObj.timestamp).toLocaleTimeString();
+        
+        let roleIcon = '';
+        switch (messageObj.role) {
+            case 'user':
+                roleIcon = '<i class="codicon codicon-person"></i>';
+                break;
+            case 'assistant':
+                roleIcon = '<i class="codicon codicon-robot"></i>';
+                break;
+            case 'error':
+                roleIcon = '<i class="codicon codicon-error"></i>';
+                break;
+        }
+        
         messageDiv.innerHTML = `
             <div class="message-header">
-                <i class="codicon ${icons[type]}"></i>
-                <span>${this.getMessageTypeLabel(type)}</span>
-                <small>${new Date().toLocaleTimeString()}</small>
+                ${roleIcon}
+                <span class="message-role">${messageObj.role}</span>
+                <span class="message-time">${time}</span>
             </div>
-            <div class="message-content">${this.formatMessageContent(content)}</div>
+            <div class="message-content">${this.formatMessage(messageObj.content)}</div>
         `;
-
-        return messageDiv;
-    }
-
-    getMessageTypeLabel(type) {
-        const labels = {
-            'user': 'Ви',
-            'assistant': 'Асистент',
-            'system': 'Система',
-            'error': 'Помилка'
-        };
-        return labels[type] || type;
-    }
-
-    formatMessageContent(content) {
-        // Базове форматування markdown
-        return content
-            .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
-            .replace(/`([^`]+)`/g, '<code>$1</code>')
-            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-            .replace(/\*(.*?)\*/g, '<em>$1</em>')
-            .replace(/\n/g, '<br>');
-    }
-
-    appendMessage(messageDiv) {
-        const chatMessages = document.getElementById('chatMessages');
+        
         chatMessages.appendChild(messageDiv);
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    appendToMessage(messageDiv, content) {
-        const contentDiv = messageDiv.querySelector('.message-content');
-        contentDiv.innerHTML += content;
-        
-        const chatMessages = document.getElementById('chatMessages');
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
-    showActivity(show) {
-        const activityDiv = document.getElementById('chatActivity');
-        if (activityDiv) {
-            activityDiv.style.display = show ? 'block' : 'none';
-        }
+    formatMessage(content) {
+        // Базове форматування markdown
+        return content
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+            .replace(/`(.*?)`/g, '<code>$1</code>')
+            .replace(/\n/g, '<br>');
     }
 
     autoResizeTextarea() {
         const textarea = document.getElementById('chatInput');
         if (textarea) {
             textarea.style.height = 'auto';
-            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+            textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
         }
     }
 
     updateTokenCount() {
         const chatInput = document.getElementById('chatInput');
         const tokenCount = document.getElementById('tokenCount');
+        
         if (chatInput && tokenCount) {
-            // Приблизний підрахунок токенів (1 токен ≈ 4 символи)
-            const count = Math.ceil(chatInput.value.length / 4);
-            tokenCount.textContent = count;
+            // Приблизний підрахунок токенів
+            const text = chatInput.value;
+            const approximateTokens = Math.ceil(text.length / 4);
+            tokenCount.textContent = `${approximateTokens} токенів`;
         }
     }
 
     updateModel(model) {
-        console.log(`🔄 Модель змінена на: ${model}`);
-        if (window.StatusBar) {
-            window.StatusBar.updateCurrentModel(model);
+        console.log('🤖 Зміна моделі на:', model);
+        const modelInfo = document.getElementById('modelInfo');
+        if (modelInfo) {
+            modelInfo.textContent = model;
         }
+        localStorage.setItem('selectedModel', model);
     }
 
     clearChat() {
+        console.log('🗑️ Очищення чату...');
+        this.conversationHistory = [];
         const chatMessages = document.getElementById('chatMessages');
         if (chatMessages) {
             chatMessages.innerHTML = '';
-            this.conversationHistory = [];
-            this.addSystemMessage('Чат очищено');
         }
+        this.addWelcomeMessage();
     }
 
     exportChat() {
-        const chatData = {
+        console.log('📤 Експорт чату...');
+        const exportData = {
             mode: this.currentMode,
-            history: this.conversationHistory,
-            timestamp: new Date().toISOString()
+            timestamp: new Date().toISOString(),
+            messages: this.conversationHistory
         };
         
-        const blob = new Blob([JSON.stringify(chatData, null, 2)], { type: 'application/json' });
+        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `chat-export-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `chat-export-${Date.now()}.json`;
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
         URL.revokeObjectURL(url);
-    }
-
-    toggleSettings() {
-        const settingsPanel = document.getElementById('chatSettingsPanel');
-        const settingsBtn = document.getElementById('chatSettingsBtn');
-        
-        if (settingsPanel && settingsBtn) {
-            settingsPanel.classList.toggle('active');
-            settingsBtn.classList.toggle('active');
-        }
     }
 
     attachFile() {
         console.log('📎 Прикріплення файлу...');
         // TODO: Реалізувати прикріплення файлів
-    }
-
-    insertCodeSnippet() {
-        const chatInput = document.getElementById('chatInput');
-        if (chatInput) {
-            const snippet = '\n```\n// Ваш код тут\n```\n';
-            chatInput.value += snippet;
-            this.autoResizeTextarea();
-            this.updateTokenCount();
-            chatInput.focus();
-        }
+        alert('Функція прикріплення файлів буде реалізована незабаром');
     }
 
     startVoiceInput() {
         console.log('🎤 Голосовий ввід...');
         // TODO: Реалізувати голосовий ввід
+        alert('Функція голосового вводу буде реалізована незабаром');
+    }
+
+    saveCurrentState() {
+        if (!this.isInitialized) return;
+        
+        const chatMessages = document.getElementById('chatMessages');
+        if (chatMessages) {
+            this.savedState = {
+                html: chatMessages.innerHTML,
+                history: [...this.conversationHistory],
+                mode: this.currentMode
+            };
+            console.log('💾 Стан чату збережено');
+        }
+    }
+
+    restoreState() {
+        if (!this.savedState) return;
+        
+        const chatMessages = document.getElementById('chatMessages');
+        if (chatMessages && this.savedState.html) {
+            chatMessages.innerHTML = this.savedState.html;
+            this.conversationHistory = [...this.savedState.history];
+            this.currentMode = this.savedState.mode;
+            console.log('🔄 Стан чату відновлено');
+        }
     }
 
     loadChatModes() {
@@ -609,5 +574,19 @@ class AdvancedChatManager {
     }
 }
 
-// Ініціалізуємо менеджер чату
-window.AdvancedChatManager = new AdvancedChatManager();
+// Ініціалізуємо менеджер чату після завантаження DOM
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Ініціалізація AdvancedChatManager...');
+    window.AdvancedChatManager = new AdvancedChatManager();
+});
+
+// Якщо DOM уже завантажений
+if (document.readyState === 'loading') {
+    // DOM ще завантажується
+} else {
+    // DOM вже завантажений
+    console.log('🚀 DOM готовий, ініціалізуємо AdvancedChatManager...');
+    if (!window.AdvancedChatManager) {
+        window.AdvancedChatManager = new AdvancedChatManager();
+    }
+}

@@ -32,3 +32,35 @@
 .sidebar-item.active {
     background-color: var(--accent-color);
 }
+
+.sidebar-item i {
+    font-size: 20px;
+    color: var(--text-primary);
+}
+
+.sidebar-item:hover i {
+    color: var(--text-primary);
+}
+
+.sidebar-item.active i {
+    color: white;
+}
+
+/* Забезпечуємо правильне відображення іконок */
+.codicon {
+    font-family: 'codicon', 'Font Awesome 6 Free', sans-serif !important;
+    font-weight: normal !important;
+    font-style: normal !important;
+    font-variant: normal !important;
+    text-decoration: inherit !important;
+    text-transform: none !important;
+    text-rendering: auto !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+}
+
+/* Якщо codicon не завантажився, використовуємо Font Awesome */
+.codicon:before {
+    font-family: 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif !important;
+    font-weight: 900 !important;
+}

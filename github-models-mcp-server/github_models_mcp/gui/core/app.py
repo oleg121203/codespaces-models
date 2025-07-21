@@ -73,6 +73,12 @@ def create_app(config_name: str = 'default') -> tuple[Flask, SocketIO]:
         """Сторінка управління агентами."""
         return render_template('agents.html')
 
+    # Діагностична сторінка
+    @app.route('/diagnostic')
+    def diagnostic():
+        """Діагностична сторінка для перевірки функціональності."""
+        return render_template('diagnostic.html')
+
     # Статус API
     @app.route('/api/status')
     def api_status():
