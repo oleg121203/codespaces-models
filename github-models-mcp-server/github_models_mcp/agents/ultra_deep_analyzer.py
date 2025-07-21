@@ -389,7 +389,7 @@ class UltraDeepAnalyzer:
 
         final_response = await self.agent.client.smart_completion(
             messages=[{"role": "user", "content": synthesis_prompt}],
-            task_type="behavior_modeling",  # Використовуємо Claude для моделювання поведінки
+            task_type="architecture",  # Використовуємо архітектурний аналіз
             temperature=0.5,
             max_tokens=3000
         )

@@ -4,11 +4,11 @@ Agent executor for running agent tasks
 """
 
 import asyncio
-import threading
 import inspect
+import threading
 from collections.abc import Callable
 from datetime import datetime
-from typing import Any, Coroutine
+from typing import Any
 
 from ..core.logger import get_agent_logger
 from .status import AgentState, StatusTracker
@@ -138,8 +138,6 @@ class AgentExecutor:
             True якщо агент був зупинений
         """
         if task_id in self._running_tasks:
-            thread = self._running_tasks[task_id]
-
             # Примітка: Python потоки не можна зупинити примусово
             # Можна тільки встановити флаг для graceful shutdown
             self.logger.warning(

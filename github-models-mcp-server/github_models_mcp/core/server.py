@@ -72,7 +72,7 @@ class MCPServer:
                             "function_calling",
                             "context_awareness",
                         ],
-                        "models": ["gpt-4o", "gpt-4o-mini"],
+                        "models": ["gpt-4o", "gpt-4o-mini", "o1-preview", "o1-mini"],
                     }
                 )
             elif uri.path == "models":
@@ -86,6 +86,14 @@ class MCPServer:
                             {
                                 "name": "gpt-4o-mini",
                                 "description": "Fast and efficient model for most tasks",
+                            },
+                            {
+                                "name": "o1-preview",
+                                "description": "Advanced reasoning model for complex problem solving",
+                            },
+                            {
+                                "name": "o1-mini",
+                                "description": "Compact reasoning model for logic analysis",
                             },
                         ]
                     }
@@ -242,7 +250,7 @@ class MCPServer:
                     depth = arguments.get("analysis_depth", "medium")
 
                     result = await self.reasoning_agent.analyze_project(project_path, depth)
-                    return [types.TextContent(type="text", text=result)]
+                    return [types.TextContent(type="text", text=str(result))]
 
                 else:
                     return [

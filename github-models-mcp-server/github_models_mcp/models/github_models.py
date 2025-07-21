@@ -1,66 +1,84 @@
 """
 GitHub Models Client
-Клієнт для роботи з        # Конфігурація моделей за завданнями
-        self.model_config = {
-            "light_analysis": "gpt-4o-mini",      # Легкий аналіз
-            "deep_analysis": "gpt-4o",            # Глибокий аналіз
-            "behavior_modeling": "gpt-4o",        # Моделювання поведінки
-            "code_generation": "gpt-4o",          # Генерація коду
-            "reasoning": "gpt-4o",                # Міркування
-            "filtering": "gpt-4o-mini",           # Фільтрація файлів
-            "summarization": "gpt-4o-mini",       # Підсумки
-            "optimization": "gpt-4o",             # Оптимізація
-            "architecture": "gpt-4o",             # Архітектурні рішення
-            "security": "gpt-4o",                 # Безпека
-        }s API з підтримкою reasoning та function calling.
+
+Модернізований клієнт для роботи з GitHub Models API з підтримкою reasoning,
+smart model selection та покращеною архітектурою.
 """
 
-from typing import Any
+import asyncio
+import os
+import time
+from typing import Any, Dict, List, Optional, Union
 
-from dotenv import load_dotenv
-from openai import AsyncOpenAI
+from ..config.settings import get_settings
+from ..utils.logger import get_logger
 
-load_dotenv()
+# Lazy import для OpenAI
+_openai_client = None
+
+logger = get_logger("github_models_client")
+
+
+def _get_openai_client(token: str):
+    """Lazy import та створення OpenAI клієнта."""
+    global _openai_client
+    if _openai_client is None:
+        try:
+            from openai import AsyncOpenAI
+            _openai_client = AsyncOpenAI(
+                base_url="https://models.github.ai/inference",
+                api_key=token,
+            )
+        except ImportError:
+            raise ImportError("Встановіть openai: pip install openai")
+    return _openai_client
 
 
 class GitHubModelsClient:
-    """Клієнт для взаємодії з GitHub Models API."""
+    """
+    Модернізований клієнт для взаємодії з GitHub Models API.
 
-    def __init__(self, token: str):
+    Особливості:
+    - Smart model selection на основі типу завдання
+    - Automatic retry з exponential backoff
+    - Покращена обробка помилок
+    - Метрики та логування
+    - Підтримка reasoning моделей (o1-series)
+    """
+
+    def __init__(self, token: Optional[str] = None):
         """
         Ініціалізація клієнта.
 
         Args:
             token: GitHub Personal Access Token
         """
-        self.token = token
-        self.endpoint = "https://models.github.ai/inference"
-        self.client = AsyncOpenAI(
-            base_url=self.endpoint,
-            api_key=token,
-        )
+        self.settings = get_settings()
+        self.token = token or self.settings.github_token
 
-        # Доступні моделі
-        self.models = {
-            "gpt-4o": "gpt-4o",
-            "gpt-4o-mini": "gpt-4o-mini",
-        }
+        if not self.token:
+            raise ValueError(
+                "GitHub токен не знайдено. Встановіть GITHUB_TOKEN або передайте токен."
+            )
 
-        # Конфігурація моделей за завданнями
-        self.model_config = {
-            "light_analysis": "gpt-4o-mini",      # Легкий аналіз
-            "deep_analysis": "gpt-4o",            # Глибокий аналіз
-            "behavior_modeling": "claude-3-5-sonnet",  # Моделювання поведінки
-            "code_generation": "gpt-4o",          # Генерація коду
-            "reasoning": "gpt-4o",                # Міркування
-            "filtering": "llama-3.1-8b",          # Фільтрація файлів
-            "summarization": "phi-3.5-mini",     # Підсумки
-            "optimization": "llama-3.1-70b",     # Оптимізація
-            "architecture": "claude-3.5-sonnet",  # Архітектурні рішення
-            "security": "gpt-4o",                # Безпека
-        }
+        # Ініціалізуємо клієнт лінь
+        self._client = None
 
-        self.default_model = "gpt-4o-mini"
+        # Статистика використання
+        self._request_count = 0
+        self._error_count = 0
+        self._start_time = time.time()
+
+        logger.info("GitHub Models клієнт ініціалізовано")
+
+    @property
+    def client(self):
+        """Lazy property для OpenAI клієнта."""
+        if self._client is None:
+            if not self.token:
+                raise ValueError("GitHub токен не може бути None")
+            self._client = _get_openai_client(self.token)
+        return self._client
 
     def get_model_for_task(self, task_type: str) -> str:
         """
@@ -72,42 +90,81 @@ class GitHubModelsClient:
         Returns:
             Назва моделі
         """
-        return self.model_config.get(task_type, self.default_model)
+        # Розширена карта завдань з настройками
+        task_model_map = {
+            # Легкі завдання
+            "light_analysis": "gpt-4o-mini",
+            "filtering": "gpt-4o-mini",
+            "summarization": "gpt-4o-mini",
+            "simple_qa": "gpt-4o-mini",
 
-    def get_model_full_name(self, model_name: str) -> str:
-        """
-        Повертає повну назву моделі для API.
+            # Складні завдання
+            "deep_analysis": "gpt-4o",
+            "code_generation": "gpt-4o",
+            "optimization": "gpt-4o",
+            "architecture": "gpt-4o",
+            "security": "gpt-4o",
+            "multimodal": "gpt-4o",
 
-        Args:
-            model_name: Коротка назва моделі
+            # Reasoning завдання (o1 серія)
+            "reasoning": "o1-preview",
+            "logic_analysis": "o1-mini",
+            "step_by_step": "o1-mini",
+            "complex_reasoning": "o1-preview",
+            "math": "o1-preview",
+            "coding_problems": "o1-preview",
 
-        Returns:
-            Повна назва моделі
-        """
-        return self.models.get(model_name, self.models[self.default_model])
+            # Behavior modeling
+            "behavior_modeling": "gpt-4o",
+            "pattern_analysis": "gpt-4o",
+        }
+
+        model = task_model_map.get(
+            task_type, self.settings.models.default_model)
+        logger.debug(f"Вибрано модель {model} для завдання {task_type}")
+        return model
+
+    def get_available_models(self) -> Dict[str, str]:
+        """Повертає список доступних моделей."""
+        return self.settings.models.models.copy()
 
     async def smart_completion(
         self,
-        messages: list[dict[str, Any]],
+        messages: List[Dict[str, Any]],
         task_type: str,
-        temperature: float = 0.7,
-        max_tokens: int = 2000,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
         **kwargs,
-    ) -> dict[str, Any]:
+    ) -> Dict[str, Any]:
         """
         Виконує completion з автоматичним вибором моделі за типом завдання.
 
         Args:
             messages: Повідомлення для моделі
             task_type: Тип завдання для вибору оптимальної моделі
-            temperature: Температура генерації
-            max_tokens: Максимальна кількість токенів
+            temperature: Температура генерації (опціонально)
+            max_tokens: Максимальна кількість токенів (опціонально)
             **kwargs: Додаткові параметри
 
         Returns:
             Відповідь від моделі
         """
         optimal_model = self.get_model_for_task(task_type)
+
+        # Автоматично налаштовуємо параметри для reasoning моделей
+        if optimal_model.startswith("o1-"):
+            # o1 моделі не підтримують temperature та system messages
+            kwargs.pop("temperature", None)
+            temperature = None
+            # Перетворюємо system message в user message для o1
+            if messages and messages[0].get("role") == "system":
+                system_content = messages[0]["content"]
+                messages = messages[1:]
+                if messages and messages[0].get("role") == "user":
+                    messages[0]["content"] = f"{system_content}\n\n{messages[0]['content']}"
+                else:
+                    messages.insert(
+                        0, {"role": "user", "content": system_content})
 
         return await self.chat_completion(
             messages=messages,
@@ -119,14 +176,16 @@ class GitHubModelsClient:
 
     async def chat_completion(
         self,
-        messages: list[dict[str, Any]],
-        model: str | None = None,
-        temperature: float = 0.7,
-        max_tokens: int = 2000,
-        tools: list[dict] | None = None,
-        tool_choice: str | dict | None = None,
+        messages: List[Dict[str, Any]],
+        model: Optional[str] = None,
+        temperature: Optional[float] = None,
+        max_tokens: Optional[int] = None,
+        tools: Optional[List[Dict]] = None,
+        tool_choice: Optional[Union[str, Dict]] = None,
+        stream: bool = False,
+        retry_count: int = 3,
         **kwargs,
-    ) -> dict[str, Any]:
+    ) -> Dict[str, Any]:
         """
         Створює chat completion з GitHub Models.
 
@@ -137,222 +196,167 @@ class GitHubModelsClient:
             max_tokens: Максимальна кількість токенів
             tools: Інструменти для function calling
             tool_choice: Вибір інструментів
+            stream: Потокова відповідь
+            retry_count: Кількість спроб при помилці
             **kwargs: Додаткові параметри
 
         Returns:
             Відповідь від моделі
         """
-        model_name = self.models.get(
-            model or self.default_model, self.models[self.default_model]
-        )
+        # Використовуємо модель за замовчуванням якщо не вказано
+        if not model:
+            model = self.settings.models.default_model
 
+        # Отримуємо повну назву моделі
+        full_model_name = self.settings.models.models.get(model, model)
+
+        # Параметри запиту
         request_params = {
-            "model": model_name,
+            "model": full_model_name,
             "messages": messages,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-            **kwargs,
+            "stream": stream,
+            **kwargs
         }
 
-        if tools:
+        # Додаємо параметри якщо вказані
+        if temperature is not None:
+            request_params["temperature"] = temperature
+        if max_tokens is not None:
+            request_params["max_tokens"] = max_tokens
+        if tools is not None:
             request_params["tools"] = tools
-            request_params["tool_choice"] = tool_choice or "auto"
+        if tool_choice is not None:
+            request_params["tool_choice"] = tool_choice
 
-        # type: ignore
-        # type: ignore
-        response = await self.client.chat.completions.create(**request_params)
-        return response
+        # Видаляємо temperature для o1 моделей
+        if full_model_name.startswith("o1-") and "temperature" in request_params:
+            del request_params["temperature"]
 
-    async def streaming_completion(
+        # Виконуємо запит з retry логікою
+        last_exception: Optional[Exception] = None
+        for attempt in range(retry_count + 1):
+            try:
+                self._request_count += 1
+
+                logger.debug(
+                    f"Запит до {full_model_name}, спроба {attempt + 1}")
+
+                response = await self.client.chat.completions.create(**request_params)
+
+                if stream:
+                    return response
+                else:
+                    # Конвертуємо в dict для зручності
+                    return {
+                        "choices": [
+                            {
+                                "message": {
+                                    "role": choice.message.role,
+                                    "content": choice.message.content,
+                                    "tool_calls": choice.message.tool_calls,
+                                },
+                                "finish_reason": choice.finish_reason,
+                                "index": choice.index,
+                            }
+                            for choice in response.choices
+                        ],
+                        "usage": {
+                            "prompt_tokens": response.usage.prompt_tokens,
+                            "completion_tokens": response.usage.completion_tokens,
+                            "total_tokens": response.usage.total_tokens,
+                        } if response.usage else None,
+                        "model": response.model,
+                        "id": response.id,
+                        "created": response.created,
+                    }
+
+            except Exception as e:
+                last_exception = e
+                self._error_count += 1
+
+                if attempt < retry_count:
+                    wait_time = 2 ** attempt  # Exponential backoff
+                    logger.warning(
+                        f"Помилка в спробі {attempt + 1}: {e}. Очікування {wait_time}с")
+                    await asyncio.sleep(wait_time)
+                else:
+                    logger.error(f"Всі спроби вичерпано. Остання помилка: {e}")
+
+        if last_exception:
+            raise last_exception
+        else:
+            raise Exception("Невідома помилка під час запиту до API")
+
+    async def stream_completion(
         self,
-        messages: list[dict[str, Any]],
-        model: str | None = None,
-        temperature: float = 0.7,
-        max_tokens: int = 2000,
+        messages: List[Dict[str, Any]],
+        model: Optional[str] = None,
         **kwargs,
     ):
         """
-        Створює streaming chat completion.
+        Потокове отримання відповіді від моделі.
 
         Args:
             messages: Список повідомлень
             model: Назва моделі
-            temperature: Температура генерації
-            max_tokens: Максимальна кількість токенів
             **kwargs: Додаткові параметри
 
         Yields:
             Частини відповіді
         """
-        model_name = self.models.get(
-            model or self.default_model, self.models[self.default_model]
-        )
+        # Використовуємо модель за замовчуванням якщо не вказано
+        if not model:
+            model = self.settings.models.default_model
 
-        stream = await self.client.chat.completions.create(  # type: ignore
-            model=model_name,
-            messages=messages,  # type: ignore
-            temperature=temperature,
-            max_tokens=max_tokens,
-            stream=True,
-            **kwargs,
-        )
+        # Отримуємо повну назву моделі
+        full_model_name = self.settings.models.models.get(model, model)
 
-        async for chunk in stream:
-            if chunk.choices[0].delta.content:
-                yield chunk.choices[0].delta.content
-
-    async def function_calling_completion(
-        self,
-        messages: list[dict[str, Any]],
-        tools: list[dict],
-        model: str | None = None,
-        **kwargs,
-    ) -> dict[str, Any]:
-        """
-        Виконує completion з function calling.
-
-        Args:
-            messages: Список повідомлень
-            tools: Доступні інструменти
-            model: Назва моделі
-            **kwargs: Додаткові параметри
-
-        Returns:
-            Відповідь з викликами функцій
-        """
-        return await self.chat_completion(
-            messages=messages, tools=tools, tool_choice="auto", model=model, **kwargs
-        )
-
-    async def reasoning_completion(
-        self,
-        prompt: str,
-        system_prompt: str | None = None,
-        model: str = "gpt-4o",
-        steps: int = 3,
-        **kwargs,
-    ) -> dict[str, Any]:
-        """
-        Виконує reasoning completion з багатоетапним міркуванням.
-
-        Args:
-            prompt: Основний промпт
-            system_prompt: Системний промпт
-            model: Назва моделі
-            steps: Кількість кроків reasoning
-            **kwargs: Додаткові параметри
-
-        Returns:
-            Результат reasoning
-        """
-        system_message = (
-            system_prompt
-            or """
-        Ви - експертний AI асистент з розширеними reasoning здібностями.
-
-        Для кожного завдання:
-        1. Проаналізуйте проблему детально
-        2. Розбийте на підзавдання
-        3. Розв'яжіть кожне підзавдання послідовно
-        4. Перевірте логічність рішення
-        5. Надайте фінальну відповідь
-
-        Мисліть поетапно та пояснюйте свої міркування.
-        """
-        )
-
-        messages = [
-            {"role": "system", "content": system_message},
-            {
-                "role": "user",
-                "content": f"""
-            Виконайте reasoning аналіз наступного завдання у {steps} кроків:
-
-            Завдання: {prompt}
-
-            Поясніть кожен крок вашого міркування і дайте детальну відповідь.
-            """,
-            },
-        ]
-
-        return await self.chat_completion(
-            messages=messages,
-            model=model,
-            temperature=0.3,  # Нижча температура для reasoning
-            **kwargs,
-        )
-
-    async def code_analysis_completion(
-        self, code: str, language: str = "python", analysis_type: str = "all", **kwargs
-    ) -> dict[str, Any]:
-        """
-        Виконує аналіз коду.
-
-        Args:
-            code: Код для аналізу
-            language: Мова програмування
-            analysis_type: Тип аналізу
-            **kwargs: Додаткові параметри
-
-        Returns:
-            Результат аналізу
-        """
-        analysis_prompts = {
-            "structure": "Проаналізуйте структуру та архітектуру коду",
-            "performance": "Проаналізуйте продуктивність та оптимізацію коду",
-            "security": "Проаналізуйте безпеку коду та потенційні вразливості",
-            "readability": "Проаналізуйте читабельність та якість коду",
-            "all": "Проведіть повний аналіз коду: структура, продуктивність, безпека, читабельність",
+        # Параметри запиту
+        request_params = {
+            "model": full_model_name,
+            "messages": messages,
+            "stream": True,
+            **kwargs
         }
 
-        analysis_prompt = analysis_prompts.get(
-            analysis_type, analysis_prompts["all"])
+        # Видаляємо temperature для o1 моделей
+        if full_model_name.startswith("o1-") and "temperature" in request_params:
+            del request_params["temperature"]
 
-        messages = [
-            {
-                "role": "system",
-                "content": f"""
-                Ви - експертний code reviewer і архітектор програмного забезпечення.
-                Аналізуйте код детально та надайте конструктивні поради.
-
-                Мова програмування: {language}
-                Тип аналізу: {analysis_prompt}
-                """,
-            },
-            {
-                "role": "user",
-                "content": f"""
-                Будь ласка, проаналізуйте наступний код:
-
-                ```{language}
-                {code}
-                ```
-
-                Надайте детальний аналіз включаючи:
-                1. Сильні сторони
-                2. Проблемні місця
-                3. Рекомендації для покращення
-                4. Конкретні приклади виправлень (якщо потрібно)
-                """,
-            },
-        ]
-
-        return await self.chat_completion(
-            messages=messages,
-            model="gpt-4o",  # Використовуємо найкращу модель для аналізу
-            **kwargs,
-        )
-
-    def get_available_models(self) -> list[str]:
-        """Повертає список доступних моделей."""
-        return list(self.models.keys())
-
-    async def test_connection(self) -> bool:
-        """Тестує з'єднання з GitHub Models API."""
         try:
-            await self.chat_completion(
-                messages=[{"role": "user", "content": "Hello"}], max_tokens=10
-            )
-            return True
-        except Exception:
-            return False
+            self._request_count += 1
+            logger.debug(f"Streaming запит до {full_model_name}")
+
+            stream = await self.client.chat.completions.create(**request_params)
+
+            async for chunk in stream:
+                if chunk.choices and chunk.choices[0].delta.content:
+                    yield chunk.choices[0].delta.content
+
+        except Exception as e:
+            self._error_count += 1
+            logger.error(f"Помилка в streaming запиті: {e}")
+            raise
+
+    def get_stats(self) -> Dict[str, Any]:
+        """Повертає статистику використання клієнта."""
+        uptime = time.time() - self._start_time
+
+        return {
+            "request_count": self._request_count,
+            "error_count": self._error_count,
+            "error_rate": self._error_count / max(self._request_count, 1),
+            "uptime_seconds": uptime,
+            "requests_per_second": self._request_count / max(uptime, 1),
+        }
+
+    def __repr__(self) -> str:
+        """Представлення клієнта."""
+        stats = self.get_stats()
+        return (
+            f"GitHubModelsClient("
+            f"requests={stats['request_count']}, "
+            f"errors={stats['error_count']}, "
+            f"uptime={stats['uptime_seconds']:.1f}s"
+            f")"
+        )

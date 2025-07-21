@@ -3,10 +3,11 @@ Modular Web GUI launcher
 Модульний запускач веб-інтерфейсу
 """
 
-from .core import create_app, get_config, get_gui_logger
 import os
 import sys
 from pathlib import Path
+
+from .core import create_app, get_config, get_gui_logger
 
 # Додавання шляху до модулів
 current_dir = Path(__file__).parent

@@ -15,6 +15,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 import customtkinter as ctk
+
 from .components.chat_interface import ChatInterface
 from .components.editor import CodeEditor
 from .components.file_explorer import FileExplorer
@@ -32,8 +33,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 # Импорт наших модулей
 try:
-    from ..models.github_models import GitHubModelsClient
     from ..agents.reasoning_agent import ReasoningAgent
+    from ..models.github_models import GitHubModelsClient
 except ImportError as e:
     print(f"Ошибка импорта: {e}")
     print("Убедитесь, что вы находитесь в правильной директории")
@@ -555,7 +556,6 @@ class GitHubModelsGUI:
     # Остальные методы
     def open_settings(self):
         """Открытие окна настроек."""
-        from .components.settings_window import SettingsWindow
         SettingsWindow(self.root, self.on_settings_changed)
 
     def on_settings_changed(self, settings):

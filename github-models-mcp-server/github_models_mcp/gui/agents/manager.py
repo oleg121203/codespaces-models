@@ -3,19 +3,18 @@ Agent manager for coordinating all agents
 """
 
 import os
-from typing import Dict, Any, Optional
 from datetime import datetime
+from typing import Any
 
-from ...models.github_models import GitHubModelsClient
-from ...agents.reasoning_agent import ReasoningAgent
-from ...agents.ultra_deep_analyzer import UltraDeepAnalyzer
 from ...agents.behavior_modeling_agent import BehaviorModelingAgent
 from ...agents.code_generation_agent import CodeGenerationAgent
-
-from ..core.logger import get_gui_logger
+from ...agents.reasoning_agent import ReasoningAgent
+from ...agents.ultra_deep_analyzer import UltraDeepAnalyzer
+from ...models.github_models import GitHubModelsClient
 from ..core.config import get_config
-from .status import StatusTracker
+from ..core.logger import get_gui_logger
 from .executor import AgentExecutor
+from .status import StatusTracker
 
 
 class AgentManager:
@@ -35,7 +34,7 @@ class AgentManager:
 
         self.logger.info("AgentManager initialized")
 
-    def _init_github_client(self) -> Optional[GitHubModelsClient]:
+    def _init_github_client(self) -> GitHubModelsClient | None:
         """Initializes the GitHub Models client."""
         github_token = os.environ.get('GITHUB_TOKEN')
 
@@ -54,7 +53,7 @@ class AgentManager:
                 f"Error initializing GitHub Models client: {str(e)}")
             return None
 
-    def _init_agents(self) -> Dict[str, Any]:
+    def _init_agents(self) -> dict[str, Any]:
         """Initializes all agents."""
         agents = {}
 
@@ -87,7 +86,7 @@ class AgentManager:
 
         return agents
 
-    def get_agents_info(self) -> Dict[str, Any]:
+    def get_agents_info(self) -> dict[str, Any]:
         """Gets information about all agents."""
         agents_info = {}
 
@@ -106,7 +105,7 @@ class AgentManager:
 
         return agents_info
 
-    def get_agent_status(self, agent_name: str) -> Optional[Dict[str, Any]]:
+    def get_agent_status(self, agent_name: str) -> dict[str, Any] | None:
         """Gets the status of a specific agent."""
         status = self.status_tracker.get_status(agent_name)
 
@@ -123,7 +122,7 @@ class AgentManager:
         self,
         query: str,
         model: str = 'gpt-4o'
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Executes the reasoning agent."""
         if 'reasoning' not in self._agents:
             raise Exception("Reasoning agent not available")
@@ -151,7 +150,7 @@ class AgentManager:
         project_path: str,
         analysis_prompt: str = 'Perform a comprehensive project analysis',
         model: str = 'gpt-4o'
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Executes the ultra deep agent."""
         if 'ultra_deep' not in self._agents:
             raise Exception("Ultra Deep agent not available")
@@ -176,10 +175,10 @@ class AgentManager:
 
     def execute_behavior_agent(
         self,
-        behavior_data: Dict[str, Any],
+        behavior_data: dict[str, Any],
         analysis_type: str = 'pattern_analysis',
         model: str = 'gpt-4o'
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Executes the behavior modeling agent."""
         if 'behavior_modeling' not in self._agents:
             raise Exception("Behavior Modeling agent not available")
@@ -208,7 +207,7 @@ class AgentManager:
         query: str,
         model: str = 'gpt-4o-mini',
         **kwargs
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Executes the code generation agent."""
         if 'code_generation' not in self._agents:
             raise Exception("Code Generation agent not available")
@@ -236,9 +235,9 @@ class AgentManager:
     def execute_integrated_analysis(
         self,
         project_path: str,
-        analysis_options: Dict[str, Any],
+        analysis_options: dict[str, Any],
         model: str = 'gpt-4o'
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Executes an integrated analysis."""
         async def _execute():
             results = {}
@@ -273,10 +272,10 @@ class AgentManager:
 
     def execute_multimodal_analysis(
         self,
-        content: Dict[str, Any],
+        content: dict[str, Any],
         content_type: str = 'mixed',
         model: str = 'gpt-4o'
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Executes a multimodal analysis."""
         async def _execute():
             # Analysis of different content types
@@ -307,7 +306,7 @@ class AgentManager:
             'message': 'Multimodal analysis started'
         }
 
-    def get_system_health(self) -> Dict[str, Any]:
+    def get_system_health(self) -> dict[str, Any]:
         """Checks the system health."""
         return {
             'github_client_available': self._github_client is not None,

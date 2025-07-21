@@ -29,6 +29,14 @@ function newTerminal() {
 
 // Переключення панелі терміналу
 function switchTerminalPanel(panel) {
+    // Спочатку показуємо термінальну панель, якщо вона схована
+    const terminalPanel = document.getElementById('terminalPanel');
+    if (terminalPanel && terminalPanel.classList.contains('collapsed')) {
+        if (window.PanelManager) {
+            window.PanelManager.togglePanel('terminal');
+        }
+    }
+    
     const terminalPanelTitle = document.getElementById('terminalPanelTitle');
     const terminalPanelContent = document.getElementById('terminalPanelContent');
     

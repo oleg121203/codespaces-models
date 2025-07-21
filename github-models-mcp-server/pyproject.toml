@@ -17,3 +17,11 @@ exclude = [
 [[tool.mypy.overrides]]
 module = "src.*"
 ignore_errors = true
+
+[tool.pytest.ini_options]
+markers = [
+    "asyncio: mark test as an asyncio coroutine",
+    "integration: mark test as integration test requiring real API access"
+]
+testpaths = ["tests"]
+asyncio_mode = "auto"

@@ -3,11 +3,10 @@ Agent routes for web interface
 Маршрути для управління агентами
 """
 
-from flask import Blueprint, render_template, request, jsonify, current_app
-from typing import Dict, Any
+from flask import Blueprint, current_app, jsonify, render_template
 
-from ..core.logger import get_gui_logger
 from ..agents import AgentManager
+from ..core.logger import get_gui_logger
 
 logger = get_gui_logger()
 agents_bp = Blueprint('agents', __name__)

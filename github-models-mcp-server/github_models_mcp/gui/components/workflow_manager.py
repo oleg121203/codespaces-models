@@ -419,8 +419,10 @@ class WorkflowManager:
             # Обновление прогресса
             progress = (i + 1) / total_steps
             window.after(0, lambda p=progress: progress_bar.set(p))
-            window.after(0, lambda s=step['name']: self.current_step_label.configure(
-                text=f"Шаг {i+1}/{total_steps}: {s}"))
+            step_name = step['name']
+            step_num = i + 1
+            window.after(0, lambda sn=step_name, snm=step_num:
+                         self.current_step_label.configure(text=f"Шаг {snm}/{total_steps}: {sn}"))
 
             # Выполнение шага
             step_result = self.execute_step(step)

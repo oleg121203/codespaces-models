@@ -1,130 +1,245 @@
 """
-Configuration module for GitHub Models MCP Server
+Модернізована система конфігурації для GitHub Models MCP Server
 """
 
 import json
 import os
+from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 
+@dataclass
+class ReasoningSettings:
+    """Налаштування для reasoning системи."""
+
+    default_steps: int = 3
+    max_steps: int = 10
+    temperature: float = 0.3
+
+    def __post_init__(self):
+        if self.max_steps < self.default_steps:
+            raise ValueError("max_steps повинно бути >= default_steps")
+
+
+@dataclass
+class AnalysisSettings:
+    """Налаштування для аналізу коду."""
+
+    supported_languages: list[str] = field(default_factory=lambda: [
+        "python", "javascript", "typescript", "java", "cpp", "go", "rust", "c#"
+    ])
+    analysis_types: list[str] = field(default_factory=lambda: [
+        "structure", "performance", "security", "readability", "maintainability", "all"
+    ])
+    max_file_size: int = 1024 * 1024  # 1MB
+
+
+@dataclass
+class ServerSettings:
+    """Налаштування сервера."""
+
+    name: str = "github-models-mcp-server"
+    version: str = "1.0.0"
+    host: str = "localhost"
+    port: int = 8000
+
+
+@dataclass
+class ModelSettings:
+    """Налаштування AI моделей."""
+
+    default_model: str = "gpt-4o-mini"
+    models: dict[str, str] = field(default_factory=lambda: {
+        "gpt-4o": "openai/gpt-4o",
+        "gpt-4o-mini": "openai/gpt-4o-mini",
+        "gpt-4": "openai/gpt-4",
+        "mistral-large": "mistralai/mistral-large-2407",
+        "llama-3-70b": "meta/llama-3-70b-instruct",
+        "phi-3-medium": "microsoft/phi-3-medium-4k-instruct"
+    })
+    max_tokens: int = 4096
+    temperature: float = 0.7
+
+    def __post_init__(self):
+        if self.default_model not in self.models:
+            raise ValueError(
+                f"default_model '{self.default_model}' не знайдено в списку моделей")
+
+
+@dataclass
+class Settings:
+    """Головні налаштування GitHub Models MCP Server."""
+
+    # GitHub налаштування
+    github_token: str | None = None
+
+    # Підсистеми
+    server: ServerSettings = field(default_factory=ServerSettings)
+    models: ModelSettings = field(default_factory=ModelSettings)
+    reasoning: ReasoningSettings = field(default_factory=ReasoningSettings)
+    analysis: AnalysisSettings = field(default_factory=AnalysisSettings)
+
+    # Логування
+    log_level: str = "INFO"
+    log_format: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+    # Файлові шляхи
+    config_dir: Path = field(default_factory=lambda: Path(__file__).parent)
+    log_dir: Path = field(default_factory=lambda: Path("logs"))
+    data_dir: Path = field(default_factory=lambda: Path("data"))
+
+    # Безпека
+    allowed_hosts: list[str] = field(default_factory=lambda: [
+                                     "localhost", "127.0.0.1"])
+    cors_origins: list[str] = field(default_factory=lambda: ["*"])
+
+    def __post_init__(self):
+        # Отримуємо GitHub токен з середовища якщо не передано
+        if not self.github_token:
+            self.github_token = os.getenv("GITHUB_TOKEN")
+
+        # Створюємо директорії якщо не існують
+        self.log_dir.mkdir(parents=True, exist_ok=True)
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+
+        # Валідація log_level
+        valid_levels = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+        if self.log_level not in valid_levels:
+            raise ValueError(f"log_level повинен бути одним з: {valid_levels}")
+
+    def save_config(self, path: Path | None = None) -> None:
+        """Зберігає поточну конфігурацію у файл."""
+        config_path = path or (self.config_dir / "mcp_config.json")
+
+        # Конвертуємо dataclass в dict
+        def to_dict(obj):
+            if hasattr(obj, '__dataclass_fields__'):
+                return {
+                    field_name: to_dict(getattr(obj, field_name))
+                    for field_name in obj.__dataclass_fields__
+                }
+            elif isinstance(obj, Path):
+                return str(obj)
+            elif isinstance(obj, list):
+                return [to_dict(item) for item in obj]
+            elif isinstance(obj, dict):
+                return {k: to_dict(v) for k, v in obj.items()}
+            return obj
+
+        config_data = to_dict(self)
+
+        with open(config_path, 'w', encoding='utf-8') as f:
+            json.dump(config_data, f, indent=2, ensure_ascii=False)
+
+    @classmethod
+    def load_config(cls, path: Path | None = None) -> "Settings":
+        """Завантажує конфігурацію з файлу."""
+        config_path = path or (Path(__file__).parent / "mcp_config.json")
+
+        if config_path.exists():
+            with open(config_path, encoding='utf-8') as f:
+                config_data = json.load(f)
+
+                # Конвертуємо рядки назад в Path об'єкти
+                for key in ['config_dir', 'log_dir', 'data_dir']:
+                    if key in config_data and isinstance(config_data[key], str):
+                        config_data[key] = Path(config_data[key])
+
+                # Створюємо підоб'єкти
+                if 'server' in config_data and isinstance(config_data['server'], dict):
+                    config_data['server'] = ServerSettings(
+                        **config_data['server'])
+
+                if 'models' in config_data and isinstance(config_data['models'], dict):
+                    config_data['models'] = ModelSettings(
+                        **config_data['models'])
+
+                if 'reasoning' in config_data and isinstance(config_data['reasoning'], dict):
+                    config_data['reasoning'] = ReasoningSettings(
+                        **config_data['reasoning'])
+
+                if 'analysis' in config_data and isinstance(config_data['analysis'], dict):
+                    config_data['analysis'] = AnalysisSettings(
+                        **config_data['analysis'])
+
+                return cls(**config_data)
+
+        return cls()
+
+    def dict(self) -> dict[str, Any]:
+        """Конвертує налаштування в словник."""
+        def to_dict(obj):
+            if hasattr(obj, '__dataclass_fields__'):
+                return {
+                    field_name: to_dict(getattr(obj, field_name))
+                    for field_name in obj.__dataclass_fields__
+                }
+            elif isinstance(obj, Path):
+                return str(obj)
+            elif isinstance(obj, list):
+                return [to_dict(item) for item in obj]
+            elif isinstance(obj, dict):
+                return {k: to_dict(v) for k, v in obj.items()}
+            return obj
+
+        return to_dict(self)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Отримує налаштування з кешем."""
+    return Settings()
+
+
+# Backward compatibility
 class Config:
-    """Конфігурація для MCP сервера."""
+    """Deprecated: використовуйте Settings замість цього."""
 
     def __init__(self, config_path: str | None = None):
-        """
-        Ініціалізація конфігурації.
-
-        Args:
-            config_path: Шлях до файлу конфігурації
-        """
-        self.config_path = config_path or self._get_default_config_path()
-        self._config: dict[str, Any] = {}
-        self.load()
-
-    def _get_default_config_path(self) -> str:
-        """Отримує шлях до файлу конфігурації за замовчуванням."""
-        config_dir = Path(__file__).parent
-        return str(config_dir / "mcp_config.json")
-
-    def load(self) -> None:
-        """Завантажує конфігурацію з файлу."""
-        try:
-            with open(self.config_path, encoding='utf-8') as f:
-                self._config = json.load(f)
-        except FileNotFoundError:
-            self._config = self._get_default_config()
-            self.save()
-        except json.JSONDecodeError as e:
-            raise ValueError(f"Помилка парсингу конфігурації: {e}") from e
-
-    def save(self) -> None:
-        """Зберігає конфігурацію у файл."""
-        os.makedirs(os.path.dirname(self.config_path), exist_ok=True)
-        with open(self.config_path, 'w', encoding='utf-8') as f:
-            json.dump(self._config, f, indent=2, ensure_ascii=False)
+        import warnings
+        warnings.warn(
+            "Config клас deprecated, використовуйте Settings",
+            DeprecationWarning,
+            stacklevel=2
+        )
+        self._settings = get_settings()
 
     def get(self, key: str, default: Any = None) -> Any:
-        """
-        Отримує значення конфігурації.
+        """Отримує значення з налаштувань."""
+        # Підтримка nested keys
+        parts = key.split('.')
+        value = self._settings
 
-        Args:
-            key: Ключ конфігурації
-            default: Значення за замовчуванням
+        for part in parts:
+            if hasattr(value, part):
+                value = getattr(value, part)
+            else:
+                return default
 
-        Returns:
-            Значення конфігурації
-        """
-        return self._config.get(key, default)
-
-    def set(self, key: str, value: Any) -> None:
-        """
-        Встановлює значення конфігурації.
-
-        Args:
-            key: Ключ конфігурації
-            value: Значення
-        """
-        self._config[key] = value
-
-    def update(self, updates: dict[str, Any]) -> None:
-        """
-        Оновлює кілька значень конфігурації.
-
-        Args:
-            updates: Словник оновлень
-        """
-        self._config.update(updates)
+        return value
 
     @property
     def github_token(self) -> str | None:
-        """GitHub токен."""
-        return self.get("github_token") or os.getenv("GITHUB_TOKEN")
+        return self._settings.github_token
 
     @property
     def default_model(self) -> str:
-        """Модель за замовчуванням."""
-        return self.get("default_model", "gpt-4o-mini")
+        return self._settings.models.default_model
 
     @property
     def server_host(self) -> str:
-        """Хост сервера."""
-        return self.get("server_host", "localhost")
+        return self._settings.server.host
 
     @property
     def server_port(self) -> int:
-        """Порт сервера."""
-        return self.get("server_port", 8000)
+        return self._settings.server.port
 
     @property
     def log_level(self) -> str:
-        """Рівень логування."""
-        return self.get("log_level", "INFO")
-
-    def _get_default_config(self) -> dict[str, Any]:
-        """Отримує конфігурацію за замовчуванням."""
-        return {
-            "server_name": "github-models-mcp-server",
-            "server_version": "1.0.0",
-            "default_model": "gpt-4o-mini",
-            "server_host": "localhost",
-            "server_port": 8000,
-            "log_level": "INFO",
-            "models": {
-                "gpt-4o": "openai/gpt-4o",
-                "gpt-4o-mini": "openai/gpt-4o-mini"
-            },
-            "reasoning": {
-                "default_steps": 3,
-                "max_steps": 10,
-                "temperature": 0.3
-            },
-            "analysis": {
-                "supported_languages": ["python", "javascript", "typescript", "java", "cpp", "go"],
-                "analysis_types": ["structure", "performance", "security", "readability", "all"]
-            }
-        }
+        return self._settings.log_level
 
 
-# Глобальний екземпляр конфігурації
+# Backward compatibility
 config = Config()

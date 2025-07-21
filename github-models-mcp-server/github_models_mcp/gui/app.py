@@ -4,7 +4,6 @@ Web GUI launcher for GitHub Models MCP Server
 Лаунчер веб-интерфейса для GitHub Models MCP Server
 """
 
-import os
 import sys
 from pathlib import Path
 
@@ -14,7 +13,7 @@ project_root = current_dir.parent.parent
 sys.path.insert(0, str(project_root))
 
 try:
-    from flask import Flask, render_template, request, jsonify
+    from flask import Flask, jsonify, render_template, request
     from flask_socketio import SocketIO
 except ImportError:
     print("❌ Flask не установлен. Установите зависимости:")

@@ -16,6 +16,7 @@
     <link href="{{ url_for('static', filename='css/panels.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/sidebar.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/chat.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/chat-mode.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/editor.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/terminal.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/components.css') }}" rel="stylesheet">
@@ -24,6 +25,7 @@
     <div class="main-container">
         <!-- Панель інструментів -->
         <div class="toolbar">
+            <!-- Ліва група: файли та навігація -->
             <div class="toolbar-section">
                 <button class="toolbar-btn" id="explorerBtn" onclick="PanelManager.showLeftPanel('files')" title="Провідник (Ctrl+Shift+E)">
                     <i class="fas fa-folder"></i>
@@ -41,6 +43,7 @@
             
             <div class="toolbar-separator"></div>
             
+            <!-- Центральна група: моделі та AI агенти -->
             <div class="toolbar-section">
                 <button class="toolbar-btn" id="modelsBtn" onclick="PanelManager.showLeftPanel('models')" title="Моделі">
                     <i class="fas fa-robot"></i>
@@ -55,20 +58,28 @@
             
             <div class="toolbar-separator"></div>
             
+            <!-- Третя група: налаштування та моніторинг (перенесено з правої панелі) -->
             <div class="toolbar-section">
-                <button class="toolbar-btn panel-active" id="chatBtn" onclick="PanelManager.showRightPanel('chat')" title="Чат">
-                    <i class="fas fa-comments"></i>
-                </button>
-                <button class="toolbar-btn" id="settingsBtn" onclick="PanelManager.showRightPanel('settings')" title="Налаштування (Ctrl+,)">
+                <button class="toolbar-btn" id="settingsBtn" onclick="PanelManager.showLeftPanel('settings')" title="Налаштування (Ctrl+,)">
                     <i class="fas fa-sliders-h"></i>
                 </button>
-                <button class="toolbar-btn" id="monitorBtn" onclick="PanelManager.showRightPanel('monitor')" title="Моніторинг">
+                <button class="toolbar-btn" id="monitorBtn" onclick="PanelManager.showLeftPanel('monitor')" title="Моніторинг">
                     <i class="fas fa-chart-line"></i>
                 </button>
             </div>
             
             <div class="toolbar-separator"></div>
             
+            <!-- Права група: тільки чат -->
+            <div class="toolbar-section">
+                <button class="toolbar-btn panel-active" id="chatBtn" onclick="PanelManager.showRightPanel('chat')" title="Чат">
+                    <i class="fas fa-comments"></i>
+                </button>
+            </div>
+
+            <div style="flex: 1;"></div>
+
+            <!-- Нижня група: термінал та налагодження -->
             <div class="toolbar-section">
                 <button class="toolbar-btn" id="problemsBtn" onclick="TerminalManager.switchTerminalPanel('problems')" title="Проблеми">
                     <i class="fas fa-exclamation-triangle"></i>
@@ -79,9 +90,12 @@
                 <button class="toolbar-btn" id="debugBtn" onclick="TerminalManager.switchTerminalPanel('debug')" title="Консоль налагодження (F12)">
                     <i class="fas fa-bug"></i>
                 </button>
+                <button class="toolbar-btn active" id="terminalToggleMain" onclick="PanelManager.togglePanel('terminal')" title="Показати/сховати термінал (Ctrl+`)">
+                    <i class="fas fa-terminal"></i>
+                </button>
             </div>
-
-            <div style="flex: 1;"></div>
+            
+            <div class="toolbar-separator"></div>
 
             <!-- Кнопки управління панелями -->
             <div class="toolbar-section">
@@ -90,9 +104,6 @@
                 </button>
                 <button class="toolbar-btn active" id="rightPanelToggleMain" onclick="PanelManager.togglePanel('right')" title="Показати/сховати праву панель">
                     <i class="fas fa-sidebar fa-flip-horizontal"></i>
-                </button>
-                <button class="toolbar-btn active" id="terminalToggleMain" onclick="PanelManager.togglePanel('terminal')" title="Показати/сховати термінал (Ctrl+`)">
-                    <i class="fas fa-window-maximize fa-rotate-180"></i>
                 </button>
             </div>
 
@@ -122,7 +133,6 @@
                 <div class="panels-container">
                     <!-- Ліва панель -->
                     <div class="left-panel" id="leftPanel">
-                        <div class="panel-resizer vertical left-resizer" id="leftResizer"></div>
                         <div class="panel-header">
                             <span id="leftPanelTitle">Провідник файлів</span>
                         </div>
@@ -134,6 +144,9 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Ресайзер між лівою та центральною панеллю -->
+                    <div class="panel-resizer vertical left-resizer" id="leftResizer"></div>
 
                     <!-- Центральна панель -->
                     <div class="center-panel">
@@ -150,9 +163,11 @@
                         </div>
                     </div>
 
+                    <!-- Ресайзер між центральною та правою панеллю -->
+                    <div class="panel-resizer vertical right-resizer" id="rightResizer"></div>
+
                     <!-- Права панель -->
                     <div class="right-panel" id="rightPanel">
-                        <div class="panel-resizer vertical right-resizer" id="rightResizer"></div>
                         <div class="panel-header">
                             <span id="rightPanelTitle">Чат</span>
                         </div>
@@ -160,9 +175,11 @@
                     </div>
                 </div>
 
+                <!-- Ресайзер між основними панелями та терміналом -->
+                <div class="panel-resizer horizontal terminal-resizer" id="terminalResizer"></div>
+
                 <!-- Термінальна панель -->
                 <div class="terminal-panel" id="terminalPanel">
-                    <div class="panel-resizer horizontal terminal-resizer" id="terminalResizer"></div>
                     <div class="panel-header">
                         <span id="terminalPanelTitle">Термінал</span>
                         <div style="margin-left: auto; display: flex; gap: 5px;">

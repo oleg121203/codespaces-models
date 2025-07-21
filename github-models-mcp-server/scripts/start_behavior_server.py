@@ -84,9 +84,9 @@ async def main():
     # Додаємо модель поведінки до сервера, якщо вона є
     if behavior_model:
         # Сохраняем модель в атрибуте сервера (если этот атрибут существует)
-        setattr(server, 'behavior_model', behavior_model)
+        server.behavior_model = behavior_model
 
-    print(f"✅ MCP сервер создан")
+    print("✅ MCP сервер создан")
     print("✅ Сервер готов к работе")
 
     try:

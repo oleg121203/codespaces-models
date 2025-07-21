@@ -3,10 +3,10 @@ Agent status tracking
 Відстеження статусу агентів
 """
 
-from enum import Enum
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Dict, Any, Optional
+from enum import Enum
+from typing import Any
 
 
 class AgentState(Enum):
@@ -30,16 +30,16 @@ class AgentStatus:
     state: AgentState
     progress: float = 0.0
     message: str = ""
-    started_at: Optional[datetime] = None
-    completed_at: Optional[datetime] = None
-    error: Optional[str] = None
-    metadata: Optional[Dict[str, Any]] = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    error: str | None = None
+    metadata: dict[str, Any] | None = None
 
     def __post_init__(self):
         if self.metadata is None:
             self.metadata = {}
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Конвертація в словник."""
         return {
             'name': self.name,
@@ -92,7 +92,7 @@ class StatusTracker:
     """Відстеження статусів агентів."""
 
     def __init__(self):
-        self._statuses: Dict[str, AgentStatus] = {}
+        self._statuses: dict[str, AgentStatus] = {}
 
     def create_status(self, agent_name: str) -> AgentStatus:
         """Створення нового статусу агента."""
@@ -103,7 +103,7 @@ class StatusTracker:
         self._statuses[agent_name] = status
         return status
 
-    def get_status(self, agent_name: str) -> Optional[AgentStatus]:
+    def get_status(self, agent_name: str) -> AgentStatus | None:
         """Отримання статусу агента."""
         return self._statuses.get(agent_name)
 
@@ -115,11 +115,11 @@ class StatusTracker:
                 if hasattr(status, key):
                     setattr(status, key, value)
 
-    def get_all_statuses(self) -> Dict[str, AgentStatus]:
+    def get_all_statuses(self) -> dict[str, AgentStatus]:
         """Отримання всіх статусів."""
         return self._statuses.copy()
 
-    def get_active_agents(self) -> Dict[str, AgentStatus]:
+    def get_active_agents(self) -> dict[str, AgentStatus]:
         """Отримання активних агентів."""
         return {
             name: status for name, status in self._statuses.items()

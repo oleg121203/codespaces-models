@@ -5,6 +5,13 @@
     overflow: hidden;
 }
 
+.content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
 .panels-container {
     flex: 1;
     display: flex;
@@ -88,10 +95,9 @@
 
 /* Резайзери */
 .panel-resizer {
-    position: absolute;
-    z-index: 10;
     background: transparent;
     transition: background-color 0.2s;
+    z-index: 10;
 }
 
 .panel-resizer:hover {
@@ -101,29 +107,17 @@
 .panel-resizer.vertical {
     width: 4px;
     cursor: col-resize;
-    top: 0;
-    bottom: 0;
+    height: 100%;
+    flex-shrink: 0;
 }
 
 .panel-resizer.horizontal {
     height: 4px;
     cursor: row-resize;
-    left: 0;
-    right: 0;
+    width: 100%;
+    flex-shrink: 0;
 }
 
 .panel-resizer.dragging {
     background-color: var(--accent-color);
-}
-
-.left-resizer {
-    right: -2px;
-}
-
-.right-resizer {
-    left: -2px;
-}
-
-.terminal-resizer {
-    top: -2px;
 }

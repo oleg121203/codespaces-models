@@ -206,6 +206,68 @@ function switchChatMode(mode) {
     }
 }
 
+// Функція відправки повідомлення
+function sendMessage() {
+    const chatInput = document.getElementById('chatInput');
+    
+    if (!chatInput) {
+        console.error('Елемент chatInput не знайдений');
+        return;
+    }
+    
+    const message = chatInput.value.trim();
+    
+    if (!message) return;
+    
+    // Додаємо повідомлення користувача в чат
+    addChatMessage('user', message);
+    
+    // Очищаємо поле вводу
+    chatInput.value = '';
+    
+    // Додаємо індикатор завантаження
+    addChatMessage('assistant', '', true);
+    
+    // Визначаємо тип запиту
+    let requestMode = currentChatMode;
+    const autoModeBtn = document.getElementById('autoModeBtn');
+    
+    if (autoModeBtn && autoModeBtn.classList.contains('active')) {
+        requestMode = detectAutoMode(message);
+    }
+    
+    // Тут буде відправка запиту на сервер через socket.io або fetch
+    // Наприклад:
+    if (window.socket) {
+        window.socket.emit('chat_message', {
+            message: message,
+            mode: requestMode
+        });
+    } else {
+        setTimeout(() => {
+            removeLoadingMessage();
+            addChatMessage('assistant', 'Чат недоступний. Перевірте з\'єднання з сервером.');
+        }, 1000);
+    }
+}
+
+// Функція ініціалізації елементів керування чатом
+function initializeChatControls() {
+    // Ініціалізуємо чат при першому завантаженні
+    const rightPanelContent = document.getElementById('rightPanelContent');
+    if (rightPanelContent) {
+        window.PanelManager.showRightPanel('chat');
+    }
+    
+    // Додаємо привітальне повідомлення
+    setTimeout(() => {
+        const chatMessages = document.getElementById('chatMessages');
+        if (chatMessages && chatMessages.childElementCount === 0) {
+            addChatMessage('assistant', 'Привіт! Я готовий допомогти вам з вашим проектом. Що ви хочете зробити сьогодні?');
+        }
+    }, 500);
+}
+
 // Експортуємо функції
 window.ChatManager = {
     toggleChatSettings,
@@ -216,5 +278,7 @@ window.ChatManager = {
     removeLoadingMessage,
     clearChat,
     switchChatMode,
+    sendMessage,
+    initializeChatControls,
     getCurrentMode: () => currentChatMode
 };

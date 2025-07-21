@@ -3,20 +3,22 @@ WebSocket event handlers
 """
 
 import asyncio
+import threading
 import time
+from typing import cast
+
 from flask import Request, request
 from flask_socketio import SocketIO, emit
-from typing import Optional, cast, Any, Dict, Tuple
 
 from ..agents import AgentManager
-from ..core.logger import get_websocket_logger
 from ..agents.status import AgentState
+from ..core.logger import get_websocket_logger
 
 logger = get_websocket_logger()
 
 # Global objects
-socketio_instance: Optional[SocketIO] = None
-agent_manager: Optional[AgentManager] = None
+socketio_instance: SocketIO | None = None
+agent_manager: AgentManager | None = None
 
 
 def get_client_id() -> str:
@@ -63,7 +65,7 @@ def detect_auto_mode(message: str, context: dict) -> str:
     return 'chat'
 
 
-async def execute_agent_method_async(method_name: str, data: dict) -> Tuple[Optional[Dict], Optional[str]]:
+async def execute_agent_method_async(method_name: str, data: dict) -> tuple[dict | None, str | None]:
     """Asynchronously execute an agent method with error handling.
 
     Args:
@@ -110,7 +112,7 @@ async def execute_agent_method_async(method_name: str, data: dict) -> Tuple[Opti
         return None, str(e)
 
 
-def get_task_status(task_id: str) -> Tuple[Optional[Dict], Optional[str]]:
+def get_task_status(task_id: str) -> tuple[dict | None, str | None]:
     """Check task status with error handling.
 
     Returns:
@@ -134,7 +136,7 @@ def get_task_status(task_id: str) -> Tuple[Optional[Dict], Optional[str]]:
         return None, str(e)
 
 
-def check_task_status(task_id: str) -> Optional[Dict]:
+def check_task_status(task_id: str) -> dict | None:
     """Check task status."""
     status, error = get_task_status(task_id)
     if error:

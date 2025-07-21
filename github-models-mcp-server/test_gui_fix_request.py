@@ -6,8 +6,9 @@
 import asyncio
 import json
 import os
-from github_models_mcp.models.github_models import GitHubModelsClient
+
 from github_models_mcp.agents.reasoning_agent import ReasoningAgent
+from github_models_mcp.models.github_models import GitHubModelsClient
 
 
 async def test_gui_fix_request():
@@ -33,13 +34,13 @@ async def test_gui_fix_request():
         # Готуємо запит на виправлення GUI помилок
         gui_fix_request = """
         Проаналізуй та виправ помилки в GUI компонентах GitHub Models MCP сервера.
-        
+
         Відомі проблеми:
         1. Можливі проблеми з імпортами в GUI модулях
         2. Потенційні помилки в web_gui.py
         3. Проблеми з залежностями в requirements.txt
         4. Помилки в компонентах: chat_interface, file_explorer, editor
-        
+
         Потрібно:
         - Проаналізувати структуру GUI
         - Знайти та виправити помилки

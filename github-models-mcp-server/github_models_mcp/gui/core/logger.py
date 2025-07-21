@@ -8,13 +8,12 @@ import os
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 
 
 def setup_logger(
     name: str = 'github_models_mcp_gui',
     level: str = 'INFO',
-    log_file: Optional[str] = None,
+    log_file: str | None = None,
     console: bool = True
 ) -> logging.Logger:
     """
@@ -142,7 +141,7 @@ class LoggerMixin:
         """Логування інформаційного повідомлення."""
         self.logger.info(message, extra=kwargs)
 
-    def log_error(self, message: str, error: Optional[Exception] = None, **kwargs):
+    def log_error(self, message: str, error: Exception | None = None, **kwargs):
         """Логування помилки."""
         if error:
             self.logger.error(f"{message}: {str(error)}",

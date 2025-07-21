@@ -1,0 +1,201 @@
+# Development Tools Configuration
+
+[tool.black]
+line-length = 88
+target-version = ['py38', 'py39', 'py310', 'py311', 'py312']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+  | __pycache__
+  | ultra_deep_storage
+)/
+'''
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+line_length = 88
+known_first_party = ["github_models_mcp"]
+known_third_party = ["openai", "azure", "fastapi", "mcp"]
+sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
+
+[tool.mypy]
+python_version = "3.8"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+strict_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = [
+    "tests.*",
+    "examples.*",
+    "scripts.*"
+]
+ignore_errors = true
+
+[tool.ruff]
+target-version = "py38"
+line-length = 88
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "C",  # flake8-comprehensions
+    "B",  # flake8-bugbear
+    "UP", # pyupgrade
+]
+ignore = [
+    "E501",  # line too long, handled by black
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
+"tests/**/*.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--verbose",
+    "--tb=short",
+    "--cov=github_models_mcp",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-report=xml",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]
+
+[tool.coverage.run]
+source = ["github_models_mcp"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/__pycache__/*",
+    "*/venv/*",
+    "*/env/*",
+    "setup.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "github-models-mcp-server"
+version = "1.0.0"
+description = "Model Context Protocol server для інтеграції GitHub Models з VS Code"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [
+    {name = "GitHub Models MCP Team"}
+]
+keywords = ["mcp", "github", "models", "ai", "vscode"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "azure-ai-inference~=1.0.0b4",
+    "azure-ai-evaluation~=1.1.0",
+    "openai~=1.72.0",
+    "mistralai~=0.4.2",
+    "python-dotenv~=1.0.1",
+    "mcp~=1.0.0",
+    "fastapi~=0.104.0",
+    "uvicorn~=0.24.0",
+    "pydantic~=2.5.0",
+    "click~=8.1.0",
+    "rich~=13.7.0",
+    "aiofiles~=23.2.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "black~=23.12.0",
+    "isort~=5.13.0",
+    "mypy~=1.8.0",
+    "ruff~=0.1.9",
+    "pre-commit~=3.6.0",
+    "pytest~=7.4.0",
+    "pytest-asyncio~=0.23.0",
+    "pytest-cov~=4.1.0",
+    "pytest-mock~=3.12.0",
+]
+gui = [
+    "streamlit~=1.29.0",
+    "plotly~=5.17.0",
+    "pandas~=2.1.0",
+]
+notebook = [
+    "ipykernel~=6.29.5",
+    "jupyter~=1.0.0",
+    "matplotlib~=3.8.0",
+]
+
+[project.scripts]
+github-models-mcp-server = "github_models_mcp.core.server:main"
+github-models-cli = "github_models_mcp.cli.client:main"
+github-models-gui = "github_models_mcp.gui.app:main"
+
+[project.urls]
+Homepage = "https://github.com/github/models"
+Documentation = "https://docs.github.com/en/models"
+Repository = "https://github.com/oleg121203/codespaces-models"
+Issues = "https://github.com/oleg121203/codespaces-models/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["github_models_mcp*"]
+exclude = ["tests*", "examples*", "scripts*", "docs*"]
+
+[tool.setuptools.package-data]
+"github_models_mcp" = ["config/*.json", "gui/templates/*", "gui/static/*"]

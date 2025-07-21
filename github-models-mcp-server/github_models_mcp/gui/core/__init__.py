@@ -5,7 +5,7 @@ Core module for GitHub Models MCP Server GUI
 
 from .app import create_app
 from .config import Config, get_config
-from .logger import setup_logger, get_gui_logger, get_websocket_logger
+from .logger import get_gui_logger, get_websocket_logger, setup_logger
 
 __all__ = [
     'create_app',
@@ -16,8 +16,5 @@ __all__ = [
     'get_websocket_logger'
 ]
 
-from .app import create_app
-from .config import Config
-from .logger import setup_logger
 
 __all__ = ['create_app', 'Config', 'setup_logger']

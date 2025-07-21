@@ -3,9 +3,10 @@ Main Flask application factory
 Фабрика створення Flask застосунку
 """
 
-from flask import Flask, render_template, jsonify
-from flask_socketio import SocketIO
 from pathlib import Path
+
+from flask import Flask, jsonify, render_template
+from flask_socketio import SocketIO
 
 from .config import get_config
 from .logger import get_gui_logger

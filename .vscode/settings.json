@@ -1,0 +1,23 @@
+{
+    "mcp.servers": {
+        "github-models": {
+            "command": "/workspaces/codespaces-models/.venv/bin/python",
+            "args": [
+                "-m",
+                "github_models_mcp.core.server"
+            ],
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+            },
+            "cwd": "/workspaces/codespaces-models/github-models-mcp-server"
+        }
+    },
+    "copilot.chat.participants": {
+        "github-models": {
+            "name": "GitHub Models Assistant",
+            "description": "Інтелектуальний помічник з reasoning capabilities для аналізу коду та проектів",
+            "icon": "$(robot)",
+            "category": "development"
+        }
+    }
+}

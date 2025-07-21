@@ -3,13 +3,11 @@ API routes for agent interactions
 API маршрути для взаємодії з агентами
 """
 
-from flask import Blueprint, request, jsonify, current_app
-from typing import Dict, Any
-import asyncio
-import json
 
-from ..core.logger import get_gui_logger
+from flask import Blueprint, jsonify, request
+
 from ..agents import AgentManager
+from ..core.logger import get_gui_logger
 
 logger = get_gui_logger()
 api_bp = Blueprint('api', __name__)
@@ -59,7 +57,7 @@ def ultra_deep_analyze():
         agent_manager = AgentManager()
         result = agent_manager.execute_ultra_deep_agent(
             project_path=data['project_path'],
-            analysis_type=data.get('analysis_type', 'comprehensive'),
+            analysis_prompt=data.get('analysis_type', 'comprehensive'),
             model=data.get('model', 'gpt-4o')
         )
 
@@ -120,7 +118,7 @@ def code_generate():
 
         agent_manager = AgentManager()
         result = agent_manager.execute_code_generation_agent(
-            requirements=data['requirements'],
+            query=data['requirements'],
             language=data.get('language', 'python'),
             style=data.get('style', 'clean'),
             model=data.get('model', 'gpt-4o-mini')
@@ -292,9 +290,8 @@ def server_restart():
 def list_files():
     """Список файлів проекту."""
     try:
-        from pathlib import Path
-        import os
         from datetime import datetime
+        from pathlib import Path
 
         path = request.args.get('path', str(Path.cwd()))
         path = Path(path) if path else Path.cwd()
@@ -367,3 +364,45 @@ def get_file_content():
     except Exception as e:
         logger.error(f"Помилка читання файлу: {str(e)}")
         return jsonify({'error': f'Помилка читання файлу: {str(e)}'}, 500)
+
+
+@api_bp.route('/chat', methods=['POST'])
+def chat_api():
+    """API для чату з GitHub Models."""
+    try:
+        data = request.get_json()
+        if not data or 'message' not in data:
+            return jsonify({
+                'success': False,
+                'error': 'Не вказано повідомлення'
+            }), 400
+
+        message = data.get('message', '')
+        model = data.get('model', 'gpt-4o-mini')
+        mode = data.get('mode', 'direct')  # direct або mcp
+
+        if mode == 'mcp':
+            # MCP режим
+            agent_manager = AgentManager()
+            result = agent_manager.execute_reasoning_agent(
+                query=message,
+                model=model
+            )
+            response = result.get('response', 'Помилка обробки запиту')
+        else:
+            # Прямий API режим - простий демо відгук
+            response = f"Отримано повідомлення: {message}\n\nЦе демо-відповідь від GitHub Models API.\nМодель: {model}\nРежим: прямий API"
+
+        return jsonify({
+            'success': True,
+            'response': response,
+            'model': model,
+            'mode': mode
+        })
+
+    except Exception as e:
+        logger.error(f"Помилка chat API: {str(e)}", exc_info=True)
+        return jsonify({
+            'success': False,
+            'error': f'Помилка обробки повідомлення: {str(e)}'
+        }), 500

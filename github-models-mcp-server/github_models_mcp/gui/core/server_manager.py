@@ -3,13 +3,12 @@ MCP Server Manager - управління запуском та зупинкою
 """
 
 import os
-import psutil
 import subprocess
 import time
 from pathlib import Path
-from typing import Optional, Dict, Any
-import signal
-import json
+from typing import Any
+
+import psutil
 
 from .logger import get_gui_logger
 
@@ -21,9 +20,9 @@ class MCPServerManager:
 
     def __init__(self):
         self.logger = logger
-        self.server_process: Optional[subprocess.Popen] = None
-        self.server_pid: Optional[int] = None
-        self.start_time: Optional[float] = None
+        self.server_process: subprocess.Popen | None = None
+        self.server_pid: int | None = None
+        self.start_time: float | None = None
 
         # Шляхи
         self.project_root = Path(__file__).parent.parent.parent.parent
@@ -65,7 +64,7 @@ class MCPServerManager:
 
         return False
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         """Отримує статус MCP сервера."""
         if not self.is_running():
             return {
@@ -113,7 +112,7 @@ class MCPServerManager:
                 'uptime': '00:00:00'
             }
 
-    def start_server(self) -> Dict[str, Any]:
+    def start_server(self) -> dict[str, Any]:
         """Запускає MCP сервер."""
         if self.is_running():
             return {
@@ -179,7 +178,7 @@ class MCPServerManager:
                 'pid': None
             }
 
-    def stop_server(self) -> Dict[str, Any]:
+    def stop_server(self) -> dict[str, Any]:
         """Зупиняє MCP сервер."""
         if not self.is_running():
             return {
@@ -225,7 +224,7 @@ class MCPServerManager:
                 'message': f'Помилка зупинки: {str(e)}'
             }
 
-    def restart_server(self) -> Dict[str, Any]:
+    def restart_server(self) -> dict[str, Any]:
         """Перезапускає MCP сервер."""
         self.logger.info("Перезапуск MCP сервера...")
 
