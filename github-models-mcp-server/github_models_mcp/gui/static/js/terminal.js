@@ -835,6 +835,25 @@ class TerminalManager {
             </div>
         `;
     }
+    // Метод для вставки команди з моніторингу
+    insertCommand(command) {
+        const terminalInput = document.getElementById('terminalInput');
+        if (terminalInput) {
+            terminalInput.value = command;
+            terminalInput.focus();
+            // Помістити курсор в кінець
+            terminalInput.setSelectionRange(command.length, command.length);
+        }
+    }
+
+    // Метод для очищення терміналу
+    static clearTerminal() {
+        const terminalOutput = document.getElementById('terminalOutput');
+        if (terminalOutput) {
+            terminalOutput.innerHTML = '';
+            window.terminalManager.addPromptLine();
+        }
+    }
 }
 
 // Ініціалізація глобального екземпляру
