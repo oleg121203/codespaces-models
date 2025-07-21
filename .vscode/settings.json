@@ -1,7 +1,7 @@
 {
     "mcp.servers": {
         "github-models": {
-            "command": "/workspaces/codespaces-models/.venv/bin/python",
+            "command": "/usr/local/python/current/bin/python3",
             "args": [
                 "-m",
                 "github_models_mcp.core.server"
