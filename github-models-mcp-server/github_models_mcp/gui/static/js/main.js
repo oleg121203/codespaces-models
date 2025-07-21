@@ -141,18 +141,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             `;
             
-            // Спробуємо ініціалізувати чат
-            setTimeout(() => {
+            // Ініціалізація чату, якщо він ще не готовий
+            const newChatContainer = document.getElementById('advancedChatContainer');
+            if (newChatContainer && !newChatContainer.querySelector('.advanced-chat-container')) {
+                console.log('Ініціалізація AdvancedChatManager...');
                 if (window.AdvancedChatManager) {
-                    console.log('🔄 Emergency ініціалізація AdvancedChatManager...');
                     window.AdvancedChatManager.initialize('advancedChatContainer');
+                } else {
+                    console.error('AdvancedChatManager не знайдено.');
                 }
-            }, 500);
-        } else if (chatContainer) {
-            console.log('✅ Чат успішно ініціалізований!');
+            } else {
+                console.log('✅ Чат успішно ініціалізований!');
+            }
         }
     }, 5000);
-    
+
     // CSS для анімації завантаження
     const style = document.createElement('style');
     style.textContent = `
