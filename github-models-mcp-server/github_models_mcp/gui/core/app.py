@@ -91,9 +91,11 @@ def create_app(config_name: str = 'default') -> tuple[Flask, SocketIO]:
 def _register_blueprints(app: Flask):
     """Реєстрація blueprints."""
     from ..routes import agents_bp, api_bp
+    from ..api.chat import chat_api
 
     app.register_blueprint(agents_bp, url_prefix='/agents')
     app.register_blueprint(api_bp, url_prefix='/api')
+    app.register_blueprint(chat_api)
 
 
 def _register_websocket_handlers(socketio: SocketIO):

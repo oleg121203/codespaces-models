@@ -250,61 +250,19 @@ function loadRightPanelContent(panelName) {
     
     switch(panelName) {
         case 'chat':
-            rightPanelTitle.textContent = 'Чат';
+            rightPanelTitle.textContent = 'Розширений чат';
             rightPanelContent.innerHTML = `
-                <div class="chat-messages" id="chatMessages">
-                    <!-- Повідомлення будуть завантажені динамічно -->
-                </div>
-                <div style="margin: 0; padding: 8px; background: var(--bg-tertiary); border-top: 1px solid var(--border-color);">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
-                        <span style="font-weight: bold; font-size: 12px;">Режим роботи:</span>
-                        <div id="chatModeToggle" style="display: flex; background: var(--bg-primary); border-radius: 16px; padding: 2px;">
-                            <button id="directModeBtn" class="mode-toggle-btn active" onclick="ChatManager.switchChatMode('direct')" 
-                                    style="padding: 4px 10px; border: none; border-radius: 14px; background: var(--accent-color); color: white; font-size: 11px; cursor: pointer; transition: all 0.2s;">
-                                Прямий API
-                            </button>
-                            <button id="mcpModeBtn" class="mode-toggle-btn" onclick="ChatManager.switchChatMode('mcp')" 
-                                    style="padding: 4px 10px; border: none; border-radius: 14px; background: transparent; color: var(--text-secondary); font-size: 11px; cursor: pointer; transition: all 0.2s;">
-                                MCP Сервер
-                            </button>
-                        </div>
-                    </div>
-                    <p style="font-size: 11px; color: var(--text-secondary); margin: 3px 0;">
-                        <span id="modeDescription">Використовується прямий виклик GitHub Models API для швидких відповідей</span>
-                    </p>
-                    <div style="display: flex; align-items: center; font-size: 11px; margin-top: 3px;">
-                        <div style="display: flex; align-items: center; background: var(--bg-primary); padding: 3px 8px; border-radius: 12px;">
-                            <div id="connectionModeIcon" class="fas fa-bolt" style="color: var(--accent-color); margin-right: 5px;"></div>
-                            <span id="connectionModeText" style="font-size: 11px;">Прямий API</span>
-                        </div>
-                        <div style="margin-left: auto;">
-                            <button class="toolbar-btn" onclick="ChatManager.clearChat()" title="Очистити чат" style="font-size: 11px;">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="chat-input">
-                    <div id="chatSettingsPanel" class="chat-settings-panel">
-                        <div class="chat-input-controls">
-                            <select id="chatModeSelect" onchange="ChatManager.switchChatMode(this.value)">
-                                <option value="direct">API Режим</option>
-                                <option value="mcp">MCP Режим</option>
-                            </select>
-                            <button class="auto-mode-btn" id="autoModeBtn" onclick="ChatManager.toggleAutoMode()" title="Автоматичний вибір режиму (вимкнений)">
-                                <i class="fas fa-magic"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <button class="settings-toggle-btn" id="settingsToggleBtn" onclick="ChatManager.toggleChatSettings()" title="Налаштування чату">
-                        <i class="fas fa-cog"></i>
-                    </button>
-                    <input type="text" id="chatInput" placeholder="Напишіть повідомлення..." onkeypress="if(event.key === 'Enter') { ChatManager.sendMessage(); }">
-                    <button class="toolbar-btn" onclick="ChatManager.sendMessage()" title="Надіслати">
-                        <i class="fas fa-paper-plane"></i>
-                    </button>
+                <div id="advancedChatContainer" class="advanced-chat-container">
+                    <!-- Контент буде завантажений через AdvancedChatManager -->
                 </div>
             `;
+            
+            // Ініціалізація розширеного чату
+            setTimeout(() => {
+                if (window.advancedChatManager) {
+                    window.advancedChatManager.initialize('advancedChatContainer');
+                }
+            }, 100);
             break;
         default:
             rightPanelTitle.textContent = 'Панель';

@@ -6,6 +6,8 @@ let socket;
 let monacoEditor;
 let currentFiles = {};
 let activeTab = null;
+let advancedChatManager;
+let mcpPanel;
 
 // Ініціалізація
 document.addEventListener('DOMContentLoaded', function() {
@@ -15,6 +17,15 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeSocket();
     initializeMonacoEditor();
     initializeStatusBar();
+    
+    // Ініціалізація нових компонентів
+    if (window.AdvancedChatManager) {
+        advancedChatManager = new window.AdvancedChatManager();
+    }
+    
+    if (window.MCPDeepThinkingPanel) {
+        mcpPanel = new window.MCPDeepThinkingPanel();
+    }
     
     // Ініціалізація менеджерів
     if (window.SidebarManager) {
@@ -240,6 +251,41 @@ function initializeStatusBar() {
     // Ініціальне оновлення
     statusBar.updateMCPStatus('offline', 'Disconnected');
     statusBar.updateGitHubStatus(false);
+}
+
+// === ФУНКЦІЇ ДЛЯ MCP ПАНЕЛІ ===
+
+function toggleMCPPanel() {
+    if (mcpPanel) {
+        mcpPanel.toggle();
+        
+        // Оновити стан кнопки в тулбарі
+        const btn = document.getElementById('mcpPanelBtn');
+        if (btn) {
+            btn.classList.toggle('active', mcpPanel.isVisible);
+        }
+    }
+}
+
+// Функція для запуску MCP deep thinking з чату
+function startMCPThinking(message) {
+    if (mcpPanel) {
+        mcpPanel.startThinking(message);
+    }
+}
+
+// Функція для додавання кроку мислення
+function addMCPThinkingStep(step) {
+    if (mcpPanel) {
+        mcpPanel.addThinkingStep(step);
+    }
+}
+
+// Функція для завершення MCP мислення
+function finishMCPThinking(result) {
+    if (mcpPanel) {
+        mcpPanel.finishThinking(result);
+    }
 }
 
 // Обробка ResizeObserver помилок (подавлення)

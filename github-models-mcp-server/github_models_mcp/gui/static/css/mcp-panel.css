@@ -1,0 +1,558 @@
+/* MCP Deep Thinking Panel Styles */
+.mcp-deep-panel {
+    position: fixed;
+    width: 600px;
+    height: 500px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    font-family: var(--font-family);
+    font-size: 12px;
+}
+
+.mcp-deep-panel.visible {
+    display: flex;
+}
+
+.mcp-deep-panel.minimized .panel-content {
+    display: none;
+}
+
+.mcp-deep-panel.minimized .panel-footer {
+    display: none;
+}
+
+/* Panel Header */
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 6px 6px 0 0;
+    cursor: grab;
+    user-select: none;
+}
+
+.panel-header:active {
+    cursor: grabbing;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.panel-title {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.thinking-indicator {
+    display: none;
+    align-items: center;
+    gap: 4px;
+}
+
+.thinking-indicator.active {
+    display: flex;
+}
+
+.thinking-indicator .dots {
+    display: flex;
+    gap: 2px;
+}
+
+.thinking-indicator .dots span {
+    width: 4px;
+    height: 4px;
+    background-color: var(--accent-color);
+    border-radius: 50%;
+    animation: thinking-pulse 1.5s infinite ease-in-out;
+}
+
+.thinking-indicator .dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.thinking-indicator .dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes thinking-pulse {
+    0%, 80%, 100% {
+        opacity: 0.3;
+        transform: scale(0.8);
+    }
+    40% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.header-controls {
+    display: flex;
+    gap: 2px;
+}
+
+.control-btn {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 2px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.control-btn:hover {
+    background-color: var(--hover-color);
+    color: var(--text-primary);
+}
+
+/* Panel Content */
+.panel-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.thinking-workspace {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.workspace-tabs {
+    display: flex;
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.15s ease;
+}
+
+.tab-btn:hover {
+    background-color: var(--hover-color);
+    color: var(--text-primary);
+}
+
+.tab-btn.active {
+    color: var(--accent-color);
+    border-bottom-color: var(--accent-color);
+    background-color: var(--bg-primary);
+}
+
+.workspace-content {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+.tab-content {
+    display: none;
+    height: 100%;
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Thinking Steps */
+.thinking-steps {
+    height: 100%;
+    overflow-y: auto;
+}
+
+.no-thinking {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.no-thinking i {
+    font-size: 24px;
+    margin-bottom: 8px;
+    opacity: 0.5;
+}
+
+.thinking-step {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.step-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.step-number {
+    width: 20px;
+    height: 20px;
+    background-color: var(--accent-color);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.step-title {
+    flex: 1;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.step-time {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.step-content {
+    padding: 8px;
+}
+
+.step-content p {
+    margin: 0 0 4px 0;
+    line-height: 1.4;
+}
+
+.step-details {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 2px;
+    padding: 6px;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* MCP Tools */
+.mcp-tools {
+    overflow-y: auto;
+}
+
+.tool-category {
+    margin-bottom: 16px;
+}
+
+.tool-category h4 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 4px;
+}
+
+.tool-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    margin-bottom: 4px;
+}
+
+.tool-name {
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 11px;
+    color: var(--text-primary);
+}
+
+.tool-status {
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.tool-status.available {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.tool-status.busy {
+    background-color: var(--warning-color);
+    color: white;
+}
+
+.tool-status.error {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+/* Memory Viewer */
+.memory-viewer {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.memory-stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 8px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.stat-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.stat-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-color);
+}
+
+.memory-content {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.no-memory {
+    text-align: center;
+    color: var(--text-secondary);
+    margin-top: 40px;
+}
+
+/* Context Graph */
+.context-graph {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.graph-controls {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.graph-btn {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 2px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.graph-btn:hover {
+    background-color: var(--hover-color);
+    color: var(--text-primary);
+}
+
+.graph-container {
+    flex: 1;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.no-graph {
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+/* Panel Footer */
+.panel-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    border-radius: 0 0 6px 6px;
+}
+
+.status-info {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.panel-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.15s ease;
+}
+
+.action-btn:hover {
+    background-color: var(--hover-color);
+    color: var(--text-primary);
+}
+
+/* Resize Handles */
+.resize-handle {
+    position: absolute;
+    background: transparent;
+}
+
+.resize-handle.resize-n {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    cursor: n-resize;
+}
+
+.resize-handle.resize-s {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    cursor: s-resize;
+}
+
+.resize-handle.resize-e {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 4px;
+    cursor: e-resize;
+}
+
+.resize-handle.resize-w {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 4px;
+    cursor: w-resize;
+}
+
+.resize-handle.resize-ne {
+    top: 0;
+    right: 0;
+    width: 8px;
+    height: 8px;
+    cursor: ne-resize;
+}
+
+.resize-handle.resize-nw {
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    cursor: nw-resize;
+}
+
+.resize-handle.resize-se {
+    bottom: 0;
+    right: 0;
+    width: 8px;
+    height: 8px;
+    cursor: se-resize;
+}
+
+.resize-handle.resize-sw {
+    bottom: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    cursor: sw-resize;
+}
+
+/* Scrollbar styling */
+.tab-content::-webkit-scrollbar,
+.thinking-steps::-webkit-scrollbar,
+.mcp-tools::-webkit-scrollbar,
+.memory-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.tab-content::-webkit-scrollbar-track,
+.thinking-steps::-webkit-scrollbar-track,
+.mcp-tools::-webkit-scrollbar-track,
+.memory-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.tab-content::-webkit-scrollbar-thumb,
+.thinking-steps::-webkit-scrollbar-thumb,
+.mcp-tools::-webkit-scrollbar-thumb,
+.memory-content::-webkit-scrollbar-thumb {
+    background: rgba(121, 121, 121, 0.4);
+    border-radius: 3px;
+}
+
+.tab-content::-webkit-scrollbar-thumb:hover,
+.thinking-steps::-webkit-scrollbar-thumb:hover,
+.mcp-tools::-webkit-scrollbar-thumb:hover,
+.memory-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(121, 121, 121, 0.7);
+}
