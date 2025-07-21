@@ -12,6 +12,19 @@
             "cwd": "/workspaces/codespaces-models/github-models-mcp-server"
         }
     },
+    "copilot.chat.mcpServers": {
+        "github-models": {
+            "command": "/usr/local/python/current/bin/python3",
+            "args": [
+                "-m",
+                "github_models_mcp.core.server"
+            ],
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+            },
+            "cwd": "/workspaces/codespaces-models/github-models-mcp-server"
+        }
+    },
     "copilot.chat.participants": {
         "github-models": {
             "name": "GitHub Models Assistant",
