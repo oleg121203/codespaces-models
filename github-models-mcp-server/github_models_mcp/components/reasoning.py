@@ -112,7 +112,7 @@ class ReasoningComponent(BaseComponent):
 
                 # Парсинг результату
                 reasoning_result = await self._parse_reasoning_response(
-                    response.choices[0].message.content,
+                    response["choices"][0]["message"]["content"],
                     request.reasoning_type
                 )
 

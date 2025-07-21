@@ -68,7 +68,7 @@ class MemoryComponent(BaseComponent):
 
         # Налаштування бази даних
         self.db_path = memory_db_path or "memory.db"
-        self.connection = None
+        self.connection: sqlite3.Connection | None = None
 
         # Короткочасна пам'ять (в оперативній пам'яті)
         self.short_term_memory: dict[str, MemoryItem] = {}
@@ -205,6 +205,9 @@ class MemoryComponent(BaseComponent):
 
     async def _store_long_term(self, memory_item: MemoryItem) -> None:
         """Збереження в довгочасну пам'ять."""
+        if self.connection is None:
+            raise RuntimeError("Database connection not initialized")
+
         self.connection.execute("""
             INSERT OR REPLACE INTO memories
             (id, content, metadata, timestamp, expiry, importance, tags, memory_type)
@@ -235,6 +238,12 @@ class MemoryComponent(BaseComponent):
             )
 
         # Потім в довгочасній пам'яті
+        if self.connection is None:
+            return ComponentResult(
+                success=False,
+                error="Database connection not initialized"
+            )
+
         cursor = self.connection.execute("""
             SELECT id, content, metadata, timestamp, expiry, access_count, importance, tags
             FROM memories WHERE id = ?
@@ -270,7 +279,9 @@ class MemoryComponent(BaseComponent):
         if cache_key in self.search_cache:
             cached_result = self.search_cache[cache_key]
             # Перевірка чи не застарілий кеш
-            if (start_time - cached_result.items[0].timestamp if cached_result.items else start_time) < self.cache_ttl:
+            cache_age = start_time - \
+                (cached_result.items[0].timestamp if cached_result.items else start_time)
+            if isinstance(cache_age, timedelta) and cache_age < self.cache_ttl:
                 return ComponentResult(
                     success=True,
                     data=cached_result,
@@ -292,7 +303,7 @@ class MemoryComponent(BaseComponent):
                     relevance_scores.append(relevance)
 
         # Пошук в довгочасній пам'яті
-        if query.memory_type in ["long_term", "all"]:
+        if query.memory_type in ["long_term", "all"] and self.connection is not None:
             sql_query = """
                 SELECT id, content, metadata, timestamp, expiry, access_count, importance, tags
                 FROM memories
@@ -335,7 +346,8 @@ class MemoryComponent(BaseComponent):
                 key=lambda x: x[1],
                 reverse=True
             )
-            results, relevance_scores = zip(*sorted_results[:query.limit], strict=False)
+            results, relevance_scores = zip(
+                *sorted_results[:query.limit], strict=False)
             results = list(results)
             relevance_scores = list(relevance_scores)
 
@@ -407,7 +419,7 @@ class MemoryComponent(BaseComponent):
             updates.append("tags = ?")
             params.append(json.dumps(tags))
 
-        if updates:
+        if updates and self.connection is not None:
             params.append(memory_id)
             sql = f"UPDATE memories SET {', '.join(updates)} WHERE id = ?"
 
@@ -437,12 +449,13 @@ class MemoryComponent(BaseComponent):
             deleted_from.append("short_term")
 
         # Видалення з довгочасної пам'яті
-        cursor = self.connection.execute(
-            "DELETE FROM memories WHERE id = ?", (memory_id,))
-        self.connection.commit()
+        if self.connection is not None:
+            cursor = self.connection.execute(
+                "DELETE FROM memories WHERE id = ?", (memory_id,))
+            self.connection.commit()
 
-        if cursor.rowcount > 0:
-            deleted_from.append("long_term")
+            if cursor.rowcount > 0:
+                deleted_from.append("long_term")
 
         if deleted_from:
             return ComponentResult(
@@ -465,7 +478,7 @@ class MemoryComponent(BaseComponent):
             self.short_term_memory.clear()
             cleared.append(f"short_term: {count} items")
 
-        if memory_type in ["long_term", "all"]:
+        if memory_type in ["long_term", "all"] and self.connection is not None:
             cursor = self.connection.execute("DELETE FROM memories")
             self.connection.commit()
             cleared.append(f"long_term: {cursor.rowcount} items")
@@ -485,14 +498,22 @@ class MemoryComponent(BaseComponent):
         short_term_count = len(self.short_term_memory)
 
         # Статистика довгочасної пам'яті
-        cursor = self.connection.execute("SELECT COUNT(*) FROM memories")
-        long_term_count = cursor.fetchone()[0]
+        long_term_count = 0
+        avg_importance = 0.0
+        max_access = 0
+        unique_tags = 0
 
-        cursor = self.connection.execute("""
-            SELECT AVG(importance), MAX(access_count), COUNT(DISTINCT tags)
-            FROM memories
-        """)
-        avg_importance, max_access, unique_tags = cursor.fetchone()
+        if self.connection is not None:
+            cursor = self.connection.execute("SELECT COUNT(*) FROM memories")
+            long_term_count = cursor.fetchone()[0]
+
+            cursor = self.connection.execute("""
+                SELECT AVG(importance), MAX(access_count), COUNT(DISTINCT tags)
+                FROM memories
+            """)
+            result = cursor.fetchone()
+            if result:
+                avg_importance, max_access, unique_tags = result
 
         return ComponentResult(
             success=True,
@@ -599,6 +620,9 @@ class MemoryComponent(BaseComponent):
 
     async def _cleanup_expired_memories(self) -> None:
         """Очищення застарілих записів з БД."""
+        if self.connection is None:
+            return
+
         current_time = datetime.now().isoformat()
         cursor = self.connection.execute("""
             DELETE FROM memories WHERE expiry IS NOT NULL AND expiry < ?

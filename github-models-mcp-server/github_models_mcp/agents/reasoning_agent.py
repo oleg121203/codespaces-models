@@ -38,11 +38,13 @@ class ReasoningAgent:
         Returns:
             Результат аналізу
         """
-        response = await self.client.code_analysis_completion(
-            code=code, language=language, analysis_type=analysis_type
+        response = await self.client.smart_completion(
+            messages=[
+                {"role": "user", "content": f"Проаналізуйте код:\n{code}"}],
+            task_type=analysis_type
         )
 
-        return response.choices[0].message.content  # type: ignore
+        return response["choices"][0]["message"]["content"]
 
     async def reasoning_conversation(
         self, question: str, context: str = "", steps: int = 3
@@ -67,11 +69,12 @@ class ReasoningAgent:
         self.conversation_history.append(
             {"role": "user", "content": full_prompt})
 
-        response = await self.client.reasoning_completion(
-            prompt=full_prompt, steps=steps
+        response = await self.client.smart_completion(
+            messages=[{"role": "user", "content": full_prompt}],
+            task_type="reasoning"
         )
 
-        answer = response.choices[0].message.content  # type: ignore
+        answer = response["choices"][0]["message"]["content"]
 
         # Додаємо відповідь до історії
         self.conversation_history.append(
@@ -111,11 +114,12 @@ class ReasoningAgent:
         Потім реалізуйте код згідно з планом.
         """
 
-        response = await self.client.reasoning_completion(
-            prompt=planning_prompt, steps=6, model="gpt-4o"
+        response = await self.client.smart_completion(
+            messages=[{"role": "user", "content": planning_prompt}],
+            task_type="complex_reasoning"
         )
 
-        return response.choices[0].message.content  # type: ignore
+        return response["choices"][0]["message"]["content"]
 
     async def ultra_deep_analyze(self, project_path: str, prompt: str) -> dict:
         """Perform ultra-deep analysis of a project using staged processing"""
@@ -176,11 +180,12 @@ class ReasoningAgent:
         6. Відповідність best practices
         """
 
-        response = await self.client.reasoning_completion(
-            prompt=analysis_prompt, steps=5, model="gpt-4o-mini"
+        response = await self.client.smart_completion(
+            messages=[{"role": "user", "content": analysis_prompt}],
+            task_type="code_analysis"
         )
 
-        return response.choices[0].message.content  # type: ignore
+        return response["choices"][0]["message"]["content"]
 
     async def _scan_project_structure(
         self, project_path: str, depth: int
@@ -313,8 +318,7 @@ class ReasoningAgent:
             )
 
             # type: ignore
-            results[f"step_{i}_{step}"] = response.get(
-                "content", response.get("analysis", "No content"))
+            results[f"step_{i}_{step}"] = response["choices"][0]["message"]["content"]
 
         return results
 

@@ -9,27 +9,37 @@ GitHub Models MCP Server - сучасний Python пакет для робот�
 - Logger: розширена система логування
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 __author__ = "GitHub Models MCP Team"
+__license__ = "MIT"
+__description__ = "Model Context Protocol server для інтеграції GitHub Models з VS Code"
 
 # Публічний API
 __all__ = [
+    "__version__",
+    "__author__",
+    "__license__",
+    "__description__",
+    "MCPServer",
+    "GitHubModelsClient",
+    "ModelClientFactory",
+    "ReasoningAgent",
+    "Settings",
+    "Logger",
     "create_server",
     "create_client",
     "setup_logging",
     "get_settings",
-    "GitHubModelsClient",
-    "Settings",
-    "Logger",
-    "__version__"
 ]
 
 # Основні експорти для зручності використання
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from .agents.reasoning_agent import ReasoningAgent
     from .config.settings import Settings
     from .core.server import MCPServer
+    from .models.client_factory import ModelClientFactory
     from .models.github_models import GitHubModelsClient
     from .utils.logger import Logger
 
@@ -43,16 +53,16 @@ def get_settings() -> "Settings":
 def setup_logging(name: str = "github_models_mcp", level: str = "INFO") -> "Logger":
     """Налаштовує логування для додатку."""
     from .utils.logger import setup_logging as _setup_logging
-    return _setup_logging(name, level)
+    # Функція setup_logging приймає тільки level
+    return _setup_logging(level)
 
 
 def create_server(config: "Settings | None" = None) -> "MCPServer":
     """Factory function для створення MCP сервера."""
-    from .config.settings import get_settings
     from .core.server import MCPServer
 
-    settings = config or get_settings()
-    return MCPServer(settings)
+    # Наразі MCPServer не використовує конфігурацію безпосередньо
+    return MCPServer()
 
 
 def create_client(token: str | None = None) -> "GitHubModelsClient":
@@ -86,40 +96,14 @@ def __getattr__(name: str):
     elif name == "MCPServer":
         from .core.server import MCPServer
         return MCPServer
+    elif name == "ModelClientFactory":
+        from .models.client_factory import ModelClientFactory
+        return ModelClientFactory
+    elif name == "ReasoningAgent":
+        from .agents.reasoning_agent import ReasoningAgent
+        return ReasoningAgent
     else:
         raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
-
-
-__version__ = "1.0.0"
-__author__ = "GitHub Models MCP Team"
-__license__ = "MIT"
-__description__ = "Model Context Protocol server для інтеграції GitHub Models з VS Code"
-
-# Lazy imports для покращення часу завантаження
-if TYPE_CHECKING:
-    from .agents.reasoning_agent import ReasoningAgent
-    from .config.settings import Settings
-    from .core.server import MCPServer
-    from .models.client_factory import ModelClientFactory
-    from .models.github_models import GitHubModelsClient
-    from .utils.logger import Logger
-
-# Публічний API
-__all__ = [
-    "__version__",
-    "__author__",
-    "__license__",
-    "__description__",
-    "MCPServer",
-    "GitHubModelsClient",
-    "ModelClientFactory",
-    "ReasoningAgent",
-    "Settings",
-    "Logger",
-    "create_server",
-    "create_client",
-    "setup_logging",
-]
 
 
 # Backward compatibility

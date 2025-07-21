@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Ініціалізація компонентів
     initializeSocket();
     initializeMonacoEditor();
+    initializeStatusBar();
     
     // Ініціалізація менеджерів
     if (window.SidebarManager) {
@@ -179,6 +180,66 @@ function initializeMonacoEditor() {
     if (window.EditorManager) {
         window.EditorManager.initializeMonacoEditor();
     }
+}
+
+// Ініціалізація статус бару
+function initializeStatusBar() {
+    const statusBar = {
+        updateMCPStatus: function(status, message) {
+            const indicator = document.getElementById('mcpIndicator');
+            const statusText = document.getElementById('mcpServerStatus').querySelector('span');
+            
+            if (indicator && statusText) {
+                indicator.className = `model-indicator ${status}`;
+                statusText.textContent = `MCP Server: ${message}`;
+            }
+        },
+        
+        updateGitHubStatus: function(status) {
+            const indicator = document.getElementById('githubIndicator');
+            const statusText = document.getElementById('githubStatus').querySelector('span');
+            
+            if (indicator && statusText) {
+                indicator.className = `model-indicator ${status ? 'online' : 'offline'}`;
+                statusText.textContent = `GitHub Models: ${status ? 'Connected' : 'Disconnected'}`;
+            }
+        },
+        
+        updateCurrentModel: function(model) {
+            const modelText = document.getElementById('currentModel').querySelector('span');
+            if (modelText) {
+                modelText.textContent = model;
+            }
+        },
+        
+        updateCurrentFile: function(filename) {
+            const fileText = document.getElementById('currentFile').querySelector('span');
+            if (fileText) {
+                fileText.textContent = filename || 'No file';
+            }
+        },
+        
+        updatePosition: function(line, column) {
+            const positionText = document.getElementById('lineColumn').querySelector('span');
+            if (positionText) {
+                positionText.textContent = `Ln ${line}, Col ${column}`;
+            }
+        },
+        
+        updateLanguage: function(language) {
+            const langText = document.getElementById('language').querySelector('span');
+            if (langText) {
+                langText.textContent = language;
+            }
+        }
+    };
+    
+    // Зробити доступним глобально
+    window.StatusBar = statusBar;
+    
+    // Ініціальне оновлення
+    statusBar.updateMCPStatus('offline', 'Disconnected');
+    statusBar.updateGitHubStatus(false);
 }
 
 // Обробка ResizeObserver помилок (подавлення)

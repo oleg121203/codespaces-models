@@ -94,30 +94,48 @@ window.ServerManager = {
 
     // Відображення статусу сервера
     updateServerStatusDisplay(data) {
+        // Оновлення старих елементів (якщо є)
         const statusIndicator = document.getElementById('statusIndicator');
         const statusText = document.getElementById('serverStatusText');
         
-        if (!statusIndicator || !statusText) return;
+        if (statusIndicator && statusText) {
+            // Очищуємо всі класи стану
+            statusIndicator.className = 'status-indicator';
+            
+            switch (data.status) {
+                case 'running':
+                    statusIndicator.classList.add('status-running');
+                    statusText.textContent = 'Запущений';
+                    break;
+                case 'stopped':
+                    statusIndicator.classList.add('status-stopped');
+                    statusText.textContent = 'Зупинений';
+                    break;
+                case 'error':
+                    statusIndicator.classList.add('status-stopped');
+                    statusText.textContent = 'Помилка';
+                    break;
+                default:
+                    statusIndicator.classList.add('status-stopped');
+                    statusText.textContent = 'Невідомо';
+            }
+        }
         
-        // Очищуємо всі класи стану
-        statusIndicator.className = 'status-indicator';
-        
-        switch (data.status) {
-            case 'running':
-                statusIndicator.classList.add('status-running');
-                statusText.textContent = 'Запущений';
-                break;
-            case 'stopped':
-                statusIndicator.classList.add('status-stopped');
-                statusText.textContent = 'Зупинений';
-                break;
-            case 'error':
-                statusIndicator.classList.add('status-stopped');
-                statusText.textContent = 'Помилка';
-                break;
-            default:
-                statusIndicator.classList.add('status-stopped');
-                statusText.textContent = 'Невідомо';
+        // Оновлення нового StatusBar
+        if (window.StatusBar) {
+            switch (data.status) {
+                case 'running':
+                    window.StatusBar.updateMCPStatus('online', 'Running');
+                    break;
+                case 'stopped':
+                    window.StatusBar.updateMCPStatus('offline', 'Stopped');
+                    break;
+                case 'error':
+                    window.StatusBar.updateMCPStatus('error', 'Error');
+                    break;
+                default:
+                    window.StatusBar.updateMCPStatus('offline', 'Unknown');
+            }
         }
     },
 

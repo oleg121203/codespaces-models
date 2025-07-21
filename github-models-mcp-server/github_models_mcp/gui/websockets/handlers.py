@@ -160,7 +160,8 @@ def _start_progress_monitoring(task_id: str, agent_type: str):
                     break
 
                 # Send status update
-                socketio_instance.emit('agent_progress', status_dict)
+                if socketio_instance is not None:
+                    socketio_instance.emit('agent_progress', status_dict)
 
                 # Check if completed
                 state_value = status_dict.get('state')
@@ -177,17 +178,18 @@ def _start_progress_monitoring(task_id: str, agent_type: str):
                         final_message = "ℹ️ Task finished."
 
                     # Send as a chat response
-                    socketio_instance.emit('response', {
-                        'type': 'chat_response',
-                        'message': final_message
-                    })
+                    if socketio_instance is not None:
+                        socketio_instance.emit('response', {
+                            'type': 'chat_response',
+                            'message': final_message
+                        })
 
-                    # Also send completion event
-                    socketio_instance.emit('agent_completed', {
-                        'agent': agent_type,
-                        'task_id': task_id,
-                        'status': status_dict
-                    })
+                        # Also send completion event
+                        socketio_instance.emit('agent_completed', {
+                            'agent': agent_type,
+                            'task_id': task_id,
+                            'status': status_dict
+                        })
                     break
 
                 # Delay before next check

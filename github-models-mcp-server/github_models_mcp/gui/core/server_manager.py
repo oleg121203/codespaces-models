@@ -126,7 +126,7 @@ class MCPServerManager:
 
             # Команда для запуску
             cmd = [
-                'python', '-m', 'github_models_mcp.server',
+                'python', '-m', 'github_models_mcp.core.server',
                 '--port', '3000',
                 '--host', 'localhost'
             ]

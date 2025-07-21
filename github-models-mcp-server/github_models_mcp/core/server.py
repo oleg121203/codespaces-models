@@ -291,15 +291,29 @@ class MCPServer:
 
 async def main():
     """Основна функція запуску сервера."""
+    import argparse
+
+    # Парсинг аргументів командного рядка
+    parser = argparse.ArgumentParser(description='GitHub Models MCP Server')
+    parser.add_argument('--host', default='localhost', help='Host to bind to')
+    parser.add_argument('--port', type=int, default=3000,
+                        help='Port to bind to')
+    args = parser.parse_args()
+
+    logger.info(
+        f"🚀 Запуск GitHub Models MCP Server на {args.host}:{args.port}")
+
     # Отримання GitHub токена
     github_token = os.getenv("GITHUB_TOKEN")
     if not github_token:
-        logger.error("GITHUB_TOKEN не знайдено в змінних середовища")
-        sys.exit(1)
+        logger.warning("⚠️ GITHUB_TOKEN не знайдено в змінних середовища")
+        logger.warning("Деякі функції будуть недоступні")
+    else:
+        logger.info("✅ GitHub токен знайдено")
 
     # Створення та ініціалізація сервера
     mcp_server = MCPServer()
-    await mcp_server.initialize(github_token)
+    await mcp_server.initialize(github_token or "")
     await mcp_server.run()
 
 

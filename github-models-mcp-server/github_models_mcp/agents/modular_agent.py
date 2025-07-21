@@ -351,7 +351,7 @@ class ModularAgent:
         component: BaseComponent,
         task: AgentTask,
         data: Any
-    ) -> dict[str, Any]:
+    ) -> Any:
         """Підготовка параметрів для компонента."""
         base_params = {
             'task_description': task.description,
@@ -361,11 +361,15 @@ class ModularAgent:
 
         # Специфічні параметри для різних типів компонентів
         if component.component_type == ComponentType.MULTIMODAL:
-            from ..components.multimodal import ContentItem, MultimodalRequest
+            from ..components.multimodal import ContentItem, MultimodalRequest, ContentType
 
             # Конвертуємо дані в MultimodalRequest
             if isinstance(data, str):
-                content_items = [ContentItem.create_text_item(data)]
+                content_items = [ContentItem(
+                    content_type=ContentType.TEXT,
+                    data=data,
+                    metadata={}
+                )]
             else:
                 # Припускаємо що дані вже підготовлені
                 content_items = data.get('content_items', [])

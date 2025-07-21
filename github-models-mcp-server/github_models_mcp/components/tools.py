@@ -49,7 +49,7 @@ class ToolResult:
     output: Any = None
     error: str | None = None
     execution_time: float = 0.0
-    tool_type: ToolType = None
+    tool_type: ToolType | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
 
 

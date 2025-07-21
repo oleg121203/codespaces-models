@@ -11,7 +11,7 @@ import os
 import sys
 
 from github_models_mcp.agents.specialist_agents import AgentFactory
-from github_models_mcp.components.multimodal import ContentItem
+from github_models_mcp.components.multimodal import ContentItem, MultimodalComponent
 from github_models_mcp.config.settings import Settings
 from github_models_mcp.models.github_models import GitHubModelsClient
 from github_models_mcp.utils.logger import Logger
@@ -47,6 +47,10 @@ class ModularArchitectureDemo:
         self.universal_agent = AgentFactory.create_universal_agent(
             self.client, self.settings, self.logger
         )
+
+        # Для reasoning_agent та tool_master використовуємо universal_agent
+        self.reasoning_agent = self.universal_agent
+        self.tool_master = self.universal_agent
 
         # Ініціалізація агентів
         await self.content_analyst.initialize()
@@ -93,7 +97,7 @@ class ModularArchitectureDemo:
         print("2. Динамічне додавання компонента reasoning...")
         from github_models_mcp.components.reasoning import ReasoningComponent
 
-        reasoning_comp = ReasoningComponent("dynamic_reasoning")
+        reasoning_comp = ReasoningComponent()
         custom_agent.add_component(reasoning_comp)
 
         print(
@@ -108,20 +112,35 @@ class ModularArchitectureDemo:
 
         # Мультимодальний контент для аналізу
         content_items = [
-            ContentItem.create_text_item(
+            MultimodalComponent.create_text_item(
                 "def fibonacci(n):\n"
                 "    if n <= 1:\n"
                 "        return n\n"
                 "    return fibonacci(n-1) + fibonacci(n-2)"
             ),
-            ContentItem.create_text_item(
+            MultimodalComponent.create_text_item(
                 "Цей код реалізує послідовність Фібоначчі рекурсивно. "
                 "Проте такий підхід має експоненційну складність."
             )
         ]
 
         # Аналіз контенту
-        result = await self.content_analyst.analyze_multimodal_content(content_items)
+        from github_models_mcp.agents.modular_agent import AgentTask, AgentCapability
+
+        task = AgentTask(
+            id="multimodal_analysis_1",
+            description="Аналіз мультимодального контенту",
+            input_data=content_items,
+            required_capabilities=[
+                AgentCapability.ANALYSIS, AgentCapability.MULTIMODAL]
+        )
+
+        if self.content_analyst is None:
+            raise RuntimeError("Failed to create content analyst")
+        if self.universal_agent is None:
+            raise RuntimeError("Failed to create universal agent")
+
+        result = await self.content_analyst.execute_task(task)
 
         if result.success:
             print("✅ Аналіз контенту виконано успішно")
@@ -141,8 +160,10 @@ class ModularArchitectureDemo:
         )
 
         # Логічне мислення
-        logical_result = await self.reasoning_agent.solve_problem(
-            problem, reasoning_type="logical"
+        if self.reasoning_agent is None:
+            raise RuntimeError("Reasoning agent not initialized")
+        logical_result = await self.reasoning_agent.handle_complex_request(
+            problem, {"reasoning_type": "logical"}
         )
 
         if logical_result.success:
@@ -150,8 +171,9 @@ class ModularArchitectureDemo:
             print(f"   Компоненти: {logical_result.components_used}")
 
         # Творче мислення
-        creative_result = await self.reasoning_agent.creative_thinking(
-            "Як можна використати алгоритм Фібоначчі в неочікуваних сферах?"
+        creative_result = await self.reasoning_agent.handle_complex_request(
+            "Як можна використати алгоритм Фібоначчі в неочікуваних сферах?",
+            {"reasoning_type": "creative"}
         )
 
         if creative_result.success:
@@ -179,8 +201,10 @@ class ModularArchitectureDemo:
         """
 
         print("1. Аналіз коду на безпеку...")
-        security_analysis = await self.content_analyst.analyze_code(
-            code_to_analyze, language="python"
+        if self.content_analyst is None:
+            raise RuntimeError("Content analyst not initialized")
+        security_analysis = await self.content_analyst.analyze_document(
+            code_to_analyze, ["security", "code_quality"]
         )
 
         if security_analysis.success:
@@ -188,9 +212,11 @@ class ModularArchitectureDemo:
 
             # Мислення про покращення
             print("2. Пошук рішень для покращення...")
-            improvement_task = await self.reasoning_agent.solve_problem(
+            if self.reasoning_agent is None:
+                raise RuntimeError("Reasoning agent not initialized")
+            improvement_task = await self.reasoning_agent.handle_complex_request(
                 f"Як покращити безпеку цього коду: {code_to_analyze}",
-                reasoning_type="critical"
+                {"reasoning_type": "critical"}
             )
 
             if improvement_task.success:
@@ -198,9 +224,11 @@ class ModularArchitectureDemo:
 
                 # Універсальний агент комбінує результати
                 print("3. Комбінування результатів...")
+                if self.universal_agent is None:
+                    raise RuntimeError("Universal agent not initialized")
                 combined_result = await self.universal_agent.handle_complex_request(
                     "Створи безпечну версію коду на основі аналізу та рекомендацій",
-                    context={
+                    {
                         'original_code': code_to_analyze,
                         'security_analysis': security_analysis.result,
                         'improvement_suggestions': improvement_task.result
@@ -221,12 +249,17 @@ class ModularArchitectureDemo:
         print("1. Пам'ять зберігає контекст...")
 
         # Збереження інформації в пам'ять
-        learning_result = await self.universal_agent.learn_from_interaction({
-            'user_request': 'Аналіз алгоритмів',
-            'response_quality': 0.9,
-            'used_components': ['analysis', 'reasoning'],
-            'context': 'Користувач цікавиться оптимізацією коду'
-        })
+        if self.universal_agent is None:
+            raise RuntimeError("Universal agent not initialized")
+        learning_result = await self.universal_agent.handle_complex_request(
+            "Запам'ятай інформацію з цієї взаємодії для майбутніх завдань",
+            {
+                'user_request': 'Аналіз алгоритмів',
+                'response_quality': 0.9,
+                'used_components': ['analysis', 'reasoning'],
+                'context': 'Користувач цікавиться оптимізацією коду'
+            }
+        )
 
         if learning_result.success:
             print("   ✅ Контекст збережено в пам'ять")
@@ -235,18 +268,20 @@ class ModularArchitectureDemo:
 
         # Обробка різних типів контенту
         mixed_content = [
-            ContentItem.create_text_item("Алгоритм сортування:"),
-            ContentItem.create_code_item(
+            MultimodalComponent.create_text_item("Алгоритм сортування:"),
+            MultimodalComponent.create_code_item(
                 "def quick_sort(arr):\n    if len(arr) <= 1:\n        return arr\n    ...",
                 "python"
             ),
-            ContentItem.create_text_item(
+            MultimodalComponent.create_text_item(
                 "Цей алгоритм має складність O(n log n)")
         ]
 
+        if self.universal_agent is None:
+            raise RuntimeError("Universal agent not initialized")
         multimodal_result = await self.universal_agent.handle_complex_request(
             "Проаналізуй цей мультимодальний контент",
-            context={'content_items': mixed_content}
+            {'content_items': mixed_content}
         )
 
         if multimodal_result.success:

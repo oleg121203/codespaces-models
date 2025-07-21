@@ -110,6 +110,8 @@ class SimpleModularDemo:
             f"Потрібні можливості: {[cap.value for cap in task.required_capabilities]}")
 
         # Виконання завдання
+        if self.content_analyst is None:
+            raise RuntimeError("Content analyst not initialized")
         result = await self.content_analyst.execute_task(task)
 
         print(f"Результат: {'✅ Успіх' if result.success else '❌ Помилка'}")
@@ -130,6 +132,8 @@ class SimpleModularDemo:
         print(f"Запит: {request}")
 
         # Виконання через універсального агента
+        if self.universal_agent is None:
+            raise RuntimeError("Universal agent not initialized")
         result = await self.universal_agent.handle_complex_request(request)
 
         print(f"Результат: {'✅ Успіх' if result.success else '❌ Помилка'}")

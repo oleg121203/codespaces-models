@@ -9,22 +9,102 @@
     --success-color: #4caf50;
     --danger-color: #f44336;
     --warning-color: #ff9800;
+    --hover-color: #37373d;
+    --active-color: #04395e;
+    --tab-active-bg: var(--bg-primary);
+    --tab-inactive-bg: var(--bg-secondary);
+    --sidebar-bg: var(--bg-secondary);
+    --panel-bg: var(--bg-primary);
+}
+
+* {
+    box-sizing: border-box;
 }
 
 body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    font-size: 13px;
     margin: 0;
     padding: 0;
     height: 100vh;
     overflow: hidden;
+    line-height: 1.5;
 }
 
 .main-container {
     display: flex;
     flex-direction: column;
     height: 100vh;
+    background-color: var(--bg-primary);
+}
+
+/* VS Code стиль кнопок */
+.vscode-btn {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-family: inherit;
+    min-height: 26px;
+    transition: all 0.2s ease;
+}
+
+.vscode-btn:hover {
+    background-color: var(--hover-color);
+    border-color: var(--border-color);
+}
+
+.vscode-btn:active,
+.vscode-btn.active {
+    background-color: var(--active-color);
+    border-color: var(--accent-color);
+}
+
+.vscode-btn:focus {
+    outline: 1px solid var(--accent-color);
+    outline-offset: -1px;
+}
+
+.vscode-btn.primary {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.vscode-btn.primary:hover {
+    background-color: #005a9e;
+}
+
+.vscode-btn.success {
+    background-color: var(--success-color);
+    color: white;
+}
+
+.vscode-btn.danger {
+    background-color: var(--danger-color);
+    color: white;
+}
+
+/* Іконки в стилі VS Code */
+.vscode-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+.vscode-icon.codicon {
+    font-family: 'codicon';
+    font-size: 16px;
+    line-height: 16px;
 }
 
 /* Анімації */
@@ -43,21 +123,183 @@ body {
     51%, 100% { opacity: 0; }
 }
 
-/* Скроллбари */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease;
+}
+
+/* Скроллбари в стилі VS Code */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 14px;
+    height: 14px;
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--bg-secondary);
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--border-color);
-    border-radius: 4px;
+    background: rgba(121, 121, 121, 0.4);
+    border-radius: 0;
+    border: 3px solid transparent;
+    background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: var(--text-secondary);
+    background: rgba(121, 121, 121, 0.7);
+    background-clip: padding-box;
 }
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* Статус бар */
+.status-bar {
+    height: 22px;
+    background-color: var(--accent-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.status-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 0 4px;
+    border-radius: 2px;
+}
+
+.status-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Утиліти */
+.d-none { display: none !important; }
+.d-flex { display: flex !important; }
+.d-inline-flex { display: inline-flex !important; }
+.flex-column { flex-direction: column !important; }
+.flex-row { flex-direction: row !important; }
+.justify-content-between { justify-content: space-between !important; }
+.align-items-center { align-items: center !important; }
+.w-100 { width: 100% !important; }
+.h-100 { height: 100% !important; }
+.flex-grow-1 { flex-grow: 1 !important; }
+
+/* Розділювачі */
+.divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 8px 0;
+}
+
+.divider-vertical {
+    width: 1px;
+    background-color: var(--border-color);
+    margin: 0 8px;
+}
+
+/* Текстові стилі */
+.text-muted { color: var(--text-secondary) !important; }
+.text-primary { color: var(--accent-color) !important; }
+.text-success { color: var(--success-color) !important; }
+.text-danger { color: var(--danger-color) !important; }
+.text-warning { color: var(--warning-color) !important; }
+
+/* Підсвічування активних елементів */
+.active-item {
+    background-color: var(--active-color) !important;
+    color: white !important;
+}
+
+.hover-item:hover {
+    background-color: var(--hover-color);
+}
+
+/* Модальні вікна в стилі VS Code */
+.vscode-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.vscode-modal-content {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    min-width: 400px;
+    max-width: 80vw;
+    max-height: 80vh;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.vscode-modal-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.vscode-modal-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0;
+}
+
+.vscode-modal-body {
+    padding: 16px;
+}
+
+.vscode-modal-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* Спеціальні стилі для GitHub Models */
+.github-models-badge {
+    background-color: var(--accent-color);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.model-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 4px;
+}
+
+.model-indicator.online { background-color: var(--success-color); }
+.model-indicator.offline { background-color: var(--text-secondary); }
+.model-indicator.error { background-color: var(--danger-color); }

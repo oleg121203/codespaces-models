@@ -128,7 +128,7 @@ class AnalysisComponent(BaseComponent):
 
                 # Парсинг результату
                 analysis_result = await self._parse_analysis_response(
-                    response.choices[0].message.content,
+                    response["choices"][0]["message"]["content"],
                     request.analysis_type
                 )
 

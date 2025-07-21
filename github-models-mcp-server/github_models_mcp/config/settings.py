@@ -170,7 +170,7 @@ class Settings:
 
     def dict(self) -> dict[str, Any]:
         """Конвертує налаштування в словник."""
-        def to_dict(obj):
+        def to_dict(obj) -> Any:
             if hasattr(obj, '__dataclass_fields__'):
                 return {
                     field_name: to_dict(getattr(obj, field_name))
@@ -184,7 +184,12 @@ class Settings:
                 return {k: to_dict(v) for k, v in obj.items()}
             return obj
 
-        return to_dict(self)
+        result = to_dict(self)
+        # Гарантируем, что возвращается именно dict[str, Any]
+        if isinstance(result, dict):
+            return result
+        else:
+            return {"data": result}
 
 
 @lru_cache
