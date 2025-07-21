@@ -22,9 +22,25 @@
     <link href="{{ url_for('static', filename='css/terminal.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/terminal-monitoring.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/components.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/icons-fix.css') }}" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.38/dist/codicon.css" rel="stylesheet">
     <!-- Резервний варіант для іконок -->
     <style>
+        /* Забезпечуємо завантаження CodeIcon шрифтів */
+        @import url('https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.38/dist/codicon.css');
+        
+        .codicon {
+            font-family: 'codicon', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif !important;
+            font-style: normal !important;
+            font-weight: normal !important;
+            font-variant: normal !important;
+            text-transform: none !important;
+            line-height: 1 !important;
+            -webkit-font-smoothing: antialiased !important;
+            -moz-osx-font-smoothing: grayscale !important;
+        }
+        
+        /* Fallback для Font Awesome коли CodeIcon не доступний */
         .codicon::before {
             font-family: 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif;
             font-weight: 900;
@@ -55,7 +71,7 @@
         .codicon-mic::before { content: '\f130'; }
         .codicon-send::before { content: '\f1d8'; }
         
-        /* Додаткові іконки для кращого покриття */
+        /* Додаткові альтернативні іконки з FontAwesome */
         .codicon-folder::before { content: '\f07b'; }
         .codicon-folder-opened::before { content: '\f07c'; }
         .codicon-file::before { content: '\f15b'; }
@@ -77,6 +93,17 @@
         .codicon-x::before { content: '\f00d'; }
         .codicon-plus::before { content: '\f067'; }
         .codicon-minus::before { content: '\f068'; }
+        
+        /* Покращена загрузка та fallback */
+        @font-face {
+            font-family: 'codicon';
+            src: url('https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.38/dist/codicon.woff2') format('woff2'),
+                 url('https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.38/dist/codicon.woff') format('woff'),
+                 url('https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.38/dist/codicon.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
         
         /* Забезпечуємо видимість всіх іконок */
         .codicon {
@@ -231,6 +258,16 @@
                     <i class="fas fa-stop"></i>
                 </button>
             </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- VS Code інтерфейс -->
+            <div class="toolbar-section">
+                <button class="toolbar-btn" onclick="window.location.href='/vscode'" title="Переключитися на VS Code інтерфейс">
+                    <i class="codicon codicon-remote"></i>
+                    VS Code
+                </button>
+            </div>
         </div>
 
         <!-- Робоча область -->
@@ -351,9 +388,9 @@
     
     <!-- Внутрішні скрипти у правильному порядку -->
     <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
     <script src="{{ url_for('static', filename='js/panels.js') }}"></script>
     <script src="{{ url_for('static', filename='js/resizers.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
     <script src="{{ url_for('static', filename='js/advanced-chat.js') }}"></script>
     <script src="{{ url_for('static', filename='js/mcp-panel.js') }}"></script>
     <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
@@ -366,6 +403,7 @@
     <script src="{{ url_for('static', filename='js/agent.js') }}"></script>
     <script src="{{ url_for('static', filename='js/terminal-monitor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/panel-content.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/icons-fix.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

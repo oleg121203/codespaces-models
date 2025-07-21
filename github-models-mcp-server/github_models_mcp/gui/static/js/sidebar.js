@@ -24,11 +24,18 @@ class SidebarManager {
     }
 
     initializeSidebar() {
+        console.log('🔧 SidebarManager: Ініціалізація sidebar...');
         const sidebar = document.getElementById('sidebar');
-        if (!sidebar) return;
+        if (!sidebar) {
+            console.error('❌ SidebarManager: Елемент sidebar не знайдено!');
+            return;
+        }
+        
+        console.log('✅ SidebarManager: Знайдено sidebar елемент');
         
         // Очищуємо бічну панель
         sidebar.innerHTML = '';
+        console.log('🔧 SidebarManager: Очищено вміст sidebar');
         
         // Створюємо верхню групу іконок
         const topGroup = this.createSidebarGroup('top', [
@@ -37,6 +44,7 @@ class SidebarManager {
             { id: 'git', icon: 'codicon-source-control', title: 'Система управління версіями', description: 'Git та інші VCS' },
             { id: 'extensions', icon: 'codicon-extensions', title: 'Розширення', description: 'Встановлення та управління розширеннями' }
         ]);
+        console.log('✅ SidebarManager: Створено topGroup');
         
         // Створюємо групу AI та моделей
         const aiGroup = this.createSidebarGroup('ai', [
@@ -44,19 +52,23 @@ class SidebarManager {
             { id: 'mcp', icon: 'codicon-plug', title: 'MCP Протокол', description: 'Model Context Protocol' },
             { id: 'agent', icon: 'codicon-brain', title: 'Deep Agent', description: 'Розширений AI агент з глибоким мисленням' }
         ]);
+        console.log('✅ SidebarManager: Створено aiGroup');
         
         // Створюємо нижню групу
         const bottomGroup = this.createSidebarGroup('bottom', [
             { id: 'settings', icon: 'codicon-settings-gear', title: 'Налаштування', description: 'Конфігурація додатку' },
             { id: 'monitor', icon: 'codicon-graph', title: 'Моніторинг', description: 'Статистика та моніторинг сервера' }
         ]);
+        console.log('✅ SidebarManager: Створено bottomGroup');
         
         sidebar.appendChild(topGroup);
         sidebar.appendChild(aiGroup);
         sidebar.appendChild(bottomGroup);
+        console.log('✅ SidebarManager: Додано всі групи до sidebar');
         
         // Активуємо перший елемент
         this.setActivePanel('files');
+        console.log('✅ SidebarManager: Ініціалізація завершена');
     }
 
     createSidebarGroup(groupName, items) {
@@ -1044,46 +1056,3 @@ function initializeSidebar() {
 function switchPanel(panelId) {
     return SidebarManager.switchPanel(panelId);
 }
-            
-        case 'chat':
-            leftPanelTitle.textContent = 'Швидкі команди чату';
-            leftPanelContent.innerHTML = `
-                <div style="padding: 10px;">
-                    <h6>Режими чату:</h6>
-                    <select id="chatModelSelect" class="form-select mb-3" onchange="if(window.ChatManager) window.syncFromMainModel(this.value)">
-                        <option value="gpt-4o-mini">GPT-4o Mini</option>
-                        <option value="gpt-4o">GPT-4o</option>
-                        <option value="gpt-4-turbo">GPT-4 Turbo</option>
-                        <option value="o1-mini">O1 Mini</option>
-                        <option value="o1-preview">O1 Preview</option>
-                    </select>
-                    
-                    <h6>Швидкі команди:</h6>
-                    <div class="d-grid gap-2">
-                        <button class="btn btn-sm btn-primary" onclick="if(window.sendQuickMessage) sendQuickMessage('Поясни цей код')">
-                            🔍 Поясни код
-                        </button>
-                        <button class="btn btn-sm btn-primary" onclick="if(window.sendQuickMessage) sendQuickMessage('Знайди помилки в коді')">
-                            🐛 Знайти помилки
-                        </button>
-                        <button class="btn btn-sm btn-primary" onclick="if(window.sendQuickMessage) sendQuickMessage('Оптимізуй цей код')">
-                            ⚡ Оптимізувати
-                        </button>
-                        <button class="btn btn-sm btn-primary" onclick="if(window.sendQuickMessage) sendQuickMessage('Додай коментарі до коду')">
-                            💬 Додати коментарі
-                        </button>
-                        <button class="btn btn-sm btn-primary" onclick="if(window.sendQuickMessage) sendQuickMessage('Напиши тести для цього коду')">
-                            ✅ Написати тести
-                        </button>
-                    </div>
-                    
-                    <div style="margin-top: 20px;">
-                        <button class="btn btn-sm btn-secondary w-100" onclick="if(window.ChatManager) window.ChatManager.clearChat()">
-                            🗑️ Очистити чат
-                        </button>
-                    </div>
-                </div>
-            `;
-            break;
-            
-        // Інші панелі...

@@ -7,3 +7,4 @@ pydantic>=2.0.0
 Flask
 Flask-SocketIO
 requests
+customtkinter>=5.2.0

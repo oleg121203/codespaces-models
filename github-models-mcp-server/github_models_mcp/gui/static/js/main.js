@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Ініціалізація менеджерів
     if (window.SidebarManager) {
-        window.SidebarManager.initializeSidebar();
+        new window.SidebarManager();
     }
     
     if (window.FileManager) {

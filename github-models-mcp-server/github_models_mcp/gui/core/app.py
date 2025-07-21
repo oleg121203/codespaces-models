@@ -61,6 +61,12 @@ def create_app(config_name: str = 'default') -> tuple[Flask, SocketIO]:
         """Головна сторінка."""
         return render_template('index.html')
 
+    # VS Code стиль інтерфейсу
+    @app.route('/vscode')
+    def vscode_interface():
+        """VS Code стиль інтерфейсу з webview-ui-toolkit."""
+        return render_template('index-vscode.html')
+
     # Favicon
     @app.route('/favicon.ico')
     def favicon():
