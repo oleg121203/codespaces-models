@@ -1,0 +1,240 @@
+/* VS Code Webview UI Toolkit стилі */
+
+/* Додаткові VS Code змінні */
+:root {
+    --vscode-font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+    --vscode-font-size: 13px;
+    --vscode-font-weight: normal;
+    --vscode-statusBar-background: #007acc;
+    --vscode-statusBar-foreground: #ffffff;
+}
+
+/* Переміщення стилів з inline в окремий файл */
+body {
+    background: var(--vscode-editor-background) !important;
+    color: var(--vscode-editor-foreground) !important;
+    font-family: var(--vscode-font-family) !important;
+    font-size: var(--vscode-font-size) !important;
+    font-weight: var(--vscode-font-weight) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+.main-container {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100vh !important;
+    background-color: var(--vscode-editor-background) !important;
+}
+
+/* Toolbar з VS Code компонентами */
+.vscode-toolbar {
+    height: 35px !important;
+    background-color: var(--vscode-tab-inactiveBackground) !important;
+    border-bottom: 1px solid var(--vscode-tab-border) !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 8px !important;
+    gap: 4px !important;
+    flex-shrink: 0 !important;
+}
+
+.vscode-toolbar .toolbar-section {
+    display: flex !important;
+    align-items: center !important;
+    gap: 1px !important;
+}
+
+.vscode-toolbar vscode-button {
+    height: 28px !important;
+    min-width: 28px !important;
+    padding: 0 6px !important;
+    border-radius: 3px !important;
+}
+
+.vscode-toolbar-separator {
+    width: 1px !important;
+    height: 20px !important;
+    background-color: var(--vscode-tab-border) !important;
+    margin: 0 6px !important;
+    flex-shrink: 0 !important;
+}
+
+/* Workspace */
+.workspace {
+    flex: 1 !important;
+    display: flex !important;
+    overflow: hidden !important;
+}
+
+/* Sidebar з VS Code компонентами */
+.vscode-sidebar {
+    width: 60px !important;
+    background-color: var(--vscode-sideBar-background) !important;
+    border-right: 1px solid var(--vscode-panel-border) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    padding: 10px 0 !important;
+    gap: 4px !important;
+}
+
+.vscode-sidebar .sidebar-group {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+}
+
+.vscode-sidebar vscode-button {
+    width: 48px !important;
+    height: 48px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 3px !important;
+}
+
+.vscode-sidebar vscode-button[appearance="secondary"] {
+    background: transparent !important;
+    border: none !important;
+    color: var(--vscode-tab-inactiveForeground) !important;
+}
+
+.vscode-sidebar vscode-button[appearance="primary"] {
+    background: var(--vscode-button-background) !important;
+    color: var(--vscode-button-foreground) !important;
+}
+
+.vscode-sidebar vscode-button:hover {
+    background: var(--vscode-toolbar-hoverBackground) !important;
+}
+
+/* Головна область */
+.main-area {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+.content-area {
+    flex: 1 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+/* VS Code panels */
+vscode-panels {
+    height: 100% !important;
+}
+
+vscode-panel-view {
+    padding: 16px !important;
+    height: 100% !important;
+    overflow-y: auto !important;
+}
+
+/* VS Code Tree View стилізація */
+vscode-tree-view {
+    background: transparent !important;
+}
+
+vscode-tree-item {
+    padding: 2px 8px !important;
+    border-radius: 3px !important;
+}
+
+vscode-tree-item:hover {
+    background: var(--vscode-toolbar-hoverBackground) !important;
+}
+
+/* VS Code Text Field стилізація */
+vscode-text-field, vscode-text-area {
+    width: 100% !important;
+    margin: 8px 0 !important;
+}
+
+/* Статусна панель */
+.status-bar {
+    height: 22px !important;
+    background-color: var(--vscode-statusBar-background) !important;
+    color: var(--vscode-statusBar-foreground) !important;
+    border-top: 1px solid var(--vscode-panel-border) !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+    gap: 16px !important;
+    flex-shrink: 0 !important;
+}
+
+.status-bar .status-section {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+/* Додаткові стилі для іконок в VS Code компонентах */
+.vscode-toolbar vscode-button i,
+.vscode-sidebar vscode-button i {
+    font-size: 16px !important;
+    line-height: 1 !important;
+}
+
+/* Анімації та переходи */
+vscode-button {
+    transition: all 0.15s ease !important;
+}
+
+vscode-button:hover {
+    transform: none !important;
+}
+
+/* Кастомні кольори для статусу */
+.status-online {
+    color: var(--vscode-terminal-ansiGreen, #4caf50) !important;
+}
+
+.status-offline {
+    color: var(--vscode-terminal-ansiRed, #f44336) !important;
+}
+
+.status-warning {
+    color: var(--vscode-terminal-ansiYellow, #ff9800) !important;
+}
+
+/* Фіксація overflow для VS Code панелей */
+.vscode-toolbar,
+.vscode-sidebar,
+.status-bar {
+    flex-shrink: 0 !important;
+}
+
+.workspace,
+.main-area,
+.content-area {
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Респонсивність */
+@media (max-width: 768px) {
+    .vscode-toolbar {
+        overflow-x: auto !important;
+        gap: 2px !important;
+    }
+    
+    .vscode-toolbar .toolbar-section {
+        gap: 1px !important;
+    }
+    
+    .vscode-sidebar {
+        width: 48px !important;
+    }
+    
+    .vscode-sidebar vscode-button {
+        width: 40px !important;
+        height: 40px !important;
+    }
+}

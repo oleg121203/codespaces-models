@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Models MCP Server GUI - VS Code Style</title>
+    
+    <!-- VS Code Webview UI Toolkit -->
+    <script type="module" src="https://unpkg.com/@vscode/webview-ui-toolkit@1.4.0/dist/toolkit.js"></script>
+    
+    <!-- Зовнішні стилі -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Внутрішні стилі -->
+    <link href="{{ url_for('static', filename='css/vscode-interface.css') }}" rel="stylesheet">
+
+
+</head>
+<body>
+    <div class="main-container">
+        <!-- Toolbar з VS Code компонентами -->
+        <div class="vscode-toolbar">
+            <!-- Ліва група: файли та навігація -->
+            <div class="toolbar-section">
+                <vscode-button appearance="secondary" id="explorerBtn" title="Провідник (Ctrl+Shift+E)">
+                    <i class="fas fa-folder"></i>
+                </vscode-button>
+                <vscode-button appearance="secondary" id="searchBtn" title="Пошук (Ctrl+Shift+F)">
+                    <i class="fas fa-search"></i>
+                </vscode-button>
+                <vscode-button appearance="secondary" id="gitBtn" title="Git (Ctrl+Shift+G)">
+                    <i class="fas fa-code-branch"></i>
+                </vscode-button>
+                <vscode-button appearance="secondary" id="extensionsBtn" title="Розширення (Ctrl+Shift+X)">
+                    <i class="fas fa-puzzle-piece"></i>
+                </vscode-button>
+            </div>
+            
+            <div class="vscode-toolbar-separator"></div>
+            
+            <!-- Центральна група: моделі та AI агенти -->
+            <div class="toolbar-section">
+                <vscode-button appearance="secondary" id="modelsBtn" title="Моделі">
+                    <i class="fas fa-robot"></i>
+                </vscode-button>
+                <vscode-button appearance="secondary" id="mcpBtn" title="MCP Панель">
+                    <i class="fas fa-plug"></i>
+                </vscode-button>
+                <vscode-button appearance="secondary" id="agentBtn" title="Deep Agent">
+                    <i class="fas fa-brain"></i>
+                </vscode-button>
+            </div>
+            
+            <div class="vscode-toolbar-separator"></div>
+            
+            <!-- Третя група: налаштування та моніторинг -->
+            <div class="toolbar-section">
+                <vscode-button appearance="secondary" id="settingsBtn" title="Налаштування (Ctrl+,)">
+                    <i class="fas fa-cog"></i>
+                </vscode-button>
+                <vscode-button appearance="secondary" id="monitorBtn" title="Моніторинг">
+                    <i class="fas fa-chart-line"></i>
+                </vscode-button>
+            </div>
+            
+            <div class="vscode-toolbar-separator"></div>
+            
+            <!-- Права група: чат та MCP -->
+            <div class="toolbar-section">
+                <vscode-button appearance="primary" id="chatBtn" title="Чат">
+                    <i class="fas fa-comments"></i>
+                </vscode-button>
+                <vscode-button appearance="secondary" id="terminalBtn" title="Термінал">
+                    <i class="fas fa-terminal"></i>
+                </vscode-button>
+                <vscode-button appearance="secondary" id="outputBtn" title="Вивід">
+                    <i class="fas fa-file-export"></i>
+                </vscode-button>
+                <vscode-button appearance="secondary" id="debugBtn" title="Відлагодження">
+                    <i class="fas fa-bug"></i>
+                </vscode-button>
+            </div>
+
+            <div class="vscode-toolbar-separator"></div>
+
+            <!-- Переключення інтерфейсу -->
+            <div class="toolbar-section">
+                <vscode-button appearance="secondary" onclick="window.location.href='/'" title="Переключитися на стандартний інтерфейс">
+                    <i class="fas fa-desktop"></i>
+                    Standard
+                </vscode-button>
+            </div>
+        </div>
+
+        <!-- Основна робоча область -->
+        <div class="workspace">
+            <!-- VS Code Activity Bar -->
+            <div class="activity-bar">
+                <vscode-button appearance="icon" id="explorerBtn" class="active" title="Explorer">
+                    <i class="fas fa-folder-open"></i>
+                </vscode-button>
+                <vscode-button appearance="icon" id="searchBtn" title="Search">
+                    <i class="fas fa-search"></i>
+                </vscode-button>
+                <vscode-button appearance="icon" id="sourceControlBtn" title="Source Control">
+                    <i class="fas fa-code-branch"></i>
+                </vscode-button>
+                <vscode-button appearance="icon" id="extensionsBtn" title="Extensions">
+                    <i class="fas fa-puzzle-piece"></i>
+                </vscode-button>
+            </div>
+
+            <!-- Основна область після Activity Bar -->
+            <div class="main-content">
+                <!-- Sidebar -->
+                <div class="vscode-sidebar">
+                    <div class="sidebar-header">Explorer</div>
+                    <div class="sidebar-content">
+                        <vscode-tree-view>
+                            <vscode-tree-item>
+                                <i class="fas fa-folder-open" slot="start"></i>
+                                github-models-mcp-server
+                                <vscode-tree-item>
+                                    <i class="fas fa-folder" slot="start"></i>
+                                    github_models_mcp
+                                    <vscode-tree-item>
+                                        <i class="fas fa-folder" slot="start"></i>
+                                        gui
+                                        <vscode-tree-item>
+                                            <i class="fas fa-file-code" slot="start"></i>
+                                            app.py
+                                        </vscode-tree-item>
+                                        <vscode-tree-item>
+                                            <i class="fas fa-folder" slot="start"></i>
+                                            templates
+                                            <vscode-tree-item>
+                                                <i class="fas fa-file-code" slot="start"></i>
+                                                index.html
+                                            </vscode-tree-item>
+                                            <vscode-tree-item>
+                                                <i class="fas fa-file-code" slot="start"></i>
+                                                index-vscode.html
+                                            </vscode-tree-item>
+                                        </vscode-tree-item>
+                                        <vscode-tree-item>
+                                            <i class="fas fa-folder" slot="start"></i>
+                                            static
+                                        </vscode-tree-item>
+                                    </vscode-tree-item>
+                                    <vscode-tree-item>
+                                        <i class="fas fa-folder" slot="start"></i>
+                                        core
+                                    </vscode-tree-item>
+                                    <vscode-tree-item>
+                                        <i class="fas fa-folder" slot="start"></i>
+                                        models
+                                    </vscode-tree-item>
+                                </vscode-tree-item>
+                                <vscode-tree-item>
+                                    <i class="fas fa-file-code" slot="start"></i>
+                                    run_gui.py
+                                </vscode-tree-item>
+                                <vscode-tree-item>
+                                    <i class="fas fa-file" slot="start"></i>
+                                    requirements.txt
+                                </vscode-tree-item>
+                                <vscode-tree-item>
+                                    <i class="fas fa-file" slot="start"></i>
+                                    README.md
+                                </vscode-tree-item>
+                            </vscode-tree-item>
+                        </vscode-tree-view>
+                    </div>
+                </div>
+
+                <!-- Основна робоча область -->
+                <div class="editor-area">
+                    <!-- Панелі -->
+                    <vscode-panels id="mainPanels">
+                        <!-- Чат панель -->
+                        <vscode-panel-tab id="chat-tab">
+                            ЧАТ
+                        </vscode-panel-tab>
+                        <vscode-panel-view id="chat-panel">
+                            <div class="chat-panel-container">
+                                <div class="chat-header">
+                                    <h3>GitHub Models Chat</h3>
+                                    <vscode-dropdown id="modelSelect">
+                                        <vscode-option>gpt-4o-mini</vscode-option>
+                                        <vscode-option>gpt-4o</vscode-option>
+                                        <vscode-option>claude-3-5-sonnet</vscode-option>
+                                        <vscode-option>llama-3.1-70b</vscode-option>
+                                    </vscode-dropdown>
+                                </div>
+                                
+                                <div id="chatMessages" class="chat-messages">
+                                    <div class="chat-welcome">
+                                        Вітаємо в GitHub Models Chat! Оберіть модель та почніть спілкування.
+                                    </div>
+                                </div>
+                                
+                                <div class="chat-input-container">
+                                    <vscode-text-area 
+                                        id="chatInput"
+                                        placeholder="Введіть ваше повідомлення..." 
+                                        rows="3"
+                                        class="chat-input">
+                                    </vscode-text-area>
+                                    <div class="chat-buttons">
+                                        <vscode-button appearance="primary" id="sendChatBtn">
+                                            <i class="fas fa-paper-plane"></i>
+                                            Надіслати
+                                        </vscode-button>
+                                        <vscode-button appearance="secondary" id="clearChatBtn">
+                                            <i class="fas fa-trash"></i>
+                                            Очистити
+                                        </vscode-button>
+                                    </div>
+                                </div>
+                            </div>
+                        </vscode-panel-view>
+
+                        <!-- MCP панель -->
+                        <vscode-panel-tab id="mcp-tab">
+                            MCP
+                        </vscode-panel-tab>
+                        <vscode-panel-view id="mcp-panel">
+                            <div class="mcp-panel-container">
+                                <h3 class="mcp-title">Model Context Protocol</h3>
+                                
+                                <div class="mcp-status-container">
+                                    <div class="mcp-status-row">
+                                        <div id="mcpStatusIndicator" class="mcp-status-indicator mcp-status-stopped"></div>
+                                        <strong>Статус сервера:</strong>
+                                        <span id="mcpStatus">Не запущено</span>
+                                    </div>
+                                    <div class="mcp-port-info">
+                                        Порт: localhost:3000
+                                    </div>
+                                </div>
+                                
+                                <div class="mcp-controls">
+                                    <vscode-button appearance="primary" id="mcpStartBtn">
+                                        <i class="fas fa-play"></i>
+                                        Запустити
+                                    </vscode-button>
+                                    <vscode-button appearance="secondary" id="mcpStopBtn" disabled>
+                                        <i class="fas fa-stop"></i>
+                                        Зупинити
+                                    </vscode-button>
+                                    <vscode-button appearance="secondary" id="mcpRestartBtn" disabled>
+                                        <i class="fas fa-redo"></i>
+                                        Перезапустити
+                                    </vscode-button>
+                                </div>
+                                
+                                <div class="mcp-logs-section">
+                                    <h4>Логи сервера:</h4>
+                                    <div id="mcpLogs" class="mcp-logs">
+                                        Логи MCP сервера з'являться тут...
+                                    </div>
+                                </div>
+                            </div>
+                        </vscode-panel-view>
+
+                        <!-- Термінал панель -->
+                        <vscode-panel-tab id="terminal-tab">
+                            ТЕРМІНАЛ
+                        </vscode-panel-tab>
+                        <vscode-panel-view id="terminal-panel">
+                            <div class="terminal-container">
+                                <div id="terminalOutput" class="terminal-output">
+                                    Welcome to GitHub Models MCP Server terminal...
+                                </div>
+                                <vscode-text-field 
+                                    placeholder="Введіть команду..."
+                                    class="terminal-input"
+                                    id="terminalInput">
+                                </vscode-text-field>
+                            </div>
+                        </vscode-panel-view>
+                    </vscode-panels>
+                </div>
+            </div>
+        </div>
+
+        <!-- Статусна панель -->
+        <div class="status-bar">
+            <div class="status-section">
+                <span>🟢 GitHub Models</span>
+                <span>|</span>
+                <span>gpt-4o-mini</span>
+            </div>
+            <div class="status-section status-right">
+                <span>Ln 1, Col 1</span>
+                <span>|</span>
+                <span>UTF-8</span>
+                <span>|</span>
+                <span>Python</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/panels.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/resizers.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/advanced-chat.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/mcp-panel.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/terminal.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/server.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/keyboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/mcp.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/files.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/agent.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/terminal-monitor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/panel-content.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <script>
+        // Ініціалізація VS Code компонентів
+        document.addEventListener('DOMContentLoaded', function() {
+            // Обробка кліків по кнопках toolbar
+            document.querySelectorAll('.vscode-toolbar vscode-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Видаляємо active клас з усіх кнопок
+                    document.querySelectorAll('.vscode-toolbar vscode-button').forEach(btn => {
+                        btn.setAttribute('appearance', 'secondary');
+                    });
+                    // Додаємо active клас до поточної кнопки
+                    this.setAttribute('appearance', 'primary');
+                });
+            });
+
+            // Обробка кліків по sidebar кнопках
+            document.querySelectorAll('.vscode-sidebar vscode-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Видаляємо active клас з усіх кнопок
+                    document.querySelectorAll('.vscode-sidebar vscode-button').forEach(btn => {
+                        btn.setAttribute('appearance', 'secondary');
+                    });
+                    // Додаємо active клас до поточної кнопки
+                    this.setAttribute('appearance', 'primary');
+                });
+            });
+
+            // Обробка кліків по Activity Bar
+            document.querySelectorAll('.activity-bar vscode-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Видалити активний клас з усіх кнопок
+                    document.querySelectorAll('.activity-bar vscode-button').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    // Додати активний клас до поточної кнопки
+                    this.classList.add('active');
+                    
+                    // Оновити заголовок sidebar
+                    const sidebarHeader = document.querySelector('.sidebar-header');
+                    const buttonId = this.id;
+                    
+                    switch(buttonId) {
+                        case 'explorerBtn':
+                            sidebarHeader.textContent = 'Explorer';
+                            break;
+                        case 'searchBtn':
+                            sidebarHeader.textContent = 'Search';
+                            break;
+                        case 'sourceControlBtn':
+                            sidebarHeader.textContent = 'Source Control';
+                            break;
+                        case 'extensionsBtn':
+                            sidebarHeader.textContent = 'Extensions';
+                            break;
+                    }
+                });
+            });
+
+            // Обробка MCP кнопок
+            document.getElementById('mcpStartBtn')?.addEventListener('click', () => {
+                const statusEl = document.getElementById('mcpStatus');
+                const indicatorEl = document.getElementById('mcpStatusIndicator');
+                const startBtn = document.getElementById('mcpStartBtn');
+                const stopBtn = document.getElementById('mcpStopBtn');
+                const restartBtn = document.getElementById('mcpRestartBtn');
+                const logsEl = document.getElementById('mcpLogs');
+                
+                statusEl.textContent = 'Запускається...';
+                indicatorEl.style.backgroundColor = '#f79009'; // жовтий
+                startBtn.disabled = true;
+                
+                // Симулюємо запуск
+                setTimeout(() => {
+                    statusEl.textContent = 'Запущено';
+                    indicatorEl.style.backgroundColor = '#3fb950'; // зелений
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    restartBtn.disabled = false;
+                    logsEl.innerHTML += '<div>✅ MCP Server started successfully on localhost:3000</div>';
+                    logsEl.scrollTop = logsEl.scrollHeight;
+                }, 2000);
+            });
+
+            document.getElementById('mcpStopBtn')?.addEventListener('click', () => {
+                const statusEl = document.getElementById('mcpStatus');
+                const indicatorEl = document.getElementById('mcpStatusIndicator');
+                const startBtn = document.getElementById('mcpStartBtn');
+                const stopBtn = document.getElementById('mcpStopBtn');
+                const restartBtn = document.getElementById('mcpRestartBtn');
+                const logsEl = document.getElementById('mcpLogs');
+                
+                statusEl.textContent = 'Зупиняється...';
+                indicatorEl.style.backgroundColor = '#f79009';
+                
+                setTimeout(() => {
+                    statusEl.textContent = 'Зупинено';
+                    indicatorEl.style.backgroundColor = '#f85149'; // червоний
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    restartBtn.disabled = true;
+                    logsEl.innerHTML += '<div>🛑 MCP Server stopped</div>';
+                    logsEl.scrollTop = logsEl.scrollHeight;
+                }, 1000);
+            });
+
+            // Обробка чату
+            document.getElementById('sendChatBtn')?.addEventListener('click', () => {
+                const input = document.getElementById('chatInput');
+                const messages = document.getElementById('chatMessages');
+                const model = document.getElementById('modelSelect');
+                
+                if (input.value.trim()) {
+                    // Додати повідомлення користувача
+                    messages.innerHTML += `
+                        <div style="margin-bottom: 16px;">
+                            <div style="font-weight: bold; color: var(--vscode-textLink-foreground); margin-bottom: 4px;">Ви:</div>
+                            <div style="background: var(--vscode-input-background); padding: 8px; border-radius: 4px; border-left: 3px solid var(--vscode-textLink-foreground);">
+                                ${input.value}
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Симулювати відповідь ІА
+                    setTimeout(() => {
+                        messages.innerHTML += `
+                            <div style="margin-bottom: 16px;">
+                                <div style="font-weight: bold; color: var(--vscode-symbolIcon-functionForeground); margin-bottom: 4px;">${model.value || 'gpt-4o-mini'}:</div>
+                                <div style="background: var(--vscode-editorWidget-background); padding: 8px; border-radius: 4px; border-left: 3px solid var(--vscode-symbolIcon-functionForeground);">
+                                    Я отримав ваше повідомлення: "${input.value}". Це демонстрація VS Code інтерфейсу для GitHub Models.
+                                </div>
+                            </div>
+                        `;
+                        messages.scrollTop = messages.scrollHeight;
+                    }, 1000);
+                    
+                    input.value = '';
+                    messages.scrollTop = messages.scrollHeight;
+                }
+            });
+
+            document.getElementById('clearChatBtn')?.addEventListener('click', () => {
+                const messages = document.getElementById('chatMessages');
+                messages.innerHTML = '<div style="color: var(--vscode-disabledForeground); font-style: italic;">Чат очищено. Почніть нову розмову.</div>';
+            });
+
+            // Обробка Enter у чаті
+            document.getElementById('chatInput')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    e.preventDefault();
+                    document.getElementById('sendChatBtn').click();
+                }
+            });
+
+            // Обробка терміналу
+            document.getElementById('terminalInput')?.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const input = e.target.value;
+                    const output = document.getElementById('terminalOutput');
+                    
+                    // Додати команду
+                    output.innerHTML += `<div style="color: #4CAF50;">$ ${input}</div>`;
+                    
+                    // Симулювати виконання
+                    if (input === 'help') {
+                        output.innerHTML += `<div>Доступні команди:
+- help: показати цю довідку
+- clear: очистити термінал
+- status: показати статус сервера
+- ls: показати файли</div>`;
+                    } else if (input === 'clear') {
+                        output.innerHTML = '<div>Welcome to GitHub Models MCP Server terminal...</div>';
+                    } else if (input === 'status') {
+                        output.innerHTML += '<div>GitHub Models MCP Server: Running on port 8080</div>';
+                    } else if (input === 'ls') {
+                        output.innerHTML += '<div>run_gui.py  requirements.txt  README.md  github_models_mcp/</div>';
+                    } else if (input.trim()) {
+                        output.innerHTML += `<div>bash: ${input}: command not found</div>`;
+                    }
+                    
+                    e.target.value = '';
+                    output.scrollTop = output.scrollHeight;
+                }
+            });
+
+            console.log('VS Code Webview UI Toolkit ініціалізовано');
+        });
+    </script>
+</body>
+</html>

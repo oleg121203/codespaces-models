@@ -1,4 +1,93 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP GUI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="vscode-container">
+        <!-- Activity Bar -->
+        <div class="activity-bar">
+            <div class="action-item active" data-view="explorer"><i class="fas fa-files"></i></div>
+            <div class="action-item" data-view="agents"><i class="fas fa-robot"></i></div>
+            <div class="action-item" data-view="diagnostic"><i class="fas fa-stethoscope"></i></div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Explorer Panel -->
+            <div class="sidebar-panel" data-view-panel="explorer">
+                <div class="sidebar-header">EXPLORER</div>
+                <div class="file-explorer">
+                    <div class="file-item">main.py</div>
+                    <div class="file-item">app.py</div>
+                </div>
+            </div>
+            <!-- Agents Panel -->
+            <div class="sidebar-panel" data-view-panel="agents" style="display: none;">
+                <div class="sidebar-header">AGENTS</div>
+                <div class="agent-list">
+                    <div class="agent-item">Agent 1</div>
+                    <div class="agent-item">Agent 2</div>
+                </div>
+            </div>
+            <!-- Diagnostic Panel -->
+            <div class="sidebar-panel" data-view-panel="diagnostic" style="display: none;">
+                <div class="sidebar-header">DIAGNOSTIC</div>
+                <div class="diagnostic-options">
+                    <div class="diagnostic-item">Run System Check</div>
+                    <div class="diagnostic-item">View Logs</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Explorer View -->
+            <div class="main-view" data-view-content="explorer">
+                <div class="editor-tabs">
+                    <div class="tab active">index.html <i class="fas fa-times"></i></div>
+                </div>
+                <div class="editor-area">
+                    <pre><code>Welcome to the MCP GUI!</code></pre>
+                </div>
+                <div class="panel">
+                    <div class="panel-tabs"><div class="panel-tab active">TERMINAL</div></div>
+                    <div class="panel-content"><div class="terminal-output"></div><div class="terminal-input-line"><span class="prompt">$</span><input type="text" class="terminal-input"></div></div>
+                </div>
+            </div>
+            <!-- Agents View -->
+            <div class="main-view" data-view-content="agents" style="display: none;">
+                <div class="editor-tabs"><div class="tab active">Agent Details</div></div>
+                <div class="editor-area"><h1>Select an agent to see details.</h1></div>
+            </div>
+            <!-- Diagnostic View -->
+            <div class="main-view" data-view-content="diagnostic" style="display: none;">
+                <div class="editor-tabs"><div class="tab active">Diagnostic Center</div></div>
+                <div class="editor-area"><h1>Diagnostic information will be shown here.</h1></div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-left">
+                <i class="fas fa-code-branch"></i> main
+            </div>
+            <div class="status-right">
+                <span>Ln 1, Col 1</span>
+                <span>Spaces: 4</span>
+                <span>UTF-8</span>
+                <i class="fas fa-bell"></i>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
@@ -22,9 +111,25 @@
     <link href="{{ url_for('static', filename='css/terminal.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/terminal-monitoring.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/components.css') }}" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.35/dist/codicon.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/icons-fix.css') }}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.38/dist/codicon.css" rel="stylesheet">
     <!-- Резервний варіант для іконок -->
     <style>
+        /* Забезпечуємо завантаження CodeIcon шрифтів */
+        @import url('https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.38/dist/codicon.css');
+        
+        .codicon {
+            font-family: 'codicon', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif !important;
+            font-style: normal !important;
+            font-weight: normal !important;
+            font-variant: normal !important;
+            text-transform: none !important;
+            line-height: 1 !important;
+            -webkit-font-smoothing: antialiased !important;
+            -moz-osx-font-smoothing: grayscale !important;
+        }
+        
+        /* Fallback для Font Awesome коли CodeIcon не доступний */
         .codicon::before {
             font-family: 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif;
             font-weight: 900;
@@ -55,7 +160,7 @@
         .codicon-mic::before { content: '\f130'; }
         .codicon-send::before { content: '\f1d8'; }
         
-        /* Додаткові іконки для кращого покриття */
+        /* Додаткові альтернативні іконки з FontAwesome */
         .codicon-folder::before { content: '\f07b'; }
         .codicon-folder-opened::before { content: '\f07c'; }
         .codicon-file::before { content: '\f15b'; }
@@ -77,6 +182,17 @@
         .codicon-x::before { content: '\f00d'; }
         .codicon-plus::before { content: '\f067'; }
         .codicon-minus::before { content: '\f068'; }
+        
+        /* Покращена загрузка та fallback */
+        @font-face {
+            font-family: 'codicon';
+            src: url('https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.38/dist/codicon.woff2') format('woff2'),
+                 url('https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.38/dist/codicon.woff') format('woff'),
+                 url('https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.38/dist/codicon.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
         
         /* Забезпечуємо видимість всіх іконок */
         .codicon {
@@ -231,6 +347,16 @@
                     <i class="fas fa-stop"></i>
                 </button>
             </div>
+
+            <div class="toolbar-separator"></div>
+
+            <!-- VS Code інтерфейс -->
+            <div class="toolbar-section">
+                <button class="toolbar-btn" onclick="window.location.href='/vscode'" title="Переключитися на VS Code інтерфейс">
+                    <i class="codicon codicon-remote"></i>
+                    VS Code
+                </button>
+            </div>
         </div>
 
         <!-- Робоча область -->
@@ -351,9 +477,9 @@
     
     <!-- Внутрішні скрипти у правильному порядку -->
     <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
     <script src="{{ url_for('static', filename='js/panels.js') }}"></script>
     <script src="{{ url_for('static', filename='js/resizers.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
     <script src="{{ url_for('static', filename='js/advanced-chat.js') }}"></script>
     <script src="{{ url_for('static', filename='js/mcp-panel.js') }}"></script>
     <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
@@ -366,6 +492,7 @@
     <script src="{{ url_for('static', filename='js/agent.js') }}"></script>
     <script src="{{ url_for('static', filename='js/terminal-monitor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/panel-content.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/icons-fix.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
