@@ -8,7 +8,7 @@
             ],
             "cwd": "/workspaces/codespaces-models/github-models-mcp-server",
             "env": {
-                "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
             }
         }
     }
