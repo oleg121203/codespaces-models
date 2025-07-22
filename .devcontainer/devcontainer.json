@@ -25,7 +25,7 @@
     },
     "ghcr.io/devcontainers/features/github-cli:1": {
       "version": "latest"
-    }  
+    }
   },
   "overrideFeatureInstallOrder": [
     "ghcr.io/devcontainers/features/common-utils",
@@ -38,6 +38,7 @@
   "remoteUser": "codespace",
   "containerUser": "codespace",
   "onCreateCommand": "${containerWorkspaceFolder}/.devcontainer/bootstrap",
+  "postCreateCommand": "${containerWorkspaceFolder}/setup_mcp_enhanced.sh",
   "customizations": {
     "codespaces": {
       "disableAutomaticConfiguration": true,
@@ -49,8 +50,7 @@
       "extensions": [
         "ms-python.python",
         "ms-toolsai.jupyter",
-        "ms-toolsai.prompty",
-        "github-models-mcp.github-models-mcp-extension"
+        "ms-toolsai.prompty"
       ],
       "settings": {
         /* 

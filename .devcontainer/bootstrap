@@ -10,3 +10,13 @@ npm install ${ROOT_DIR}
 
 pip install -r ${ROOT_DIR}/requirements.txt
 
+# Встановлення MCP Enhanced після prebuild
+echo "🚀 Налаштування MCP Enhanced..."
+cd ${ROOT_DIR}
+
+# Встановлення MCP сервера
+cd github-models-mcp-server && pip install -e . && cd ..
+
+# Підготовка MCP Enhanced розширення
+cd copilot-mcp-extension && npm install && cd ..
+
