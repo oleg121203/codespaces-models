@@ -1,0 +1,237 @@
+{
+  "name": "copilot-mcp-enhanced",
+  "displayName": "GitHub Copilot MCP Enhanced",
+  "description": "Enhanced GitHub Copilot with MCP integration, multiple AI models, and custom agents",
+  "version": "1.0.0",
+  "publisher": "mcp-enhanced",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "copilot",
+    "mcp",
+    "github-models",
+    "chat",
+    "completion",
+    "agents"
+  ],
+  "activationEvents": [
+    "*"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Copilot MCP Enhanced",
+      "properties": {
+        "copilot-mcp.mcpServers": {
+          "type": "object",
+          "description": "MCP servers configuration",
+          "default": {
+            "github-models": {
+              "name": "GitHub Models MCP",
+              "command": "python",
+              "args": ["/workspaces/codespaces-models/github-models-mcp-server/src/server.py"],
+              "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+              },
+              "endpoint": "http://localhost:8000",
+              "enabled": true
+            }
+          }
+        },
+        "copilot-mcp.aiModels": {
+          "type": "object",
+          "description": "Available AI models configuration",
+          "default": {
+            "github-gpt-4o": {
+              "name": "GPT-4o (GitHub)",
+              "provider": "github",
+              "model": "gpt-4o",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-claude-3-5-sonnet": {
+              "name": "Claude 3.5 Sonnet (GitHub)",
+              "provider": "github",
+              "model": "claude-3-5-sonnet",
+              "maxTokens": 200000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "openai-gpt-4": {
+              "name": "GPT-4 (OpenAI)",
+              "provider": "openai",
+              "model": "gpt-4",
+              "apiKey": "${env:OPENAI_API_KEY}",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": false
+            }
+          }
+        },
+        "copilot-mcp.agents": {
+          "type": "object",
+          "description": "Custom agents configuration",
+          "default": {
+            "code-reviewer": {
+              "name": "Code Reviewer",
+              "model": "github-gpt-4o",
+              "systemPrompt": "You are an expert code reviewer. Analyze code for bugs, performance issues, and best practices.",
+              "temperature": 0.3,
+              "enabled": true
+            },
+            "architect": {
+              "name": "Software Architect",
+              "model": "github-claude-3-5-sonnet",
+              "systemPrompt": "You are a senior software architect. Design scalable and maintainable solutions.",
+              "temperature": 0.5,
+              "enabled": true
+            }
+          }
+        },
+        "copilot-mcp.behaviorModel": {
+          "type": "object",
+          "description": "Dynamic behavior model configuration",
+          "default": {
+            "enabled": true,
+            "adaptiveMode": true,
+            "learningRate": 0.1,
+            "contextWindow": 10,
+            "agentSelection": "auto"
+          }
+        },
+        "copilot-mcp.interceptMode": {
+          "type": "string",
+          "enum": ["full", "partial", "disabled"],
+          "default": "full",
+          "description": "Copilot interception mode"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "copilot-mcp.openSettings",
+        "title": "Open MCP Settings",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.selectModel",
+        "title": "Select AI Model",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.selectAgent",
+        "title": "Select Agent",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.createAgent",
+        "title": "Create Custom Agent",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.analyzeCode",
+        "title": "Analyze Code with MCP",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.chatWithAgent",
+        "title": "Chat with Agent",
+        "category": "Copilot MCP"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "copilot-mcp-servers",
+          "name": "MCP Servers",
+          "icon": "$(server-process)",
+          "contextualTitle": "MCP Servers"
+        },
+        {
+          "id": "copilot-mcp-models",
+          "name": "AI Models",
+          "icon": "$(hubot)",
+          "contextualTitle": "AI Models"
+        },
+        {
+          "id": "copilot-mcp-agents",
+          "name": "Agents",
+          "icon": "$(person)",
+          "contextualTitle": "Custom Agents"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "copilot-mcp",
+          "title": "Copilot MCP",
+          "icon": "$(rocket)"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "copilot-mcp.openSettings",
+          "when": "view =~ /copilot-mcp/",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "copilot-mcp.analyzeCode",
+          "when": "editorHasSelection",
+          "group": "copilot-mcp"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "copilot-mcp.selectModel",
+        "key": "ctrl+shift+m",
+        "mac": "cmd+shift+m"
+      },
+      {
+        "command": "copilot-mcp.selectAgent",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./dist/test/runTest.js",
+    "package": "vsce package",
+    "install-local": "code --install-extension ./copilot-mcp-enhanced-1.0.0.vsix"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "18.x",
+    "@typescript-eslint/eslint-plugin": "^6.4.1",
+    "@typescript-eslint/parser": "^6.4.1",
+    "eslint": "^8.47.0",
+    "typescript": "^5.1.6",
+    "@vscode/test-electron": "^2.3.4",
+    "vsce": "^2.15.0"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "ws": "^8.14.0",
+    "uuid": "^9.0.0",
+    "openai": "^4.20.0"
+  }
+}
