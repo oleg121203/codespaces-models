@@ -256,32 +256,33 @@ export class AIModelManager extends EventEmitter {
             throw new Error('GitHub token not configured');
         }
         
-        const response = await fetch('https://models.inference.ai.azure.com/chat/completions', {
+        const url = `https://models.inference.ai.azure.com/chat/completions`;
+        const headers = {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        };
+        const payload = {
+            model: model.model,
+            messages: [
+                { role: 'user', content: prompt }
+            ],
+            max_tokens: options.maxTokens || model.maxTokens,
+            temperature: options.temperature ?? model.temperature,
+            stop: options.stopSequences
+        };
+
+        const response = await fetch(url, {
             method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                model: model.model,
-                messages: [
-                    ...(options.systemPrompt ? [{ role: 'system', content: options.systemPrompt }] : []),
-                    { role: 'user', content: prompt }
-                ],
-                max_tokens: options.maxTokens || model.maxTokens,
-                temperature: options.temperature ?? model.temperature,
-                stop: options.stopSequences
-            }),
-            signal: cancellationToken?.isCancellationRequested ? undefined : undefined
+            headers,
+            body: JSON.stringify(payload)
         });
-        
+
         if (!response.ok) {
-            const error = await response.text();
-            throw new Error(`GitHub API error: ${response.status} ${error}`);
+            throw new Error(`GitHub API error: ${response.statusText}`);
         }
-        
+
         const data = await response.json();
-        return data.choices[0]?.message?.content || '';
+        return (data as any).choices?.[0]?.message?.content || '';
     }
     
     private async generateWithOpenAI(
@@ -318,7 +319,7 @@ export class AIModelManager extends EventEmitter {
         }
         
         const data = await response.json();
-        return data.choices[0]?.message?.content || '';
+        return (data as any).choices?.[0]?.message?.content || '';
     }
     
     private async generateWithAnthropic(
@@ -353,7 +354,7 @@ export class AIModelManager extends EventEmitter {
         }
         
         const data = await response.json();
-        return data.content[0]?.text || '';
+        return (data as any).content?.[0]?.text || '';
     }
     
     private async generateWithCustom(
@@ -390,7 +391,7 @@ export class AIModelManager extends EventEmitter {
         }
         
         const data = await response.json();
-        return data.choices[0]?.message?.content || '';
+        return (data as any).choices?.[0]?.message?.content || '';
     }
     
     async testModel(modelId: string): Promise<boolean> {

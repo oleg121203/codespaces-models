@@ -4,8 +4,12 @@
   "description": "Enhanced GitHub Copilot with MCP integration, multiple AI models, and custom agents",
   "version": "1.0.0",
   "publisher": "mcp-enhanced",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/example/copilot-mcp-enhanced.git"
+  },
   "engines": {
-    "vscode": "^1.85.0"
+    "vscode": "^1.102.0"
   },
   "categories": [
     "AI",
@@ -37,7 +41,9 @@
             "github-models": {
               "name": "GitHub Models MCP",
               "command": "python",
-              "args": ["/workspaces/codespaces-models/github-models-mcp-server/src/server.py"],
+              "args": [
+                "/workspaces/codespaces-models/github-models-mcp-server/src/server.py"
+              ],
               "env": {
                 "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
               },
@@ -110,7 +116,11 @@
         },
         "copilot-mcp.interceptMode": {
           "type": "string",
-          "enum": ["full", "partial", "disabled"],
+          "enum": [
+            "full",
+            "partial",
+            "disabled"
+          ],
           "default": "full",
           "description": "Copilot interception mode"
         }
@@ -219,19 +229,20 @@
     "install-local": "code --install-extension ./copilot-mcp-enhanced-1.0.0.vsix"
   },
   "devDependencies": {
-    "@types/vscode": "^1.85.0",
-    "@types/node": "18.x",
-    "@typescript-eslint/eslint-plugin": "^6.4.1",
-    "@typescript-eslint/parser": "^6.4.1",
-    "eslint": "^8.47.0",
-    "typescript": "^5.1.6",
+    "@types/node": "^18.19.120",
+    "@types/vscode": "^1.102.0",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
     "@vscode/test-electron": "^2.3.4",
+    "eslint": "^8.47.0",
+    "typescript": "^5.8.3",
     "vsce": "^2.15.0"
   },
   "dependencies": {
+    "@types/ws": "^8.18.1",
     "axios": "^1.6.0",
-    "ws": "^8.14.0",
+    "openai": "^4.20.0",
     "uuid": "^9.0.0",
-    "openai": "^4.20.0"
+    "ws": "^8.14.0"
   }
 }

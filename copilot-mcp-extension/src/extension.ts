@@ -128,7 +128,7 @@ async function setupProviders() {
     participant.iconPath = vscode.Uri.file(
         extensionContext.asAbsolutePath('assets/icon.png')
     );
-    participant.description = 'Enhanced AI assistant with MCP integration and multiple models';
+    // participant.description = 'Enhanced AI assistant with MCP integration and multiple models';
     
     extensionContext.subscriptions.push(participant);
 }

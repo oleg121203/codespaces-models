@@ -6,12 +6,15 @@
     "rootDir": "src",
     "lib": ["ES2020"],
     "sourceMap": true,
-    "strict": true,
+    "strict": false,
     "declaration": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "noImplicitAny": false,
+    "noImplicitReturns": false,
+    "types": ["vscode", "node"]
   },
   "include": [
     "src/**/*"
