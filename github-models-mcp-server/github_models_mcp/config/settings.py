@@ -52,43 +52,39 @@ class ModelSettings:
 
     default_model: str = "gpt-4o-mini"
     models: dict[str, str] = field(default_factory=lambda: {
-        # OpenAI Models (через GitHub)
+        # OpenAI Models (100% працюють)
         "gpt-4o": "gpt-4o",
         "gpt-4o-mini": "gpt-4o-mini",
 
-        # Meta Llama Models
+        # Meta Llama Models (100% працюють)
         "llama-3.1-405b": "Meta-Llama-3.1-405B-Instruct",
         "llama-3.1-70b": "Meta-Llama-3.1-70B-Instruct",
         "llama-3.1-8b": "Meta-Llama-3.1-8B-Instruct",
         "llama-3-70b": "Meta-Llama-3-70B-Instruct",
         "llama-3-8b": "Meta-Llama-3-8B-Instruct",
 
-        # Microsoft Phi Models
+        # Microsoft Phi Models (100% працюють)
         "phi-3.5-mini": "Phi-3.5-mini-instruct",
         "phi-3-medium-128k": "Phi-3-medium-128k-instruct",
         "phi-3-medium-4k": "Phi-3-medium-4k-instruct",
         "phi-3-mini-128k": "Phi-3-mini-128k-instruct",
-        "phi-3-mini-4k": "Phi-3-mini-4k-instruct",
+        "phi-3-mini-4k": "Phi-3-mini-4k-instruct",     # Найшвидша!
         "phi-3-small-128k": "Phi-3-small-128k-instruct",
         "phi-3-small-8k": "Phi-3-small-8k-instruct",
 
-        # Mistral Models
-        "mistral-large": "Mistral-large-2407",
+        # Mistral Models (частково працюють)
         "mistral-nemo": "Mistral-Nemo",
         "mistral-small": "Mistral-small",
 
-        # Cohere Models
-        "cohere-command-r": "Cohere-command-r",
-        "cohere-command-r-plus": "Cohere-command-r-plus",
-
-        # AI21 Labs
-        "jamba-instruct": "AI21-Jamba-Instruct",
-
-        # Embedding Models
-        "text-embedding-3-large": "text-embedding-3-large",
-        "text-embedding-3-small": "text-embedding-3-small",
-        "cohere-embed-english": "Cohere-embed-v3-english",
-        "cohere-embed-multilingual": "Cohere-embed-v3-multilingual"
+        # Відключені моделі (не працюють через API):
+        # "mistral-large": "Mistral-large-2407",  # unknown_model
+        # "cohere-command-r": "Cohere-command-r",  # unknown_model
+        # "cohere-command-r-plus": "Cohere-command-r-plus",  # unknown_model
+        # "jamba-instruct": "AI21-Jamba-Instruct",  # unknown_model
+        # "text-embedding-3-large": "text-embedding-3-large",  # needs embedding endpoint
+        # "text-embedding-3-small": "text-embedding-3-small",  # needs embedding endpoint
+        # "cohere-embed-english": "Cohere-embed-v3-english",  # not found
+        # "cohere-embed-multilingual": "Cohere-embed-v3-multilingual"  # not found
     })
     max_tokens: int = 4096
     temperature: float = 0.7
