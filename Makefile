@@ -1,23 +1,65 @@
-# GitHub Models MCP Server Makefile
+# GitHub Models MCP Server - Makefile
+# Автоматизація основних завдань проекту
 
-.PHONY: help install start-server start-gui test clean lint format
-
-# Змінні
-PYTHON = python3
-VENV = .venv
-VENV_PYTHON = $(VENV)/bin/python
-PIP = $(VENV)/bin/pip
-PROJECT_DIR = github-models-mcp-server
-MCP_MODULE = github_models_mcp
+.PHONY: help install setup test run-server run-gui run-web clean check status
 
 # Кольори для виводу
-GREEN = \033[0;32m
-YELLOW = \033[1;33m
-RED = \033[0;31m
-NC = \033[0m # No Color
+RED := \033[0;31m
+GREEN := \033[0;32m
+YELLOW := \033[1;33m
+BLUE := \033[0;34m
+PURPLE := \033[0;35m
+CYAN := \033[0;36m
+NC := \033[0m # No Color
 
-help: ## Показати допомогу
-@echo "$(GREEN)GitHub Models MCP Server$(NC)"
+# Директорії
+PROJECT_DIR := $(shell pwd)
+SERVER_DIR := $(PROJECT_DIR)/github-models-mcp-server
+VENV_DIR := $(PROJECT_DIR)/.venv
+PYTHON := $(VENV_DIR)/bin/python
+
+# Перевірка токену
+check-token:
+	@if [ -z "$$GITHUB_TOKEN" ]; then \
+		echo "$(RED)❌ GITHUB_TOKEN не встановлено!$(NC)"; \
+		echo "$(YELLOW)Встановіть токен: export GITHUB_TOKEN=your_token_here$(NC)"; \
+		exit 1; \
+	else \
+		echo "$(GREEN)✅ GITHUB_TOKEN встановлено$(NC)"; \
+	fi
+
+# Головна команда - показує довідку
+help:
+	@echo "$(CYAN)🧠 GitHub Models MCP Server - Команди Makefile$(NC)"
+	@echo ""
+	@echo "$(PURPLE)📦 Встановлення та налаштування:$(NC)"
+	@echo "  $(GREEN)make install$(NC)        - Встановити всі залежності"
+	@echo "  $(GREEN)make setup$(NC)          - Повне налаштування проекту"
+	@echo "  $(GREEN)make venv$(NC)           - Створити віртуальне середовище"
+	@echo ""
+	@echo "$(PURPLE)🚀 Запуск сервісів:$(NC)"
+	@echo "  $(GREEN)make run-server$(NC)     - Запустити MCP сервер"
+	@echo "  $(GREEN)make run-web$(NC)        - Запустити веб-інтерфейс"
+	@echo "  $(GREEN)make run-gui$(NC)        - Запустити GUI (якщо доступний)"
+	@echo "  $(GREEN)make run-demo$(NC)       - Запустити демонстрацію"
+	@echo ""
+	@echo "$(PURPLE)🔍 Тестування та перевірка:$(NC)"
+	@echo "  $(GREEN)make test$(NC)           - Запустити тести"
+	@echo "  $(GREEN)make check$(NC)          - Перевірити синтаксис коду"
+	@echo "  $(GREEN)make status$(NC)         - Показати статус проекту"
+	@echo "  $(GREEN)make diagnose$(NC)       - Діагностика проблем"
+	@echo ""
+	@echo "$(PURPLE)🧹 Очищення:$(NC)"
+	@echo "  $(GREEN)make clean$(NC)          - Очистити кеш та тимчасові файли"
+	@echo "  $(GREEN)make clean-all$(NC)      - Повне очищення включно з venv"
+	@echo ""
+	@echo "$(PURPLE)📊 Моделі:$(NC)"
+	@echo "  $(GREEN)make list-models$(NC)    - Показати доступні моделі"
+	@echo "  $(GREEN)make test-models$(NC)    - Протестувати підключення до моделей"
+	@echo ""
+	@echo "$(PURPLE)⚙️ VS Code інтеграція:$(NC)"
+	@echo "  $(GREEN)make setup-vscode$(NC)   - Налаштувати VS Code інтеграцію"
+	@echo "  $(GREEN)make activate-ext$(NC)   - Активувати розширення"
 @echo "Доступні команди:"
 @awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  $(YELLOW)%-15s$(NC) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
