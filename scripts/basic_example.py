@@ -72,6 +72,8 @@ def test_different_models():
     models = [
         "openai/gpt-4o-mini",
         "openai/gpt-4o",
+        "openai/o1-preview",
+        "openai/o1-mini",
         # "Phi-3.5-mini-instruct",  # Можливо доступні інші моделі
     ]
 

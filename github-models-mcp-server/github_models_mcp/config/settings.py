@@ -55,6 +55,8 @@ class ModelSettings:
         "gpt-4o": "openai/gpt-4o",
         "gpt-4o-mini": "openai/gpt-4o-mini",
         "gpt-4": "openai/gpt-4",
+        "o1-preview": "openai/o1-preview",
+        "o1-mini": "openai/o1-mini",
         "mistral-large": "mistralai/mistral-large-2407",
         "llama-3-70b": "meta/llama-3-70b-instruct",
         "phi-3-medium": "microsoft/phi-3-medium-4k-instruct"

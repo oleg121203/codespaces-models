@@ -4,10 +4,14 @@ set -e  # Зупинка при помилках
 # Safe Enhanced MCP Setup Script
 echo "🚀 Setting up Enhanced MCP environment (Safe Mode)..."
 
-# Завантаження .env файлу якщо він існує
-if [ -f "/workspaces/codespaces-models/.env" ]; then
+# Завантаження .env файлу якщо він існує (для локальної розробки)
+if [ -f "/workspaces/codespaces-models/.env" ] && [ -z "$GITHUB_TOKEN" ]; then
+    set -a  # Автоматично експортувати всі змінні
     source /workspaces/codespaces-models/.env
-    echo "✅ Завантажено змінні з .env файлу"
+    set +a  # Вимкнути автоекспорт
+    echo "✅ Завантажено змінні з .env файлу (локальна розробка)"
+elif [ -n "$GITHUB_TOKEN" ]; then
+    echo "✅ GITHUB_TOKEN вже доступний в середовищі"
 fi
 
 # Налаштування Git конфігурації
