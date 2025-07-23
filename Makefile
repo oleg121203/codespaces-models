@@ -121,58 +121,10 @@ diagnose:
 # За замовчуванням показуємо довідку
 .DEFAULT_GOAL := help
 
-# Створення віртуального середовища
-venv:
-	@echo "$(YELLOW)📦 Створення віртуального середовища...$(NC)"
-	@python3 -m venv $(VENV_DIR)
-	@echo "$(GREEN)✅ Віртуальне середовище створено в $(VENV_DIR)$(NC)"
-
-# Встановлення залежностей
-install: venv
-	@echo "$(YELLOW)📦 Встановлення залежностей...$(NC)"
-	@$(PYTHON) -m pip install --upgrade pip
-	@$(PYTHON) -m pip install -r requirements.txt
-	@cd $(SERVER_DIR) && $(PYTHON) -m pip install -r requirements.txt
-	@echo "$(GREEN)✅ Залежності встановлено$(NC)"
-
-# Повне налаштування проекту  
-setup: install check-token
-	@echo "$(YELLOW)⚙️ Налаштування проекту...$(NC)"
-	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "from github_models_mcp.config.settings import get_settings; print('✅ Конфігурація завантажена')"
-	@echo "$(GREEN)✅ Проект налаштовано$(NC)"
-
-# Запуск MCP сервера
-run-server: check-token
-	@echo "$(YELLOW)🚀 Запуск MCP сервера...$(NC)"
-	@echo "$(BLUE)Сервер буде доступний на localhost:5001$(NC)"
-	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -m github_models_mcp.core.server
-
-# Запуск веб-інтерфейсу
-run-web: check-token
-	@echo "$(YELLOW)🌐 Запуск веб-інтерфейсу...$(NC)"
-	@echo "$(BLUE)Веб-інтерфейс буде доступний на http://localhost:8080$(NC)"
-	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "\
-from github_models_mcp.gui.core.app import create_app; \
-app, socketio = create_app(); \
-print('🌐 Запуск веб-сервера...'); \
-socketio.run(app, host='0.0.0.0', port=8080, debug=False)"
-
 # Тестування
 test: check-token
 	@echo "$(YELLOW)🧪 Запуск тестів...$(NC)"
 	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "from github_models_mcp.config.settings import get_settings; settings = get_settings(); print('✅ Конфігурація: OK'); print(f'✅ Моделей доступно: {len(settings.models.models)}'); print('🎉 Тести пройшли успішно!')"
-
-# Список доступних моделей
-list-models: check-token
-	@echo "$(YELLOW)📋 Доступні моделі...$(NC)"
-	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "\
-from github_models_mcp.config.settings import get_settings; \
-settings = get_settings(); \
-print(f'🎯 За замовчуванням: {settings.models.default_model}'); \
-print(f'📊 Всього моделей: {len(settings.models.models)}'); \
-print('\n🤖 Список моделей:'); \
-for i, (key, value) in enumerate(settings.models.models.items(), 1): \
-    print(f'  {i:2d}. {key:25} -> {value}')"
 
 # Статус проекту
 status:
@@ -190,15 +142,6 @@ status:
 	@echo "$(PURPLE)📦 Файли:$(NC)"
 	@if [ -f "$(SERVER_DIR)/requirements.txt" ]; then echo "  ✅ requirements.txt: існує"; fi
 	@if [ -d "$(SERVER_DIR)/github_models_mcp" ]; then echo "  ✅ Основний пакет: існує"; fi
-
-# Діагностика проблем
-diagnose:
-	@echo "$(YELLOW)🔍 Діагностика проблем...$(NC)"
-	@echo "$(PURPLE)1. Перевірка Python:$(NC)"
-	@$(PYTHON) --version || echo "❌ Python не знайдено"
-	@echo ""
-	@echo "$(PURPLE)2. Перевірка токену:$(NC)"
-	@if [ -n "$$GITHUB_TOKEN" ]; then echo "✅ GITHUB_TOKEN встановлено"; else echo "❌ GITHUB_TOKEN не встановлено"; fi
 
 # Очищення кешу
 clean:
