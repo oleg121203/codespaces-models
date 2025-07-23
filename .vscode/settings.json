@@ -1,42 +1,37 @@
 {
-  "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3",
-  "python.pythonPath": "/usr/local/python/current/bin/python3",
-  "copilot-mcp.interceptMode": "full",
-  "github.copilot.enable": false,
-  "github-copilot.enable": false,
-  "extensions.autoUpdate": false,
-  "extensions.autoCheckUpdates": false,
-  "copilot-mcp.mcpServers": {
-    "github-models": {
-      "name": "GitHub Models MCP",
-      "command": "/usr/local/python/current/bin/python3",
-      "args": [
-        "-m",
-        "github_models_mcp.core.server"
-      ],
-      "env": {
-        "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
-      },
-      "cwd": "/workspaces/codespaces-models/github-models-mcp-server",
-      "enabled": true
-    }
-  },
-  "copilot-mcp.aiModels": {
-    "github-gpt-4o": {
-      "name": "GPT-4o (OpenAI)",
-      "provider": "github",
-      "model": "gpt-4o",
-      "maxTokens": 128000,
-      "temperature": 0.7,
-      "enabled": true
+    "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3",
+    "github.copilot.enable": false,
+    "github-copilot.enable": false,
+    "extensions.autoUpdate": false,
+    "extensions.autoCheckUpdates": false,
+    "copilot-mcp.mcpServers": {
+        "github-models": {
+            "name": "GitHub Models MCP",
+            "command": "/usr/local/python/current/bin/python3",
+            "args": ["-m", "github_models_mcp"],
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+            },
+            "endpoint": "http://localhost:5001",
+            "enabled": true
+        }
     },
-    "github-gpt-4o-mini": {
-      "name": "GPT-4o Mini (OpenAI)",
-      "provider": "github",
-      "model": "gpt-4o-mini",
-      "maxTokens": 128000,
-      "temperature": 0.7,
-      "enabled": true
+    "copilot-mcp.aiModels": {
+        "github-gpt-4o": {
+            "name": "GPT-4o (GitHub)",
+            "provider": "github",
+            "model": "gpt-4o",
+            "maxTokens": 128000,
+            "temperature": 0.7,
+            "enabled": true
+        },
+        "github-gpt-4o-mini": {
+            "name": "GPT-4o Mini (GitHub)",
+            "provider": "github", 
+            "model": "gpt-4o-mini",
+            "maxTokens": 128000,
+            "temperature": 0.7,
+            "enabled": true
+        }
     }
-  }
 }

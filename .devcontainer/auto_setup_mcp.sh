@@ -55,12 +55,13 @@ fi
 
 # 4. Встановлення розширення в VS Code
 echo "🎯 Installing MCP Extension in VS Code..."
-if [ -f "$ROOT_DIR/copilot-mcp-extension/copilot-mcp-enhanced-"*.vsix ]; then
+VSIX_FILES=("$ROOT_DIR/copilot-mcp-extension/copilot-mcp-enhanced-"*.vsix)
+if [ -f "${VSIX_FILES[0]}" ]; then
     # Видалення старих версій
     code --uninstall-extension mcp-enhanced.copilot-mcp-enhanced || true
     
     # Встановлення нової версії
-    VSIX_FILE=$(ls "$ROOT_DIR/copilot-mcp-extension/copilot-mcp-enhanced-"*.vsix | head -1)
+    VSIX_FILE="${VSIX_FILES[0]}"
     code --install-extension "$VSIX_FILE" --force
     echo "✅ MCP Extension installed: $VSIX_FILE"
 else
@@ -152,7 +153,8 @@ echo "✅ Quick test script created"
 echo "🔍 Final verification..."
 
 # Перевірка файлів
-if [ -f "$ROOT_DIR/copilot-mcp-extension/copilot-mcp-enhanced-"*.vsix ]; then
+VSIX_CHECK=("$ROOT_DIR/copilot-mcp-extension/copilot-mcp-enhanced-"*.vsix)
+if [ -f "${VSIX_CHECK[0]}" ]; then
     echo "✅ VSIX файл знайдено"
 else
     echo "❌ VSIX файл не знайдено"
