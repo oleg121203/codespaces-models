@@ -273,5 +273,33 @@ class Config:
         return self._settings.log_level
 
 
-# Backward compatibility
-config = Config()
+# Create global config instance using new Settings system
+try:
+    _global_settings = get_settings()
+    
+    class BackCompatConfig:
+        """Backward compatibility wrapper."""
+        
+        def __init__(self):
+            import warnings
+            warnings.warn("Config клас deprecated, використовуйте get_settings()", DeprecationWarning, stacklevel=2)
+            self._settings = _global_settings
+            
+        @property
+        def model(self):
+            return self._settings.models  # Note: 'models' not 'model'
+            
+        @property  
+        def server(self):
+            return self._settings.server
+            
+        @property
+        def github_token(self):
+            return self._settings.github_token
+    
+    config = BackCompatConfig()
+    
+except Exception as e:
+    # Fallback for import issues
+    print(f"Warning: Could not create config instance: {e}")
+    config = None
