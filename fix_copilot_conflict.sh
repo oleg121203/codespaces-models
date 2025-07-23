@@ -110,16 +110,16 @@ fi
 echo "✅ GitHub токен найден: ${GITHUB_TOKEN:0:10}..."
 
 # Запускаем сервер в правильной директории с токеном
-echo "🚀 Запускаем MCP сервер..."
+echo "🚀 Запускаем MCP сервер на порту 5002..."
 cd /workspaces/codespaces-models/github-models-mcp-server
-GITHUB_TOKEN=$GITHUB_TOKEN python -m github_models_mcp.gui.app > /tmp/mcp_server.log 2>&1 &
+GITHUB_TOKEN=$GITHUB_TOKEN FLASK_RUN_PORT=5002 python -m github_models_mcp.gui.app > /tmp/mcp_server.log 2>&1 &
 MCP_PID=$!
 echo $MCP_PID > /tmp/mcp_server.pid
 
 echo "⏳ Ожидание запуска сервера..."
 for i in {1..15}; do
-    if curl -s http://localhost:5001 > /dev/null 2>&1; then
-        echo "✅ MCP сервер успешно запущен (PID: $MCP_PID)"
+    if curl -s http://localhost:5002 > /dev/null 2>&1; then
+        echo "✅ MCP сервер успешно запущен (PID: $MCP_PID) на http://localhost:5002"
         break
     fi
     
@@ -139,4 +139,6 @@ echo "✅ ГОТОВО! Теперь:"
 echo "1. Нажмите Ctrl+Shift+P"
 echo "2. Введите 'Developer: Reload Window'"
 echo "3. После перезагрузки стандартный Copilot не должен устанавливаться"
+echo ""
+echo "🌐 Веб-интерфейс MCP доступен: http://localhost:5002"
 echo ""
