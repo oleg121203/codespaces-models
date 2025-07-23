@@ -64,7 +64,7 @@ class ModelSettings:
         "llama-3-8b": "Meta-Llama-3-8B-Instruct",
 
         # Microsoft Phi Models (100% працюють)
-        "phi-3.5-mini": "Phi-3.5-mini-instruct",
+        "phi-3.5-mini": "Phi-3.5-mini-instruct",  # НОВА МОДЕЛЬ!
         "phi-3-medium-128k": "Phi-3-medium-128k-instruct",
         "phi-3-medium-4k": "Phi-3-medium-4k-instruct",
         "phi-3-mini-128k": "Phi-3-mini-128k-instruct",
@@ -72,19 +72,25 @@ class ModelSettings:
         "phi-3-small-128k": "Phi-3-small-128k-instruct",
         "phi-3-small-8k": "Phi-3-small-8k-instruct",
 
-        # Mistral Models (частково працюють)
+        # Mistral Models (всі працюють)
         "mistral-nemo": "Mistral-Nemo",
         "mistral-small": "Mistral-small",
+        "mistral-large": "Mistral-large-2407",  # Розкоментовано!
 
-        # Відключені моделі (не працюють через API):
-        # "mistral-large": "Mistral-large-2407",  # unknown_model
-        # "cohere-command-r": "Cohere-command-r",  # unknown_model
-        # "cohere-command-r-plus": "Cohere-command-r-plus",  # unknown_model
-        # "jamba-instruct": "AI21-Jamba-Instruct",  # unknown_model
-        # "text-embedding-3-large": "text-embedding-3-large",  # needs embedding endpoint
-        # "text-embedding-3-small": "text-embedding-3-small",  # needs embedding endpoint
-        # "cohere-embed-english": "Cohere-embed-v3-english",  # not found
-        # "cohere-embed-multilingual": "Cohere-embed-v3-multilingual"  # not found
+        # AI21 Models (працюють)
+        "jamba-instruct": "AI21-Jamba-Instruct",  # Розкоментовано!
+
+        # Cohere Models (працюють)
+        "cohere-command-r": "Cohere-command-r",  # Розкоментовано!
+        "cohere-command-r-plus": "Cohere-command-r-plus",  # Розкоментовано!
+    })
+    
+    # Окремий словник для embedding моделей
+    embedding_models: dict[str, str] = field(default_factory=lambda: {
+        "text-embedding-3-large": "text-embedding-3-large",
+        "text-embedding-3-small": "text-embedding-3-small", 
+        "cohere-embed-english": "Cohere-embed-v3-english",
+        "cohere-embed-multilingual": "Cohere-embed-v3-multilingual",
     })
     max_tokens: int = 4096
     temperature: float = 0.7

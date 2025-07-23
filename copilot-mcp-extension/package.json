@@ -1,8 +1,8 @@
 {
   "name": "copilot-mcp-enhanced",
   "displayName": "GitHub Copilot MCP Enhanced",
-  "description": "Enhanced GitHub Copilot with MCP integration, multiple AI models, and custom agents",
-  "version": "1.0.0",
+  "description": "Enhanced GitHub Copilot with MCP integration, 24 AI models, and custom agents",
+  "version": "1.1.0",
   "publisher": "mcp-enhanced",
   "repository": {
     "type": "git",
@@ -24,7 +24,13 @@
     "github-models",
     "chat",
     "completion",
-    "agents"
+    "agents",
+    "llama",
+    "phi",
+    "mistral",
+    "cohere",
+    "embedding",
+    "24-models"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -64,11 +70,155 @@
               "temperature": 0.7,
               "enabled": true
             },
-            "github-claude-3-5-sonnet": {
-              "name": "Claude 3.5 Sonnet (GitHub)",
+            "github-gpt-4o-mini": {
+              "name": "GPT-4o Mini (GitHub)",
               "provider": "github",
-              "model": "claude-3-5-sonnet",
-              "maxTokens": 200000,
+              "model": "gpt-4o-mini",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-llama-3.1-405b": {
+              "name": "Llama 3.1 405B (GitHub)",
+              "provider": "github",
+              "model": "Meta-Llama-3.1-405B-Instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-llama-3.1-70b": {
+              "name": "Llama 3.1 70B (GitHub)",
+              "provider": "github",
+              "model": "Meta-Llama-3.1-70B-Instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-llama-3.1-8b": {
+              "name": "Llama 3.1 8B (GitHub)",
+              "provider": "github",
+              "model": "Meta-Llama-3.1-8B-Instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-llama-3-70b": {
+              "name": "Llama 3 70B (GitHub)",
+              "provider": "github",
+              "model": "Meta-Llama-3-70B-Instruct",
+              "maxTokens": 8192,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-llama-3-8b": {
+              "name": "Llama 3 8B (GitHub)",
+              "provider": "github",
+              "model": "Meta-Llama-3-8B-Instruct",
+              "maxTokens": 8192,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3.5-mini": {
+              "name": "Phi 3.5 Mini (GitHub)",
+              "provider": "github",
+              "model": "Phi-3.5-mini-instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-medium-128k": {
+              "name": "Phi 3 Medium 128K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-medium-128k-instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-medium-4k": {
+              "name": "Phi 3 Medium 4K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-medium-4k-instruct",
+              "maxTokens": 4096,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-mini-128k": {
+              "name": "Phi 3 Mini 128K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-mini-128k-instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-mini-4k": {
+              "name": "Phi 3 Mini 4K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-mini-4k-instruct",
+              "maxTokens": 4096,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-small-128k": {
+              "name": "Phi 3 Small 128K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-small-128k-instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-small-8k": {
+              "name": "Phi 3 Small 8K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-small-8k-instruct",
+              "maxTokens": 8192,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-mistral-nemo": {
+              "name": "Mistral Nemo (GitHub)",
+              "provider": "github",
+              "model": "Mistral-Nemo",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-mistral-small": {
+              "name": "Mistral Small (GitHub)",
+              "provider": "github",
+              "model": "Mistral-small",
+              "maxTokens": 32000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-mistral-large": {
+              "name": "Mistral Large (GitHub)",
+              "provider": "github",
+              "model": "Mistral-large-2407",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-jamba-instruct": {
+              "name": "AI21 Jamba Instruct (GitHub)",
+              "provider": "github",
+              "model": "AI21-Jamba-Instruct",
+              "maxTokens": 256000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-cohere-command-r": {
+              "name": "Cohere Command R (GitHub)",
+              "provider": "github",
+              "model": "Cohere-command-r",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-cohere-command-r-plus": {
+              "name": "Cohere Command R+ (GitHub)",
+              "provider": "github",
+              "model": "Cohere-command-r-plus",
+              "maxTokens": 128000,
               "temperature": 0.7,
               "enabled": true
             },
@@ -83,22 +233,98 @@
             }
           }
         },
+        "copilot-mcp.embeddingModels": {
+          "type": "object",
+          "description": "Available embedding models configuration",
+          "default": {
+            "github-text-embedding-3-large": {
+              "name": "Text Embedding 3 Large (GitHub)",
+              "provider": "github",
+              "model": "text-embedding-3-large",
+              "dimensions": 3072,
+              "enabled": true
+            },
+            "github-text-embedding-3-small": {
+              "name": "Text Embedding 3 Small (GitHub)",
+              "provider": "github",
+              "model": "text-embedding-3-small",
+              "dimensions": 1536,
+              "enabled": true
+            },
+            "github-cohere-embed-english": {
+              "name": "Cohere Embed English (GitHub)",
+              "provider": "github",
+              "model": "Cohere-embed-v3-english",
+              "dimensions": 1024,
+              "enabled": true
+            },
+            "github-cohere-embed-multilingual": {
+              "name": "Cohere Embed Multilingual (GitHub)",
+              "provider": "github",
+              "model": "Cohere-embed-v3-multilingual",
+              "dimensions": 1024,
+              "enabled": true
+            }
+          }
+        },
         "copilot-mcp.agents": {
           "type": "object",
           "description": "Custom agents configuration",
           "default": {
             "code-reviewer": {
-              "name": "Code Reviewer",
+              "name": "🔍 Code Reviewer",
               "model": "github-gpt-4o",
-              "systemPrompt": "You are an expert code reviewer. Analyze code for bugs, performance issues, and best practices.",
+              "systemPrompt": "You are an expert code reviewer. Analyze code for bugs, performance issues, security vulnerabilities, and best practices. Provide detailed feedback with specific suggestions.",
               "temperature": 0.3,
               "enabled": true
             },
             "architect": {
-              "name": "Software Architect",
-              "model": "github-claude-3-5-sonnet",
-              "systemPrompt": "You are a senior software architect. Design scalable and maintainable solutions.",
+              "name": "🏗️ Software Architect",
+              "model": "github-llama-3.1-405b",
+              "systemPrompt": "You are a senior software architect with expertise in system design, scalability, and maintainability. Design robust and scalable solutions.",
               "temperature": 0.5,
+              "enabled": true
+            },
+            "debug-specialist": {
+              "name": "🐛 Debug Specialist",
+              "model": "github-phi-3.5-mini",
+              "systemPrompt": "You are an expert debugging specialist. Help identify and fix bugs, trace issues, and provide troubleshooting guidance.",
+              "temperature": 0.2,
+              "enabled": true
+            },
+            "performance-optimizer": {
+              "name": "⚡ Performance Optimizer",
+              "model": "github-mistral-large",
+              "systemPrompt": "You are a performance optimization expert. Analyze code for performance bottlenecks and suggest optimizations.",
+              "temperature": 0.4,
+              "enabled": true
+            },
+            "security-expert": {
+              "name": "🔒 Security Expert",
+              "model": "github-cohere-command-r-plus",
+              "systemPrompt": "You are a cybersecurity expert. Identify security vulnerabilities, suggest security best practices, and provide secure coding guidance.",
+              "temperature": 0.3,
+              "enabled": true
+            },
+            "documentation-writer": {
+              "name": "📝 Documentation Writer",
+              "model": "github-phi-3-medium-128k",
+              "systemPrompt": "You are a technical documentation expert. Create clear, comprehensive, and well-structured documentation.",
+              "temperature": 0.6,
+              "enabled": true
+            },
+            "test-engineer": {
+              "name": "🧪 Test Engineer",
+              "model": "github-llama-3.1-70b",
+              "systemPrompt": "You are a test engineering specialist. Design comprehensive test strategies, write test cases, and ensure quality assurance.",
+              "temperature": 0.4,
+              "enabled": true
+            },
+            "refactoring-expert": {
+              "name": "♻️ Refactoring Expert",
+              "model": "github-mistral-nemo",
+              "systemPrompt": "You are a code refactoring expert. Improve code structure, readability, and maintainability while preserving functionality.",
+              "temperature": 0.3,
               "enabled": true
             }
           }
@@ -156,6 +382,36 @@
         "command": "copilot-mcp.chatWithAgent",
         "title": "Chat with Agent",
         "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.testModel",
+        "title": "Test Selected Model",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.listModels",
+        "title": "List All Available Models",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.refreshModels",
+        "title": "Refresh Model List",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.toggleModel",
+        "title": "Enable/Disable Model",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.semanticSearch",
+        "title": "Semantic Search (Embedding)",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.compareModels",
+        "title": "Compare Model Responses",
+        "category": "Copilot MCP"
       }
     ],
     "views": {
@@ -177,6 +433,12 @@
           "name": "Agents",
           "icon": "$(person)",
           "contextualTitle": "Custom Agents"
+        },
+        {
+          "id": "copilot-mcp-embeddings",
+          "name": "Embedding Models",
+          "icon": "$(search)",
+          "contextualTitle": "Embedding Models"
         }
       ]
     },
