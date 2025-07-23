@@ -27,9 +27,6 @@
     "agents"
   ],
   "activationEvents": [
-    "onLanguage:typescript",
-    "onLanguage:javascript",
-    "onLanguage:python",
     "onStartupFinished"
   ],
   "main": "./dist/extension.js",
