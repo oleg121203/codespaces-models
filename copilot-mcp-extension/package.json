@@ -2,7 +2,7 @@
   "name": "copilot-native-enhanced",
   "displayName": "Copilot Native Enhanced",
   "description": "A full replacement for the native GitHub Copilot Chat experience, with advanced features like 16+ AI models, custom agents, and more.",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "publisher": "copilot-native-enhanced",
   "repository": {
     "type": "git",
