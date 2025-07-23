@@ -10,6 +10,37 @@ if [ -f "/workspaces/codespaces-models/.env" ]; then
     echo "✅ Завантажено змінні з .env файлу"
 fi
 
+# Налаштування Git конфігурації
+echo "🔧 Configuring Git..."
+GIT_USER_NAME=$(git config --global user.name 2>/dev/null || echo "")
+GIT_USER_EMAIL=$(git config --global user.email 2>/dev/null || echo "")
+
+if [ -z "$GIT_USER_NAME" ] || [ -z "$GIT_USER_EMAIL" ]; then
+    echo "⚙️  Setting up Git configuration..."
+    
+    # Встановлюємо ім'я користувача
+    if [ -z "$GIT_USER_NAME" ]; then
+        git config --global user.name "Oleg Kizyma"
+        echo "✅ Git user.name set to: Oleg Kizyma"
+    fi
+    
+    # Встановлюємо email
+    if [ -z "$GIT_USER_EMAIL" ]; then
+        git config --global user.email "oleg1203@gmail.com"
+        echo "✅ Git user.email set to: oleg1203@gmail.com"
+    fi
+else
+    echo "✅ Git is already configured:"
+    echo "   Name: $GIT_USER_NAME"
+    echo "   Email: $GIT_USER_EMAIL"
+fi
+
+# Додаткові корисні налаштування Git
+git config --global init.defaultBranch main
+git config --global pull.rebase false
+git config --global core.autocrlf input
+echo "✅ Additional Git settings configured"
+
 # Перевірка GitHub токена (без виходу при помилці)
 echo "🔐 Checking GitHub Token..."
 if [ -z "$GITHUB_TOKEN" ]; then
