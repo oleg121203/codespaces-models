@@ -10,6 +10,7 @@
                 "-m",
                 "github_models_mcp"
             ],
+            "cwd": "/workspaces/codespaces-models/github-models-mcp-server",
             "env": {
                 "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
             },
@@ -165,5 +166,7 @@
         "**/logs": true,
         "**/__pycache__": true
     },
-    "github.copilot.enable": false
+    "github.copilot.enable": {
+        "enabled": false
+    }
 }
