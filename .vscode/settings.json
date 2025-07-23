@@ -2,24 +2,15 @@
   "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3",
   "python.pythonPath": "/usr/local/python/current/bin/python3",
   "copilot-mcp.interceptMode": "full",
-  "github.copilot.enable": {
-    "*": false,
-    "plaintext": false,
-    "markdown": false,
-    "yaml": false,
-    "python": false,
-    "javascript": false,
-    "typescript": false
-  },
+  "github.copilot.enable": false,
   "github-copilot.enable": false,
+  "extensions.autoUpdate": false,
+  "extensions.autoCheckUpdates": false,
   "copilot-mcp.mcpServers": {
     "github-models": {
       "name": "GitHub Models MCP",
       "command": "/usr/local/python/current/bin/python3",
-      "args": [
-        "-m",
-        "github_models_mcp"
-      ],
+      "args": ["-m", "github_models_mcp"],
       "env": {
         "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
       },
@@ -37,142 +28,11 @@
     },
     "github-gpt-4o-mini": {
       "name": "GPT-4o Mini (OpenAI)",
-      "provider": "github",
+      "provider": "github", 
       "model": "gpt-4o-mini",
       "maxTokens": 128000,
       "temperature": 0.7,
       "enabled": true
-    },
-    "github-llama-3-1-8b": {
-      "name": "Llama 3.1 8B (Meta) - Найшвидша",
-      "provider": "github",
-      "model": "Meta-Llama-3.1-8B-Instruct",
-      "maxTokens": 8192,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-llama-3-1-70b": {
-      "name": "Llama 3.1 70B (Meta)",
-      "provider": "github",
-      "model": "Meta-Llama-3.1-70B-Instruct",
-      "maxTokens": 8192,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-llama-3-1-405b": {
-      "name": "Llama 3.1 405B (Meta) - Найпотужніша",
-      "provider": "github",
-      "model": "Meta-Llama-3.1-405B-Instruct",
-      "maxTokens": 8192,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-llama-3-70b": {
-      "name": "Llama 3 70B (Meta)",
-      "provider": "github",
-      "model": "Meta-Llama-3-70B-Instruct",
-      "maxTokens": 8192,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-llama-3-8b": {
-      "name": "Llama 3 8B (Meta)",
-      "provider": "github",
-      "model": "Meta-Llama-3-8B-Instruct",
-      "maxTokens": 8192,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-phi-3-5-mini": {
-      "name": "Phi-3.5 Mini (Microsoft)",
-      "provider": "github",
-      "model": "Phi-3.5-mini-instruct",
-      "maxTokens": 128000,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-phi-3-medium-128k": {
-      "name": "Phi-3 Medium 128K (Microsoft)",
-      "provider": "github",
-      "model": "Phi-3-medium-128k-instruct",
-      "maxTokens": 128000,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-phi-3-medium-4k": {
-      "name": "Phi-3 Medium 4K (Microsoft)",
-      "provider": "github",
-      "model": "Phi-3-medium-4k-instruct",
-      "maxTokens": 4096,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-phi-3-mini-128k": {
-      "name": "Phi-3 Mini 128K (Microsoft)",
-      "provider": "github",
-      "model": "Phi-3-mini-128k-instruct",
-      "maxTokens": 128000,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-phi-3-mini-4k": {
-      "name": "Phi-3 Mini 4K (Microsoft) - Швидка",
-      "provider": "github",
-      "model": "Phi-3-mini-4k-instruct",
-      "maxTokens": 4096,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-phi-3-small-128k": {
-      "name": "Phi-3 Small 128K (Microsoft)",
-      "provider": "github",
-      "model": "Phi-3-small-128k-instruct",
-      "maxTokens": 128000,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-phi-3-small-8k": {
-      "name": "Phi-3 Small 8K (Microsoft)",
-      "provider": "github",
-      "model": "Phi-3-small-8k-instruct",
-      "maxTokens": 8192,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-mistral-nemo": {
-      "name": "Mistral Nemo",
-      "provider": "github",
-      "model": "Mistral-Nemo",
-      "maxTokens": 128000,
-      "temperature": 0.7,
-      "enabled": true
-    },
-    "github-mistral-small": {
-      "name": "Mistral Small",
-      "provider": "github",
-      "model": "Mistral-small",
-      "maxTokens": 32000,
-      "temperature": 0.7,
-      "enabled": true
     }
-  },
-  "jupyter.kernels.excludePythonEnvironments": [
-    "/usr/local/python/current/bin/python3",
-    "/usr/bin/python3",
-    "/bin/python3"
-  ],
-  "workbench.editorAssociations": {
-    "*.md": "vscode.markdown.preview.editor"
-  },
-  "files.associations": {
-    "*.mcp": "json",
-    "pyrightconfig.json": "jsonc"
-  },
-  "search.exclude": {
-    "**/node_modules": true,
-    "**/.git": true,
-    "**/.venv": true,
-    "**/logs": true,
-    "**/__pycache__": true
   }
 }
