@@ -29,7 +29,7 @@
   "activationEvents": [
     "*"
   ],
-  "main": "./dist/extension-minimal.js",
+  "main": "./dist/extension.js",
   "contributes": {
     "configuration": {
       "title": "Copilot MCP Enhanced",
