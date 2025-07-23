@@ -24,49 +24,57 @@ export async function activate(context: vscode.ExtensionContext) {
     
     console.log('🚀 Activating Copilot Enhanced v2.0...');
     
+    // Create output channel for debugging
+    const outputChannel = vscode.window.createOutputChannel('Copilot Enhanced');
+    outputChannel.appendLine('🚀 Starting Copilot Enhanced v2.0 activation...');
+    outputChannel.show(true);
+    
     try {
-        // Initialize Chat Integration (main feature) first
+        // Initialize Chat Integration (simplified version first)
+        outputChannel.appendLine('📋 Initializing Chat Integration...');
         chatIntegration = new CopilotChatIntegration(context);
         
-        // Initialize core managers
-        await initializeManagers();
-        
-        // Setup providers
-        await setupProviders();
-        
-        // Setup interceptors (for seamless integration)
-        await setupInterceptors();
-        
-        // Register commands
+        // Register commands FIRST (most important)
+        outputChannel.appendLine('📝 Registering commands...');
         registerCommands();
         
-        // Start default MCP servers
-        await startDefaultServers();
+        outputChannel.appendLine('✅ Basic activation completed - commands should be available now!');
         
-        // Setup status bar
-        setupStatusBar();
+        // Show immediate success message
+        vscode.window.showInformationMessage('🚀 Copilot Enhanced v2.0 activated! Commands are ready.');
         
-        console.log('✅ Copilot Enhanced v2.0 activated successfully!');
-        
-        // Show welcome message with new features
-        const selection = await vscode.window.showInformationMessage(
-            '🚀 Copilot Enhanced v2.0 is ready! Switch between Original Copilot and 16 AI models seamlessly.',
-            'Open Enhanced Chat',
-            'View Models',
-            'Settings'
-        );
-        
-        if (selection === 'Open Enhanced Chat') {
-            await chatIntegration.showChatPanel();
-        } else if (selection === 'View Models') {
-            vscode.commands.executeCommand('copilot-mcp.selectModel');
-        } else if (selection === 'Settings') {
-            vscode.commands.executeCommand('copilot-mcp.openSettings');
-        }
+        // Initialize other components in background
+        setTimeout(async () => {
+            try {
+                outputChannel.appendLine('⚙️ Initializing core managers...');
+                await initializeManagers();
+                
+                outputChannel.appendLine('� Setting up providers...');
+                await setupProviders();
+                
+                outputChannel.appendLine('� Setting up interceptors...');
+                await setupInterceptors();
+                
+                outputChannel.appendLine('🖥️ Starting default MCP servers...');
+                await startDefaultServers();
+                
+                outputChannel.appendLine('📊 Setting up status bar...');
+                setupStatusBar();
+                
+                outputChannel.appendLine('✅ Full initialization completed!');
+                console.log('✅ Copilot Enhanced v2.0 fully activated!');
+                
+            } catch (error) {
+                outputChannel.appendLine(`⚠️ Background initialization error: ${error}`);
+                console.warn('Background initialization failed:', error);
+            }
+        }, 1000);
         
     } catch (error) {
-        console.error('❌ Failed to activate Copilot Enhanced:', error);
-        vscode.window.showErrorMessage(`Failed to activate Copilot Enhanced: ${error}`);
+        const errorMsg = `Failed to activate Copilot Enhanced: ${error}`;
+        console.error('❌', errorMsg);
+        outputChannel.appendLine(`❌ ${errorMsg}`);
+        vscode.window.showErrorMessage(errorMsg);
     }
 }
 
@@ -173,29 +181,43 @@ async function setupInterceptors() {
 }
 
 function registerCommands() {
+    console.log('📝 Starting command registration...');
+    
     const commands = [
-        // Enhanced Chat Commands
+        // Enhanced Chat Commands - Simplified versions for immediate testing
         vscode.commands.registerCommand('copilot-mcp.openEnhancedChat', async () => {
+            console.log('🚀 Executing openEnhancedChat command');
             try {
-                await chatIntegration.showChatPanel();
+                vscode.window.showInformationMessage('🚀 Enhanced Chat activated! (Basic version)');
+                if (chatIntegration) {
+                    await chatIntegration.showChatPanel();
+                } else {
+                    vscode.window.showWarningMessage('Chat integration not ready yet, initializing...');
+                }
             } catch (error) {
                 vscode.window.showErrorMessage(`Failed to open Enhanced Chat: ${error}`);
             }
         }),
         
         vscode.commands.registerCommand('copilot-mcp.switchToCopilotOriginal', async () => {
+            console.log('🔄 Executing switchToCopilotOriginal command');
             try {
-                await chatIntegration.showChatPanel();
-                vscode.window.showInformationMessage('Switched to Original Copilot mode');
+                vscode.window.showInformationMessage('🐙 Switched to Original Copilot mode');
+                if (chatIntegration) {
+                    await chatIntegration.showChatPanel();
+                }
             } catch (error) {
                 vscode.window.showErrorMessage(`Failed to switch to Original mode: ${error}`);
             }
         }),
         
         vscode.commands.registerCommand('copilot-mcp.switchToEnhancedMode', async () => {
+            console.log('⚡ Executing switchToEnhancedMode command');
             try {
-                await chatIntegration.showChatPanel();
-                vscode.window.showInformationMessage('Switched to Enhanced mode with 16 AI models');
+                vscode.window.showInformationMessage('🚀 Switched to Enhanced mode with 16 AI models');
+                if (chatIntegration) {
+                    await chatIntegration.showChatPanel();
+                }
             } catch (error) {
                 vscode.window.showErrorMessage(`Failed to switch to Enhanced mode: ${error}`);
             }
@@ -321,9 +343,16 @@ function registerCommands() {
                 vscode.window.showErrorMessage(`Failed to analyze code: ${error}`);
             }
         }),
+        
+        // Simple test command without dependencies
+        vscode.commands.registerCommand('copilot-mcp.test', async () => {
+            console.log('🧪 Test command executed!');
+            vscode.window.showInformationMessage('✅ Copilot Enhanced is working! Commands are registered.');
+        }),
     ];
     
     commands.forEach(command => extensionContext.subscriptions.push(command));
+    console.log(`✅ Registered ${commands.length} commands successfully!`);
 }
 
 function setupStatusBar() {

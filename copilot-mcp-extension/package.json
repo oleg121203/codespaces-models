@@ -29,7 +29,7 @@
   "activationEvents": [
     "*"
   ],
-  "main": "./dist/extension.js",
+  "main": "./dist/extension-minimal.js",
   "contributes": {
     "configuration": {
       "title": "Copilot MCP Enhanced",
@@ -199,6 +199,11 @@
       {
         "command": "copilot-mcp.openSettings",
         "title": "⚙️ Open MCP Settings",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-mcp.test",
+        "title": "🧪 Test Extension",
         "category": "Copilot Enhanced"
       }
     ],
