@@ -14,8 +14,19 @@ echo "🔍 Проверка статуса GitHub токена..."
 echo "📦 Установка Enhanced MCP расширения..."
 cd /workspaces/codespaces-models/copilot-mcp-extension
 if [ -f "copilot-mcp-enhanced-1.0.0.vsix" ]; then
+    echo "✅ Найден пакет расширения, устанавливаю..."
     code --install-extension copilot-mcp-enhanced-1.0.0.vsix --force
     echo "✅ Enhanced MCP расширение установлено"
+    
+    # Компиляция и обновление расширения
+    echo "🔄 Убедимся, что расширение скомпилировано и актуально..."
+    npm run compile
+    
+    # Проверка, установлены ли зависимости
+    if [ ! -d "node_modules" ]; then
+        echo "📦 Устанавливаем зависимости npm..."
+        npm install
+    fi
 else
     echo "❌ VSIX файл расширения не найден"
     exit 1
