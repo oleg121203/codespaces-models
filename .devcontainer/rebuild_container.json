@@ -59,8 +59,17 @@
         "mcp-enhanced.copilot-mcp-enhanced"
       ],
       "settings": {
+        /* 
+        NOTE: Basic devcontainer settings only - detailed settings in .vscode/settings.json
+        Extensions defined in .vscode/extensions.json
+        */
         "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3",
-        "github.copilot.enable": false
+        "github.copilot.enable": {
+          "*": false,
+          "plaintext": false,
+          "markdown": false,
+          "python": false
+        }
       }
     }
   }

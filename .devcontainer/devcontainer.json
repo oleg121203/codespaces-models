@@ -55,14 +55,21 @@
         "ms-ceintl.vscode-language-pack-ru",
         "ms-python.python",
         "ms-python.vscode-pylance",
-        "ms-vscode.vscode-json"
+        "ms-vscode.vscode-json",
+        "mcp-enhanced.copilot-mcp-enhanced"
       ],
       "settings": {
         /* 
         NOTE: Basic devcontainer settings only - detailed settings in .vscode/settings.json
         Extensions defined in .vscode/extensions.json
         */
-        "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3"
+        "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3",
+        "github.copilot.enable": {
+          "*": false,
+          "plaintext": false,
+          "markdown": false,
+          "python": false
+        }
       }
     }
   }
