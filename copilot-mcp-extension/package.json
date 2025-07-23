@@ -1,9 +1,9 @@
 {
-  "name": "copilot-mcp-enhanced",
-  "displayName": "GitHub Copilot MCP Enhanced v2.0",
-  "description": "Enhanced GitHub Copilot with seamless switching between Original Copilot and 16 AI models via MCP integration",
-  "version": "2.0.0",
-  "publisher": "mcp-enhanced",
+  "name": "copilot-mcp-enhanced-minimal",
+  "displayName": "GitHub Copilot MCP Enhanced v2.1 (Minimal)",
+  "description": "Minimal Enhanced GitHub Copilot with seamless switching between Original Copilot and 16 AI models via MCP integration",
+  "version": "2.1.0",
+  "publisher": "mcp-enhanced-minimal",
   "repository": {
     "type": "git",
     "url": "https://github.com/example/copilot-mcp-enhanced.git"
