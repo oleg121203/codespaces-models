@@ -55,7 +55,9 @@
         "ms-ceintl.vscode-language-pack-ru",
         "ms-python.python",
         "ms-python.vscode-pylance",
-        "ms-vscode.vscode-json"
+        "ms-vscode.vscode-json",
+        "ms-toolsai.prompty",
+        "ms-toolsai.jupyter"
       ],
       "settings": {
         /* 
