@@ -1,69 +1,21 @@
 {
-    "mcp.servers": {
-        "github-models": {
-            "command": "/usr/local/python/current/bin/python3",
-            "args": [
-                "-m",
-                "github_models_mcp.core.server"
-            ],
-            "env": {
-                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
-            },
-            "cwd": "/workspaces/codespaces-models/github-models-mcp-server"
-        }
-    },
-    "copilot.chat.mcpServers": {
-        "github-models": {
-            "command": "/usr/local/python/current/bin/python3",
-            "args": [
-                "-m",
-                "github_models_mcp.core.server"
-            ],
-            "env": {
-                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
-            },
-            "cwd": "/workspaces/codespaces-models/github-models-mcp-server"
-        }
-    },
-    "copilot.chat.participants": {
-        "github-models": {
-            "name": "GitHub Models Assistant",
-            "description": "Інтелектуальний помічник з reasoning capabilities для аналізу коду та проектів",
-            "icon": "$(robot)",
-            "category": "development"
-        }
-    },
-    "python.analysis.typeCheckingMode": "off",
-    "python.analysis.generateWithTypeAnnotation": true,
-    "python.analysis.typeEvaluation.enableExperimentalFeatures": true,
-    "python.analysis.typeEvaluation.strictDictionaryInference": true,
-    // Disable standard GitHub Copilot extensions to test MCP replacement
-    "github.copilot.enable": {
-        "*": false
-    },
-    "github.copilot.editor.enableAutoCompletions": false,
-    "github.copilot-chat.enable": false,
-    // Enable MCP Enhanced extension
+    // Enhanced MCP Extension налаштування (ЄДИНЕ РОЗШИРЕННЯ)
     "copilot-mcp.interceptMode": "full",
-    "copilot-mcp.behaviorModel.enabled": true,
-    "copilot-mcp.behaviorModel.adaptiveMode": true,
-    // MCP Enhanced налаштування
     "copilot-mcp.mcpServers": {
         "github-models": {
             "name": "GitHub Models MCP",
             "command": "/usr/local/python/current/bin/python3",
             "args": [
                 "-m",
-                "github_models_mcp.core.server"
+                "github_models_mcp.gui.app"
             ],
             "env": {
                 "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
             },
-            "cwd": "/workspaces/codespaces-models/github-models-mcp-server",
+            "endpoint": "http://localhost:5001",
             "enabled": true
         }
     },
-    // AI Models налаштування
     "copilot-mcp.aiModels": {
         "github-gpt-4o": {
             "name": "GPT-4o (GitHub)",
@@ -72,6 +24,23 @@
             "maxTokens": 128000,
             "temperature": 0.7,
             "enabled": true
+        },
+        "github-claude-3-5-sonnet": {
+            "name": "Claude 3.5 Sonnet (GitHub)",
+            "provider": "github",
+            "model": "claude-3-5-sonnet",
+            "maxTokens": 200000,
+            "temperature": 0.7,
+            "enabled": true
         }
+    },
+    // VS Code базові настройки
+    "jupyter.kernels.excludePythonEnvironments": [
+        "/usr/local/python/current/bin/python3",
+        "/usr/bin/python3",
+        "/bin/python3"
+    ],
+    "workbench.editorAssociations": {
+        "*.md": "vscode.markdown.preview.editor"
     }
 }

@@ -38,7 +38,7 @@
   "remoteUser": "codespace",
   "containerUser": "codespace",
   "onCreateCommand": "${containerWorkspaceFolder}/.devcontainer/bootstrap",
-  "postCreateCommand": "${containerWorkspaceFolder}/setup_mcp_enhanced.sh",
+  "postCreateCommand": "${containerWorkspaceFolder}/setup_enhanced_mcp.sh",
   "customizations": {
     "codespaces": {
       "disableAutomaticConfiguration": true,
@@ -64,6 +64,40 @@
         ],
         "workbench.editorAssociations": {
           "*.md": "vscode.markdown.preview.editor"
+        },
+        "copilot-mcp.interceptMode": "full",
+        "copilot-mcp.mcpServers": {
+          "github-models": {
+            "name": "GitHub Models MCP",
+            "command": "/usr/local/python/current/bin/python3",
+            "args": [
+              "-m",
+              "github_models_mcp.gui.app"
+            ],
+            "env": {
+              "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+            },
+            "endpoint": "http://localhost:5001",
+            "enabled": true
+          }
+        },
+        "copilot-mcp.aiModels": {
+          "github-gpt-4o": {
+            "name": "GPT-4o (GitHub)",
+            "provider": "github",
+            "model": "gpt-4o",
+            "maxTokens": 128000,
+            "temperature": 0.7,
+            "enabled": true
+          },
+          "github-claude-3-5-sonnet": {
+            "name": "Claude 3.5 Sonnet (GitHub)",
+            "provider": "github",
+            "model": "claude-3-5-sonnet",
+            "maxTokens": 200000,
+            "temperature": 0.7,
+            "enabled": true
+          }
         }
       }
     }
