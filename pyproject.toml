@@ -1,4 +1,89 @@
-# Development Tools Configuration
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "github-models-mcp-server"
+version = "1.0.0"
+description = "Model Context Protocol server для інтеграції GitHub Models з VS Code"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [
+    {name = "GitHub Models MCP Team"}
+]
+keywords = ["mcp", "github", "models", "ai", "vscode"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "azure-ai-inference~=1.0.0b4",
+    "azure-ai-evaluation~=1.1.0",
+    "openai~=1.72.0",
+    "mistralai~=0.4.2",
+    "python-dotenv~=1.0.1",
+    "mcp>=0.5.0",
+    "asyncio-mqtt>=0.13.0",
+    "aiofiles>=23.0.0",
+    "pydantic>=2.0.0",
+    "Flask",
+    "Flask-SocketIO",
+    "requests",
+    "customtkinter>=5.2.0",
+    "fastapi~=0.104.0",
+    "uvicorn~=0.24.0",
+    "click~=8.1.0",
+    "rich~=13.7.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "black~=23.12.0",
+    "isort~=5.13.0",
+    "mypy~=1.8.0",
+    "ruff~=0.1.9",
+    "pre-commit~=3.6.0",
+    "pytest~=7.4.0",
+    "pytest-asyncio~=0.23.0",
+    "pytest-cov~=4.1.0",
+    "pytest-mock~=3.12.0",
+]
+gui = [
+    "streamlit~=1.29.0",
+    "plotly~=5.17.0",
+    "pandas~=2.1.0",
+]
+notebook = [
+    "ipykernel~=6.29.5",
+    "jupyter~=1.0.0",
+    "matplotlib~=3.8.0",
+]
+
+[project.scripts]
+run-server = "github_models_mcp.core.server:main"
+run-web = "github_models_mcp.gui.core.app:main"
+github-models-cli = "github_models_mcp.cli.client:main"
+github-models-gui = "github_models_mcp.gui.app:main"
+
+[project.urls]
+Homepage = "https://github.com/github/models"
+Documentation = "https://docs.github.com/en/models"
+Repository = "https://github.com/oleg121203/codespaces-models"
+Issues = "https://github.com/oleg121203/codespaces-models/issues"
+
+[tool.setuptools]
+package-dir = {"" = "github-models-mcp-server"}
+packages = ["github_models_mcp"]
 
 [tool.black]
 line-length = 88
@@ -25,7 +110,7 @@ profile = "black"
 multi_line_output = 3
 line_length = 88
 known_first_party = ["github_models_mcp"]
-known_third_party = ["openai", "azure", "fastapi", "mcp"]
+known_third_party = ["openai", "azure", "fastapi", "mcp", "streamlit"]
 sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
 
 [tool.mypy]
@@ -114,88 +199,3 @@ exclude_lines = [
     "class .*\\bProtocol\\):",
     "@(abc\\.)?abstractmethod",
 ]
-
-[build-system]
-requires = ["setuptools>=61.0", "wheel"]
-build-backend = "setuptools.build_meta"
-
-[project]
-name = "github-models-mcp-server"
-version = "1.0.0"
-description = "Model Context Protocol server для інтеграції GitHub Models з VS Code"
-readme = "README.md"
-requires-python = ">=3.8"
-license = {text = "MIT"}
-authors = [
-    {name = "GitHub Models MCP Team"}
-]
-keywords = ["mcp", "github", "models", "ai", "vscode"]
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Topic :: Software Development :: Libraries :: Python Modules",
-]
-dependencies = [
-    "azure-ai-inference~=1.0.0b4",
-    "azure-ai-evaluation~=1.1.0",
-    "openai~=1.72.0",
-    "mistralai~=0.4.2",
-    "python-dotenv~=1.0.1",
-    "mcp~=1.0.0",
-    "fastapi~=0.104.0",
-    "uvicorn~=0.24.0",
-    "pydantic~=2.5.0",
-    "click~=8.1.0",
-    "rich~=13.7.0",
-    "aiofiles~=23.2.1",
-]
-
-[project.optional-dependencies]
-dev = [
-    "black~=23.12.0",
-    "isort~=5.13.0",
-    "mypy~=1.8.0",
-    "ruff~=0.1.9",
-    "pre-commit~=3.6.0",
-    "pytest~=7.4.0",
-    "pytest-asyncio~=0.23.0",
-    "pytest-cov~=4.1.0",
-    "pytest-mock~=3.12.0",
-]
-gui = [
-    "streamlit~=1.29.0",
-    "plotly~=5.17.0",
-    "pandas~=2.1.0",
-]
-notebook = [
-    "ipykernel~=6.29.5",
-    "jupyter~=1.0.0",
-    "matplotlib~=3.8.0",
-]
-
-[project.scripts]
-github-models-mcp-server = "github_models_mcp.core.server:main"
-github-models-cli = "github_models_mcp.cli.client:main"
-github-models-gui = "github_models_mcp.gui.app:main"
-
-[project.urls]
-Homepage = "https://github.com/github/models"
-Documentation = "https://docs.github.com/en/models"
-Repository = "https://github.com/oleg121203/codespaces-models"
-Issues = "https://github.com/oleg121203/codespaces-models/issues"
-
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["github_models_mcp*"]
-exclude = ["tests*", "examples*", "scripts*", "docs*"]
-
-[tool.setuptools.package-data]
-"github_models_mcp" = ["config/*.json", "gui/templates/*", "gui/static/*"]
