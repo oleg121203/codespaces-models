@@ -412,6 +412,18 @@
         "command": "copilot-mcp.compareModels",
         "title": "Compare Model Responses",
         "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.activateChat",
+        "title": "Copilot MCP: Activate Enhanced Chat",
+        "category": "Copilot MCP",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "copilot-mcp.configure",
+        "title": "Copilot MCP: Configure Extension",
+        "category": "Copilot MCP",
+        "icon": "$(gear)"
       }
     ],
     "views": {
