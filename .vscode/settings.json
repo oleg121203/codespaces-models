@@ -2,6 +2,16 @@
     "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3",
     "python.pythonPath": "/usr/local/python/current/bin/python3",
     "copilot-mcp.interceptMode": "full",
+    "github.copilot.enable": {
+        "*": false,
+        "plaintext": false,
+        "markdown": false,
+        "yaml": false,
+        "python": false,
+        "javascript": false,
+        "typescript": false
+    },
+    "github-copilot.enable": false,
     "copilot-mcp.mcpServers": {
         "github-models": {
             "name": "GitHub Models MCP",

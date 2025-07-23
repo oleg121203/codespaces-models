@@ -4,6 +4,27 @@ echo "🔄 СКРИПТ ПОЛНОГО ПЕРЕЗАПУСКА VS CODE И MCP Р�
 echo "====================================================="
 echo ""
 
+echo "🛑 Остановка текущих MCP процессов..."
+pkill -f "github_models_mcp" || echo "Нет запущенных MCP процессов"
+sleep 2
+
+echo "🔍 Проверка наличия конфликтующих расширений..."
+extensions=$(code --list-extensions)
+if echo "$extensions" | grep -q "github.copilot"; then
+    echo "⚠️ Обнаружено конфликтующее расширение GitHub Copilot!"
+    echo "   Рекомендуется запустить скрипт ./rebuild_container.sh"
+    echo "   и перестроить контейнер для полного удаления конфликтующих расширений."
+    echo ""
+    echo "   Пытаюсь отключить его через настройки..."
+    echo "{\"github.copilot.enable\": false}" > /tmp/copilot_disable.json
+    cat /tmp/copilot_disable.json
+fi
+
+echo "🔍 Проверка статуса GitHub токена..."
+/workspaces/codespaces-models/.devcontainer/validate_token.sh "🔄 СКРИПТ ПОЛНОГО ПЕРЕЗАПУСКА VS CODE И MCP РАСШИРЕНИЯ"
+echo "====================================================="
+echo ""
+
 echo "� Остановка текущих MCP процессов..."
 pkill -f "github_models_mcp" || echo "Нет запущенных MCP процессов"
 sleep 2
@@ -11,7 +32,12 @@ sleep 2
 echo "🔍 Проверка статуса GitHub токена..."
 /workspaces/codespaces-models/.devcontainer/validate_token.sh
 
-echo "📦 Установка Enhanced MCP расширения..."
+echo "� Отключение оригинальных расширений Copilot..."
+code --disable-extension github.copilot
+code --disable-extension github.copilot-chat
+echo "✅ Оригинальные расширения Copilot отключены"
+
+echo "�📦 Установка Enhanced MCP расширения..."
 cd /workspaces/codespaces-models/copilot-mcp-extension
 if [ -f "copilot-mcp-enhanced-1.0.0.vsix" ]; then
     echo "✅ Найден пакет расширения, устанавливаю..."
