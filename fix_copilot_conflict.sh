@@ -93,12 +93,46 @@ BLOCK_EOF
 
 chmod +x /workspaces/codespaces-models/.vscode/block_copilot.sh
 
-# 5. Перезапускаем MCP сервер
+# 5. Перезапускаем MCP сервер с правильным токеном
 echo "🔄 Перезапускаем MCP сервер..."
 pkill -f "github_models_mcp" || true
-sleep 2
-cd /workspaces/codespaces-models
-python3 -m github_models_mcp --port 5001 &
+sleep 3
+
+# Загружаем переменные окружения
+source /workspaces/codespaces-models/.env
+
+echo "🔑 Проверяем GitHub токен..."
+if [ -z "$GITHUB_TOKEN" ]; then
+    echo "❌ GitHub токен не найден в .env файле"
+    exit 1
+fi
+
+echo "✅ GitHub токен найден: ${GITHUB_TOKEN:0:10}..."
+
+# Запускаем сервер в правильной директории с токеном
+echo "🚀 Запускаем MCP сервер..."
+cd /workspaces/codespaces-models/github-models-mcp-server
+GITHUB_TOKEN=$GITHUB_TOKEN python -m github_models_mcp.gui.app > /tmp/mcp_server.log 2>&1 &
+MCP_PID=$!
+echo $MCP_PID > /tmp/mcp_server.pid
+
+echo "⏳ Ожидание запуска сервера..."
+for i in {1..15}; do
+    if curl -s http://localhost:5001 > /dev/null 2>&1; then
+        echo "✅ MCP сервер успешно запущен (PID: $MCP_PID)"
+        break
+    fi
+    
+    if [ $i -eq 15 ]; then
+        echo "❌ MCP сервер не удалось запустить"
+        echo "📋 Логи сервера:"
+        cat /tmp/mcp_server.log
+        exit 1
+    fi
+    
+    echo "Попытка $i из 15..."
+    sleep 2
+done
 
 echo ""
 echo "✅ ГОТОВО! Теперь:"
