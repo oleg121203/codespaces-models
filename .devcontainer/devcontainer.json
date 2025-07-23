@@ -42,7 +42,7 @@
   },
   "onCreateCommand": "${containerWorkspaceFolder}/.devcontainer/bootstrap",
   "postCreateCommand": "${containerWorkspaceFolder}/scripts/setup_safe.sh",
-  "postStartCommand": "${containerWorkspaceFolder}/.devcontainer/quick_check.sh || echo 'Quick check completed'",
+  "postStartCommand": "${containerWorkspaceFolder}/.devcontainer/quick_check.sh || echo 'Quick check completed'; ${containerWorkspaceFolder}/.devcontainer/disable_copilot.sh || echo 'Copilot disable completed'",
   "customizations": {
     "codespaces": {
       "disableAutomaticConfiguration": true,
@@ -64,12 +64,10 @@
         Extensions defined in .vscode/extensions.json
         */
         "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3",
-        "github.copilot.enable": {
-          "*": false,
-          "plaintext": false,
-          "markdown": false,
-          "python": false
-        }
+        "github.copilot.enable": false,
+        "github-copilot.enable": false,
+        "extensions.autoUpdate": false,
+        "extensions.autoCheckUpdates": false
       }
     }
   }
