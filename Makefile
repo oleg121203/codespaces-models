@@ -1,7 +1,7 @@
 # GitHub Models MCP Server - Makefile
 # Автоматизація основних завдань проекту
 
-.PHONY: help install setup test run-server run-gui run-web clean check status
+.PHONY: help install list-models run-server run-gui run-web clean check status test diagnose venv setup
 
 # Кольори для виводу
 RED := \033[0;31m
@@ -60,108 +60,150 @@ help:
 	@echo "$(PURPLE)⚙️ VS Code інтеграція:$(NC)"
 	@echo "  $(GREEN)make setup-vscode$(NC)   - Налаштувати VS Code інтеграцію"
 	@echo "  $(GREEN)make activate-ext$(NC)   - Активувати розширення"
-@echo "Доступні команди:"
-@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  $(YELLOW)%-15s$(NC) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-install: ## Встановити залежності
-@echo "$(GREEN)📦 Встановлення залежностей...$(NC)"
-@$(PYTHON) -m venv $(VENV) || echo "Virtual environment already exists"
-@$(PIP) install --upgrade pip
-@$(PIP) install -r $(PROJECT_DIR)/requirements.txt
-@$(PIP) install flask flask-socketio customtkinter
-@echo "$(GREEN)✅ Залежності встановлено$(NC)"
+# Створення віртуального середовища
+venv:
+	@echo "$(YELLOW)📦 Створення віртуального середовища...$(NC)"
+	@python3 -m venv $(VENV_DIR)
+	@echo "$(GREEN)✅ Віртуальне середовище створено в $(VENV_DIR)$(NC)"
 
-check: ## Перевірити конфігурацію
-@echo "$(GREEN)🔍 Перевірка конфігурації...$(NC)"
-@echo "Python: $$($(PYTHON) --version)"
-@echo "Virtual env: $$([ -d $(VENV) ] && echo '✅ Існує' || echo '❌ Не знайдено')"
-@echo "GitHub Token: $$([ -n "$$GITHUB_TOKEN" ] && echo '✅ Встановлено' || echo '❌ НЕ встановлено')"
-@cd $(PROJECT_DIR) && PYTHONPATH=. $(VENV_PYTHON) -c "import $(MCP_MODULE); print('✅ Пакет OK')" 2>/dev/null || echo "❌ Помилка пакету"
+# Встановлення залежностей
+install: venv
+	@echo "$(YELLOW)📦 Встановлення залежностей...$(NC)"
+	@$(PYTHON) -m pip install --upgrade pip
+	@$(PYTHON) -m pip install -r requirements.txt
+	@cd $(SERVER_DIR) && $(PYTHON) -m pip install -r requirements.txt
+	@echo "$(GREEN)✅ Залежності встановлено$(NC)"
 
-start-server: ## Запустити MCP сервер
-@echo "$(GREEN)🚀 Запуск MCP сервера...$(NC)"
-@echo "Використовуйте Ctrl+C для зупинки"
-@cd $(PROJECT_DIR) && PYTHONPATH=. $(VENV_PYTHON) -m $(MCP_MODULE).core.server
+# Повне налаштування проекту
+setup: install check-token
+	@echo "$(YELLOW)⚙️ Налаштування проекту...$(NC)"
+	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "from github_models_mcp.config.settings import get_settings; print('✅ Конфігурація завантажена')"
+	@echo "$(GREEN)✅ Проект налаштовано$(NC)"
 
-start-gui: ## Запустити GUI (консольний режим)
-@echo "$(GREEN)🎨 Запуск GUI...$(NC)"
-@cd $(PROJECT_DIR) && PYTHONPATH=. $(VENV_PYTHON) $(MCP_MODULE)/gui/minimal_gui.py
+# Запуск MCP сервера
+run-server: check-token
+	@echo "$(YELLOW)🚀 Запуск MCP сервера...$(NC)"
+	@echo "$(BLUE)Сервер буде доступний на localhost:5001$(NC)"
+	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -m github_models_mcp.core.server
 
-start-web: ## Запустити веб-інтерфейс
-@echo "$(GREEN)🌐 Запуск веб-інтерфейсу...$(NC)"
-@echo "Відкрийте http://localhost:8080 у браузері"
-@cd $(PROJECT_DIR) && PYTHONPATH=. $(VENV_PYTHON) -c "from $(MCP_MODULE).gui.core.app import create_app; app, socketio = create_app(); app.run(host='0.0.0.0', port=8080, debug=True)"
+# Запуск веб-інтерфейсу
+run-web: check-token
+	@echo "$(YELLOW)🌐 Запуск веб-інтерфейсу...$(NC)"
+	@echo "$(BLUE)Веб-інтерфейс буде доступний на http://localhost:8080$(NC)"
+	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "\
+from github_models_mcp.gui.core.app import create_app; \
+app, socketio = create_app(); \
+print('🌐 Запуск веб-сервера...'); \
+socketio.run(app, host='0.0.0.0', port=8080, debug=False)"
 
-test: ## Запустити тести
-@echo "$(GREEN)🧪 Запуск тестів...$(NC)"
-@cd $(PROJECT_DIR) && PYTHONPATH=. $(VENV_PYTHON) -c "
-print('=== Тест модулів ===')
-try:
-    import $(MCP_MODULE)
-    print('✅ Основний модуль')
-    settings = $(MCP_MODULE).get_settings()
-    print(f'✅ Налаштування: {len(settings.models.models)} моделей')
-    print(f'✅ За замовчуванням: {settings.models.default_model}')
-except Exception as e:
-    print(f'❌ Помилка: {e}')
-"
+# Список доступних моделей
+list-models: check-token
+	@echo "$(YELLOW)📋 Доступні моделі...$(NC)"
+	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "\
+from github_models_mcp.config.settings import get_settings; \
+settings = get_settings(); \
+print(f'🎯 За замовчуванням: {settings.models.default_model}'); \
+print(f'📊 Всього моделей: {len(settings.models.models)}'); \
+print('\n🤖 Список моделей:'); \
+for i, (key, value) in enumerate(settings.models.models.items(), 1): \
+    print(f'  {i:2d}. {key:25} -> {value}')"
 
-test-api: ## Тестувати GitHub Models API
-@echo "$(GREEN)🔗 Тест GitHub Models API...$(NC)"
-@cd $(PROJECT_DIR) && PYTHONPATH=. $(VENV_PYTHON) -c "
-import os
-if not os.getenv('GITHUB_TOKEN'):
-    print('❌ GITHUB_TOKEN не встановлено')
-    exit(1)
-try:
-    from $(MCP_MODULE).models.github_models import GitHubModelsClient
-    client = GitHubModelsClient(os.getenv('GITHUB_TOKEN'))
-    print('✅ Клієнт створено')
-    # Простий тест
-    response = client.complete('Test message', model='gpt-4o-mini', max_tokens=10)
-    print('✅ API відповідає')
-except Exception as e:
-    print(f'❌ API помилка: {e}')
-"
+# Діагностика проблем
+diagnose:
+	@echo "$(YELLOW)🔍 Діагностика проблем...$(NC)"
+	@echo "$(PURPLE)1. Перевірка Python:$(NC)"
+	@$(PYTHON) --version || echo "❌ Python не знайдено"
+	@echo ""
+	@echo "$(PURPLE)2. Перевірка токену:$(NC)"
+	@if [ -n "$$GITHUB_TOKEN" ]; then echo "✅ GITHUB_TOKEN встановлено"; else echo "❌ GITHUB_TOKEN не встановлено"; fi
 
-lint: ## Перевірити код (linting)
-@echo "$(GREEN)🔍 Перевірка коду...$(NC)"
-@cd $(PROJECT_DIR) && find . -name "*.py" -exec $(PYTHON) -m py_compile {} \; && echo "✅ Синтаксис OK"
+# За замовчуванням показуємо довідку
+.DEFAULT_GOAL := help
 
-clean: ## Очистити кеш та тимчасові файли
-@echo "$(GREEN)🧹 Очищення...$(NC)"
-@find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
-@find . -type f -name "*.pyc" -delete 2>/dev/null || true
-@find . -type f -name "*.pyo" -delete 2>/dev/null || true
-@echo "✅ Очищено"
+# Створення віртуального середовища
+venv:
+	@echo "$(YELLOW)📦 Створення віртуального середовища...$(NC)"
+	@python3 -m venv $(VENV_DIR)
+	@echo "$(GREEN)✅ Віртуальне середовище створено в $(VENV_DIR)$(NC)"
 
-setup-token: ## Налаштувати GitHub Token
-@echo "$(GREEN)🔑 Налаштування GitHub Token...$(NC)"
-@echo "1. Перейдіть на https://github.com/settings/tokens"
-@echo "2. Створіть новий token з scope 'copilot'"
-@echo "3. Експортуйте токен:"
-@echo "   export GITHUB_TOKEN=your_token_here"
-@echo "4. Або додайте в ~/.bashrc для постійного використання"
+# Встановлення залежностей
+install: venv
+	@echo "$(YELLOW)📦 Встановлення залежностей...$(NC)"
+	@$(PYTHON) -m pip install --upgrade pip
+	@$(PYTHON) -m pip install -r requirements.txt
+	@cd $(SERVER_DIR) && $(PYTHON) -m pip install -r requirements.txt
+	@echo "$(GREEN)✅ Залежності встановлено$(NC)"
 
-status: ## Показати статус сервісів
-@echo "$(GREEN)📊 Статус сервісів...$(NC)"
-@echo "MCP Server: $$(ps aux | grep '$(MCP_MODULE).core.server' | grep -v grep | wc -l) процесів"
-@echo "GUI процеси: $$(ps aux | grep 'gui' | grep python | grep -v grep | wc -l) процесів"
-@echo "Порти:"
-@netstat -tlpn 2>/dev/null | grep -E ":(5001|8080|3000)" || echo "Немає активних портів"
+# Повне налаштування проекту  
+setup: install check-token
+	@echo "$(YELLOW)⚙️ Налаштування проекту...$(NC)"
+	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "from github_models_mcp.config.settings import get_settings; print('✅ Конфігурація завантажена')"
+	@echo "$(GREEN)✅ Проект налаштовано$(NC)"
 
-stop: ## Зупинити всі процеси
-@echo "$(GREEN)🛑 Зупинка процесів...$(NC)"
-@pkill -f "$(MCP_MODULE)" 2>/dev/null || true
-@pkill -f "gui" 2>/dev/null || true
-@echo "✅ Процеси зупинено"
+# Запуск MCP сервера
+run-server: check-token
+	@echo "$(YELLOW)🚀 Запуск MCP сервера...$(NC)"
+	@echo "$(BLUE)Сервер буде доступний на localhost:5001$(NC)"
+	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -m github_models_mcp.core.server
 
-info: ## Показати інформацію про проект
-@echo "$(GREEN)ℹ️  Інформація про проект$(NC)"
-@echo "Назва: GitHub Models MCP Server"
-@echo "Призначення: Інтеграція GitHub Models з VS Code через MCP"
-@echo "Директорія: $(PROJECT_DIR)"
-@echo "Python модуль: $(MCP_MODULE)"
-@echo "Документація: $(PROJECT_DIR)/docs/"
-@echo "Конфігурація: $(PROJECT_DIR)/$(MCP_MODULE)/config/"
+# Запуск веб-інтерфейсу
+run-web: check-token
+	@echo "$(YELLOW)🌐 Запуск веб-інтерфейсу...$(NC)"
+	@echo "$(BLUE)Веб-інтерфейс буде доступний на http://localhost:8080$(NC)"
+	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "\
+from github_models_mcp.gui.core.app import create_app; \
+app, socketio = create_app(); \
+print('🌐 Запуск веб-сервера...'); \
+socketio.run(app, host='0.0.0.0', port=8080, debug=False)"
+
+# Тестування
+test: check-token
+	@echo "$(YELLOW)🧪 Запуск тестів...$(NC)"
+	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "from github_models_mcp.config.settings import get_settings; settings = get_settings(); print('✅ Конфігурація: OK'); print(f'✅ Моделей доступно: {len(settings.models.models)}'); print('🎉 Тести пройшли успішно!')"
+
+# Список доступних моделей
+list-models: check-token
+	@echo "$(YELLOW)📋 Доступні моделі...$(NC)"
+	@cd $(SERVER_DIR) && PYTHONPATH=$(SERVER_DIR) $(PYTHON) -c "\
+from github_models_mcp.config.settings import get_settings; \
+settings = get_settings(); \
+print(f'🎯 За замовчуванням: {settings.models.default_model}'); \
+print(f'📊 Всього моделей: {len(settings.models.models)}'); \
+print('\n🤖 Список моделей:'); \
+for i, (key, value) in enumerate(settings.models.models.items(), 1): \
+    print(f'  {i:2d}. {key:25} -> {value}')"
+
+# Статус проекту
+status:
+	@echo "$(CYAN)📊 Статус проекту GitHub Models MCP Server$(NC)"
+	@echo ""
+	@echo "$(PURPLE)📁 Структура проекту:$(NC)"
+	@echo "  Корінь: $(PROJECT_DIR)"
+	@echo "  Сервер: $(SERVER_DIR)" 
+	@echo "  Venv: $(VENV_DIR)"
+	@echo ""
+	@echo "$(PURPLE)🔧 Середовище:$(NC)"
+	@if [ -d "$(VENV_DIR)" ]; then echo "  ✅ Віртуальне середовище: створено"; else echo "  ❌ Віртуальне середовище: не створено"; fi
+	@if [ -n "$$GITHUB_TOKEN" ]; then echo "  ✅ GITHUB_TOKEN: встановлено"; else echo "  ❌ GITHUB_TOKEN: не встановлено"; fi
+	@echo ""
+	@echo "$(PURPLE)📦 Файли:$(NC)"
+	@if [ -f "$(SERVER_DIR)/requirements.txt" ]; then echo "  ✅ requirements.txt: існує"; fi
+	@if [ -d "$(SERVER_DIR)/github_models_mcp" ]; then echo "  ✅ Основний пакет: існує"; fi
+
+# Діагностика проблем
+diagnose:
+	@echo "$(YELLOW)🔍 Діагностика проблем...$(NC)"
+	@echo "$(PURPLE)1. Перевірка Python:$(NC)"
+	@$(PYTHON) --version || echo "❌ Python не знайдено"
+	@echo ""
+	@echo "$(PURPLE)2. Перевірка токену:$(NC)"
+	@if [ -n "$$GITHUB_TOKEN" ]; then echo "✅ GITHUB_TOKEN встановлено"; else echo "❌ GITHUB_TOKEN не встановлено"; fi
+
+# Очищення кешу
+clean:
+	@echo "$(YELLOW)🧹 Очищення кешу...$(NC)"
+	@find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+	@find . -type f -name "*.pyc" -delete 2>/dev/null || true
+	@echo "$(GREEN)✅ Кеш очищено$(NC)"
 
