@@ -15,12 +15,22 @@ fi
 
 # Встановлення Enhanced MCP розширення
 echo "📦 Installing Enhanced MCP Extension..."
-cd /workspaces/codespaces-models/copilot-mcp-extension
-if [ -f "copilot-mcp-enhanced-1.0.0.vsix" ]; then
-    code --install-extension copilot-mcp-enhanced-1.0.0.vsix --force
-    echo "✅ Enhanced MCP Extension installed"
+
+# Перевірка середовища
+if [ -n "$CODESPACES" ]; then
+    echo "🌐 Running in GitHub Codespaces - extensions managed via devcontainer.json"
+elif command -v code >/dev/null 2>&1; then
+    echo "🔧 VS Code CLI available, installing extension..."
+    cd /workspaces/codespaces-models/copilot-mcp-extension
+    if [ -f "copilot-mcp-enhanced-1.0.0.vsix" ]; then
+        code --install-extension copilot-mcp-enhanced-1.0.0.vsix --force
+        echo "✅ Enhanced MCP Extension installed"
+    else
+        echo "❌ Enhanced MCP Extension VSIX not found"
+    fi
 else
-    echo "❌ Enhanced MCP Extension VSIX not found"
+    echo "⚠️  VS Code CLI not available in container"
+    echo "📝 Extension should be installed via devcontainer.json or manually"
 fi
 
 # Запуск MCP Server

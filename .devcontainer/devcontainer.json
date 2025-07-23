@@ -38,7 +38,7 @@
   "remoteUser": "codespace",
   "containerUser": "codespace",
   "onCreateCommand": "${containerWorkspaceFolder}/.devcontainer/bootstrap",
-  "postCreateCommand": "${containerWorkspaceFolder}/scripts/setup_enhanced_mcp.sh",
+  "postCreateCommand": "${containerWorkspaceFolder}/scripts/setup_safe.sh",
   "postStartCommand": "${containerWorkspaceFolder}/.devcontainer/quick_check.sh || echo 'Quick check completed'",
   "customizations": {
     "codespaces": {
@@ -48,6 +48,12 @@
       ]
     },
     "vscode": {
+      "extensions": [
+        "ms-ceintl.vscode-language-pack-ru",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-vscode.vscode-json"
+      ],
       "settings": {
         /* 
         NOTE: Basic devcontainer settings only - detailed settings in .vscode/settings.json
