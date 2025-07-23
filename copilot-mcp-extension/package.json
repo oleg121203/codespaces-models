@@ -427,6 +427,37 @@
         "icon": "$(gear)"
       }
     ],
+    "chatParticipants": [
+      {
+        "id": "copilot-mcp-enhanced",
+        "fullName": "MCP Enhanced",
+        "name": "mcp",
+        "description": "Enhanced AI Assistant with 24+ models, MCP integration, and custom agents",
+        "isSticky": true,
+        "commands": [
+          {
+            "name": "model",
+            "description": "Select or switch AI model"
+          },
+          {
+            "name": "agent",
+            "description": "Use custom agent"
+          },
+          {
+            "name": "compare",
+            "description": "Compare responses from multiple models"
+          },
+          {
+            "name": "search",
+            "description": "Semantic search using embeddings"
+          },
+          {
+            "name": "analyze",
+            "description": "Deep code analysis"
+          }
+        ]
+      }
+    ],
     "views": {
       "explorer": [
         {
