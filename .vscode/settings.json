@@ -10,10 +10,14 @@
     "github-models": {
       "name": "GitHub Models MCP",
       "command": "/usr/local/python/current/bin/python3",
-      "args": ["-m", "github_models_mcp"],
+      "args": [
+        "-m",
+        "github_models_mcp.core.server"
+      ],
       "env": {
         "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
       },
+      "cwd": "/workspaces/codespaces-models/github-models-mcp-server",
       "enabled": true
     }
   },
@@ -28,7 +32,7 @@
     },
     "github-gpt-4o-mini": {
       "name": "GPT-4o Mini (OpenAI)",
-      "provider": "github", 
+      "provider": "github",
       "model": "gpt-4o-mini",
       "maxTokens": 128000,
       "temperature": 0.7,
