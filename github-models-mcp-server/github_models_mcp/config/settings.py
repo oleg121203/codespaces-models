@@ -52,14 +52,43 @@ class ModelSettings:
 
     default_model: str = "gpt-4o-mini"
     models: dict[str, str] = field(default_factory=lambda: {
-        "gpt-4o": "openai/gpt-4o",
-        "gpt-4o-mini": "openai/gpt-4o-mini",
-        "gpt-4": "openai/gpt-4",
-        "o1-preview": "openai/o1-preview",
-        "o1-mini": "openai/o1-mini",
-        "mistral-large": "mistralai/mistral-large-2407",
-        "llama-3-70b": "meta/llama-3-70b-instruct",
-        "phi-3-medium": "microsoft/phi-3-medium-4k-instruct"
+        # OpenAI Models (через GitHub)
+        "gpt-4o": "gpt-4o",
+        "gpt-4o-mini": "gpt-4o-mini",
+
+        # Meta Llama Models
+        "llama-3.1-405b": "Meta-Llama-3.1-405B-Instruct",
+        "llama-3.1-70b": "Meta-Llama-3.1-70B-Instruct",
+        "llama-3.1-8b": "Meta-Llama-3.1-8B-Instruct",
+        "llama-3-70b": "Meta-Llama-3-70B-Instruct",
+        "llama-3-8b": "Meta-Llama-3-8B-Instruct",
+
+        # Microsoft Phi Models
+        "phi-3.5-mini": "Phi-3.5-mini-instruct",
+        "phi-3-medium-128k": "Phi-3-medium-128k-instruct",
+        "phi-3-medium-4k": "Phi-3-medium-4k-instruct",
+        "phi-3-mini-128k": "Phi-3-mini-128k-instruct",
+        "phi-3-mini-4k": "Phi-3-mini-4k-instruct",
+        "phi-3-small-128k": "Phi-3-small-128k-instruct",
+        "phi-3-small-8k": "Phi-3-small-8k-instruct",
+
+        # Mistral Models
+        "mistral-large": "Mistral-large-2407",
+        "mistral-nemo": "Mistral-Nemo",
+        "mistral-small": "Mistral-small",
+
+        # Cohere Models
+        "cohere-command-r": "Cohere-command-r",
+        "cohere-command-r-plus": "Cohere-command-r-plus",
+
+        # AI21 Labs
+        "jamba-instruct": "AI21-Jamba-Instruct",
+
+        # Embedding Models
+        "text-embedding-3-large": "text-embedding-3-large",
+        "text-embedding-3-small": "text-embedding-3-small",
+        "cohere-embed-english": "Cohere-embed-v3-english",
+        "cohere-embed-multilingual": "Cohere-embed-v3-multilingual"
     })
     max_tokens: int = 4096
     temperature: float = 0.7
