@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
 import { EventEmitter } from 'events';
+import * as vscode from 'vscode';
 import { AIModelManager } from './AIModelManager';
 
 export interface Agent {
@@ -57,7 +57,7 @@ export class AgentManager extends EventEmitter {
     }
     
     private loadConfiguration(): void {
-        const config = vscode.workspace.getConfiguration('copilot-mcp');
+        const config = vscode.workspace.getConfiguration('copilot-native-enhanced');
         const agentsConfig = config.get<Record<string, any>>('agents', {});
         
         // Clear existing agents (except built-in ones)
@@ -98,7 +98,7 @@ export class AgentManager extends EventEmitter {
     
     private setupConfigurationWatcher(): void {
         vscode.workspace.onDidChangeConfiguration((event: vscode.ConfigurationChangeEvent) => {
-            if (event.affectsConfiguration('copilot-mcp.agents')) {
+            if (event.affectsConfiguration('copilot-native-enhanced.agents')) {
                 this.loadConfiguration();
             }
         });
@@ -291,7 +291,7 @@ Provide specific, measurable optimization recommendations with before/after comp
     }
     
     private async saveConfiguration(): Promise<void> {
-        const config = vscode.workspace.getConfiguration('copilot-mcp');
+        const config = vscode.workspace.getConfiguration('copilot-native-enhanced');
         const agentsConfig: Record<string, any> = {};
         
         // Only save custom agents, not built-in ones

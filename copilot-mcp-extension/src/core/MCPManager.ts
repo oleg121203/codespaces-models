@@ -1,6 +1,6 @@
-import * as vscode from 'vscode';
+import { ChildProcess, spawn } from 'child_process';
 import { EventEmitter } from 'events';
-import { spawn, ChildProcess } from 'child_process';
+import * as vscode from 'vscode';
 import { MCPClient } from './MCPClient';
 
 export interface MCPServer {
@@ -43,7 +43,7 @@ export class MCPManager extends EventEmitter {
     }
     
     private loadConfiguration() {
-        const config = vscode.workspace.getConfiguration('copilot-mcp');
+        const config = vscode.workspace.getConfiguration('copilot-native-enhanced');
         const serversConfig = config.get<Record<string, MCPServerConfig>>('mcpServers', {});
         
         // Clear existing servers
@@ -73,7 +73,7 @@ export class MCPManager extends EventEmitter {
     
     private setupConfigurationWatcher() {
         vscode.workspace.onDidChangeConfiguration(event => {
-            if (event.affectsConfiguration('copilot-mcp.mcpServers')) {
+            if (event.affectsConfiguration('copilot-native-enhanced.mcpServers')) {
                 this.loadConfiguration();
             }
         });
@@ -274,7 +274,7 @@ export class MCPManager extends EventEmitter {
     }
     
     private async saveConfiguration(): Promise<void> {
-        const config = vscode.workspace.getConfiguration('copilot-mcp');
+        const config = vscode.workspace.getConfiguration('copilot-native-enhanced');
         const serversConfig: Record<string, MCPServerConfig> = {};
         
         for (const [id, server] of this.servers) {

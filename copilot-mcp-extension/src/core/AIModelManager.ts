@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
 import { EventEmitter } from 'events';
+import * as vscode from 'vscode';
 
 export interface AIModel {
     id: string;
@@ -50,7 +50,7 @@ export class AIModelManager extends EventEmitter {
     }
     
     private loadConfiguration(): void {
-        const config = vscode.workspace.getConfiguration('copilot-mcp');
+        const config = vscode.workspace.getConfiguration('copilot-native-enhanced');
         const modelsConfig = config.get<Record<string, any>>('aiModels', {});
         
         // Clear existing models
@@ -88,7 +88,7 @@ export class AIModelManager extends EventEmitter {
     
     private setupConfigurationWatcher(): void {
         vscode.workspace.onDidChangeConfiguration((event: vscode.ConfigurationChangeEvent) => {
-            if (event.affectsConfiguration('copilot-mcp.aiModels')) {
+            if (event.affectsConfiguration('copilot-native-enhanced.aiModels')) {
                 this.loadConfiguration();
             }
         });
@@ -173,7 +173,7 @@ export class AIModelManager extends EventEmitter {
     }
     
     private async saveConfiguration(): Promise<void> {
-        const config = vscode.workspace.getConfiguration('copilot-mcp');
+        const config = vscode.workspace.getConfiguration('copilot-native-enhanced');
         const modelsConfig: Record<string, any> = {};
         
         for (const [id, model] of this.models) {

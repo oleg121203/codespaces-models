@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
 import { EventEmitter } from 'events';
+import * as vscode from 'vscode';
 
 export interface ChatMode {
     id: 'original' | 'enhanced';
@@ -627,14 +627,14 @@ Your message has been processed through the MCP protocol with specialized capabi
     }
 
     private loadSettings(): void {
-        const config = vscode.workspace.getConfiguration('copilot-mcp');
+        const config = vscode.workspace.getConfiguration('copilot-native-enhanced');
         this.currentMode = config.get('defaultMode', 'original') as ChatMode['id'];
         this.selectedModel = config.get('defaultModel', 'github-gpt-4o-mini');
         this.selectedAgent = config.get('defaultAgent', 'copilot-default');
     }
 
     private saveSettings(): void {
-        const config = vscode.workspace.getConfiguration('copilot-mcp');
+        const config = vscode.workspace.getConfiguration('copilot-native-enhanced');
         config.update('defaultMode', this.currentMode, vscode.ConfigurationTarget.Global);
         config.update('defaultModel', this.selectedModel, vscode.ConfigurationTarget.Global);
         config.update('defaultAgent', this.selectedAgent, vscode.ConfigurationTarget.Global);

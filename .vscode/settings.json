@@ -36,7 +36,7 @@
             "enabled": true
         }
     },
-    "copilot-mcp.aiModels": {
+    "copilot-native-enhanced.aiModels": {
         "github-gpt-4o": {
             "name": "GPT-4o (OpenAI)",
             "provider": "github",
