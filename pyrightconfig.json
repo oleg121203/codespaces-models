@@ -3,17 +3,23 @@
         "."
     ],
     "extraPaths": [
-        "./github-models-mcp-server"
+        "./github-models-mcp-server",
+        "/usr/local/python/3.11.9/lib/python3.11/site-packages"
     ],
     "pythonVersion": "3.11",
+    "pythonPlatform": "Linux",
     "reportMissingImports": "warning",
     "reportMissingTypeStubs": false,
+    "reportImportCycles": false,
+    "useLibraryCodeForTypes": true,
     "executionEnvironments": [
         {
             "root": ".",
             "pythonVersion": "3.11",
+            "pythonPlatform": "Linux",
             "extraPaths": [
-                "./github-models-mcp-server"
+                "./github-models-mcp-server",
+                "/usr/local/python/3.11.9/lib/python3.11/site-packages"
             ]
         }
     ]

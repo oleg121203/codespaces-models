@@ -1,4 +1,6 @@
 {
+    "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3",
+    "python.pythonPath": "/usr/local/python/current/bin/python3",
     "copilot-mcp.interceptMode": "full",
     "copilot-mcp.mcpServers": {
         "github-models": {
