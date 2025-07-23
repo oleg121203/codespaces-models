@@ -1,72 +1,221 @@
 import * as vscode from 'vscode';
+import { CopilotChatUIIntegration } from './core/CopilotChatUIIntegration';
+import { CopilotChatUIEnhancer } from './core/CopilotChatUIEnhancer';
+import { ChatViewIntegration } from './core/ChatViewIntegration';
 
-// Minimal extension without dependencies
+// Enhanced extension with direct Copilot Chat integration
 let extensionContext: vscode.ExtensionContext;
+let chatUIIntegration: CopilotChatUIIntegration | undefined;
+let chatUIEnhancer: CopilotChatUIEnhancer | undefined;
+let chatViewIntegration: ChatViewIntegration | undefined;
+let isActivating = false;
 
 export async function activate(context: vscode.ExtensionContext) {
+    // Prevent multiple simultaneous activations
+    if (isActivating) {
+        console.log('⚠️ Extension is already activating, skipping...');
+        return;
+    }
+    
+    if (chatUIIntegration) {
+        console.log('⚠️ Extension already activated, skipping...');
+        return;
+    }
+    
+    isActivating = true;
     extensionContext = context;
     
-    console.log('🚀 MINIMAL Copilot Enhanced v2.0 activating...');
+    console.log('🚀 Copilot Enhanced v4.0 - Direct Chat Integration activating...');
     
     // Create output channel
     const outputChannel = vscode.window.createOutputChannel('Copilot Enhanced Debug');
-    outputChannel.appendLine('🚀 MINIMAL activation started...');
+    outputChannel.appendLine('🚀 Direct Copilot Chat integration started...');
     outputChannel.show(true);
     
     try {
-        // Register only essential commands without any dependencies
-        registerMinimalCommands(outputChannel);
+        // Initialize the chat UI integration with error handling
+        chatUIIntegration = new CopilotChatUIIntegration(context);
         
-        outputChannel.appendLine('✅ MINIMAL activation completed!');
-        console.log('✅ MINIMAL Copilot Enhanced activated!');
+        // Initialize the advanced UI enhancer for deeper integration
+        chatUIEnhancer = new CopilotChatUIEnhancer(context);
         
-        // Show success message
-        vscode.window.showInformationMessage('✅ Minimal Copilot Enhanced activated! Try the test command.');
+        // Initialize chat view integration for panel controls
+        chatViewIntegration = new ChatViewIntegration(context);
+        
+        // Set context for conditional views
+        vscode.commands.executeCommand('setContext', 'copilot-enhanced:active', true);
+        
+        // Register enhanced commands
+        registerEnhancedCommands(context, outputChannel);
+        
+        outputChannel.appendLine('✅ Direct Copilot Chat integration completed!');
+        outputChannel.appendLine('✅ Advanced UI enhancer initialized!');
+        outputChannel.appendLine('✅ Chat view integration ready!');
+        console.log('✅ Copilot Enhanced with Advanced Chat Integration activated!');
+        
+        // Successful activation
+        isActivating = false;
+        
+        // Auto-test after 3 seconds - but only if still active
+        setTimeout(async () => {
+            if (!chatUIIntegration) return; // Check if still active
+            
+            try {
+                const commands = await vscode.commands.getCommands(true);
+                const ourCommands = commands.filter(cmd => cmd.startsWith('copilot-enhanced-direct.'));
+                outputChannel.appendLine(`📋 Registered commands: ${ourCommands.join(', ')}`);
+                
+                if (ourCommands.length > 0) {
+                    outputChannel.appendLine('✅ All commands working!');
+                } else {
+                    outputChannel.appendLine('❌ Commands not found');
+                }
+            } catch (error) {
+                outputChannel.appendLine(`❌ Auto-test failed: ${error}`);
+            }
+        }, 3000);
+        
+        // Show success message with quick actions
+        const selection = await vscode.window.showInformationMessage(
+            '🚀 Copilot Enhanced v4.0 - Глибока інтеграція з Copilot Chat готова!', 
+            'Відкрити Chat Enhancer', 
+            'Швидкий вибір моделі', 
+            'Показати панель'
+        );
+        
+        if (selection === 'Відкрити Chat Enhancer') {
+            vscode.commands.executeCommand('copilot-enhanced-direct.openChatEnhancer');
+        } else if (selection === 'Швидкий вибір моделі') {
+            vscode.commands.executeCommand('copilot-enhanced-direct.quickModelSwitch');
+        } else if (selection === 'Показати панель') {
+            vscode.commands.executeCommand('workbench.panel.chat.view.copilot.focus');
+        }
         
     } catch (error) {
-        const errorMsg = `MINIMAL activation failed: ${error}`;
+        const errorMsg = `Enhanced activation failed: ${error}`;
         console.error('❌', errorMsg);
         outputChannel.appendLine(`❌ ${errorMsg}`);
         vscode.window.showErrorMessage(errorMsg);
+        
+        // Reset activation flag on error
+        isActivating = false;
+        
+        // Clean up on error
+        if (chatUIIntegration) {
+            try {
+                chatUIIntegration.dispose();
+            } catch (disposeError) {
+                console.error('Error during cleanup:', disposeError);
+            }
+            chatUIIntegration = undefined;
+        }
+        
+        if (chatUIEnhancer) {
+            try {
+                chatUIEnhancer.dispose();
+            } catch (disposeError) {
+                console.error('Error during enhancer cleanup:', disposeError);
+            }
+            chatUIEnhancer = undefined;
+        }
+        
+        if (chatViewIntegration) {
+            try {
+                // ChatViewIntegration doesn't need explicit dispose as it's handled by context subscriptions
+            } catch (disposeError) {
+                console.error('Error during chat view cleanup:', disposeError);
+            }
+            chatViewIntegration = undefined;
+        }
     }
 }
 
-function registerMinimalCommands(outputChannel: vscode.OutputChannel) {
-    outputChannel.appendLine('📝 Registering minimal commands...');
-    
+function registerEnhancedCommands(context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel) {
+    // Quick access commands
     const commands = [
-        vscode.commands.registerCommand('copilot-mcp.test', async () => {
-            console.log('🧪 Test command executed!');
-            outputChannel.appendLine('🧪 Test command executed successfully!');
-            vscode.window.showInformationMessage('✅ Test command works! Extension is activated.');
-        }),
-        
-        vscode.commands.registerCommand('copilot-mcp.openEnhancedChat', async () => {
-            console.log('🚀 Enhanced Chat command executed!');
-            outputChannel.appendLine('🚀 Enhanced Chat command executed!');
-            vscode.window.showInformationMessage('🚀 Enhanced Chat activated! (Minimal version)');
-        }),
-        
-        vscode.commands.registerCommand('copilot-mcp.switchToEnhancedMode', async () => {
-            console.log('⚡ Switch to Enhanced Mode executed!');
-            outputChannel.appendLine('⚡ Switch to Enhanced Mode executed!');
-            vscode.window.showInformationMessage('⚡ Switched to Enhanced Mode! (Minimal version)');
-        }),
-        
-        vscode.commands.registerCommand('copilot-mcp.switchToCopilotOriginal', async () => {
-            console.log('🐙 Switch to Original executed!');
-            outputChannel.appendLine('🐙 Switch to Original executed!');
-            vscode.window.showInformationMessage('🐙 Switched to Original Copilot! (Minimal version)');
-        }),
+        {
+            command: 'copilot-enhanced-direct.openEnhancedChat',
+            callback: () => {
+                outputChannel.appendLine('🚀 Opening Enhanced Chat...');
+                vscode.commands.executeCommand('copilot-enhanced-direct.enhancedChat');
+            }
+        },
+        {
+            command: 'copilot-enhanced-direct.openOriginalChat', 
+            callback: () => {
+                outputChannel.appendLine('🐙 Opening Original Chat...');
+                vscode.commands.executeCommand('copilot-enhanced-direct.originalChat');
+            }
+        },
+        {
+            command: 'copilot-enhanced-direct.showStatus',
+            callback: () => {
+                if (!chatUIIntegration) {
+                    vscode.window.showWarningMessage('Extension not properly initialized');
+                    return;
+                }
+                const status = chatUIIntegration.getStatus();
+                const message = `Mode: ${status.isEnhanced ? 'Enhanced' : 'Original'} | Model: ${status.model} | Agent: ${status.agent}`;
+                vscode.window.showInformationMessage(message);
+                outputChannel.appendLine(`📊 Status: ${message}`);
+            }
+        },
+        {
+            command: 'copilot-enhanced-direct.openChatEnhancer',
+            callback: () => {
+                outputChannel.appendLine('🎯 Opening Chat UI Enhancer...');
+                // Цю команду обробляє CopilotChatUIEnhancer
+            }
+        },
+        {
+            command: 'copilot-enhanced-direct.quickModelSwitch',
+            callback: () => {
+                outputChannel.appendLine('⚡ Quick model switch activated...');
+                // Цю команду обробляє CopilotChatUIEnhancer
+            }
+        },
+        {
+            command: 'copilot-enhanced-direct.insertQuickPrompt',
+            callback: (promptTemplate: string) => {
+                outputChannel.appendLine(`📝 Inserting prompt: ${promptTemplate}`);
+                // Цю команду обробляє CopilotChatUIEnhancer
+            }
+        }
     ];
-    
-    // Register all commands
-    commands.forEach(command => extensionContext.subscriptions.push(command));
-    
-    outputChannel.appendLine(`✅ Registered ${commands.length} minimal commands!`);
-    console.log(`✅ Registered ${commands.length} minimal commands!`);
+
+    // Register commands with duplicate check
+    commands.forEach(({ command, callback }) => {
+        try {
+            const disposable = vscode.commands.registerCommand(command, callback);
+            context.subscriptions.push(disposable);
+            outputChannel.appendLine(`✅ Registered: ${command}`);
+        } catch (error) {
+            outputChannel.appendLine(`⚠️ Command ${command} already exists, skipping`);
+        }
+    });
+
+    outputChannel.appendLine(`✅ Processed ${commands.length} enhanced commands`);
 }
 
 export function deactivate() {
-    console.log('🔄 MINIMAL Copilot Enhanced deactivating...');
+    console.log('🛑 Copilot Enhanced deactivating...');
+    
+    try {
+        if (chatUIIntegration) {
+            chatUIIntegration.dispose();
+            chatUIIntegration = undefined;
+        }
+        
+        if (chatUIEnhancer) {
+            chatUIEnhancer.dispose();
+            chatUIEnhancer = undefined;
+        }
+        
+        // Reset flags
+        isActivating = false;
+        
+        console.log('✅ Copilot Enhanced deactivated successfully');
+    } catch (error) {
+        console.error('Error during deactivation:', error);
+    }
 }

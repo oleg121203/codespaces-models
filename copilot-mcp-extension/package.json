@@ -1,9 +1,9 @@
 {
-  "name": "copilot-mcp-enhanced-v3",
-  "displayName": "GitHub Copilot MCP Enhanced v3.0",
-  "description": "Enhanced GitHub Copilot with seamless switching between Original Copilot and 16 AI models via MCP integration",
-  "version": "3.0.0",
-  "publisher": "mcp-enhanced-v3",
+  "name": "copilot-enhanced-direct-chat",
+  "displayName": "GitHub Copilot Enhanced - Direct Chat Integration",
+  "description": "Enhanced GitHub Copilot with direct main chat integration and 16 AI models",
+  "version": "4.0.2",
+  "publisher": "copilot-enhanced-direct",
   "repository": {
     "type": "git",
     "url": "https://github.com/example/copilot-mcp-enhanced.git"
@@ -27,7 +27,7 @@
     "agents"
   ],
   "activationEvents": [
-    "*"
+    "onStartupFinished"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -152,8 +152,58 @@
     },
     "commands": [
       {
-        "command": "copilot-mcp.openEnhancedChat",
+        "command": "copilot-enhanced-direct.openEnhancedChat",
         "title": "🚀 Open Enhanced Chat",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.openOriginalChat",
+        "title": "🐙 Open Original Chat", 
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.toggleMode",
+        "title": "🔄 Toggle Copilot Mode",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.selectModel",
+        "title": "🤖 Select AI Model",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.selectAgent",
+        "title": "👤 Select AI Agent",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.fastModel",
+        "title": "⚡ Switch to Fast Model",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.smartModel",
+        "title": "🧠 Switch to Smart Model",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.showStatus",
+        "title": "📊 Show Current Status",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.openChatEnhancer",
+        "title": "🎯 Open Chat Enhancer",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.quickModelSwitch",
+        "title": "⚡ Quick Model Switch",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.insertQuickPrompt",
+        "title": "📝 Insert Quick Prompt",
         "category": "Copilot Enhanced"
       },
       {
@@ -235,6 +285,15 @@
           "name": "Agents",
           "icon": "$(person)",
           "contextualTitle": "Custom Agents"
+        }
+      ],
+      "panel": [
+        {
+          "id": "copilot-enhanced-chat-controls",
+          "name": "AI Controls",
+          "type": "webview",
+          "icon": "$(settings-gear)",
+          "when": "copilot-enhanced:active"
         }
       ]
     },
