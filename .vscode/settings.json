@@ -1,10 +1,6 @@
 {
     // Enhanced MCP Extension налаштування (ЄДИНЕ РОЗШИРЕННЯ)
     "copilot-mcp.interceptMode": "full",
-    // Python налаштування для Pylance
-    "python.analysis.extraPaths": [
-        "${workspaceFolder}/github-models-mcp-server"
-    ],
     "copilot-mcp.mcpServers": {
         "github-models": {
             "name": "GitHub Models MCP",
