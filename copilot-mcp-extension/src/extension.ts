@@ -109,7 +109,7 @@ async function setupProviders() {
     extensionContext.subscriptions.push(completionDisposable);
 
     // Register simple chat provider for testing
-    const chatProvider = new SimpleChatProvider();
+    const chatProvider = new SimpleChatProvider(aiModelManager);
 
     // Create chat participant
     console.log('🗨️ Creating chat participant with ID: copilot-mcp-enhanced');
@@ -140,61 +140,99 @@ function registerCommands() {
 
         vscode.commands.registerCommand('copilot-mcp.selectModel', async () => {
             try {
+                console.log('🔍 Starting model selection...');
+
                 const models = aiModelManager.getAvailableModels();
-                console.log('🔍 Available models:', models);
+                console.log('🔍 Available models:', models.map(m => ({ id: m.id, name: m.name, provider: m.provider })));
 
                 if (models.length === 0) {
-                    vscode.window.showWarningMessage('No AI models available. Please check your configuration.');
-                    return;
+                    // Создаём демо-модели если их нет
+                    console.log('📝 Creating demo models...');
+
+                    await aiModelManager.addModel({
+                        name: 'GPT-4o Mini (GitHub)',
+                        provider: 'github',
+                        model: 'gpt-4o-mini',
+                        apiKey: '${env:GITHUB_TOKEN}',
+                        enabled: true
+                    });
+
+                    await aiModelManager.addModel({
+                        name: 'Claude 3.5 Sonnet (GitHub)',
+                        provider: 'github',
+                        model: 'claude-3-5-sonnet',
+                        apiKey: '${env:GITHUB_TOKEN}',
+                        enabled: true
+                    });
+
+                    console.log('✅ Demo models created');
                 }
 
-                const items = models.map(model => ({
+                const finalModels = aiModelManager.getAvailableModels();
+                const currentActive = aiModelManager.getActiveModel();
+
+                const items = finalModels.map(model => ({
                     label: model.name,
                     description: `${model.provider} - ${model.model}`,
-                    detail: `ID: ${model.id}`,
-                    model: model
+                    detail: `ID: ${model.id}${currentActive?.id === model.id ? ' (активна)' : ''}`,
+                    model: model,
+                    picked: currentActive?.id === model.id
                 }));
 
                 const selected = await vscode.window.showQuickPick(items, {
-                    placeHolder: 'Select AI model',
+                    placeHolder: 'Оберіть модель ШІ',
                     matchOnDescription: true,
-                    matchOnDetail: true
+                    matchOnDetail: true,
+                    canPickMany: false
                 });
 
                 if (selected) {
-                    console.log('🎯 Selected model:', selected.model);
+                    console.log('🎯 User selected model:', selected.model);
 
-                    await aiModelManager.setActiveModel(selected.model.id);
+                    try {
+                        await aiModelManager.setActiveModel(selected.model.id);
 
-                    // Обновляем UI
-                    vscode.commands.executeCommand('copilot-mcp-models.refresh');
+                        // Тестуємо модель
+                        vscode.window.setStatusBarMessage('🧪 Тестування моделі...', 2000);
 
-                    // Показываем статус в статус-баре
-                    vscode.window.setStatusBarMessage(
-                        `✅ Active Model: ${selected.label}`,
-                        5000
-                    );
+                        const testResult = await aiModelManager.testModel(selected.model.id);
 
-                    vscode.window.showInformationMessage(
-                        `✅ Model selected: ${selected.label}`,
-                        'Test Chat'
-                    ).then(action => {
-                        if (action === 'Test Chat') {
-                            vscode.commands.executeCommand('workbench.panel.chat.view.copilot.focus');
+                        if (testResult) {
+                            vscode.window.setStatusBarMessage(
+                                `✅ Активна модель: ${selected.label}`,
+                                5000
+                            );
+
+                            const action = await vscode.window.showInformationMessage(
+                                `✅ Модель обрана: ${selected.label}`,
+                                'Відкрити чат',
+                                'Тест генерації'
+                            );
+
+                            if (action === 'Відкрити чат') {
+                                vscode.commands.executeCommand('workbench.panel.chat.view.copilot.focus');
+                            } else if (action === 'Тест генерації') {
+                                await testModelGeneration(selected.model.id);
+                            }
+                        } else {
+                            vscode.window.showWarningMessage(
+                                `⚠️ Модель обрана, але тест не пройшов: ${selected.label}`
+                            );
                         }
-                    });
 
-                    console.log(`🔄 Active model changed to: ${selected.model.id}`);
+                        console.log(`🔄 Active model changed to: ${selected.model.id}`);
+                    } catch (error) {
+                        console.error('❌ Error setting active model:', error);
+                        vscode.window.showErrorMessage(`Помилка встановлення моделі: ${error}`);
+                    }
                 } else {
                     console.log('❌ Model selection cancelled');
                 }
             } catch (error) {
                 console.error('❌ Error in selectModel command:', error);
-                vscode.window.showErrorMessage(`Failed to select model: ${error}`);
+                vscode.window.showErrorMessage(`Помилка вибору моделі: ${error}`);
             }
-        }),
-
-        vscode.commands.registerCommand('copilot-mcp.selectAgent', async () => {
+        }), vscode.commands.registerCommand('copilot-mcp.selectAgent', async () => {
             const agents = agentManager.getAvailableAgents();
             const items = agents.map(agent => ({
                 label: agent.name,
@@ -358,4 +396,65 @@ export function deactivate() {
     }
 
     console.log('✅ Copilot MCP Enhanced deactivated');
+}
+
+async function testModelGeneration(modelId: string) {
+    try {
+        vscode.window.setStatusBarMessage('🧪 Тестування генерації...', 3000);
+
+        const response = await aiModelManager.generateResponse(
+            modelId,
+            'Привіт! Як справи? Відповідай українською мовою.',
+            { maxTokens: 100, temperature: 0.7 }
+        );
+
+        if (response && response.trim()) {
+            const panel = vscode.window.createWebviewPanel(
+                'testResult',
+                'Результат тесту моделі',
+                vscode.ViewColumn.One,
+                {}
+            );
+
+            panel.webview.html = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        body { font-family: sans-serif; padding: 20px; background: #1e1e1e; color: #d4d4d4; }
+                        .response { 
+                            background: #2d2d30; 
+                            padding: 15px; 
+                            border-radius: 5px; 
+                            margin: 10px 0;
+                            border-left: 4px solid #007acc;
+                        }
+                        .model-info {
+                            color: #cccccc;
+                            font-size: 0.9em;
+                            margin-bottom: 10px;
+                        }
+                        h2, h3 { color: #ffffff; }
+                    </style>
+                </head>
+                <body>
+                    <h2>🧪 Тест моделі</h2>
+                    <div class="model-info">Модель: ${modelId}</div>
+                    <h3>Запит:</h3>
+                    <div class="response">Привіт! Як справи? Відповідай українською мовою.</div>
+                    <h3>Відповідь:</h3>
+                    <div class="response">${response}</div>
+                </body>
+                </html>
+            `;
+
+            vscode.window.showInformationMessage('✅ Тест генерації успішний!');
+        } else {
+            vscode.window.showWarningMessage('⚠️ Модель не згенерувала відповідь');
+        }
+    } catch (error) {
+        console.error('❌ Test generation failed:', error);
+        vscode.window.showErrorMessage(`Помилка тестування: ${error}`);
+    }
 }
