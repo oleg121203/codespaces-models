@@ -1,103 +1,149 @@
 import * as vscode from 'vscode';
-import { CopilotChatUIIntegration } from './core/CopilotChatUIIntegration';
-import { CopilotChatUIEnhancer } from './core/CopilotChatUIEnhancer';
-import { ChatViewIntegration } from './core/ChatViewIntegration';
-import { CopilotChatInjector } from './core/CopilotChatInjector';
-import { DeepChatIntegration } from './core/DeepChatIntegration';
+import { AIModelManager } from './core/AIModelManager';
+import { AgentManager } from './core/AgentManager';
+import { MCPManager } from './core/MCPManager';
 
-// Enhanced extension with direct Copilot Chat integration
-let extensionContext: vscode.ExtensionContext;
-let chatUIIntegration: CopilotChatUIIntegration | undefined;
-let chatUIEnhancer: CopilotChatUIEnhancer | undefined;
-let chatViewIntegration: ChatViewIntegration | undefined;
-let chatInjector: CopilotChatInjector | undefined;
-let deepChatIntegration: DeepChatIntegration | undefined;
-let isActivating = false;
+interface ICopilotChatResult extends vscode.ChatResult {
+    // Custom properties can be added if needed
+}
 
-export async function activate(context: vscode.ExtensionContext) {
-    // Prevent multiple simultaneous activations
-    if (isActivating) {
-        console.log('⚠️ Extension is already activating, skipping...');
-        return;
+class CopilotEnhancedParticipant {
+    private modelManager: AIModelManager;
+    private agentManager: AgentManager;
+    private mcpManager: MCPManager;
+    private outputChannel: vscode.OutputChannel;
+
+    constructor(context: vscode.ExtensionContext) {
+        this.modelManager = new AIModelManager(context);
+        this.agentManager = new AgentManager(context);
+        this.mcpManager = new MCPManager(context);
+        this.outputChannel = vscode.window.createOutputChannel('Copilot Enhanced');
+        
+        context.subscriptions.push(this.outputChannel);
     }
-    
-    if (chatUIIntegration) {
-        console.log('⚠️ Extension already activated, skipping...');
-        return;
-    }
-    
-    isActivating = true;
-    extensionContext = context;
-    
-    console.log('🚀 Copilot Enhanced v4.0 - Direct Chat Integration activating...');
-    
-    // Create output channel
-    const outputChannel = vscode.window.createOutputChannel('Copilot Enhanced Debug');
-    outputChannel.appendLine('🚀 Direct Copilot Chat integration started...');
-    outputChannel.show(true);
-    
-    try {
-        // Initialize the chat UI integration with error handling
-        chatUIIntegration = new CopilotChatUIIntegration(context);
+
+    async provideChatResponse(
+        request: vscode.ChatRequest,
+        context: vscode.ChatContext,
+        stream: vscode.ChatResponseStream,
+        token: vscode.CancellationToken
+    ): Promise<ICopilotChatResult> {
         
-        // Initialize the advanced UI enhancer for deeper integration
-        chatUIEnhancer = new CopilotChatUIEnhancer(context);
-        
-        // Initialize chat view integration for panel controls
-        chatViewIntegration = new ChatViewIntegration(context);
-        
-        // Initialize the deep chat injector for inline dropdowns
-        chatInjector = new CopilotChatInjector(context);
-        
-        // Initialize deep chat integration for native-like UI
-        deepChatIntegration = new DeepChatIntegration(context);
-        
-        // Set context for conditional views
-        vscode.commands.executeCommand('setContext', 'copilot-enhanced:active', true);
-        
-        // Register enhanced commands
-        registerEnhancedCommands(context, outputChannel);
-        
-        outputChannel.appendLine('✅ Direct Copilot Chat integration completed!');
-        outputChannel.appendLine('✅ Advanced UI enhancer initialized!');
-        outputChannel.appendLine('✅ Chat view integration ready!');
-        outputChannel.appendLine('✅ Deep chat injector active!');
-        outputChannel.appendLine('✅ Native-like dropdowns ready!');
-        console.log('✅ Copilot Enhanced with DEEP Chat Integration activated!');
-        
-        // Successful activation
-        isActivating = false;
-        
-        // Auto-test after 3 seconds - but only if still active
-        setTimeout(async () => {
-            if (!chatUIIntegration) return; // Check if still active
+        this.log(`Request received: ${request.prompt}`);
+
+        // Handle slash commands for model and agent selection
+        if (request.command === 'model') {
+            await this.handleModelCommand(stream);
+            return {};
+        }
+        if (request.command === 'agent') {
+            await this.handleAgentCommand(stream);
+            return {};
+        }
+
+        try {
+            const model = this.modelManager.getCurrentModel();
+            const agent = this.agentManager.getCurrentAgent();
             
-            try {
-                const commands = await vscode.commands.getCommands(true);
-                const ourCommands = commands.filter(cmd => cmd.startsWith('copilot-enhanced-direct.'));
-                outputChannel.appendLine(`📋 Registered commands: ${ourCommands.join(', ')}`);
-                
-                if (ourCommands.length > 0) {
-                    outputChannel.appendLine('✅ All commands working!');
-                } else {
-                    outputChannel.appendLine('❌ Commands not found');
-                }
-            } catch (error) {
-                outputChannel.appendLine(`❌ Auto-test failed: ${error}`);
+            this.log(`Using model: ${model.name}, agent: ${agent.name}`);
+
+            stream.progress(`Thinking with ${model.name}...`);
+
+            const systemPrompt = agent.systemPrompt || 'You are a helpful AI assistant.';
+            
+            // This is a simplified representation. In a real scenario,
+            // you would build a full message history and send it to the MCP server.
+            const messages = [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: request.prompt }
+            ];
+
+            const mcpClient = this.mcpManager.getActiveClient();
+            if (!mcpClient) {
+                stream.markdown("Error: No active MCP server. Please configure one in the settings.");
+                return {};
             }
-        }, 3000);
-        
-        // Show success message with quick actions
-        const selection = await vscode.window.showInformationMessage(
-            '🚀 Copilot Enhanced v4.0 - ГЛИБОКА інтеграція готова!', 
-            'Показати випадаючі списки', 
-            'Налаштування чату', 
-            'Тестувати зараз'
-        );
-        
-        if (selection === 'Показати випадаючі списки') {
-            vscode.commands.executeCommand('copilot-enhanced-direct.showNativeLikeDropdown');
-        } else if (selection === 'Налаштування чату') {
+
+            const response = await mcpClient.streamCompletion(
+                model,
+                messages,
+                token
+            );
+
+            for await (const chunk of response) {
+                stream.markdown(chunk);
+            }
+            
+            this.log('Response streamed successfully.');
+
+        } catch (error: any) {
+            this.log(`Error: ${error.message}`);
+            stream.markdown(`Sorry, I encountered an error: ${error.message}`);
+        }
+
+        return {};
+    }
+
+    private async handleModelCommand(stream: vscode.ChatResponseStream): Promise<void> {
+        const selectedModel = await this.modelManager.showModelSelector();
+        if (selectedModel) {
+            stream.markdown(`Switched to model: **${selectedModel.name}**`);
+        } else {
+            stream.markdown("Model selection cancelled.");
+        }
+    }
+
+    private async handleAgentCommand(stream: vscode.ChatResponseStream): Promise<void> {
+        const selectedAgent = await this.agentManager.showAgentSelector();
+        if (selectedAgent) {
+            stream.markdown(`Switched to agent: **${selectedAgent.name}**`);
+        } else {
+            stream.markdown("Agent selection cancelled.");
+        }
+    }
+    
+    private log(message: string) {
+        this.outputChannel.appendLine(`[${new Date().toISOString()}] ${message}`);
+    }
+}
+
+export function activate(context: vscode.ExtensionContext) {
+    console.log('🚀 Activating Copilot Native Enhanced...');
+
+    const participant = new CopilotEnhancedParticipant(context);
+
+    const provider = vscode.chat.createChatParticipant(
+        'copilot',
+        participant.provideChatResponse.bind(participant)
+    );
+
+    provider.isDefault = true;
+    provider.description = 'The primary, enhanced Copilot chat experience.';
+    
+    // Register commands
+    context.subscriptions.push(
+        vscode.commands.registerCommand('copilot-native-enhanced.selectModel', () => {
+            // This could open a quick pick, but for now, we'll use the slash command
+            vscode.window.showInformationMessage("Use the /model slash command in the chat window to select a model.");
+        }),
+        vscode.commands.registerCommand('copilot-native-enhanced.selectAgent', () => {
+            vscode.window.showInformationMessage("Use the /agent slash command in the chat window to select an agent.");
+        }),
+        vscode.commands.registerCommand('copilot-native-enhanced.showStatus', () => {
+            // Implement a status view or message
+            vscode.window.showInformationMessage("Copilot Native Enhanced is active.");
+        })
+    );
+
+    context.subscriptions.push(provider);
+    
+    console.log('✅ Copilot Native Enhanced activated!');
+}
+
+export function deactivate() {
+    console.log('⚫️ Deactivating Copilot Native Enhanced...');
+}
+
             vscode.commands.executeCommand('copilot-enhanced-direct.openChatEnhancer');
         } else if (selection === 'Тестувати зараз') {
             vscode.commands.executeCommand('copilot-enhanced-direct.injectInChatUI');

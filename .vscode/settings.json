@@ -40,7 +40,7 @@
             "enabled": true
         },
         "github-llama-3-1-8b": {
-            "name": "Llama 3.1 8B (Meta) - Найшвидша",
+            "name": "Llama 3.1 8B (Meta) - \u041d\u0430\u0439\u0448\u0432\u0438\u0434\u0448\u0430",
             "provider": "github",
             "model": "Meta-Llama-3.1-8B-Instruct",
             "maxTokens": 8192,
@@ -56,7 +56,7 @@
             "enabled": true
         },
         "github-llama-3-1-405b": {
-            "name": "Llama 3.1 405B (Meta) - Найпотужніша",
+            "name": "Llama 3.1 405B (Meta) - \u041d\u0430\u0439\u043f\u043e\u0442\u0443\u0436\u043d\u0456\u0448\u0430",
             "provider": "github",
             "model": "Meta-Llama-3.1-405B-Instruct",
             "maxTokens": 8192,
@@ -112,7 +112,7 @@
             "enabled": true
         },
         "github-phi-3-mini-4k": {
-            "name": "Phi-3 Mini 4K (Microsoft) - Швидка",
+            "name": "Phi-3 Mini 4K (Microsoft) - \u0428\u0432\u0438\u0434\u043a\u0430",
             "provider": "github",
             "model": "Phi-3-mini-4k-instruct",
             "maxTokens": 4096,
@@ -173,5 +173,13 @@
     },
     "github.copilot.enable": {
         "enabled": false
-    }
+    },
+    "github.copilot-chat.enable": {
+        "enabled": false
+    },
+    "copilot-enhanced-direct.deepIntegration": true,
+    "copilot-enhanced-direct.nativeLikeUI": true,
+    "copilot-enhanced-direct.injectInMainChat": true,
+    "copilot-enhanced-direct.overrideCommands": true,
+    "copilot-enhanced-direct.forceActivation": true
 }

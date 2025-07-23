@@ -1,135 +1,102 @@
 {
-  "name": "copilot-enhanced-direct-chat",
-  "displayName": "GitHub Copilot Enhanced - Direct Chat Integration",
-  "description": "Enhanced GitHub Copilot with direct main chat integration and 16 AI models",
-  "version": "4.1.0",
-  "publisher": "copilot-enhanced-direct",
+  "name": "copilot-native-enhanced",
+  "displayName": "Copilot Native Enhanced",
+  "description": "A full replacement for the native GitHub Copilot Chat experience, with advanced features like 16+ AI models, custom agents, and more.",
+  "version": "5.0.0",
+  "publisher": "copilot-native-enhanced",
   "repository": {
     "type": "git",
-    "url": "https://github.com/example/copilot-mcp-enhanced.git"
+    "url": "https://github.com/oleg121203/codespaces-models.git"
   },
   "engines": {
-    "vscode": "^1.102.0"
+    "vscode": "^1.90.0"
   },
   "categories": [
     "AI",
-    "Chat",
-    "Programming Languages",
-    "Other"
+    "Chat"
   ],
   "keywords": [
     "ai",
     "copilot",
-    "mcp",
-    "github-models",
     "chat",
-    "completion",
-    "agents"
+    "github-models",
+    "gpt-4o",
+    "llama3",
+    "phi-3",
+    "mistral",
+    "native"
   ],
   "activationEvents": [
-    "onStartupFinished"
+    "onChatParticipant:copilot"
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "chatParticipants": [
+      {
+        "id": "copilot",
+        "name": "Copilot-Enhanced",
+        "description": "The primary, enhanced Copilot chat experience with multiple AI models."
+      }
+    ],
+    "commands": [
+      {
+        "command": "copilot-native-enhanced.selectModel",
+        "title": "Copilot Enhanced: Select AI Model",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-native-enhanced.selectAgent",
+        "title": "Copilot Enhanced: Select Agent",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-native-enhanced.showStatus",
+        "title": "Copilot Enhanced: Show Status",
+        "category": "Copilot Enhanced"
+      }
+    ],
     "configuration": {
-      "title": "Copilot MCP Enhanced",
+      "title": "Copilot Native Enhanced",
       "properties": {
-        "copilot-mcp.mcpServers": {
+        "copilot-native-enhanced.mcpServers": {
           "type": "object",
           "description": "MCP servers configuration",
-          "default": {
-            "github-models": {
-              "name": "GitHub Models MCP",
-              "command": "python",
-              "args": [
-                "/workspaces/codespaces-models/github-models-mcp-server/src/server.py"
-              ],
-              "env": {
-                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
-              },
-              "endpoint": "http://localhost:8000",
-              "enabled": true
-            }
-          }
+          "default": {}
         },
-        "copilot-mcp.aiModels": {
+        "copilot-native-enhanced.aiModels": {
           "type": "object",
           "description": "Available AI models configuration",
-          "default": {
-            "github-gpt-4o": {
-              "name": "GPT-4o (GitHub)",
-              "provider": "github",
-              "model": "gpt-4o",
-              "maxTokens": 128000,
-              "temperature": 0.7,
-              "enabled": true
-            },
-            "github-claude-3-5-sonnet": {
-              "name": "Claude 3.5 Sonnet (GitHub)",
-              "provider": "github",
-              "model": "claude-3-5-sonnet",
-              "maxTokens": 200000,
-              "temperature": 0.7,
-              "enabled": true
-            },
-            "openai-gpt-4": {
-              "name": "GPT-4 (OpenAI)",
-              "provider": "openai",
-              "model": "gpt-4",
-              "apiKey": "${env:OPENAI_API_KEY}",
-              "maxTokens": 128000,
-              "temperature": 0.7,
-              "enabled": false
-            }
-          }
+          "default": {}
         },
-        "copilot-mcp.agents": {
+        "copilot-native-enhanced.agents": {
           "type": "object",
           "description": "Custom agents configuration",
-          "default": {
-            "code-reviewer": {
-              "name": "Code Reviewer",
-              "model": "github-gpt-4o",
-              "systemPrompt": "You are an expert code reviewer. Analyze code for bugs, performance issues, and best practices.",
-              "temperature": 0.3,
-              "enabled": true
-            },
-            "architect": {
-              "name": "Software Architect",
-              "model": "github-claude-3-5-sonnet",
-              "systemPrompt": "You are a senior software architect. Design scalable and maintainable solutions.",
-              "temperature": 0.5,
-              "enabled": true
-            }
-          }
+          "default": {}
         },
-        "copilot-mcp.behaviorModel": {
-          "type": "object",
-          "description": "Dynamic behavior model configuration",
-          "default": {
-            "enabled": true,
-            "adaptiveMode": true,
-            "learningRate": 0.1,
-            "contextWindow": 10,
-            "agentSelection": "auto"
-          }
-        },
-        "copilot-mcp.defaultMode": {
+        "copilot-native-enhanced.defaultModel": {
           "type": "string",
-          "enum": [
-            "original",
-            "enhanced"
-          ],
-          "default": "enhanced",
-          "description": "Default chat mode on startup"
+          "default": "github-gpt-4o",
+          "description": "The default AI model to use for chat."
         },
-        "copilot-mcp.defaultModel": {
-          "type": "string",
-          "default": "github-llama-3-1-8b",
-          "description": "Default AI model for enhanced mode"
-        },
-        "copilot-mcp.defaultAgent": {
-          "type": "string",
+        "copilot-native-enhanced.enableDebugMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable debug logging to the output channel."
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.3.3",
+    "esbuild": "^0.20.2"
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
+    "watch": "npm run compile -- --watch"
+  }
+}
           "default": "copilot-default",
           "description": "Default agent for enhanced mode"
         },

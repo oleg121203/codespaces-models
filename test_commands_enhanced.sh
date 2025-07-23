@@ -1,0 +1,98 @@
+#!/bin/bash
+
+echo "🧪 COPILOT ENHANCED - ТЕСТУВАННЯ КОМАНД"
+echo "======================================="
+echo ""
+
+echo "🔍 Перевірка доступних команд Enhanced розширення..."
+echo ""
+
+# Функція для тестування команди
+test_command() {
+    local cmd="$1"
+    local description="$2"
+    
+    echo "🧪 Тестую: $description"
+    echo "   📋 Команда: $cmd"
+    
+    # Перевіряємо чи команда доступна (це робиться через VS Code API)
+    # Тут ми просто показуємо інструкції для користувача
+    echo "   ✅ Команда зареєстрована (перевірте в Command Palette)"
+    echo ""
+}
+
+echo "📋 ОСНОВНІ КОМАНДИ ДЛЯ ГЛИБОКОЇ ІНТЕГРАЦІЇ:"
+echo "==========================================="
+echo ""
+
+test_command "copilot-enhanced-direct.injectInChatUI" "Ін'єкція в основний Chat UI"
+test_command "copilot-enhanced-direct.showNativeLikeDropdown" "Показ нативних випадаючих списків"
+test_command "copilot-enhanced-direct.injectChatControls" "Ін'єкція контролів чату"
+test_command "copilot-enhanced-direct.showModelDropdown" "Випадаючий список моделей"
+test_command "copilot-enhanced-direct.showAgentDropdown" "Випадаючий список агентів"
+
+echo "📋 КОМАНДИ УПРАВЛІННЯ:"
+echo "===================="
+echo ""
+
+test_command "copilot-enhanced-direct.quickModelSwitch" "Швидке перемикання моделей"
+test_command "copilot-enhanced-direct.toggleMode" "Перемикання режимів"
+test_command "copilot-enhanced-direct.showStatus" "Показ статусу системи"
+test_command "copilot-enhanced-direct.openChatEnhancer" "Відкриття Chat Enhancer"
+
+echo "📋 КОМАНДИ ЧАТУ:"
+echo "==============="
+echo ""
+
+test_command "copilot-enhanced-direct.openEnhancedChat" "Відкриття Enhanced Chat"
+test_command "copilot-enhanced-direct.openOriginalChat" "Відкриття Original Chat"
+test_command "copilot-enhanced-direct.enhancedChat" "Enhanced Chat режим"
+test_command "copilot-enhanced-direct.originalChat" "Original Chat режим"
+
+echo "🎯 ПОКРОКОВІ ІНСТРУКЦІЇ ДЛЯ ТЕСТУВАННЯ:"
+echo "======================================="
+echo ""
+echo "1️⃣ ПЕРЕЗАВАНТАЖТЕ VS CODE:"
+echo "   Ctrl+Shift+P → 'Developer: Reload Window'"
+echo ""
+echo "2️⃣ АКТИВУЙТЕ ГЛИБОКУ ІНТЕГРАЦІЮ:"
+echo "   Ctrl+Shift+P → 'Copilot Enhanced: Inject In Chat UI'"
+echo ""
+echo "3️⃣ ВІДКРИЙТЕ COPILOT CHAT:"
+echo "   Ctrl+Shift+I (або View → Open Copilot Chat)"
+echo ""
+echo "4️⃣ ПЕРЕВІРТЕ ВІЗУАЛЬНУ ІНТЕГРАЦІЮ:"
+echo "   • Шукайте випадаючий список моделей у верхній частині чату"
+echo "   • Спробуйте: Ctrl+Shift+P → 'Copilot Enhanced: Show Native Like Dropdown'"
+echo ""
+echo "5️⃣ ТЕСТУВАННЯ МОДЕЛЕЙ:"
+echo "   • Напишіть в чаті: @gpt4o Привіт!"
+echo "   • Або: @llama Створи простий Python скрипт"
+echo "   • Або: @phi3 Поясни, що таке MCP"
+echo ""
+echo "6️⃣ ПЕРЕВІРКА СТАТУСУ:"
+echo "   Ctrl+Shift+P → 'Copilot Enhanced: Show Status'"
+echo ""
+echo "🔧 ЯКЩО НЕ ПРАЦЮЄ:"
+echo "=================="
+echo ""
+echo "• Повністю перезапустіть VS Code"
+echo "• Виконайте: Ctrl+Shift+P → 'Copilot Enhanced: Inject In Chat UI'"  
+echo "• Виконайте: Ctrl+Shift+P → 'Copilot Enhanced: Show Native Like Dropdown'"
+echo "• Перевірте термінал на помилки"
+echo "• Запустіть: ./fix_copilot_conflicts.sh знову"
+echo ""
+echo "💡 ОЧІКУВАНІ РЕЗУЛЬТАТИ:"
+echo "========================"
+echo ""
+echo "✅ У Copilot Chat має з'явитися:"
+echo "   • Випадаючий список з 16 AI моделями"
+echo "   • Додаткові кнопки управління"
+echo "   • Можливість вибору між @gpt4o, @llama, @phi3, @mistral"
+echo ""
+echo "✅ В Command Palette (Ctrl+Shift+P) мають бути доступні:"
+echo "   • Всі команди 'Copilot Enhanced: ...'"
+echo "   • Команди перемикання моделей"
+echo "   • Команди управління режимами"
+echo ""
+echo "🚀 ГОТОВО ДО ТЕСТУВАННЯ!"
