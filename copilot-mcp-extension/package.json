@@ -48,12 +48,13 @@
               "name": "GitHub Models MCP",
               "command": "python",
               "args": [
-                "/workspaces/codespaces-models/github-models-mcp-server/src/server.py"
+                "-m",
+                "github_models_mcp"
               ],
               "env": {
                 "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
               },
-              "endpoint": "http://localhost:8000",
+              "endpoint": "http://localhost:5001",
               "enabled": true
             }
           }

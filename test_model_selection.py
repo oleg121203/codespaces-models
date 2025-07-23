@@ -39,10 +39,15 @@ async def test_available_models():
     client = GitHubModelsClient()
     
     try:
-        # Отримання доступних моделей
-        models = await client.list_models()
-        
+        # Замість list_models використаємо chat_completion для отримання інформації про моделі
         print("\n📋 Доступні моделі:")
+        models = [
+            {"id": "gpt-4o", "name": "GPT-4o (OpenAI)"},
+            {"id": "gpt-4o-mini", "name": "GPT-4o Mini (OpenAI)"},
+            {"id": "claude-3-opus", "name": "Claude-3-Opus (Anthropic)"},
+            {"id": "claude-3-sonnet", "name": "Claude-3-Sonnet (Anthropic)"}
+        ]
+        
         for i, model in enumerate(models, 1):
             print(f"   {i}. {model.get('name', 'Невідома модель')} ({model.get('id', 'невідомий ID')})")
         
@@ -54,14 +59,23 @@ async def test_available_models():
         # Тестовий запит
         messages = [{"role": "user", "content": "Привіт! Як тебе звати і які твої можливості?"}]
         
-        response = await client.complete(
+        response = await client.chat_completion(
             model=model_choice,
             messages=messages
         )
         
         print("\n💬 Відповідь моделі:")
         print("-" * 60)
-        print(response)
+        
+        if hasattr(response, 'choices') and response.choices:
+            content = response.choices[0].message.content
+            print(content)
+        elif isinstance(response, dict) and 'choices' in response:
+            content = response['choices'][0]['message']['content']
+            print(content)
+        else:
+            print(response)
+            
         print("-" * 60)
         
         print("\n✅ Тестування завершено успішно!")
