@@ -2,7 +2,7 @@
   "name": "copilot-enhanced-direct-chat",
   "displayName": "GitHub Copilot Enhanced - Direct Chat Integration",
   "description": "Enhanced GitHub Copilot with direct main chat integration and 16 AI models",
-  "version": "4.0.2",
+  "version": "4.1.0",
   "publisher": "copilot-enhanced-direct",
   "repository": {
     "type": "git",
@@ -204,6 +204,26 @@
       {
         "command": "copilot-enhanced-direct.insertQuickPrompt",
         "title": "📝 Insert Quick Prompt",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.showModelDropdown",
+        "title": "🎯 Show Model Dropdown (Inline)",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.showAgentDropdown",
+        "title": "👤 Show Agent Dropdown (Inline)",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.showNativeLikeDropdown",
+        "title": "📋 Show Native-like Model Dropdown",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-enhanced-direct.injectInChatUI",
+        "title": "🔧 Inject Controls in Chat UI",
         "category": "Copilot Enhanced"
       },
       {

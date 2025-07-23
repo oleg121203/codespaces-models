@@ -2,12 +2,16 @@ import * as vscode from 'vscode';
 import { CopilotChatUIIntegration } from './core/CopilotChatUIIntegration';
 import { CopilotChatUIEnhancer } from './core/CopilotChatUIEnhancer';
 import { ChatViewIntegration } from './core/ChatViewIntegration';
+import { CopilotChatInjector } from './core/CopilotChatInjector';
+import { DeepChatIntegration } from './core/DeepChatIntegration';
 
 // Enhanced extension with direct Copilot Chat integration
 let extensionContext: vscode.ExtensionContext;
 let chatUIIntegration: CopilotChatUIIntegration | undefined;
 let chatUIEnhancer: CopilotChatUIEnhancer | undefined;
 let chatViewIntegration: ChatViewIntegration | undefined;
+let chatInjector: CopilotChatInjector | undefined;
+let deepChatIntegration: DeepChatIntegration | undefined;
 let isActivating = false;
 
 export async function activate(context: vscode.ExtensionContext) {
@@ -42,6 +46,12 @@ export async function activate(context: vscode.ExtensionContext) {
         // Initialize chat view integration for panel controls
         chatViewIntegration = new ChatViewIntegration(context);
         
+        // Initialize the deep chat injector for inline dropdowns
+        chatInjector = new CopilotChatInjector(context);
+        
+        // Initialize deep chat integration for native-like UI
+        deepChatIntegration = new DeepChatIntegration(context);
+        
         // Set context for conditional views
         vscode.commands.executeCommand('setContext', 'copilot-enhanced:active', true);
         
@@ -51,7 +61,9 @@ export async function activate(context: vscode.ExtensionContext) {
         outputChannel.appendLine('✅ Direct Copilot Chat integration completed!');
         outputChannel.appendLine('✅ Advanced UI enhancer initialized!');
         outputChannel.appendLine('✅ Chat view integration ready!');
-        console.log('✅ Copilot Enhanced with Advanced Chat Integration activated!');
+        outputChannel.appendLine('✅ Deep chat injector active!');
+        outputChannel.appendLine('✅ Native-like dropdowns ready!');
+        console.log('✅ Copilot Enhanced with DEEP Chat Integration activated!');
         
         // Successful activation
         isActivating = false;
@@ -77,18 +89,18 @@ export async function activate(context: vscode.ExtensionContext) {
         
         // Show success message with quick actions
         const selection = await vscode.window.showInformationMessage(
-            '🚀 Copilot Enhanced v4.0 - Глибока інтеграція з Copilot Chat готова!', 
-            'Відкрити Chat Enhancer', 
-            'Швидкий вибір моделі', 
-            'Показати панель'
+            '🚀 Copilot Enhanced v4.0 - ГЛИБОКА інтеграція готова!', 
+            'Показати випадаючі списки', 
+            'Налаштування чату', 
+            'Тестувати зараз'
         );
         
-        if (selection === 'Відкрити Chat Enhancer') {
+        if (selection === 'Показати випадаючі списки') {
+            vscode.commands.executeCommand('copilot-enhanced-direct.showNativeLikeDropdown');
+        } else if (selection === 'Налаштування чату') {
             vscode.commands.executeCommand('copilot-enhanced-direct.openChatEnhancer');
-        } else if (selection === 'Швидкий вибір моделі') {
-            vscode.commands.executeCommand('copilot-enhanced-direct.quickModelSwitch');
-        } else if (selection === 'Показати панель') {
-            vscode.commands.executeCommand('workbench.panel.chat.view.copilot.focus');
+        } else if (selection === 'Тестувати зараз') {
+            vscode.commands.executeCommand('copilot-enhanced-direct.injectInChatUI');
         }
         
     } catch (error) {
@@ -179,6 +191,34 @@ function registerEnhancedCommands(context: vscode.ExtensionContext, outputChanne
             callback: (promptTemplate: string) => {
                 outputChannel.appendLine(`📝 Inserting prompt: ${promptTemplate}`);
                 // Цю команду обробляє CopilotChatUIEnhancer
+            }
+        },
+        {
+            command: 'copilot-enhanced-direct.showModelDropdown',
+            callback: () => {
+                outputChannel.appendLine('🎯 Showing inline model dropdown...');
+                // Цю команду обробляє CopilotChatInjector
+            }
+        },
+        {
+            command: 'copilot-enhanced-direct.showAgentDropdown',
+            callback: () => {
+                outputChannel.appendLine('👤 Showing inline agent dropdown...');
+                // Цю команду обробляє CopilotChatInjector
+            }
+        },
+        {
+            command: 'copilot-enhanced-direct.showNativeLikeDropdown',
+            callback: () => {
+                outputChannel.appendLine('📋 Showing native-like dropdown...');
+                // Цю команду обробляє DeepChatIntegration
+            }
+        },
+        {
+            command: 'copilot-enhanced-direct.injectInChatUI',
+            callback: () => {
+                outputChannel.appendLine('🔧 Injecting controls in chat UI...');
+                // Цю команду обробляє DeepChatIntegration
             }
         }
     ];
