@@ -42,7 +42,7 @@
   },
   "onCreateCommand": "${containerWorkspaceFolder}/.devcontainer/bootstrap",
   "postCreateCommand": "${containerWorkspaceFolder}/.devcontainer/auto_setup_mcp.sh",
-  "postStartCommand": "${containerWorkspaceFolder}/.devcontainer/quick_check.sh || echo 'Quick check completed'",
+  "postStartCommand": "${containerWorkspaceFolder}/.devcontainer/post_start_install.sh && (${containerWorkspaceFolder}/.devcontainer/quick_check.sh || echo 'Quick check completed')",
   "customizations": {
     "codespaces": {
       "disableAutomaticConfiguration": true,

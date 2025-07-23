@@ -53,19 +53,65 @@ else
     echo "❌ MCP Extension directory not found"
 fi
 
-# 4. Встановлення розширення в VS Code
-echo "🎯 Installing MCP Extension in VS Code..."
+# 4. Підготовка розширення для встановлення (без встановлення зараз)
+echo "🎯 Preparing MCP Extension for installation..."
 VSIX_FILES=("$ROOT_DIR/copilot-mcp-extension/copilot-mcp-enhanced-"*.vsix)
 if [ -f "${VSIX_FILES[0]}" ]; then
-    # Видалення старих версій
-    code --uninstall-extension mcp-enhanced.copilot-mcp-enhanced || true
-    
-    # Встановлення нової версії
     VSIX_FILE="${VSIX_FILES[0]}"
-    code --install-extension "$VSIX_FILE" --force
-    echo "✅ MCP Extension installed: $VSIX_FILE"
+    echo "✅ MCP Extension ready for installation: $VSIX_FILE"
+    
+    # Створюємо скрипт для відкладеного встановлення
+    cat > "$ROOT_DIR/install_extension_after_rebuild.sh" << EOF
+#!/bin/bash
+echo "🎯 Installing MCP Extension after rebuild..."
+
+# Чекаємо доступності VS Code
+RETRY_COUNT=0
+MAX_RETRIES=30
+
+while [ \$RETRY_COUNT -lt \$MAX_RETRIES ]; do
+    if command -v code >/dev/null 2>&1; then
+        echo "✅ VS Code CLI доступний"
+        break
+    fi
+    echo "⏳ Очікування VS Code CLI... (\$((RETRY_COUNT + 1))/\$MAX_RETRIES)"
+    sleep 2
+    RETRY_COUNT=\$((RETRY_COUNT + 1))
+done
+
+if [ \$RETRY_COUNT -eq \$MAX_RETRIES ]; then
+    echo "❌ VS Code CLI недоступний після \$MAX_RETRIES спроб"
+    echo "💡 Встановіть розширення вручну: code --install-extension $VSIX_FILE"
+    exit 1
+fi
+
+# Видалення старих версій
+echo "🧹 Видалення старих версій..."
+code --uninstall-extension mcp-enhanced.copilot-mcp-enhanced || true
+
+# Встановлення нової версії
+echo "📦 Встановлення MCP розширення..."
+if code --install-extension "$VSIX_FILE" --force; then
+    echo "✅ MCP Extension успішно встановлено!"
 else
-    echo "❌ VSIX file not found"
+    echo "❌ Помилка встановлення розширення"
+    exit 1
+fi
+
+# Перевірка встановлення
+if code --list-extensions | grep -q "mcp-enhanced.copilot-mcp-enhanced"; then
+    echo "✅ Розширення підтверджено в списку встановлених"
+else
+    echo "⚠️  Розширення встановлено, але не відображається в списку"
+fi
+
+echo "🎉 Встановлення розширення завершено!"
+EOF
+    
+    chmod +x "$ROOT_DIR/install_extension_after_rebuild.sh"
+    echo "✅ Extension installation script created"
+else
+    echo "❌ VSIX file not found - cannot prepare for installation"
 fi
 
 # 5. Налаштування VS Code settings для MCP
@@ -166,12 +212,18 @@ else
     echo "❌ VS Code settings не налаштовано"
 fi
 
-# Перевірка розширень
-INSTALLED_EXTENSIONS=$(code --list-extensions)
-if echo "$INSTALLED_EXTENSIONS" | grep -q "mcp-enhanced.copilot-mcp-enhanced"; then
-    echo "✅ MCP розширення встановлено"
+# Перевірка розширень (пропускаємо під час rebuild)
+if command -v code >/dev/null 2>&1; then
+    INSTALLED_EXTENSIONS=$(code --list-extensions 2>/dev/null)
+    if echo "$INSTALLED_EXTENSIONS" | grep -q "mcp-enhanced.copilot-mcp-enhanced"; then
+        echo "✅ MCP розширення встановлено"
+    else
+        echo "⚠️  MCP розширення буде встановлено після перезапуску VS Code"
+        echo "   Запустіть: ./install_extension_after_rebuild.sh"
+    fi
 else
-    echo "❌ MCP розширення не встановлено"
+    echo "⚠️  VS Code CLI недоступний під час rebuild - це нормально"
+    echo "   Розширення буде встановлено після перезапуску"
 fi
 
 echo "======================================================================="
@@ -184,9 +236,11 @@ echo "   • Settings configured for GitHub Models"
 echo "   • Quick test script available"
 echo ""
 echo "🚀 Next steps:"
-echo "   1. Reload VS Code window (Ctrl+Shift+P → 'Developer: Reload Window')"
-echo "   2. Test commands: Ctrl+Shift+P → 'Copilot MCP'"
-echo "   3. Run quick test: ./quick_mcp_test.sh"
+echo "   1. Після відкриття VS Code виконайте: ./install_extension_after_rebuild.sh"
+echo "   2. Або встановіть вручну: code --install-extension ./copilot-mcp-extension/copilot-mcp-enhanced-*.vsix"
+echo "   3. Reload VS Code window (Ctrl+Shift+P → 'Developer: Reload Window')"
+echo "   4. Test commands: Ctrl+Shift+P → 'Copilot MCP'"
+echo "   5. Run quick test: ./quick_mcp_test.sh"
 echo ""
 echo "💡 If commands still don't work, try:"
 echo "   • Complete VS Code restart"

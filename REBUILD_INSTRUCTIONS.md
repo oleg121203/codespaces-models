@@ -1,6 +1,11 @@
 # 🔄 Rebuild DevContainer для автоналаштування MCP
 
-## Інструкції для rebuild контейнера
+## ⚠️ ВИПРАВЛЕНА ВЕРСІЯ після помилки з `code` CLI
+
+### 🔧 **Що виправлено:**
+- VS Code CLI недоступний під час `postCreateCommand` 
+- Розширення тепер встановлюється через `postStartCommand`
+- Додано fallback скрипти для ручного встановлення
 
 ### 1. **Підготовка до rebuild**
 ```bash
@@ -17,76 +22,95 @@ cat /workspaces/codespaces-models/.env
 ### 3. **Що відбувається автоматично після rebuild:**
 
 #### 📦 **onCreateCommand** (bootstrap)
-- Встановлення Node.js залежностей
-- Встановлення Python залежностей
+- Встановлення Node.js та Python залежностей
 - Установка MCP сервера
 - Підготовка MCP розширення
 
-#### 🔧 **postCreateCommand** (auto_setup_mcp.sh)
+#### 🔧 **postCreateCommand** (auto_setup_mcp.sh) 
 - Завантаження .env файлу
-- Компіляція MCP розширення
+- Компіляція MCP розширення (TypeScript → JavaScript)
 - Створення VSIX пакету
-- Встановлення розширення в VS Code
 - Налаштування VS Code settings
-- Створення швидкого тесту
+- **НЕ встановлює розширення** (VS Code CLI недоступний)
+- Створення скриптів для відкладеного встановлення
 
-#### ⚡ **postStartCommand**
-- Швидка перевірка системи
+#### ⚡ **postStartCommand** (post_start_install.sh)
+- **Встановлення розширення в VS Code** (коли CLI доступний)
+- Фінальна перевірка встановлення
 
-### 4. **Очікувані результати:**
+### 4. **Очікувані результати після rebuild:**
 
 ✅ MCP сервер встановлено і налаштовано  
-✅ VS Code розширення скомпільовано і встановлено  
+✅ VS Code розширення скомпільовано  
+✅ VSIX файл створено  
 ✅ Налаштування VS Code автоматично застосовано  
+✅ **Розширення автоматично встановлено через postStartCommand**  
 ✅ Швидкий тест доступний: `./quick_mcp_test.sh`  
 
 ### 5. **Перевірка після rebuild:**
 
 ```bash
-# Перевірка встановлених розширень
+# Перевірка встановлених розширень (має показати mcp-enhanced)
 code --list-extensions | grep copilot
 
 # Запуск швидкого тесту
 ./quick_mcp_test.sh
 
-# Тестування команд у VS Code
-# Ctrl+Shift+P → "Copilot MCP: Select AI Model"
+# Запуск post-rebuild перевірки
+./post_rebuild_check.sh
 ```
 
-### 6. **Якщо команди все ще не працюють:**
+### 6. **Якщо розширення НЕ встановилося автоматично:**
 
 ```bash
-# Перезавантажте вікно VS Code
-# Ctrl+Shift+P → "Developer: Reload Window"
+# Варіант 1: Використайте готовий скрипт
+./install_extension_after_rebuild.sh
 
-# Або повна переустановка розширення
-cd /workspaces/codespaces-models/copilot-mcp-extension
-code --uninstall-extension mcp-enhanced.copilot-mcp-enhanced
-code --install-extension copilot-mcp-enhanced-*.vsix --force
+# Варіант 2: Встановіть вручну
+code --install-extension ./copilot-mcp-extension/copilot-mcp-enhanced-*.vsix --force
+
+# Варіант 3: Перезапустіть post-start команду
+./.devcontainer/post_start_install.sh
 ```
 
-### 7. **Логи та діагностика:**
+### 7. **Тестування команд у VS Code:**
+
+1. **Ctrl+Shift+P** → `Developer: Reload Window` (рекомендовано)
+2. **Ctrl+Shift+P** → `Copilot MCP: Select AI Model`
+3. **Ctrl+Shift+P** → `Copilot MCP: Activate Enhanced Chat`
+4. **Ctrl+Shift+P** → `Copilot MCP: Configure Extension`
+
+### 8. **Діагностика та логи:**
 
 ```bash
-# Перегляд логів setup скрипту
-cat /tmp/devcontainer-setup.log
+# Перевірка статусу після rebuild
+./post_rebuild_check.sh
 
-# Перевірка статусу MCP сервера
-ps aux | grep github_models_mcp
+# Перегляд логів post-start команди
+# (доступні в VS Code Terminal після rebuild)
 
-# Тестування API
-curl -s http://localhost:5001/ || echo "API not available"
+# Ручна перевірка VSIX файлу
+ls -la ./copilot-mcp-extension/copilot-mcp-enhanced-*.vsix
+
+# Перевірка settings.json
+cat .vscode/settings.json | grep -A 10 "copilot-mcp"
 ```
 
 ---
 
-## 🎯 Команди для тестування після rebuild:
+## 🎯 Автоматизований процес rebuild:
 
-1. `Copilot MCP: Select AI Model`
-2. `Copilot MCP: Activate Enhanced Chat`  
-3. `Copilot MCP: Configure Extension`
-4. `Copilot MCP: List All Available Models`
+```
+Rebuild → onCreateCommand → postCreateCommand → VS Code запускається → postStartCommand → Розширення встановлено ✅
+```
+
+### 🔄 **Порядок виконання:**
+1. **Bootstrap** - залежності
+2. **Auto Setup** - компіляція + VSIX + settings  
+3. **VS Code стартує** - CLI стає доступним
+4. **Post Start** - встановлення розширення
+5. **Готово!** - команди працюють
 
 ---
 
-**💡 Підказка:** Весь процес автоматизовано, тому після rebuild вам потрібно лише перезавантажити вікно VS Code і команди мають працювати відразу!
+**💡 Підказка:** Тепер процес повністю автоматизовано з урахуванням обмежень VS Code CLI під час rebuild!
