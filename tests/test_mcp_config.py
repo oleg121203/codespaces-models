@@ -161,7 +161,7 @@ def test_file_structure():
         "/workspaces/codespaces-models/.devcontainer/devcontainer.json",
         "/workspaces/codespaces-models/.devcontainer/bootstrap",
         "/workspaces/codespaces-models/.devcontainer/validate_token.sh",
-        "/workspaces/codespaces-models/setup_enhanced_mcp.sh",
+        "/workspaces/codespaces-models/scripts/setup_enhanced_mcp.sh",
         "/workspaces/codespaces-models/.vscode/settings.json",
         "/workspaces/codespaces-models/copilot-mcp-extension/copilot-mcp-enhanced-1.0.0.vsix",
     ]

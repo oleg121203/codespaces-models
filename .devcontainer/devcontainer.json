@@ -38,8 +38,8 @@
   "remoteUser": "codespace",
   "containerUser": "codespace",
   "onCreateCommand": "${containerWorkspaceFolder}/.devcontainer/bootstrap",
-  "postCreateCommand": "${containerWorkspaceFolder}/setup_enhanced_mcp.sh",
-  "postStartCommand": "source ${containerWorkspaceFolder}/.env 2>/dev/null || true && echo 'Container started. Checking GitHub token...' && if [ -z \"$GITHUB_TOKEN\" ]; then echo '⚠️  Please set GITHUB_TOKEN for full functionality'; else echo '✅ GitHub token is configured'; fi",
+  "postCreateCommand": "${containerWorkspaceFolder}/scripts/setup_enhanced_mcp.sh",
+  "postStartCommand": "${containerWorkspaceFolder}/.devcontainer/quick_check.sh || echo 'Quick check completed'",
   "customizations": {
     "codespaces": {
       "disableAutomaticConfiguration": true,

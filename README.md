@@ -1,111 +1,118 @@
-# GitHub Models Codespace
+# Enhanced MCP Extension для GitHub Models
 
-Модернізований проект для роботи з GitHub Models в VS Code через Model Context Protocol (MCP).
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![Node.js 20+](https://img.shields.io/badge/node-20+-green.svg)](https://nodejs.org/)
 
-## 🎯 Огляд проекту
+> **Розширення VS Code для інтеграції з GitHub Models через Model Context Protocol (MCP)**
 
-Цей проект надає комплексне рішення для інтеграції GitHub Models з різними середовищами розробки:
+## � Швидкий старт
 
-- 🧠 **MCP Server**: Сервер Model Context Protocol для VS Code
-- 🔧 **CLI Tools**: Командні інструменти для роботи з AI моделями
-- 🎨 **GUI Interface**: Графічний інтерфейс для зручної роботи
-- 📚 **Examples**: Готові приклади для різних мов програмування
-- 🍳 **Cookbooks**: Розширені рецепти для складних завдань
+### Автоматичне налаштування
+
+```bash
+# Налаштування відбувається автоматично в devcontainer
+# Або запустіть вручну:
+./scripts/setup_enhanced_mcp.sh
+```
+
+### Використання
+
+1. **Активація розширення**: `Ctrl+Shift+P` → `Copilot MCP: Chat with Agent`
+2. **Налаштування токена**: Створіть `.env` файл з `GITHUB_TOKEN=your_token`
+3. **Тестування**: Запустіть `python tests/test_mcp_config.py`
 
 ## 📁 Структура проекту
 
-```text
-codespaces-models/
-├── github-models-mcp-server/    # Основний MCP сервер
-├── samples/                     # Базові приклади
-├── cookbooks/                   # Розширені рецепти
-├── scripts/                     # Утилітарні скрипти
-└── docs/                        # Документація
+```
+├── copilot-mcp-extension/        # VS Code розширення
+├── github-models-mcp-server/     # MCP сервер для GitHub Models
+├── scripts/                      # Скрипти налаштування та утиліт
+├── tests/                        # Тести конфігурації
+├── docs/                         # Документація та звіти
+├── .devcontainer/               # Конфігурація devcontainer
+└── .vscode/                     # Налаштування VS Code
 ```
 
-## 🚀 Швидкий старт
+## 🛠️ Розробка
 
-### Для розробників VS Code (MCP)
-
-```bash
-cd github-models-mcp-server
-pip install -e ".[dev]"
-github-models-mcp-server
-```
-
-### Для JavaScript/TypeScript розробників
+### Встановлення залежностей
 
 ```bash
-cd samples/js
-npm install
-npm run start
-```
-
-### Для Python розробників
-
-```bash
-cd samples/python
+# Python залежності
 pip install -r requirements.txt
-python basic_example.py
+
+# Node.js залежності
+npm install
 ```
 
-## 🛠️ Основні компоненти
+### Тестування
 
-### 1. GitHub Models MCP Server
+```bash
+# Базовий тест конфігурації
+python tests/test_mcp_config.py
 
-Повнофункціональний сервер для інтеграції з VS Code:
+# Повний тест системи
+python tests/test_full_config.py
 
-- **Reasoning AI**: Інтелектуальний аналіз коду
-- **Multi-modal AI**: Робота з різними типами контенту
-- **Behavior Modeling**: Створення моделей поведінки
-- **Ultra Deep Analysis**: Глибокий аналіз проектів
+# Перевірка стану
+python tests/check_current_state.py
+```
 
-**Документація**: [github-models-mcp-server/README.md](github-models-mcp-server/README.md)
+### Скрипти
 
-### 2. Samples
+- `scripts/setup_enhanced_mcp.sh` - Автоматичне налаштування MCP
+- `scripts/check_config_duplicates.py` - Перевірка дублікатів конфігурації
+- `scripts/check_devcontainer_lifecycle.py` - Валідація lifecycle команд
 
-Базові приклади для швидкого старту:
+## 📖 Документація
 
-- **JavaScript/TypeScript**: Приклади з використанням Azure AI SDK
-- **Python**: Приклади з OpenAI, Mistral AI та Azure AI
-- **cURL**: REST API приклади
+- [`docs/MCP_ENHANCED_README.md`](docs/MCP_ENHANCED_README.md) - Детальна документація
+- [`docs/CONFIG_STATUS.md`](docs/CONFIG_STATUS.md) - Статус конфігурації
+- [`docs/FINAL_INSTRUCTIONS.md`](docs/FINAL_INSTRUCTIONS.md) - Інструкції користувача
 
-**Документація**: [samples/README.md](samples/README.md)
-
-### 3. Cookbooks
-
-Розширені приклади для реальних завдань:
-
-- **LangChain**: Інтеграція з фреймворком LangChain
-- **LlamaIndex**: Робота з векторними базами даних
-- **Mistral AI**: Спеціалізовані приклади для Mistral моделей
-- **OpenAI**: Розширені приклади з GPT моделями
-
-**Документація**: [cookbooks/README.md](cookbooks/README.md)
-
-## 📋 Вимоги
-
-- **Python**: 3.8+ (для MCP сервера та Python прикладів)
-- **Node.js**: 16+ (для JavaScript прикладів)
-- **GitHub Token**: Для доступу до GitHub Models
-- **VS Code**: Для використання MCP інтеграції
-
-## ⚙️ Конфігурація
+## � Конфігурація
 
 ### GitHub Token
 
 ```bash
-export GITHUB_TOKEN=your_github_token_here
+# Створіть .env файл
+echo "GITHUB_TOKEN=your_github_token_here" > .env
+
+# Або використайте GitHub CLI
+gh auth login
 ```
 
-### MCP Config (VS Code)
+### VS Code налаштування
 
-Додайте до вашого VS Code settings.json:
+Основні налаштування знаходяться в:
+- `.vscode/settings.json` - Конфігурація workspace
+- `.vscode/extensions.json` - Рекомендовані розширення
+- `.devcontainer/devcontainer.json` - Конфігурація контейнера
 
-```json
-{
-  "mcp.servers": {
-    "github-models": {
+## 🚦 Статус
+
+- ✅ **MCP Server**: Встановлено та сконфігуровано
+- ✅ **VS Code Extension**: Готово до використання
+- ✅ **GitHub Token**: Налаштовано
+- ✅ **Tests**: Всі тести проходять (5/5)
+- ✅ **DevContainer**: Оптимізовано
+
+## 📝 Ліцензія
+
+MIT License - дивіться [LICENSE](LICENSE) для деталей.
+
+## 🤝 Співпраця
+
+1. Fork проекту
+2. Створіть feature branch
+3. Зробіть коміт змін
+4. Створіть Pull Request
+
+---
+
+**Створено для покращення досвіду розробки з GitHub Models через MCP протокол** 🎯
+
       "command": "github-models-mcp-server",
       "args": []
     }

@@ -1,7 +1,8 @@
 #!/bin/bash
 # Quick startup check script for devcontainer
+set -e  # Exit on error
 
-# Load environment variables
+# Load environment variables  
 source /workspaces/codespaces-models/.env 2>/dev/null || true
 
 # Simple token check
@@ -12,3 +13,6 @@ if [ -z "$GITHUB_TOKEN" ]; then
 else
     echo "✅ GitHub token is configured"
 fi
+
+# Exit successfully regardless
+exit 0
