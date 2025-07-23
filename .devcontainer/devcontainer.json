@@ -57,7 +57,9 @@
         "ms-python.vscode-pylance",
         "ms-vscode.vscode-json",
         "ms-toolsai.prompty",
-        "ms-toolsai.jupyter"
+        "ms-toolsai.jupyter",
+        "GitHub.copilot-chat",
+        "/workspaces/codespaces-models/copilot-mcp-extension/copilot-mcp-enhanced-full-2.1.0.vsix"
       ],
       "settings": {
         /* 

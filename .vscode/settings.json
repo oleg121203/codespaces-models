@@ -164,5 +164,6 @@
         "**/.venv": true,
         "**/logs": true,
         "**/__pycache__": true
-    }
+    },
+    "github.copilot.enable": false
 }
