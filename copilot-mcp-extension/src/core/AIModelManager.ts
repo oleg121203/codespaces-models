@@ -1,5 +1,5 @@
-import * as vscode from 'vscode';
 import { EventEmitter } from 'events';
+import * as vscode from 'vscode';
 
 export interface AIModel {
     id: string;
@@ -41,21 +41,21 @@ export class AIModelManager extends EventEmitter {
     private models: Map<string, AIModel> = new Map();
     private activeModelId?: string;
     private context: vscode.ExtensionContext;
-    
+
     constructor(context: vscode.ExtensionContext) {
         super();
         this.context = context;
         this.loadConfiguration();
         this.setupConfigurationWatcher();
     }
-    
+
     private loadConfiguration(): void {
         const config = vscode.workspace.getConfiguration('copilot-mcp');
         const modelsConfig = config.get<Record<string, any>>('aiModels', {});
-        
+
         // Clear existing models
         this.models.clear();
-        
+
         // Load models from configuration
         for (const [id, modelConfig] of Object.entries(modelsConfig)) {
             const model: AIModel = {
@@ -71,21 +71,25 @@ export class AIModelManager extends EventEmitter {
                 capabilities: modelConfig.capabilities || ['completion', 'chat'],
                 pricing: modelConfig.pricing
             };
-            
+
             this.models.set(id, model);
         }
-        
+
         // Set default active model if none set
-        if (!this.activeModelId && this.models.size > 0) {
+        const savedActiveModel = config.get<string>('activeModel');
+
+        if (savedActiveModel && this.models.has(savedActiveModel) && this.models.get(savedActiveModel)?.enabled) {
+            this.activeModelId = savedActiveModel;
+        } else if (!this.activeModelId && this.models.size > 0) {
             const enabledModels = Array.from(this.models.values()).filter(m => m.enabled);
             if (enabledModels.length > 0) {
                 this.activeModelId = enabledModels[0].id;
             }
         }
-        
+
         this.emit('modelsChanged');
     }
-    
+
     private setupConfigurationWatcher(): void {
         vscode.workspace.onDidChangeConfiguration((event: vscode.ConfigurationChangeEvent) => {
             if (event.affectsConfiguration('copilot-mcp.aiModels')) {
@@ -93,19 +97,19 @@ export class AIModelManager extends EventEmitter {
             }
         });
     }
-    
+
     private resolveSecret(value?: string): string | undefined {
         if (!value) return undefined;
-        
+
         // Resolve ${env:VARIABLE_NAME} syntax
         return value.replace(/\$\{env:([^}]+)\}/g, (match, envVar) => {
             return process.env[envVar] || match;
         });
     }
-    
+
     async addModel(config: ModelConfig): Promise<AIModel> {
         const id = `model-${Date.now()}`;
-        
+
         const model: AIModel = {
             id,
             name: config.name,
@@ -118,43 +122,43 @@ export class AIModelManager extends EventEmitter {
             enabled: config.enabled ?? true,
             capabilities: ['completion', 'chat']
         };
-        
+
         this.models.set(id, model);
-        
+
         // Update configuration
         await this.saveConfiguration();
-        
+
         this.emit('modelAdded', model);
         this.emit('modelsChanged');
-        
+
         return model;
     }
-    
+
     async removeModel(modelId: string): Promise<void> {
         const model = this.models.get(modelId);
         if (!model) return;
-        
+
         this.models.delete(modelId);
-        
+
         // Update active model if needed
         if (this.activeModelId === modelId) {
             const enabledModels = this.getAvailableModels();
             this.activeModelId = enabledModels.length > 0 ? enabledModels[0].id : undefined;
         }
-        
+
         // Update configuration
         await this.saveConfiguration();
-        
+
         this.emit('modelRemoved', model);
         this.emit('modelsChanged');
     }
-    
+
     async updateModel(modelId: string, config: Partial<ModelConfig>): Promise<void> {
         const model = this.models.get(modelId);
         if (!model) {
             throw new Error(`Model ${modelId} not found`);
         }
-        
+
         // Update model properties
         if (config.name) model.name = config.name;
         if (config.provider) model.provider = config.provider;
@@ -164,18 +168,18 @@ export class AIModelManager extends EventEmitter {
         if (config.maxTokens) model.maxTokens = config.maxTokens;
         if (config.temperature !== undefined) model.temperature = config.temperature;
         if (config.enabled !== undefined) model.enabled = config.enabled;
-        
+
         // Update configuration
         await this.saveConfiguration();
-        
+
         this.emit('modelUpdated', model);
         this.emit('modelsChanged');
     }
-    
+
     private async saveConfiguration(): Promise<void> {
         const config = vscode.workspace.getConfiguration('copilot-mcp');
         const modelsConfig: Record<string, any> = {};
-        
+
         for (const [id, model] of this.models) {
             modelsConfig[id] = {
                 name: model.name,
@@ -190,39 +194,46 @@ export class AIModelManager extends EventEmitter {
                 pricing: model.pricing
             };
         }
-        
+
         await config.update('aiModels', modelsConfig, vscode.ConfigurationTarget.Global);
     }
-    
+
     getModels(): AIModel[] {
         return Array.from(this.models.values());
     }
-    
+
     getModel(modelId: string): AIModel | undefined {
         return this.models.get(modelId);
     }
-    
+
     getAvailableModels(): AIModel[] {
         return this.getModels().filter(model => model.enabled);
     }
-    
+
     getActiveModel(): AIModel | undefined {
         return this.activeModelId ? this.models.get(this.activeModelId) : undefined;
     }
-    
+
     setActiveModel(modelId: string): void {
         const model = this.models.get(modelId);
         if (!model || !model.enabled) {
             throw new Error(`Model ${modelId} not found or not enabled`);
         }
-        
+
         this.activeModelId = modelId;
+
+        // Сохраняем выбор в глобальной конфигурации
+        const config = vscode.workspace.getConfiguration('copilot-mcp');
+        config.update('activeModel', modelId, vscode.ConfigurationTarget.Global);
+
         this.emit('activeModelChanged', model);
+
+        console.log(`🎯 Active model set to: ${model.name} (${modelId})`);
     }
-    
+
     async generateResponse(
-        modelId: string, 
-        prompt: string, 
+        modelId: string,
+        prompt: string,
         options: GenerationOptions = {},
         cancellationToken?: vscode.CancellationToken
     ): Promise<string> {
@@ -230,7 +241,7 @@ export class AIModelManager extends EventEmitter {
         if (!model || !model.enabled) {
             throw new Error(`Model ${modelId} not found or not enabled`);
         }
-        
+
         switch (model.provider) {
             case 'github':
                 return this.generateWithGitHub(model, prompt, options, cancellationToken);
@@ -244,10 +255,10 @@ export class AIModelManager extends EventEmitter {
                 throw new Error(`Unsupported provider: ${model.provider}`);
         }
     }
-    
+
     private async generateWithGitHub(
-        model: AIModel, 
-        prompt: string, 
+        model: AIModel,
+        prompt: string,
         options: GenerationOptions,
         cancellationToken?: vscode.CancellationToken
     ): Promise<string> {
@@ -255,7 +266,7 @@ export class AIModelManager extends EventEmitter {
         if (!token) {
             throw new Error('GitHub token not configured');
         }
-        
+
         const url = `https://models.inference.ai.azure.com/chat/completions`;
         const headers = {
             'Authorization': `Bearer ${token}`,
@@ -284,17 +295,17 @@ export class AIModelManager extends EventEmitter {
         const data = await response.json();
         return (data as any).choices?.[0]?.message?.content || '';
     }
-    
+
     private async generateWithOpenAI(
-        model: AIModel, 
-        prompt: string, 
+        model: AIModel,
+        prompt: string,
         options: GenerationOptions,
         cancellationToken?: vscode.CancellationToken
     ): Promise<string> {
         if (!model.apiKey) {
             throw new Error('OpenAI API key not configured');
         }
-        
+
         const response = await fetch('https://api.openai.com/v1/chat/completions', {
             method: 'POST',
             headers: {
@@ -312,26 +323,26 @@ export class AIModelManager extends EventEmitter {
                 stop: options.stopSequences
             })
         });
-        
+
         if (!response.ok) {
             const error = await response.text();
             throw new Error(`OpenAI API error: ${response.status} ${error}`);
         }
-        
+
         const data = await response.json();
         return (data as any).choices?.[0]?.message?.content || '';
     }
-    
+
     private async generateWithAnthropic(
-        model: AIModel, 
-        prompt: string, 
+        model: AIModel,
+        prompt: string,
         options: GenerationOptions,
         cancellationToken?: vscode.CancellationToken
     ): Promise<string> {
         if (!model.apiKey) {
             throw new Error('Anthropic API key not configured');
         }
-        
+
         const response = await fetch('https://api.anthropic.com/v1/messages', {
             method: 'POST',
             headers: {
@@ -347,26 +358,26 @@ export class AIModelManager extends EventEmitter {
                 system: options.systemPrompt
             })
         });
-        
+
         if (!response.ok) {
             const error = await response.text();
             throw new Error(`Anthropic API error: ${response.status} ${error}`);
         }
-        
+
         const data = await response.json();
         return (data as any).content?.[0]?.text || '';
     }
-    
+
     private async generateWithCustom(
-        model: AIModel, 
-        prompt: string, 
+        model: AIModel,
+        prompt: string,
         options: GenerationOptions,
         cancellationToken?: vscode.CancellationToken
     ): Promise<string> {
         if (!model.endpoint) {
             throw new Error('Custom model endpoint not configured');
         }
-        
+
         const response = await fetch(`${model.endpoint}/v1/chat/completions`, {
             method: 'POST',
             headers: {
@@ -384,31 +395,31 @@ export class AIModelManager extends EventEmitter {
                 stop: options.stopSequences
             })
         });
-        
+
         if (!response.ok) {
             const error = await response.text();
             throw new Error(`Custom API error: ${response.status} ${error}`);
         }
-        
+
         const data = await response.json();
         return (data as any).choices?.[0]?.message?.content || '';
     }
-    
+
     async testModel(modelId: string): Promise<boolean> {
         try {
             const response = await this.generateResponse(
-                modelId, 
+                modelId,
                 'Hello, this is a test message. Please respond with "Test successful".',
                 { maxTokens: 50, temperature: 0 }
             );
-            
+
             return response.toLowerCase().includes('test successful');
         } catch (error) {
             console.error(`Model test failed for ${modelId}:`, error);
             return false;
         }
     }
-    
+
     dispose(): void {
         this.removeAllListeners();
     }

@@ -139,20 +139,58 @@ function registerCommands() {
         }),
 
         vscode.commands.registerCommand('copilot-mcp.selectModel', async () => {
-            const models = aiModelManager.getAvailableModels();
-            const items = models.map(model => ({
-                label: model.name,
-                description: `${model.provider} - ${model.model}`,
-                model: model
-            }));
+            try {
+                const models = aiModelManager.getAvailableModels();
+                console.log('🔍 Available models:', models);
 
-            const selected = await vscode.window.showQuickPick(items, {
-                placeHolder: 'Select AI model'
-            });
+                if (models.length === 0) {
+                    vscode.window.showWarningMessage('No AI models available. Please check your configuration.');
+                    return;
+                }
 
-            if (selected) {
-                aiModelManager.setActiveModel(selected.model.id);
-                vscode.window.showInformationMessage(`Selected model: ${selected.label}`);
+                const items = models.map(model => ({
+                    label: model.name,
+                    description: `${model.provider} - ${model.model}`,
+                    detail: `ID: ${model.id}`,
+                    model: model
+                }));
+
+                const selected = await vscode.window.showQuickPick(items, {
+                    placeHolder: 'Select AI model',
+                    matchOnDescription: true,
+                    matchOnDetail: true
+                });
+
+                if (selected) {
+                    console.log('🎯 Selected model:', selected.model);
+
+                    await aiModelManager.setActiveModel(selected.model.id);
+
+                    // Обновляем UI
+                    vscode.commands.executeCommand('copilot-mcp-models.refresh');
+
+                    // Показываем статус в статус-баре
+                    vscode.window.setStatusBarMessage(
+                        `✅ Active Model: ${selected.label}`,
+                        5000
+                    );
+
+                    vscode.window.showInformationMessage(
+                        `✅ Model selected: ${selected.label}`,
+                        'Test Chat'
+                    ).then(action => {
+                        if (action === 'Test Chat') {
+                            vscode.commands.executeCommand('workbench.panel.chat.view.copilot.focus');
+                        }
+                    });
+
+                    console.log(`🔄 Active model changed to: ${selected.model.id}`);
+                } else {
+                    console.log('❌ Model selection cancelled');
+                }
+            } catch (error) {
+                console.error('❌ Error in selectModel command:', error);
+                vscode.window.showErrorMessage(`Failed to select model: ${error}`);
             }
         }),
 
