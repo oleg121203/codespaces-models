@@ -6,9 +6,9 @@ import { CopilotInterceptor } from './core/CopilotInterceptor';
 import { MCPManager } from './core/MCPManager';
 import { AIModelsProvider } from './providers/AIModelsProvider';
 import { AgentsProvider } from './providers/AgentsProvider';
-import { ChatProvider } from './providers/ChatProvider';
 import { CompletionProvider } from './providers/CompletionProvider';
 import { MCPServersProvider } from './providers/MCPServersProvider';
+import { SimpleChatProvider } from './providers/SimpleChatProvider';
 
 let extensionContext: vscode.ExtensionContext;
 let mcpManager: MCPManager;
@@ -108,19 +108,15 @@ async function setupProviders() {
     );
     extensionContext.subscriptions.push(completionDisposable);
 
-    // Register chat provider
-    const chatProvider = new ChatProvider(
-        extensionContext,
-        mcpManager,
-        aiModelManager,
-        agentManager,
-        behaviorEngine
-    );
+    // Register simple chat provider for testing
+    const chatProvider = new SimpleChatProvider();
 
     // Create chat participant
+    console.log('🗨️ Creating chat participant with ID: copilot-mcp-enhanced');
     const participant = vscode.chat.createChatParticipant(
         'copilot-mcp-enhanced',
         async (request, context, response, token) => {
+            console.log('💬 Chat request received:', request.prompt);
             await chatProvider.handleChatRequest(request, context, response, token);
         }
     );
