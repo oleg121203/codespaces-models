@@ -1,26 +1,63 @@
-# Enhanced MCP Extension для GitHub Models
+# 🚀 Enhanced MCP Extension для GitHub Models v2.0
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Node.js 20+](https://img.shields.io/badge/node-20+-green.svg)](https://nodejs.org/)
+[![Version](https://img.shields.io/badge/version-v2.0-brightgreen.svg)](https://github.com/your-repo)
 
-> **Розширення VS Code для інтеграції з GitHub Models через Model Context Protocol (MCP)**
+> **🎯 Революційне розширення VS Code з seamless переключенням між Original GitHub Copilot та 16 AI моделями**
 
-## � Швидкий старт
+## ⚡ Що нового в v2.0
 
-### Автоматичне налаштування
+### 🔄 Seamless Integration
+- **Вкладки переключення** Original Copilot ↔ Enhanced MCP  
+- **Візуальний інтерфейс** з dropdown-селекторами
+- **Статус-бар індикатори** поточної конфігурації
+- **Збереження контексту** між режимами
 
-```bash
-# Налаштування відбувається автоматично в devcontainer
-# Або запустіть вручну:
-./scripts/setup_enhanced_mcp.sh
+### 🎨 Enhanced Chat Panel
+```
+┌─────────────────────────────────────────┐
+│ [🐙 Original] [🚀 Enhanced] │ 🤖 Model 👤 Agent │
+├─────────────────────────────────────────┤
+│                                         │
+│    🤖 AI: Ваша відповідь тут...         │
+│                                         │
+│ 👤 Ви: Ваше питання...        [Send]    │
+└─────────────────────────────────────────┘
 ```
 
-### Використання
+## � Швидкий старт v2.0
 
-1. **Активація розширення**: `Ctrl+Shift+P` → `Copilot MCP: Chat with Agent`
-2. **Налаштування токена**: Створіть `.env` файл з `GITHUB_TOKEN=your_token`
-3. **Тестування**: Запустіть `python tests/test_mcp_config.py`
+### 🚀 Автоматична активація
+Розширення активується автоматично та показує welcome повідомлення:
+```
+🚀 Copilot Enhanced v2.0 is ready! 
+[ Open Enhanced Chat ] [ View Models ] [ Settings ]
+```
+
+### 🎮 Використання Enhanced Chat
+
+#### 1. Відкрийте панель чату
+- **Command Palette**: `Ctrl+Shift+P` → "Copilot Enhanced: Open Enhanced Chat"
+- **Статус-бар**: Клік на `🚀 Enhanced`  
+- **Activity Bar**: Іконка `🚀 Copilot Enhanced`
+
+#### 2. Переключення режимів
+- **🐙 Original Copilot** - Стандартний GitHub Copilot
+- **🚀 Enhanced MCP** - 16 AI моделей + агенти
+
+#### 3. Вибір моделі та агента
+- **Model Dropdown**: `Llama 3.1 8B ⚡ (240ms)`, `GPT-4o`, etc.
+- **Agent Dropdown**: `Reasoning AI`, `Code Architect`, etc.
+
+### ⌨️ Швидкі команди
+```bash
+Ctrl+Shift+E  # Відкрити Enhanced Chat
+Ctrl+Shift+F  # Найшвидша модель (Llama 3.1 8B)  
+Ctrl+Shift+P  # Найпотужніша модель (Llama 3.1 405B)
+Ctrl+Shift+G  # GPT-4o
+```
 
 ## 📁 Структура проекту
 

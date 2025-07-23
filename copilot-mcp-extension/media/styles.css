@@ -1,0 +1,427 @@
+/* Copilot Enhanced Chat Styles */
+
+:root {
+    --primary-color: #0969da;
+    --success-color: #1a7f37;
+    --warning-color: #bf8700;
+    --error-color: #cf222e;
+    --border-radius: 6px;
+    --transition: all 0.2s ease;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    background: var(--vscode-editor-background);
+    color: var(--vscode-foreground);
+    overflow: hidden;
+}
+
+.header {
+    background: var(--vscode-titleBar-background);
+    border-bottom: 1px solid var(--vscode-titleBar-border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.mode-tabs {
+    display: flex;
+    gap: 6px;
+}
+
+.mode-tab {
+    padding: 8px 16px;
+    border: 1px solid var(--vscode-button-border);
+    background: var(--vscode-button-secondaryBackground);
+    color: var(--vscode-button-secondaryForeground);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition);
+    user-select: none;
+}
+
+.mode-tab:hover {
+    background: var(--vscode-button-secondaryHoverBackground);
+}
+
+.mode-tab.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+    align-items: center;
+}
+
+.model-selector,
+.agent-selector {
+    padding: 6px 12px;
+    border: 1px solid var(--vscode-input-border);
+    background: var(--vscode-input-background);
+    color: var(--vscode-input-foreground);
+    border-radius: var(--border-radius);
+    font-size: 12px;
+    min-width: 140px;
+    cursor: pointer;
+}
+
+.model-selector:focus,
+.agent-selector:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+}
+
+.chat-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.original-copilot-mode {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.original-copilot-frame {
+    flex: 1;
+    border: none;
+    width: 100%;
+    height: 100%;
+    background: var(--vscode-editor-background);
+}
+
+.enhanced-chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 16px;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    border: 1px solid var(--vscode-input-border);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    background: var(--vscode-input-background);
+    scroll-behavior: smooth;
+}
+
+.welcome-message {
+    padding: 24px;
+    text-align: center;
+    border-radius: var(--border-radius);
+    background: linear-gradient(135deg, var(--vscode-editor-background) 0%, var(--vscode-sideBar-background) 100%);
+    border: 1px solid var(--vscode-input-border);
+    margin-bottom: 16px;
+}
+
+.welcome-message h3 {
+    margin: 0 0 12px 0;
+    color: var(--primary-color);
+    font-size: 18px;
+}
+
+.welcome-message ul {
+    text-align: left;
+    max-width: 600px;
+    margin: 16px auto;
+}
+
+.welcome-message li {
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+.message {
+    margin: 12px 0;
+    padding: 12px 16px;
+    border-radius: var(--border-radius);
+    max-width: 80%;
+    animation: fadeIn 0.3s ease;
+}
+
+.message.user-message {
+    background: var(--primary-color);
+    color: white;
+    margin-left: auto;
+}
+
+.message.ai-message {
+    background: var(--vscode-sideBar-background);
+    border: 1px solid var(--vscode-input-border);
+}
+
+.message.system-message {
+    background: var(--warning-color);
+    color: white;
+    font-style: italic;
+    text-align: center;
+    max-width: 100%;
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.message-content {
+    line-height: 1.5;
+    word-wrap: break-word;
+}
+
+.chat-input-container {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+}
+
+.chat-input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid var(--vscode-input-border);
+    background: var(--vscode-input-background);
+    color: var(--vscode-input-foreground);
+    border-radius: var(--border-radius);
+    resize: vertical;
+    min-height: 44px;
+    max-height: 120px;
+    font-family: inherit;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.chat-input:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+}
+
+.chat-input::placeholder {
+    color: var(--vscode-input-placeholderForeground);
+}
+
+.send-button {
+    padding: 12px 20px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 14px;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.send-button:hover {
+    background: #085fc7;
+}
+
+.send-button:active {
+    transform: translateY(1px);
+}
+
+.send-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.status-bar {
+    background: var(--vscode-statusBar-background);
+    color: var(--vscode-statusBar-foreground);
+    padding: 6px 16px;
+    font-size: 12px;
+    border-top: 1px solid var(--vscode-statusBar-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.status-left,
+.status-right {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--vscode-sideBar-background);
+    border-radius: var(--border-radius);
+    margin: 8px 0;
+    opacity: 0.8;
+}
+
+.typing-dots {
+    display: flex;
+    gap: 4px;
+}
+
+.typing-dots span {
+    width: 6px;
+    height: 6px;
+    background: var(--vscode-foreground);
+    border-radius: 50%;
+    animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(1) {
+    animation-delay: -0.32s;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: -0.16s;
+}
+
+@keyframes typing {
+    0%, 80%, 100% {
+        transform: scale(0.8);
+        opacity: 0.5;
+    }
+    40% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Scrollbar Styling */
+.chat-messages::-webkit-scrollbar {
+    width: 8px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: var(--vscode-scrollbarSlider-background);
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: var(--vscode-scrollbarSlider-hoverBackground);
+    border-radius: 4px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: var(--vscode-scrollbarSlider-activeBackground);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+    }
+    
+    .controls {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .model-selector,
+    .agent-selector {
+        min-width: 120px;
+    }
+}
+
+/* Dark Theme Adjustments */
+.vscode-dark .mode-tab.active {
+    background: #0969da;
+    border-color: #0969da;
+}
+
+.vscode-light .mode-tab.active {
+    background: #0969da;
+    border-color: #0969da;
+}
+
+/* High Contrast Theme */
+.vscode-high-contrast .mode-tab {
+    border-width: 2px;
+}
+
+.vscode-high-contrast .mode-tab.active {
+    background: var(--vscode-button-background);
+    color: var(--vscode-button-foreground);
+}
+
+/* Focus Management */
+.chat-input:focus,
+.send-button:focus,
+.mode-tab:focus,
+.model-selector:focus,
+.agent-selector:focus {
+    outline: 2px solid var(--vscode-focusBorder);
+    outline-offset: 1px;
+}
+
+/* Loading States */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid var(--vscode-foreground);
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

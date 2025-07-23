@@ -1,8 +1,8 @@
 {
   "name": "copilot-mcp-enhanced",
-  "displayName": "GitHub Copilot MCP Enhanced",
-  "description": "Enhanced GitHub Copilot with MCP integration, multiple AI models, and custom agents",
-  "version": "1.0.0",
+  "displayName": "GitHub Copilot MCP Enhanced v2.0",
+  "description": "Enhanced GitHub Copilot with seamless switching between Original Copilot and 16 AI models via MCP integration",
+  "version": "2.0.0",
   "publisher": "mcp-enhanced",
   "repository": {
     "type": "git",
@@ -114,6 +114,30 @@
             "agentSelection": "auto"
           }
         },
+        "copilot-mcp.defaultMode": {
+          "type": "string",
+          "enum": [
+            "original",
+            "enhanced"
+          ],
+          "default": "enhanced",
+          "description": "Default chat mode on startup"
+        },
+        "copilot-mcp.defaultModel": {
+          "type": "string",
+          "default": "github-llama-3-1-8b",
+          "description": "Default AI model for enhanced mode"
+        },
+        "copilot-mcp.defaultAgent": {
+          "type": "string",
+          "default": "copilot-default",
+          "description": "Default agent for enhanced mode"
+        },
+        "copilot-mcp.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show status bar items for quick switching"
+        },
         "copilot-mcp.interceptMode": {
           "type": "string",
           "enum": [
@@ -128,38 +152,67 @@
     },
     "commands": [
       {
-        "command": "copilot-mcp.openSettings",
-        "title": "Open MCP Settings",
-        "category": "Copilot MCP"
+        "command": "copilot-mcp.openEnhancedChat",
+        "title": "🚀 Open Enhanced Chat",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-mcp.switchToCopilotOriginal",
+        "title": "🐙 Switch to Original Copilot",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-mcp.switchToEnhancedMode",
+        "title": "🚀 Switch to Enhanced Mode",
+        "category": "Copilot Enhanced"
       },
       {
         "command": "copilot-mcp.selectModel",
-        "title": "Select AI Model",
-        "category": "Copilot MCP"
+        "title": "🤖 Select AI Model",
+        "category": "Copilot Enhanced"
       },
       {
         "command": "copilot-mcp.selectAgent",
-        "title": "Select Agent",
-        "category": "Copilot MCP"
+        "title": "👤 Select Agent",
+        "category": "Copilot Enhanced"
       },
       {
-        "command": "copilot-mcp.createAgent",
-        "title": "Create Custom Agent",
-        "category": "Copilot MCP"
+        "command": "copilot-mcp.useFastestModel",
+        "title": "⚡ Use Fastest Model (Llama 3.1 8B)",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-mcp.usePowerfulModel",
+        "title": "💪 Use Most Powerful Model (Llama 3.1 405B)",
+        "category": "Copilot Enhanced"
+      },
+      {
+        "command": "copilot-mcp.useGPT4o",
+        "title": "🧠 Use GPT-4o",
+        "category": "Copilot Enhanced"
       },
       {
         "command": "copilot-mcp.analyzeCode",
-        "title": "Analyze Code with MCP",
-        "category": "Copilot MCP"
+        "title": "🔍 Analyze Code",
+        "category": "Copilot Enhanced"
       },
       {
-        "command": "copilot-mcp.chatWithAgent",
-        "title": "Chat with Agent",
-        "category": "Copilot MCP"
+        "command": "copilot-mcp.openSettings",
+        "title": "⚙️ Open MCP Settings",
+        "category": "Copilot Enhanced"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "copilot-mcp-enhanced",
+          "title": "Copilot Enhanced",
+          "icon": "$(rocket)"
+        }
+      ]
+    },
     "views": {
-      "explorer": [
+      "copilot-mcp-enhanced": [
         {
           "id": "copilot-mcp-servers",
           "name": "MCP Servers",
@@ -168,7 +221,7 @@
         },
         {
           "id": "copilot-mcp-models",
-          "name": "AI Models",
+          "name": "AI Models (16)",
           "icon": "$(hubot)",
           "contextualTitle": "AI Models"
         },
@@ -177,15 +230,6 @@
           "name": "Agents",
           "icon": "$(person)",
           "contextualTitle": "Custom Agents"
-        }
-      ]
-    },
-    "viewsContainers": {
-      "activitybar": [
-        {
-          "id": "copilot-mcp",
-          "title": "Copilot MCP",
-          "icon": "$(rocket)"
         }
       ]
     },
@@ -207,6 +251,12 @@
     },
     "keybindings": [
       {
+        "command": "copilot-mcp.openEnhancedChat",
+        "key": "ctrl+shift+e",
+        "mac": "cmd+shift+e",
+        "when": "!terminalFocus"
+      },
+      {
         "command": "copilot-mcp.selectModel",
         "key": "ctrl+shift+m",
         "mac": "cmd+shift+m"
@@ -215,6 +265,22 @@
         "command": "copilot-mcp.selectAgent",
         "key": "ctrl+shift+a",
         "mac": "cmd+shift+a"
+      },
+      {
+        "command": "copilot-mcp.useFastestModel",
+        "key": "ctrl+shift+f",
+        "mac": "cmd+shift+f"
+      },
+      {
+        "command": "copilot-mcp.useGPT4o",
+        "key": "ctrl+shift+g",
+        "mac": "cmd+shift+g"
+      },
+      {
+        "command": "copilot-mcp.analyzeCode",
+        "key": "ctrl+shift+alt+a",
+        "mac": "cmd+shift+alt+a",
+        "when": "editorTextFocus"
       }
     ]
   },

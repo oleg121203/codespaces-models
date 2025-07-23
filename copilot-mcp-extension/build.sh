@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🚀 Building Copilot MCP Enhanced Extension..."
+echo "🚀 Building Copilot Enhanced v2.0..."
 
 # Check if Node.js is installed
 if ! command -v node &> /dev/null; then
