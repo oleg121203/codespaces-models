@@ -1,18 +1,21 @@
 {
     // Enhanced MCP Extension налаштування (ЄДИНЕ РОЗШИРЕННЯ)
     "copilot-mcp.interceptMode": "full",
+    // Python налаштування для Pylance
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/github-models-mcp-server"
+    ],
     "copilot-mcp.mcpServers": {
         "github-models": {
             "name": "GitHub Models MCP",
             "command": "/usr/local/python/current/bin/python3",
             "args": [
                 "-m",
-                "github_models_mcp.gui.app"
+                "github_models_mcp"
             ],
             "env": {
                 "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
             },
-            "endpoint": "http://localhost:5001",
             "enabled": true
         }
     },
@@ -34,7 +37,7 @@
             "enabled": true
         }
     },
-    // VS Code базові настройки
+    // VS Code базові настройки (без дублювань з devcontainer.json)
     "jupyter.kernels.excludePythonEnvironments": [
         "/usr/local/python/current/bin/python3",
         "/usr/bin/python3",
@@ -42,5 +45,17 @@
     ],
     "workbench.editorAssociations": {
         "*.md": "vscode.markdown.preview.editor"
+    },
+    // Додаткові налаштування для MCP розробки
+    "files.associations": {
+        "*.mcp": "json",
+        "pyrightconfig.json": "jsonc"
+    },
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/.git": true,
+        "**/.venv": true,
+        "**/logs": true,
+        "**/__pycache__": true
     }
 }

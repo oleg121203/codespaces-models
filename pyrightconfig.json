@@ -1,0 +1,20 @@
+{
+    "include": [
+        "."
+    ],
+    "extraPaths": [
+        "./github-models-mcp-server"
+    ],
+    "pythonVersion": "3.11",
+    "reportMissingImports": "warning",
+    "reportMissingTypeStubs": false,
+    "executionEnvironments": [
+        {
+            "root": ".",
+            "pythonVersion": "3.11",
+            "extraPaths": [
+                "./github-models-mcp-server"
+            ]
+        }
+    ]
+}

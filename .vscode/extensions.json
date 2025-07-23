@@ -1,4 +1,10 @@
 {
+    "recommendations": [
+        "ms-python.python",
+        "ms-toolsai.jupyter",
+        "ms-toolsai.prompty",
+        "mcp-enhanced.copilot-mcp-enhanced"
+    ],
     "unwantedRecommendations": [
         "ms-azuretools.vscode-docker"
     ]

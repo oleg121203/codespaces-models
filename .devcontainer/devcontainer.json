@@ -39,6 +39,7 @@
   "containerUser": "codespace",
   "onCreateCommand": "${containerWorkspaceFolder}/.devcontainer/bootstrap",
   "postCreateCommand": "${containerWorkspaceFolder}/setup_enhanced_mcp.sh",
+  "postStartCommand": "source ${containerWorkspaceFolder}/.env 2>/dev/null || true && echo 'Container started. Checking GitHub token...' && if [ -z \"$GITHUB_TOKEN\" ]; then echo '⚠️  Please set GITHUB_TOKEN for full functionality'; else echo '✅ GitHub token is configured'; fi",
   "customizations": {
     "codespaces": {
       "disableAutomaticConfiguration": true,
@@ -47,58 +48,12 @@
       ]
     },
     "vscode": {
-      "extensions": [
-        "ms-python.python",
-        "ms-toolsai.jupyter",
-        "ms-toolsai.prompty"
-      ],
       "settings": {
         /* 
-        NOTE: excluding these Python environments causes Jupyter to select the remaining environment by default
-        The default environment will be: /usr/local/python/current/bin/python
+        NOTE: Basic devcontainer settings only - detailed settings in .vscode/settings.json
+        Extensions defined in .vscode/extensions.json
         */
-        "jupyter.kernels.excludePythonEnvironments": [
-          "/usr/local/python/current/bin/python3",
-          "/usr/bin/python3",
-          "/bin/python3"
-        ],
-        "workbench.editorAssociations": {
-          "*.md": "vscode.markdown.preview.editor"
-        },
-        "copilot-mcp.interceptMode": "full",
-        "copilot-mcp.mcpServers": {
-          "github-models": {
-            "name": "GitHub Models MCP",
-            "command": "/usr/local/python/current/bin/python3",
-            "args": [
-              "-m",
-              "github_models_mcp.gui.app"
-            ],
-            "env": {
-              "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
-            },
-            "endpoint": "http://localhost:5001",
-            "enabled": true
-          }
-        },
-        "copilot-mcp.aiModels": {
-          "github-gpt-4o": {
-            "name": "GPT-4o (GitHub)",
-            "provider": "github",
-            "model": "gpt-4o",
-            "maxTokens": 128000,
-            "temperature": 0.7,
-            "enabled": true
-          },
-          "github-claude-3-5-sonnet": {
-            "name": "Claude 3.5 Sonnet (GitHub)",
-            "provider": "github",
-            "model": "claude-3-5-sonnet",
-            "maxTokens": 200000,
-            "temperature": 0.7,
-            "enabled": true
-          }
-        }
+        "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3"
       }
     }
   }

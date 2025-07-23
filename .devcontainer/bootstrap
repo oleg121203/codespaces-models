@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e  # Зупинка при помилках
 #
 # This script runs during the container prebuild step and is used to cache dependencies 
 # and other artifacts that are not expected to change frequently.
@@ -6,7 +7,10 @@
 
 ROOT_DIR=/workspaces/codespaces-models
 
-npm install ${ROOT_DIR}
+# Встановлення Node.js залежностей (якщо package.json існує)
+if [ -f ${ROOT_DIR}/package.json ]; then
+    cd ${ROOT_DIR} && npm install
+fi
 
 pip install -r ${ROOT_DIR}/requirements.txt
 
@@ -15,8 +19,18 @@ echo "🚀 Налаштування MCP Enhanced..."
 cd ${ROOT_DIR}
 
 # Встановлення MCP сервера
-cd github-models-mcp-server && pip install -e . && cd ..
+if [ -d "${ROOT_DIR}/github-models-mcp-server" ]; then
+    cd ${ROOT_DIR}/github-models-mcp-server && pip install -e . && cd ${ROOT_DIR}
+    echo "✅ MCP Server installed"
+else
+    echo "❌ MCP Server directory not found"
+fi
 
 # Підготовка MCP Enhanced розширення
-cd copilot-mcp-extension && npm install && cd ..
+if [ -d "${ROOT_DIR}/copilot-mcp-extension" ]; then
+    cd ${ROOT_DIR}/copilot-mcp-extension && npm install && cd ${ROOT_DIR}
+    echo "✅ MCP Extension dependencies installed"
+else
+    echo "❌ MCP Extension directory not found"
+fi
 

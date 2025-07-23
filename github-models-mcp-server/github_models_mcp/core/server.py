@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import sys
+from pathlib import Path
 from typing import Any
 
 import mcp.server.stdio
@@ -16,6 +17,34 @@ import mcp.types as types
 from mcp.server import NotificationOptions, Server
 from mcp.server.models import InitializationOptions
 from pydantic import AnyUrl
+
+# Завантаження .env файлу
+try:
+    from dotenv import load_dotenv
+    # Спробуємо різні шляхи до .env файлу
+    possible_env_paths = [
+        # /workspaces/codespaces-models/.env
+        Path(__file__).parents[3] / '.env',
+        Path('/workspaces/codespaces-models/.env'),  # Абсолютний шлях
+        Path.cwd() / '.env',  # Поточна директорія
+        Path('.env'),  # Відносний шлях
+    ]
+
+    env_loaded = False
+    for env_path in possible_env_paths:
+        if env_path.exists():
+            load_dotenv(env_path)
+            logging.info(f"✅ Завантажено .env з {env_path}")
+            env_loaded = True
+            break
+
+    if not env_loaded:
+        load_dotenv()  # Загальний пошук
+        logging.info("✅ Завантажено .env з автопошуку")
+
+except ImportError:
+    logging.warning(
+        "⚠️ python-dotenv не встановлено, .env файли не завантажуються")
 
 from ..agents.reasoning_agent import ReasoningAgent
 from ..models.github_models import GitHubModelsClient
@@ -265,12 +294,22 @@ class MCPServer:
     async def initialize(self, github_token: str):
         """Ініціалізація сервера з GitHub токеном."""
         try:
-            self.github_client = GitHubModelsClient(github_token)
-            self.reasoning_agent = ReasoningAgent(self.github_client)
-            logger.info("✅ GitHub Models MCP Server ініціалізовано")
+            if github_token:
+                self.github_client = GitHubModelsClient(github_token)
+                self.reasoning_agent = ReasoningAgent(self.github_client)
+                logger.info(
+                    "✅ GitHub Models MCP Server ініціалізовано з токеном")
+            else:
+                logger.warning(
+                    "⚠️ Запуск без GitHub токена - обмежена функціональність")
+                # Можна додати mock об'єкти для базової функціональності
+                self.github_client = None
+                self.reasoning_agent = None
         except Exception as e:
             logger.error(f"❌ Помилка ініціалізації: {e}")
-            raise
+            # Не падаємо, продовжуємо з обмеженою функціональністю
+            self.github_client = None
+            self.reasoning_agent = None
 
     async def run(self):
         """Запуск сервера."""

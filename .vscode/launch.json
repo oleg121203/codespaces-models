@@ -20,6 +20,28 @@
             "redirectOutput": false,
             "request": "launch",
             "type": "debugpy"
+        },
+        {
+            "name": "Debug MCP Server",
+            "program": "-m",
+            "args": [
+                "github_models_mcp"
+            ],
+            "cwd": "${workspaceFolder}/github-models-mcp-server",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "request": "launch",
+            "type": "debugpy",
+            "python": "/usr/local/python/current/bin/python3"
+        },
+        {
+            "name": "Test MCP Config",
+            "program": "${workspaceFolder}/test_mcp_config.py",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "request": "launch",
+            "type": "debugpy"
         }
     ]
 }
