@@ -8,7 +8,14 @@ try:
         BehaviorModelingAgent,
     )
     from .reasoning_agent import ReasoningAgent
-    __all__ = ["ReasoningAgent", "BehaviorModelingAgent",
-               "BehaviorModel", "BehaviorGoal", "BehaviorAction"]
+    from .sequential_reasoning_agent import SequentialReasoningAgent
+    __all__ = [
+        "ReasoningAgent",
+        "SequentialReasoningAgent",
+        "BehaviorModelingAgent",
+        "BehaviorModel",
+        "BehaviorGoal",
+        "BehaviorAction",
+    ]
 except ImportError:
     __all__ = []

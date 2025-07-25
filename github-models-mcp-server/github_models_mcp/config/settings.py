@@ -45,6 +45,20 @@ class ServerSettings:
     host: str = "localhost"
     port: int = 8000
 
+    def __post_init__(self) -> None:
+        """Дозволяє перевизначати параметри через змінні середовища."""
+        env_host = os.getenv("MCP_HOST") or os.getenv("SERVER_HOST")
+        env_port = os.getenv("MCP_PORT") or os.getenv("SERVER_PORT")
+
+        if env_host:
+            self.host = env_host
+
+        if env_port:
+            try:
+                self.port = int(env_port)
+            except ValueError:
+                raise ValueError("SERVER_PORT/MCP_PORT повинні бути цілим числом")
+
 
 @dataclass
 class ModelSettings:
@@ -96,6 +110,10 @@ class ModelSettings:
     temperature: float = 0.7
 
     def __post_init__(self):
+        env_default = os.getenv("DEFAULT_MODEL")
+        if env_default:
+            self.default_model = env_default
+
         if self.default_model not in self.models:
             raise ValueError(
                 f"default_model '{self.default_model}' не знайдено в списку моделей")
@@ -132,6 +150,10 @@ class Settings:
         # Отримуємо GitHub токен з середовища якщо не передано
         if not self.github_token:
             self.github_token = os.getenv("GITHUB_TOKEN")
+
+        env_level = os.getenv("LOG_LEVEL")
+        if env_level:
+            self.log_level = env_level
 
         # Створюємо директорії якщо не існують
         self.log_dir.mkdir(parents=True, exist_ok=True)
