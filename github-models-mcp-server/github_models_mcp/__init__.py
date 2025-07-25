@@ -24,6 +24,7 @@ __all__ = [
     "GitHubModelsClient",
     "ModelClientFactory",
     "ReasoningAgent",
+    "SequentialReasoningAgent",
     "Settings",
     "Logger",
     "create_server",
@@ -37,6 +38,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .agents.reasoning_agent import ReasoningAgent
+    from .agents.sequential_reasoning_agent import SequentialReasoningAgent
     from .config.settings import Settings
     from .core.server import MCPServer
     from .models.client_factory import ModelClientFactory
@@ -102,6 +104,9 @@ def __getattr__(name: str):
     elif name == "ReasoningAgent":
         from .agents.reasoning_agent import ReasoningAgent
         return ReasoningAgent
+    elif name == "SequentialReasoningAgent":
+        from .agents.sequential_reasoning_agent import SequentialReasoningAgent
+        return SequentialReasoningAgent
     else:
         raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
 
