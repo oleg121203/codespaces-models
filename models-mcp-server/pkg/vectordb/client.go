@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/qdrant/go-client/qdrant"
+	qdrant "github.com/qdrant/go-client/qdrant"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -38,9 +38,10 @@ type SearchResult struct {
 
 // QdrantClient implements VectorDBClient for Qdrant
 type QdrantClient struct {
-	client qdrant.PointsClient
-	conn   *grpc.ClientConn
-	config *QdrantConfig
+	pointsClient      qdrant.PointsClient
+	collectionsClient qdrant.CollectionsClient
+	conn              *grpc.ClientConn
+	config            *QdrantConfig
 }
 
 // QdrantConfig holds Qdrant connection configuration
@@ -76,7 +77,8 @@ func (q *QdrantClient) Connect(ctx context.Context) error {
 	}
 	
 	q.conn = conn
-	q.client = qdrant.NewPointsClient(conn)
+	q.pointsClient = qdrant.NewPointsClient(conn)
+	q.collectionsClient = qdrant.NewCollectionsClient(conn)
 	
 	// Test connection
 	if err := q.HealthCheck(ctx); err != nil {
@@ -97,8 +99,6 @@ func (q *QdrantClient) Close() error {
 
 // CreateCollection creates a new collection in Qdrant
 func (q *QdrantClient) CreateCollection(ctx context.Context, name string, vectorSize uint64) error {
-	collectionsClient := qdrant.NewCollectionsClient(q.conn)
-	
 	req := &qdrant.CreateCollection{
 		CollectionName: name,
 		VectorsConfig: &qdrant.VectorsConfig{
@@ -111,7 +111,7 @@ func (q *QdrantClient) CreateCollection(ctx context.Context, name string, vector
 		},
 	}
 	
-	_, err := collectionsClient.Create(ctx, req)
+	_, err := q.collectionsClient.Create(ctx, req)
 	if err != nil {
 		return fmt.Errorf("failed to create collection %s: %w", name, err)
 	}
@@ -121,13 +121,11 @@ func (q *QdrantClient) CreateCollection(ctx context.Context, name string, vector
 
 // DeleteCollection deletes a collection from Qdrant
 func (q *QdrantClient) DeleteCollection(ctx context.Context, name string) error {
-	collectionsClient := qdrant.NewCollectionsClient(q.conn)
-	
 	req := &qdrant.DeleteCollection{
 		CollectionName: name,
 	}
 	
-	_, err := collectionsClient.Delete(ctx, req)
+	_, err := q.collectionsClient.Delete(ctx, req)
 	if err != nil {
 		return fmt.Errorf("failed to delete collection %s: %w", name, err)
 	}
@@ -137,9 +135,7 @@ func (q *QdrantClient) DeleteCollection(ctx context.Context, name string) error 
 
 // ListCollections lists all collections in Qdrant
 func (q *QdrantClient) ListCollections(ctx context.Context) ([]string, error) {
-	collectionsClient := qdrant.NewCollectionsClient(q.conn)
-	
-	resp, err := collectionsClient.List(ctx, &qdrant.ListCollectionsRequest{})
+	resp, err := q.collectionsClient.List(ctx, &qdrant.ListCollectionsRequest{})
 	if err != nil {
 		return nil, fmt.Errorf("failed to list collections: %w", err)
 	}
@@ -188,7 +184,7 @@ func (q *QdrantClient) UpsertVectors(ctx context.Context, collection string, vec
 		Points:         points,
 	}
 	
-	_, err := q.client.Upsert(ctx, req)
+	_, err := q.pointsClient.Upsert(ctx, req)
 	if err != nil {
 		return fmt.Errorf("failed to upsert vectors: %w", err)
 	}
@@ -209,7 +205,7 @@ func (q *QdrantClient) SearchSimilar(ctx context.Context, collection string, vec
 		},
 	}
 	
-	resp, err := q.client.Search(ctx, req)
+	resp, err := q.pointsClient.Search(ctx, req)
 	if err != nil {
 		return nil, fmt.Errorf("failed to search vectors: %w", err)
 	}
@@ -235,9 +231,7 @@ func (q *QdrantClient) SearchSimilar(ctx context.Context, collection string, vec
 
 // HealthCheck performs a health check on Qdrant
 func (q *QdrantClient) HealthCheck(ctx context.Context) error {
-	collectionsClient := qdrant.NewCollectionsClient(q.conn)
-	
-	_, err := collectionsClient.List(ctx, &qdrant.ListCollectionsRequest{})
+	_, err := q.collectionsClient.List(ctx, &qdrant.ListCollectionsRequest{})
 	if err != nil {
 		return fmt.Errorf("health check failed: %w", err)
 	}

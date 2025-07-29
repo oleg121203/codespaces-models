@@ -27,7 +27,7 @@ type Config struct {
 	JWTSecret    string                      `json:"jwt_secret"`
 	RateLimits   map[string]string           `json:"rate_limits"`
 	Cache        *cache.MultiLayerCache      `json:"-"`
-	VectorClient *vectordb.Client            `json:"-"`
+	VectorClient vectordb.VectorDBClient     `json:"-"`
 }
 
 // NewServer creates a new API server instance

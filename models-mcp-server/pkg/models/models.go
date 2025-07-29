@@ -2,7 +2,6 @@ package models
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"time"
 )
@@ -124,7 +123,7 @@ type ModelManager struct {
 	providers    map[string]Provider
 	models       []Model
 	ratingSystem RatingSystem
-	autoSelector AutoSelector
+	autoSelector *AutoSelector
 }
 
 // RatingSystem interface for model rating
@@ -132,12 +131,6 @@ type RatingSystem interface {
 	RateResponse(ctx context.Context, modelID string, request InferenceRequest, response InferenceResponse, userRating float64) error
 	GetModelRating(ctx context.Context, modelID string) (float64, error)
 	GetTopModels(ctx context.Context, criteria string, limit int) ([]Model, error)
-}
-
-// AutoSelector interface for automatic model selection
-type AutoSelector interface {
-	SelectModel(ctx context.Context, request InferenceRequest) (string, error)
-	UpdateModelPerformance(ctx context.Context, modelID string, latency time.Duration, cost float64, quality float64) error
 }
 
 // NewModelManager creates a new model manager

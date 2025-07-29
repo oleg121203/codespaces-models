@@ -12,6 +12,12 @@ import (
 	"github.com/oleg121203/models-mcp-server/pkg/rating"
 )
 
+// ServerResourceTemplate combines a ResourceTemplate with its handler
+type ServerResourceTemplate struct {
+	ResourceTemplate mcp.ResourceTemplate
+	Handler          server.ResourceTemplateHandlerFunc
+}
+
 // ModelsToolset provides MCP tools for model management
 type ModelsToolset struct {
 	name         string
@@ -55,8 +61,8 @@ func (mt *ModelsToolset) Tools() []server.ServerTool {
 }
 
 // Resources returns available resources
-func (mt *ModelsToolset) Resources() []server.ServerResourceTemplate {
-	return []server.ServerResourceTemplate{
+func (mt *ModelsToolset) Resources() []ServerResourceTemplate {
+	return []ServerResourceTemplate{
 		mt.ModelsListResource(),
 		mt.ModelDetailsResource(),
 		mt.RatingHistoryResource(),
@@ -65,26 +71,43 @@ func (mt *ModelsToolset) Resources() []server.ServerResourceTemplate {
 
 // ModelInferenceTool performs model inference
 func (mt *ModelsToolset) ModelInferenceTool() server.ServerTool {
-	tool := mcp.NewTool("model_inference",
-		mcp.WithDescription("Run inference on AI models with multimodal support"),
-		mcp.WithString("model", mcp.Required(), mcp.Description("Model name (e.g., gpt-4o-mini, claude-3.5-sonnet)")),
-		mcp.WithArray("messages", mcp.Required(),
-			mcp.Description("Conversation messages"),
-			mcp.WithObject("message",
-				mcp.WithString("role", mcp.Required(), mcp.Description("system, user, or assistant")),
-				mcp.WithString("content", mcp.Description("Text content")),
-				mcp.WithArray("images", mcp.Description("Base64 encoded images")),
-			),
-		),
-		mcp.WithObject("parameters",
-			mcp.WithNumber("temperature", mcp.Description("Temperature (0-2)")),
-			mcp.WithNumber("max_tokens", mcp.Description("Maximum tokens")),
-			mcp.WithNumber("top_p", mcp.Description("Top-p sampling")),
-		),
-		mcp.WithArray("tools", mcp.Description("Function calling tools")),
-		mcp.WithBoolean("stream", mcp.Description("Stream response")),
-		mcp.WithBoolean("auto_select", mcp.Description("Automatically select best model")),
-	)
+	// Use raw JSON schema for complex parameters
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"model": {
+				"type": "string",
+				"description": "Model name (e.g., gpt-4o-mini, claude-3.5-sonnet)"
+			},
+			"messages": {
+				"type": "array",
+				"description": "Conversation messages",
+				"items": {
+					"type": "object",
+					"properties": {
+						"role": {"type": "string", "description": "system, user, or assistant"},
+						"content": {"type": "string", "description": "Text content"},
+						"images": {"type": "array", "items": {"type": "string"}, "description": "Base64 encoded images"}
+					},
+					"required": ["role"]
+				}
+			},
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"temperature": {"type": "number", "description": "Temperature (0-2)"},
+					"max_tokens": {"type": "number", "description": "Maximum tokens"},
+					"top_p": {"type": "number", "description": "Top-p sampling"}
+				}
+			},
+			"tools": {"type": "array", "description": "Function calling tools"},
+			"stream": {"type": "boolean", "description": "Stream response"},
+			"auto_select": {"type": "boolean", "description": "Automatically select best model"}
+		},
+		"required": ["model", "messages"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("model_inference", "Run inference on AI models with multimodal support", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		// Extract parameters
@@ -181,17 +204,43 @@ func (mt *ModelsToolset) ModelInferenceTool() server.ServerTool {
 
 // CompareModelsTool compares multiple models
 func (mt *ModelsToolset) CompareModelsTool() server.ServerTool {
-	tool := mcp.NewTool("compare_models",
-		mcp.WithDescription("Compare responses from multiple models"),
-		mcp.WithArray("models", mcp.Required(), mcp.Description("List of models to compare")),
-		mcp.WithString("prompt", mcp.Description("Simple prompt to test")),
-		mcp.WithArray("messages", mcp.Description("Complex conversation messages")),
-		mcp.WithObject("evaluation_criteria",
-			mcp.WithArray("metrics", mcp.Description("Metrics to evaluate: accuracy, latency, cost, quality")),
-			mcp.WithObject("weights", mcp.Description("Weights for metrics")),
-		),
-		mcp.WithObject("parameters", mcp.Description("Parameters for all models")),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"models": {
+				"type": "array",
+				"description": "List of models to compare",
+				"items": {"type": "string"}
+			},
+			"prompt": {"type": "string", "description": "Simple prompt to test"},
+			"messages": {
+				"type": "array",
+				"description": "Complex conversation messages",
+				"items": {
+					"type": "object",
+					"properties": {
+						"role": {"type": "string"},
+						"content": {"type": "string"}
+					}
+				}
+			},
+			"evaluation_criteria": {
+				"type": "object",
+				"properties": {
+					"metrics": {
+						"type": "array",
+						"description": "Metrics to evaluate: accuracy, latency, cost, quality",
+						"items": {"type": "string"}
+					},
+					"weights": {"type": "object", "description": "Weights for metrics"}
+				}
+			},
+			"parameters": {"type": "object", "description": "Parameters for all models"}
+		},
+		"required": ["models"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("compare_models", "Compare responses from multiple models", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		// Extract parameters
@@ -283,11 +332,11 @@ func (mt *ModelsToolset) ListModelsTool() server.ServerTool {
 		mcp.WithDescription("List all available AI models"),
 		mcp.WithString("provider", mcp.Description("Filter by provider (github, openai, etc.)")),
 		mcp.WithString("type", mcp.Description("Filter by type (text, multimodal, embedding)")),
-		mcp.WithArray("capabilities", mcp.Description("Filter by capabilities")),
+		mcp.WithString("capabilities", mcp.Description("Filter by capabilities (comma-separated)")),
 	)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-		models, err := mt.modelManager.GetModels(ctx)
+		allModels, err := mt.modelManager.GetModels(ctx)
 		if err != nil {
 			return mcp.NewToolResultError(err.Error()), nil
 		}
@@ -298,7 +347,7 @@ func (mt *ModelsToolset) ListModelsTool() server.ServerTool {
 		capabilitiesParam, _ := request.Params.Arguments["capabilities"]
 
 		var filteredModels []models.Model
-		for _, model := range models {
+		for _, model := range allModels {
 			// Provider filter
 			if providerStr, ok := providerParam.(string); ok && providerStr != "" {
 				if model.Provider != providerStr {
@@ -352,15 +401,37 @@ func (mt *ModelsToolset) ListModelsTool() server.ServerTool {
 
 // AutoSelectModelTool automatically selects the best model
 func (mt *ModelsToolset) AutoSelectModelTool() server.ServerTool {
-	tool := mcp.NewTool("auto_select_model",
-		mcp.WithDescription("Automatically select the best model for a task"),
-		mcp.WithArray("messages", mcp.Required(), mcp.Description("Conversation messages")),
-		mcp.WithObject("criteria",
-			mcp.WithString("priority", mcp.Description("Priority: speed, cost, quality, balanced")),
-			mcp.WithArray("required_capabilities", mcp.Description("Required capabilities")),
-		),
-		mcp.WithNumber("limit", mcp.Description("Number of recommendations to return")),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"messages": {
+				"type": "array",
+				"description": "Conversation messages",
+				"items": {
+					"type": "object",
+					"properties": {
+						"role": {"type": "string"},
+						"content": {"type": "string"}
+					}
+				}
+			},
+			"criteria": {
+				"type": "object",
+				"properties": {
+					"priority": {"type": "string", "description": "Priority: speed, cost, quality, balanced"},
+					"required_capabilities": {
+						"type": "array",
+						"description": "Required capabilities",
+						"items": {"type": "string"}
+					}
+				}
+			},
+			"limit": {"type": "number", "description": "Number of recommendations to return"}
+		},
+		"required": ["messages"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("auto_select_model", "Automatically select the best model for a task", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		messagesParam, _ := request.Params.Arguments["messages"]
@@ -432,7 +503,7 @@ func (mt *ModelsToolset) RateModelTool() server.ServerTool {
 		mcp.WithString("response_content", mcp.Required(), mcp.Description("The model's response")),
 		mcp.WithString("prompt", mcp.Required(), mcp.Description("The original prompt")),
 		mcp.WithString("feedback", mcp.Description("Optional feedback text")),
-		mcp.WithArray("tags", mcp.Description("Optional tags for categorization")),
+		mcp.WithString("tags", mcp.Description("Optional tags for categorization (comma-separated)")),
 	)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -441,6 +512,7 @@ func (mt *ModelsToolset) RateModelTool() server.ServerTool {
 		responseParam, _ := request.Params.Arguments["response_content"]
 		promptParam, _ := request.Params.Arguments["prompt"]
 		feedbackParam, _ := request.Params.Arguments["feedback"]
+		_ = feedbackParam // TODO: Use feedback in rating system
 
 		modelID, ok := modelIDParam.(string)
 		if !ok {
@@ -525,12 +597,27 @@ func (mt *ModelsToolset) GetModelAnalyticsTool() server.ServerTool {
 
 // StreamCompletionTool performs streaming completion
 func (mt *ModelsToolset) StreamCompletionTool() server.ServerTool {
-	tool := mcp.NewTool("stream_completion",
-		mcp.WithDescription("Stream completion from a model"),
-		mcp.WithString("model", mcp.Required(), mcp.Description("Model name")),
-		mcp.WithArray("messages", mcp.Required(), mcp.Description("Conversation messages")),
-		mcp.WithObject("parameters", mcp.Description("Model parameters")),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"model": {"type": "string", "description": "Model name"},
+			"messages": {
+				"type": "array",
+				"description": "Conversation messages",
+				"items": {
+					"type": "object",
+					"properties": {
+						"role": {"type": "string"},
+						"content": {"type": "string"}
+					}
+				}
+			},
+			"parameters": {"type": "object", "description": "Model parameters"}
+		},
+		"required": ["model", "messages"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("stream_completion", "Stream completion from a model", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		// For now, return a placeholder since true streaming in MCP would require different handling
@@ -542,12 +629,27 @@ func (mt *ModelsToolset) StreamCompletionTool() server.ServerTool {
 
 // GetModelRecommendationsTool gets model recommendations
 func (mt *ModelsToolset) GetModelRecommendationsTool() server.ServerTool {
-	tool := mcp.NewTool("get_model_recommendations",
-		mcp.WithDescription("Get personalized model recommendations"),
-		mcp.WithArray("messages", mcp.Required(), mcp.Description("Conversation messages")),
-		mcp.WithNumber("limit", mcp.Description("Number of recommendations")),
-		mcp.WithString("task_type", mcp.Description("Specific task type")),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"messages": {
+				"type": "array",
+				"description": "Conversation messages",
+				"items": {
+					"type": "object",
+					"properties": {
+						"role": {"type": "string"},
+						"content": {"type": "string"}
+					}
+				}
+			},
+			"limit": {"type": "number", "description": "Number of recommendations"},
+			"task_type": {"type": "string", "description": "Specific task type"}
+		},
+		"required": ["messages"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("get_model_recommendations", "Get personalized model recommendations", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		messagesParam, _ := request.Params.Arguments["messages"]
@@ -594,13 +696,13 @@ func (mt *ModelsToolset) GetModelRecommendationsTool() server.ServerTool {
 }
 
 // ModelsListResource provides a resource for models list
-func (mt *ModelsToolset) ModelsListResource() server.ServerResourceTemplate {
-	template := mcp.NewResourceTemplate("models://list",
-		mcp.WithDescription("List of all available models"),
-		mcp.WithMimeType("application/json"),
+func (mt *ModelsToolset) ModelsListResource() ServerResourceTemplate {
+	template := mcp.NewResourceTemplate("models://list", "Models List",
+		mcp.WithTemplateDescription("List of all available models"),
+		mcp.WithTemplateMIMEType("application/json"),
 	)
 
-	handler := func(ctx context.Context, request mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+	handler := func(ctx context.Context, request mcp.ReadResourceRequest) ([]interface{}, error) {
 		models, err := mt.modelManager.GetModels(ctx)
 		if err != nil {
 			return nil, err
@@ -611,34 +713,32 @@ func (mt *ModelsToolset) ModelsListResource() server.ServerResourceTemplate {
 			return nil, err
 		}
 
-		return &mcp.ReadResourceResult{
-			Contents: []mcp.ResourceContents{
-				{
-					Uri:      "models://list",
-					MimeType: "application/json",
-					Text:     string(jsonData),
-				},
+		return []interface{}{
+			map[string]interface{}{
+				"uri":      request.Params.URI,
+				"mimeType": "application/json",
+				"text":     string(jsonData),
 			},
 		}, nil
 	}
 
-	return server.ServerResourceTemplate{
+	return ServerResourceTemplate{
 		ResourceTemplate: template,
 		Handler:          handler,
 	}
 }
 
 // ModelDetailsResource provides detailed model information
-func (mt *ModelsToolset) ModelDetailsResource() server.ServerResourceTemplate {
-	template := mcp.NewResourceTemplate("models://details/{model_id}",
-		mcp.WithDescription("Detailed information about a specific model"),
-		mcp.WithMimeType("application/json"),
+func (mt *ModelsToolset) ModelDetailsResource() ServerResourceTemplate {
+	template := mcp.NewResourceTemplate("models://details/{model_id}", "Model Details",
+		mcp.WithTemplateDescription("Detailed information about a specific model"),
+		mcp.WithTemplateMIMEType("application/json"),
 	)
 
-	handler := func(ctx context.Context, request mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+	handler := func(ctx context.Context, request mcp.ReadResourceRequest) ([]interface{}, error) {
 		// Extract model_id from URI
 		// This is a simplified extraction - in practice you'd use proper URI parsing
-		modelID := extractModelIDFromURI(request.Uri)
+		modelID := extractModelIDFromURI(request.Params.URI)
 
 		analytics, err := mt.ratingSystem.GetModelAnalytics(ctx, modelID)
 		if err != nil {
@@ -650,32 +750,30 @@ func (mt *ModelsToolset) ModelDetailsResource() server.ServerResourceTemplate {
 			return nil, err
 		}
 
-		return &mcp.ReadResourceResult{
-			Contents: []mcp.ResourceContents{
-				{
-					Uri:      request.Uri,
-					MimeType: "application/json",
-					Text:     string(jsonData),
-				},
+		return []interface{}{
+			map[string]interface{}{
+				"uri":      request.Params.URI,
+				"mimeType": "application/json",
+				"text":     string(jsonData),
 			},
 		}, nil
 	}
 
-	return server.ServerResourceTemplate{
+	return ServerResourceTemplate{
 		ResourceTemplate: template,
 		Handler:          handler,
 	}
 }
 
 // RatingHistoryResource provides rating history
-func (mt *ModelsToolset) RatingHistoryResource() server.ServerResourceTemplate {
-	template := mcp.NewResourceTemplate("ratings://history/{model_id}",
-		mcp.WithDescription("Rating history for a model"),
-		mcp.WithMimeType("application/json"),
+func (mt *ModelsToolset) RatingHistoryResource() ServerResourceTemplate {
+	template := mcp.NewResourceTemplate("ratings://history/{model_id}", "Rating History",
+		mcp.WithTemplateDescription("Rating history for a model"),
+		mcp.WithTemplateMIMEType("application/json"),
 	)
 
-	handler := func(ctx context.Context, request mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
-		modelID := extractModelIDFromURI(request.Uri)
+	handler := func(ctx context.Context, request mcp.ReadResourceRequest) ([]interface{}, error) {
+		modelID := extractModelIDFromURI(request.Params.URI)
 
 		analytics, err := mt.ratingSystem.GetModelAnalytics(ctx, modelID)
 		if err != nil {
@@ -687,18 +785,16 @@ func (mt *ModelsToolset) RatingHistoryResource() server.ServerResourceTemplate {
 			return nil, err
 		}
 
-		return &mcp.ReadResourceResult{
-			Contents: []mcp.ResourceContents{
-				{
-					Uri:      request.Uri,
-					MimeType: "application/json",
-					Text:     string(jsonData),
-				},
+		return []interface{}{
+			map[string]interface{}{
+				"uri":      request.Params.URI,
+				"mimeType": "application/json",
+				"text":     string(jsonData),
 			},
 		}, nil
 	}
 
-	return server.ServerResourceTemplate{
+	return ServerResourceTemplate{
 		ResourceTemplate: template,
 		Handler:          handler,
 	}

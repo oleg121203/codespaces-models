@@ -3,7 +3,6 @@ package models
 import (
 	"context"
 	"fmt"
-	"math"
 	"sort"
 	"strings"
 	"time"
@@ -268,7 +267,10 @@ func (as *AutoSelector) evaluateTaskCompatibility(request InferenceRequest, mode
 	case "text":
 		return 0.7
 	case "embedding":
-		return taskType == "embedding" ? 1.0 : 0.0
+		if taskType == "embedding" {
+			return 1.0
+		}
+		return 0.0
 	default:
 		return 0.5
 	}

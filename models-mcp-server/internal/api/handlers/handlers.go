@@ -25,7 +25,7 @@ type Handlers struct {
 type Config struct {
 	JWTSecret    string
 	Cache        *cache.MultiLayerCache
-	VectorClient *vectordb.Client
+	VectorClient vectordb.VectorDBClient
 }
 
 // NewHandlers creates a new handlers instance

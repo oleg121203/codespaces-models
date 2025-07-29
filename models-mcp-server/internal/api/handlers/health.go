@@ -53,7 +53,7 @@ func (h *HealthHandler) Detailed(c *gin.Context) {
 
 	// Check vector database health
 	if h.config.VectorClient != nil {
-		if err := h.config.VectorClient.Health(); err != nil {
+		if err := h.config.VectorClient.HealthCheck(c.Request.Context()); err != nil {
 			services["vector_db"] = "unhealthy: " + err.Error()
 		} else {
 			services["vector_db"] = "healthy"

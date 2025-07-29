@@ -56,18 +56,28 @@ func (mt *MultimodalToolset) Tools() []server.ServerTool {
 
 // ProcessImageTool processes and analyzes images
 func (mt *MultimodalToolset) ProcessImageTool() server.ServerTool {
-	tool := mcp.NewTool("process_image",
-		mcp.WithDescription("Process and analyze images with AI models"),
-		mcp.WithString("image", mcp.Required(), mcp.Description("Base64 encoded image or image URL")),
-		mcp.WithString("task", mcp.Required(),
-			mcp.Description("Task: describe, extract_text, detect_objects, analyze_scene, generate_alt_text, code_from_image")),
-		mcp.WithString("model", mcp.Description("Specific vision model to use (auto-selects if not provided)")),
-		mcp.WithString("detail_level", mcp.Description("Detail level: low, medium, high")),
-		mcp.WithObject("parameters",
-			mcp.WithNumber("max_tokens", mcp.Description("Maximum tokens in response")),
-			mcp.WithString("language", mcp.Description("Language for text extraction")),
-		),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"image": {"type": "string", "description": "Base64 encoded image or image URL"},
+			"task": {
+				"type": "string",
+				"description": "Task: describe, extract_text, detect_objects, analyze_scene, generate_alt_text, code_from_image"
+			},
+			"model": {"type": "string", "description": "Specific vision model to use (auto-selects if not provided)"},
+			"detail_level": {"type": "string", "description": "Detail level: low, medium, high"},
+			"parameters": {
+				"type": "object",
+				"properties": {
+					"max_tokens": {"type": "number", "description": "Maximum tokens in response"},
+					"language": {"type": "string", "description": "Language for text extraction"}
+				}
+			}
+		},
+		"required": ["image", "task"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("process_image", "Process and analyze images with AI models", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		imageParam, _ := request.Params.Arguments["image"]
@@ -139,7 +149,7 @@ func (mt *MultimodalToolset) GenerateImageDescriptionTool() server.ServerTool {
 		mcp.WithString("image", mcp.Required(), mcp.Description("Base64 encoded image")),
 		mcp.WithString("style", mcp.Description("Description style: detailed, concise, creative, technical")),
 		mcp.WithString("perspective", mcp.Description("Perspective: objective, artistic, accessibility")),
-		mcp.WithArray("focus_areas", mcp.Description("Specific areas to focus on")),
+		mcp.WithString("focus_areas", mcp.Description("Specific areas to focus on (comma-separated)")),
 	)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
