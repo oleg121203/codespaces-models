@@ -1,0 +1,52 @@
+package routes
+
+import (
+	"github.com/gin-gonic/gin"
+	"github.com/oleg121203/models-mcp-server/internal/api/handlers"
+)
+
+// SetupModelsRoutes configures model-related routes
+func SetupModelsRoutes(group *gin.RouterGroup, handler *handlers.ModelsHandler) {
+	group.GET("", handler.List)
+	group.GET("/:id", handler.Get)
+}
+
+// SetupRatingsRoutes configures rating-related routes
+func SetupRatingsRoutes(group *gin.RouterGroup, handler *handlers.RatingsHandler) {
+	group.GET("", handler.List)
+}
+
+// SetupConfigurationRoutes configures configuration-related routes
+func SetupConfigurationRoutes(group *gin.RouterGroup, handler *handlers.ConfigurationsHandler) {
+	group.GET("", handler.List)
+}
+
+// SetupMultimodalRoutes configures multimodal system routes
+func SetupMultimodalRoutes(group *gin.RouterGroup, handler *handlers.MultimodalHandler) {
+	group.GET("", handler.List)
+}
+
+// SetupCanvasRoutes configures canvas-related routes
+func SetupCanvasRoutes(group *gin.RouterGroup, handler *handlers.CanvasHandler) {
+	group.GET("/:id/state", handler.GetState)
+}
+
+// SetupProjectRoutes configures project-related routes
+func SetupProjectRoutes(group *gin.RouterGroup, handler *handlers.ProjectsHandler) {
+	group.GET("", handler.List)
+}
+
+// SetupCollaborationRoutes configures collaboration routes
+func SetupCollaborationRoutes(group *gin.RouterGroup, handler *handlers.CollaborationHandler) {
+	group.POST("/join", handler.Join)
+}
+
+// SetupSearchRoutes configures search routes
+func SetupSearchRoutes(group *gin.RouterGroup, handler *handlers.SearchHandler) {
+	group.POST("", handler.Search)
+}
+
+// SetupAnalyticsRoutes configures analytics routes
+func SetupAnalyticsRoutes(group *gin.RouterGroup, handler *handlers.AnalyticsHandler) {
+	group.GET("/metrics", handler.GetMetrics)
+}
