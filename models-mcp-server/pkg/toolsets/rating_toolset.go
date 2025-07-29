@@ -3,7 +3,6 @@ package toolsets
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
@@ -140,12 +139,28 @@ func (rt *RatingToolset) GetModelAnalyticsTool() server.ServerTool {
 
 // CompareModelRatingsTool compares ratings between models
 func (rt *RatingToolset) CompareModelRatingsTool() server.ServerTool {
-	tool := mcp.NewTool("compare_model_ratings",
-		mcp.WithDescription("Compare ratings and performance between multiple models"),
-		mcp.WithArray("model_ids", mcp.Required(), mcp.Description("List of model IDs to compare")),
-		mcp.WithArray("metrics", mcp.Description("Metrics to compare: rating, latency, cost, success_rate")),
-		mcp.WithString("task_type", mcp.Description("Focus on specific task type")),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"model_ids": {
+				"type": "array",
+				"description": "List of model IDs to compare",
+				"items": {"type": "string"}
+			},
+			"metrics": {
+				"type": "array",
+				"description": "Metrics to compare: rating, latency, cost, success_rate",
+				"items": {"type": "string"}
+			},
+			"task_type": {
+				"type": "string",
+				"description": "Focus on specific task type"
+			}
+		},
+		"required": ["model_ids"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("compare_model_ratings", "Compare ratings and performance between multiple models", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		modelIDsParam, _ := request.Params.Arguments["model_ids"]
@@ -225,12 +240,26 @@ func (rt *RatingToolset) CompareModelRatingsTool() server.ServerTool {
 
 // ExportRatingDataTool exports rating data
 func (rt *RatingToolset) ExportRatingDataTool() server.ServerTool {
-	tool := mcp.NewTool("export_rating_data",
-		mcp.WithDescription("Export rating data for analysis"),
-		mcp.WithString("format", mcp.Description("Export format: json, csv")),
-		mcp.WithArray("model_ids", mcp.Description("Specific models to export (all if not specified)")),
-		mcp.WithString("date_range", mcp.Description("Date range: last_week, last_month, all")),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"format": {
+				"type": "string",
+				"description": "Export format: json, csv"
+			},
+			"model_ids": {
+				"type": "array",
+				"description": "Specific models to export (all if not specified)",
+				"items": {"type": "string"}
+			},
+			"date_range": {
+				"type": "string",
+				"description": "Date range: last_week, last_month, all"
+			}
+		}
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("export_rating_data", "Export rating data for analysis", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		formatParam, _ := request.Params.Arguments["format"]
@@ -317,17 +346,19 @@ func (rt *RatingToolset) GetRatingTrendsTool() server.ServerTool {
 			}
 
 			trends = map[string]interface{}{
-				"model_id":    modelIDStr,
-				"metric":      metric,
-				"time_period": timePeriod,
-				"trends":      analytics.Trends,
+				"model_id":     modelIDStr,
+				"metric":       metric,
+				"time_period":  timePeriod,
+				"data_points":  dataPoints,
+				"trends":       analytics.Trends,
 			}
 		} else {
 			// Get trends for all models (placeholder)
 			trends = map[string]interface{}{
-				"metric":      metric,
-				"time_period": timePeriod,
-				"message":     "Multi-model trends not yet implemented",
+				"metric":       metric,
+				"time_period":  timePeriod,
+				"data_points":  dataPoints,
+				"message":      "Multi-model trends not yet implemented",
 			}
 		}
 

@@ -2,7 +2,6 @@ package toolsets
 
 import (
 	"context"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -298,14 +297,31 @@ func (mt *MultimodalToolset) ExtractTextFromImageTool() server.ServerTool {
 
 // AnalyzeImageContentTool analyzes image content for various purposes
 func (mt *MultimodalToolset) AnalyzeImageContentTool() server.ServerTool {
-	tool := mcp.NewTool("analyze_image_content",
-		mcp.WithDescription("Analyze image content for objects, people, scenes, emotions, etc."),
-		mcp.WithString("image", mcp.Required(), mcp.Description("Base64 encoded image")),
-		mcp.WithArray("analysis_types", mcp.Required(),
-			mcp.Description("Types: objects, people, emotions, colors, composition, safety, brand_detection")),
-		mcp.WithBoolean("include_confidence", mcp.Description("Include confidence scores")),
-		mcp.WithBoolean("include_coordinates", mcp.Description("Include object coordinates")),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"image": {
+				"type": "string",
+				"description": "Base64 encoded image"
+			},
+			"analysis_types": {
+				"type": "array",
+				"description": "Types: objects, people, emotions, colors, composition, safety, brand_detection",
+				"items": {"type": "string"}
+			},
+			"include_confidence": {
+				"type": "boolean",
+				"description": "Include confidence scores"
+			},
+			"include_coordinates": {
+				"type": "boolean",
+				"description": "Include object coordinates"
+			}
+		},
+		"required": ["image", "analysis_types"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("analyze_image_content", "Analyze image content for objects, people, scenes, emotions, etc.", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		imageParam, _ := request.Params.Arguments["image"]
@@ -370,13 +386,27 @@ func (mt *MultimodalToolset) AnalyzeImageContentTool() server.ServerTool {
 
 // CompareImagesTool compares multiple images
 func (mt *MultimodalToolset) CompareImagesTool() server.ServerTool {
-	tool := mcp.NewTool("compare_images",
-		mcp.WithDescription("Compare multiple images for similarities, differences, or changes"),
-		mcp.WithArray("images", mcp.Required(), mcp.Description("Array of base64 encoded images")),
-		mcp.WithString("comparison_type", mcp.Required(),
-			mcp.Description("Type: similarity, differences, changes, quality, style")),
-		mcp.WithString("output_format", mcp.Description("Output format: summary, detailed, structured")),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"images": {
+				"type": "array",
+				"description": "Array of base64 encoded images",
+				"items": {"type": "string"}
+			},
+			"comparison_type": {
+				"type": "string",
+				"description": "Type: similarity, differences, changes, quality, style"
+			},
+			"output_format": {
+				"type": "string",
+				"description": "Output format: summary, detailed, structured"
+			}
+		},
+		"required": ["images", "comparison_type"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("compare_images", "Compare multiple images for similarities, differences, or changes", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		imagesParam, _ := request.Params.Arguments["images"]
@@ -445,15 +475,35 @@ func (mt *MultimodalToolset) CompareImagesTool() server.ServerTool {
 
 // ImageToCodeTool generates code from UI screenshots or diagrams
 func (mt *MultimodalToolset) ImageToCodeTool() server.ServerTool {
-	tool := mcp.NewTool("image_to_code",
-		mcp.WithDescription("Generate code from UI screenshots, wireframes, or diagrams"),
-		mcp.WithString("image", mcp.Required(), mcp.Description("Base64 encoded image")),
-		mcp.WithString("code_type", mcp.Required(),
-			mcp.Description("Type: html_css, react, vue, flutter, diagram_to_code")),
-		mcp.WithString("framework", mcp.Description("Specific framework or library")),
-		mcp.WithArray("requirements", mcp.Description("Additional requirements or constraints")),
-		mcp.WithBoolean("include_comments", mcp.Description("Include explanatory comments")),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"image": {
+				"type": "string",
+				"description": "Base64 encoded image"
+			},
+			"code_type": {
+				"type": "string",
+				"description": "Type: html_css, react, vue, flutter, diagram_to_code"
+			},
+			"framework": {
+				"type": "string",
+				"description": "Specific framework or library"
+			},
+			"requirements": {
+				"type": "array",
+				"description": "Additional requirements or constraints",
+				"items": {"type": "string"}
+			},
+			"include_comments": {
+				"type": "boolean",
+				"description": "Include explanatory comments"
+			}
+		},
+		"required": ["image", "code_type"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("image_to_code", "Generate code from UI screenshots, wireframes, or diagrams", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		imageParam, _ := request.Params.Arguments["image"]
@@ -637,13 +687,31 @@ func (mt *MultimodalToolset) AnalyzeVideoTool() server.ServerTool {
 
 // ProcessDocumentTool processes document images
 func (mt *MultimodalToolset) ProcessDocumentTool() server.ServerTool {
-	tool := mcp.NewTool("process_document",
-		mcp.WithDescription("Process document images (PDFs, scans, photos of documents)"),
-		mcp.WithString("document", mcp.Required(), mcp.Description("Base64 encoded document image")),
-		mcp.WithString("document_type", mcp.Description("Type: invoice, receipt, form, contract, letter")),
-		mcp.WithArray("extract_fields", mcp.Description("Specific fields to extract")),
-		mcp.WithBoolean("structure_output", mcp.Description("Structure the output data")),
-	)
+	schema := json.RawMessage(`{
+		"type": "object",
+		"properties": {
+			"document": {
+				"type": "string",
+				"description": "Base64 encoded document image"
+			},
+			"document_type": {
+				"type": "string",
+				"description": "Type: invoice, receipt, form, contract, letter"
+			},
+			"extract_fields": {
+				"type": "array",
+				"description": "Specific fields to extract",
+				"items": {"type": "string"}
+			},
+			"structure_output": {
+				"type": "boolean",
+				"description": "Structure the output data"
+			}
+		},
+		"required": ["document"]
+	}`)
+	
+	tool := mcp.NewToolWithRawSchema("process_document", "Process document images (PDFs, scans, photos of documents)", schema)
 
 	handler := func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		documentParam, _ := request.Params.Arguments["document"]
