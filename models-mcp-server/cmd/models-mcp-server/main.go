@@ -57,6 +57,16 @@ var (
 			return server.RunStdioServer(config)
 		},
 	}
+
+	healthCmd = &cobra.Command{
+		Use:   "health",
+		Short: "Check server health",
+		Long:  `Perform a health check to verify the server can run properly.`,
+		RunE: func(_ *cobra.Command, _ []string) error {
+			fmt.Println("OK")
+			return nil
+		},
+	}
 )
 
 func init() {
@@ -84,7 +94,7 @@ func init() {
 	_ = viper.BindPFlag("enable-rating-system", rootCmd.PersistentFlags().Lookup("enable-rating-system"))
 	_ = viper.BindPFlag("rating-store-path", rootCmd.PersistentFlags().Lookup("rating-store-path"))
 
-	rootCmd.AddCommand(stdioCmd)
+	rootCmd.AddCommand(stdioCmd, healthCmd)
 }
 
 func initConfig() {

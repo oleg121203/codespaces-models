@@ -1,0 +1,128 @@
+# Docker Compose configuration for Models MCP Server
+
+version: '3.8'
+
+services:
+  models-mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VERSION: ${VERSION:-dev}
+        COMMIT_HASH: ${COMMIT_HASH:-unknown}
+        BUILD_TIME: ${BUILD_TIME:-unknown}
+    image: models-mcp-server:${VERSION:-latest}
+    container_name: models-mcp-server
+    restart: unless-stopped
+    environment:
+      # API Tokens (set these in .env file)
+      - MODELS_MCP_TOKENS_GITHUB=${GITHUB_TOKEN}
+      - MODELS_MCP_TOKENS_OPENAI=${OPENAI_API_KEY}
+      - MODELS_MCP_TOKENS_ANTHROPIC=${ANTHROPIC_API_KEY}
+      - MODELS_MCP_TOKENS_MISTRAL=${MISTRAL_API_KEY}
+      
+      # Server Configuration
+      - MODELS_MCP_DEFAULT_MODEL=${DEFAULT_MODEL:-gpt-4o-mini}
+      - MODELS_MCP_MODEL_AUTO_SELECTION=${AUTO_SELECTION:-true}
+      - MODELS_MCP_ENABLE_RATING_SYSTEM=${ENABLE_RATING:-true}
+      - MODELS_MCP_TOOLSETS=${TOOLSETS:-models,multimodal,rating,validation}
+      - MODELS_MCP_LOG_LEVEL=${LOG_LEVEL:-info}
+      
+      # Paths
+      - MODELS_MCP_RATING_STORE_PATH=/app/data/rating_store.json
+      - MODELS_MCP_LOG_FILE=/app/logs/server.log
+    volumes:
+      # Persistent data storage
+      - models_data:/app/data
+      - models_logs:/app/logs
+      # Configuration files (optional)
+      - ./config:/app/config:ro
+    ports:
+      # Expose health check port (if implemented)
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "./models-mcp-server", "health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - mcp-network
+
+  # Optional: Add a logging service
+  fluent-bit:
+    image: fluent/fluent-bit:latest
+    container_name: models-mcp-fluent-bit
+    volumes:
+      - models_logs:/logs:ro
+      - ./fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+    depends_on:
+      - models-mcp-server
+    networks:
+      - mcp-network
+    profiles:
+      - logging
+
+  # Optional: Add a monitoring service
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: models-mcp-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - mcp-network
+    profiles:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: models-mcp-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
+    networks:
+      - mcp-network
+    profiles:
+      - monitoring
+
+volumes:
+  models_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data
+  models_logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./logs
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+
+networks:
+  mcp-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
