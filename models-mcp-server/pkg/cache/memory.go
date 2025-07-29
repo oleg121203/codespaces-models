@@ -2,6 +2,7 @@ package cache
 
 import (
 	"container/list"
+	"fmt"
 	"sync"
 	"time"
 )
@@ -46,7 +47,7 @@ func (m *MemoryCache) Set(key string, value interface{}, ttl time.Duration) erro
 
 	// Calculate item size (rough estimation)
 	itemSize := m.estimateSize(value)
-	
+
 	// Remove existing item if present
 	if existing, exists := m.items[key]; exists {
 		m.removeItem(existing)
@@ -72,7 +73,8 @@ func (m *MemoryCache) Set(key string, value interface{}, ttl time.Duration) erro
 }
 
 // Get retrieves a value from memory cache
-func (m *MemoryCache) Get(key string) (interface{}, bool) {
+// GetRaw returns raw value and existence flag (legacy method)
+func (m *MemoryCache) GetRaw(key string) (interface{}, bool) {
 	m.mutex.Lock()
 	defer m.mutex.Unlock()
 
@@ -93,28 +95,60 @@ func (m *MemoryCache) Get(key string) (interface{}, bool) {
 	return item.value, true
 }
 
+// Get retrieves a value from memory cache (implements Cache interface)
+func (m *MemoryCache) Get(key string, target interface{}) error {
+	value, exists := m.GetRaw(key)
+	if !exists {
+		return ErrKeyNotFound
+	}
+
+	// Use reflection to set the target value
+	// For simplicity, we'll use type assertion for common types
+	switch v := target.(type) {
+	case *string:
+		if str, ok := value.(string); ok {
+			*v = str
+		} else {
+			return fmt.Errorf("value is not a string")
+		}
+	case *[]byte:
+		if bytes, ok := value.([]byte); ok {
+			*v = bytes
+		} else {
+			return fmt.Errorf("value is not []byte")
+		}
+	case *interface{}:
+		*v = value
+	default:
+		return fmt.Errorf("unsupported target type")
+	}
+
+	return nil
+}
+
 // Delete removes a key from memory cache
-func (m *MemoryCache) Delete(key string) {
+func (m *MemoryCache) Delete(key string) error {
 	m.mutex.Lock()
 	defer m.mutex.Unlock()
 
 	if item, exists := m.items[key]; exists {
 		m.removeItem(item)
 	}
+	return nil
 }
 
 // Exists checks if a key exists in memory cache
-func (m *MemoryCache) Exists(key string) bool {
+func (m *MemoryCache) Exists(key string) (bool, error) {
 	m.mutex.RLock()
 	defer m.mutex.RUnlock()
 
 	item, exists := m.items[key]
 	if !exists {
-		return false
+		return false, nil
 	}
 
 	// Check if item has expired
-	return !time.Now().After(item.expiration)
+	return !time.Now().After(item.expiration), nil
 }
 
 // Size returns the current cache size in bytes
@@ -132,13 +166,20 @@ func (m *MemoryCache) Count() int {
 }
 
 // Clear removes all items from cache
-func (m *MemoryCache) Clear() {
+func (m *MemoryCache) Clear() error {
 	m.mutex.Lock()
 	defer m.mutex.Unlock()
 
 	m.items = make(map[string]*item)
 	m.lru = list.New()
 	m.size = 0
+	return nil
+}
+
+// Health checks the health of the memory cache
+func (m *MemoryCache) Health() error {
+	// Memory cache is always healthy if it exists
+	return nil
 }
 
 // Keys returns all keys in cache
@@ -164,7 +205,7 @@ func (m *MemoryCache) ExpiredKeys() []string {
 
 	now := time.Now()
 	keys := make([]string, 0)
-	
+
 	for key, item := range m.items {
 		if now.After(item.expiration) {
 			keys = append(keys, key)
@@ -181,7 +222,7 @@ func (m *MemoryCache) CleanupExpired() int {
 
 	now := time.Now()
 	expiredItems := make([]*item, 0)
-	
+
 	for _, item := range m.items {
 		if now.After(item.expiration) {
 			expiredItems = append(expiredItems, item)

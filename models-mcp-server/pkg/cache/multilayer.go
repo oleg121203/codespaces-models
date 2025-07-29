@@ -7,21 +7,6 @@ import (
 	"time"
 )
 
-var (
-	ErrKeyNotFound = errors.New("key not found")
-	ErrCacheMiss   = errors.New("cache miss")
-)
-
-// Cache interface defines the basic cache operations
-type Cache interface {
-	Set(key string, value interface{}, ttl time.Duration) error
-	Get(key string, target interface{}) error
-	Delete(key string) error
-	Exists(key string) (bool, error)
-	Clear() error
-	Health() error
-}
-
 // MultiLayerCache implements a multi-layer caching strategy
 type MultiLayerCache struct {
 	l1Memory *MemoryCache
@@ -41,10 +26,10 @@ type VectorCache interface {
 
 // SimilarResult represents a similarity search result
 type SimilarResult struct {
-	Key        string                 `json:"key"`
-	Score      float64                `json:"score"`
-	Embedding  []float32              `json:"embedding,omitempty"`
-	Metadata   map[string]interface{} `json:"metadata,omitempty"`
+	Key       string                 `json:"key"`
+	Score     float64                `json:"score"`
+	Embedding []float32              `json:"embedding,omitempty"`
+	Metadata  map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // NewMultiLayerCache creates a new multi-layer cache
@@ -116,12 +101,9 @@ func (m *MultiLayerCache) Get(namespace KeyNamespace, key string, params map[str
 
 	// Try L1: Memory Cache first
 	if m.l1Memory != nil && m.strategy.ShouldUseLayer(namespace, L1Memory) {
-		if value, found := m.l1Memory.Get(fullKey); found {
-			// Copy value to target (this is a simplified approach)
-			if targetPtr, ok := target.(*interface{}); ok {
-				*targetPtr = value
-				return nil
-			}
+		err := m.l1Memory.Get(fullKey, target)
+		if err == nil {
+			return nil
 		}
 	}
 
@@ -152,7 +134,7 @@ func (m *MultiLayerCache) Get(namespace KeyNamespace, key string, params map[str
 					"metadata":  metadata,
 				}, l2TTL)
 			}
-			
+
 			if targetPtr, ok := target.(*interface{}); ok {
 				*targetPtr = embedding
 				return nil
@@ -230,8 +212,14 @@ func (m *MultiLayerCache) Exists(namespace KeyNamespace, key string, params map[
 	fullKey := CacheKeyWithParams(namespace, key, params)
 
 	// Check L1
-	if m.l1Memory != nil && m.l1Memory.Exists(fullKey) {
-		return true, nil
+	if m.l1Memory != nil {
+		exists, err := m.l1Memory.Exists(fullKey)
+		if err != nil {
+			return false, err
+		}
+		if exists {
+			return true, nil
+		}
 	}
 
 	// Check L2
@@ -324,12 +312,12 @@ func matchesPattern(key, pattern string) bool {
 	if pattern == "*" {
 		return true
 	}
-	
+
 	// Handle patterns like "namespace:*"
 	if len(pattern) > 1 && pattern[len(pattern)-1] == '*' {
 		prefix := pattern[:len(pattern)-1]
 		return len(key) >= len(prefix) && key[:len(prefix)] == prefix
 	}
-	
+
 	return key == pattern
 }
