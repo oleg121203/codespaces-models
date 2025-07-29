@@ -1,0 +1,7 @@
+{
+    "typescript.preferences.includePackageJsonAutoImports": "auto",
+    "typescript.preferences.importModuleSpecifier": "relative",
+    "typescript.suggest.autoImports": true,
+    "typescript.updateImportsOnFileMove.enabled": "always",
+    "typescript.workspaceSymbols.scope": "allOpenProjects"
+}
