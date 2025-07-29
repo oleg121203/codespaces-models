@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -41,17 +40,17 @@ var (
 			}
 
 			config := server.Config{
-				Version:                version,
-				Tokens:                tokens,
-				EnabledToolsets:       enabledToolsets,
-				ReadOnly:              viper.GetBool("read-only"),
-				EnableCommandLogging:  viper.GetBool("enable-command-logging"),
-				LogFilePath:           viper.GetString("log-file"),
-				DefaultModel:          viper.GetString("default-model"),
-				ModelAutoSelection:    viper.GetBool("model-auto-selection"),
-				EnableRatingSystem:    viper.GetBool("enable-rating-system"),
-				RatingStorePath:       viper.GetString("rating-store-path"),
-				ModelEndpoints:        viper.GetStringMapString("model-endpoints"),
+				Version:              version,
+				Tokens:               tokens,
+				EnabledToolsets:      enabledToolsets,
+				ReadOnly:             viper.GetBool("read-only"),
+				EnableCommandLogging: viper.GetBool("enable-command-logging"),
+				LogFilePath:          viper.GetString("log-file"),
+				DefaultModel:         viper.GetString("default-model"),
+				ModelAutoSelection:   viper.GetBool("model-auto-selection"),
+				EnableRatingSystem:   viper.GetBool("enable-rating-system"),
+				RatingStorePath:      viper.GetString("rating-store-path"),
+				ModelEndpoints:       viper.GetStringMapString("model-endpoints"),
 			}
 
 			return server.RunStdioServer(config)
@@ -103,10 +102,10 @@ func initConfig() {
 
 	// Set default model endpoints
 	viper.SetDefault("model-endpoints", map[string]string{
-		"openai":   "https://api.openai.com/v1",
-		"github":   "https://models.inference.ai.azure.com",
-		"azure":    "",
-		"mistral":  "https://api.mistral.ai/v1",
+		"openai":    "https://api.openai.com/v1",
+		"github":    "https://models.inference.ai.azure.com",
+		"azure":     "",
+		"mistral":   "https://api.mistral.ai/v1",
 		"anthropic": "https://api.anthropic.com",
 	})
 

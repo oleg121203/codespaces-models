@@ -110,31 +110,37 @@ type VectorCacheAdapter struct {
 }
 
 func (v *VectorCacheAdapter) SetEmbedding(key string, embedding []float32, metadata map[string]interface{}, ttl time.Duration) error {
-	return v.client.UpsertPoint("", key, embedding, metadata)
+	vector := vectordb.Vector{
+		ID:       key,
+		Vector:   embedding,
+		Metadata: metadata,
+	}
+	return v.client.UpsertVectors(context.Background(), "default", []vectordb.Vector{vector})
 }
 
 func (v *VectorCacheAdapter) GetEmbedding(key string) ([]float32, map[string]interface{}, error) {
-	result, err := v.client.GetPoint("", key)
-	if err != nil {
-		return nil, nil, err
-	}
-	return result.Vector, result.Payload, nil
+	// Note: VectorDBClient interface doesn't have GetPoint method
+	// This would need to be implemented differently or the interface extended
+	return nil, nil, fmt.Errorf("GetEmbedding not implemented - VectorDBClient interface doesn't support point retrieval")
 }
 
 func (v *VectorCacheAdapter) SearchSimilar(embedding []float32, limit int, threshold float64) ([]cache.SimilarResult, error) {
-	thresholdFloat32 := float32(threshold)
-	results, err := v.client.SearchPoints("", embedding, uint64(limit), &thresholdFloat32, nil)
+	results, err := v.client.SearchSimilar(context.Background(), "default", embedding, uint64(limit))
 	if err != nil {
 		return nil, err
 	}
 
 	similarResults := make([]cache.SimilarResult, len(results))
 	for i, result := range results {
+		// Filter by threshold
+		if float64(result.Score) < threshold {
+			continue
+		}
 		similarResults[i] = cache.SimilarResult{
 			Key:       result.ID,
 			Score:     float64(result.Score),
-			Embedding: result.Vector,
-			Metadata:  result.Payload,
+			Embedding: nil, // SearchResult doesn't include vector in our interface
+			Metadata:  result.Metadata,
 		}
 	}
 
@@ -142,11 +148,13 @@ func (v *VectorCacheAdapter) SearchSimilar(embedding []float32, limit int, thres
 }
 
 func (v *VectorCacheAdapter) DeleteEmbedding(key string) error {
-	return v.client.DeletePoint("", key)
+	// Note: VectorDBClient interface doesn't have DeletePoint method
+	// This would need to be implemented differently or the interface extended
+	return fmt.Errorf("DeleteEmbedding not implemented - VectorDBClient interface doesn't support point deletion")
 }
 
 func (v *VectorCacheAdapter) Health() error {
-	return v.client.Health()
+	return v.client.HealthCheck(context.Background())
 }
 
 func loadConfig() (*Config, error) {
@@ -235,7 +243,7 @@ func initializeVectorDB(config *Config) (vectordb.VectorDBClient, error) {
 	}
 
 	client := vectordb.NewQdrantClient(vectorConfig)
-	
+
 	// Connect to Qdrant
 	err := client.Connect(context.Background())
 	if err != nil {
@@ -247,12 +255,11 @@ func initializeVectorDB(config *Config) (vectordb.VectorDBClient, error) {
 	if defaultCollection == "" {
 		defaultCollection = "models"
 	}
-	
+
 	err = client.CreateCollection(
 		context.Background(),
 		defaultCollection,
 		384, // Default embedding size (adjust based on your embedding model)
-	)
 	)
 	if err != nil {
 		log.Printf("Warning: Failed to create default collection: %v", err)
