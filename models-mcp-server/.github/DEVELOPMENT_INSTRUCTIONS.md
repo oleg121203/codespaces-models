@@ -1,10 +1,14 @@
-# 🚀 GitHub Development Instructions for Models MCP Server
+# 🚀 Models MCP Server - Специфічні інструкції розробки
 
 ## 📋 КРИТИЧНО ВАЖЛИВІ ІНСТРУКЦІЇ
 
 > **⚠️ ОБОВ'ЯЗКОВО ДО ВИКОНАННЯ:** 
 > 
-> Цей документ містить інструкції для розробників, які працюють з репозиторієм Models MCP Server. **КОЖЕН розробник ПОВИНЕН** дотримуватися цих правил.
+> Цей документ містить **СПЕЦИФІЧНІ** інструкції для розробників, які працюють з проектом Models MCP Server. **КОЖЕН розробник ПОВИНЕН** дотримуватися цих правил.
+> 
+> **📍 РОЗТАШУВАННЯ:** Це файл інструкцій проекту `/workspaces/codespaces-models/models-mcp-server/`
+> 
+> **🎯 ЗАГАЛЬНІ ІНСТРУКЦІЇ:** Дивіться також загальні інструкції в `/.github/instructions/DEVELOPMENT_INSTRUCTIONS.md`
 
 ---
 
@@ -247,6 +251,7 @@ go mod download
 ## 📚 Корисні посилання
 
 - [DEVPLAN1.md](../DEVPLAN1.md) - Головний план розробки
+- [README.md](../README.md) - Документація проекту
 - [Go Style Guide](https://golang.org/doc/effective_go.html)
 - [GitHub Models API Documentation](https://docs.github.com/en/github-models)
 - [MCP Protocol Specification](https://spec.modelcontextprotocol.io/)
