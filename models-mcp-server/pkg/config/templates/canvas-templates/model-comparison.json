@@ -1,0 +1,428 @@
+{
+  "template_id": "model-comparison-canvas",
+  "name": "Model Comparison Canvas",
+  "description": "Interactive canvas for comparing multiple AI models",
+  "category": "analysis",
+  "version": "1.0",
+  "canvas": {
+    "layout": {
+      "type": "grid",
+      "columns": 3,
+      "rows": 4,
+      "gap": 20
+    },
+    "elements": [
+      {
+        "id": "title",
+        "type": "text",
+        "position": {
+          "x": 50,
+          "y": 20,
+          "width": 600,
+          "height": 60
+        },
+        "properties": {
+          "text": "{{.title}}",
+          "fontSize": 24,
+          "fontWeight": "bold",
+          "textAlign": "center"
+        }
+      },
+      {
+        "id": "model_selector",
+        "type": "model_picker",
+        "position": {
+          "x": 50,
+          "y": 100,
+          "width": 200,
+          "height": 150
+        },
+        "properties": {
+          "title": "Select Models",
+          "maxSelection": 5,
+          "providers": ["{{.providers}}"],
+          "capabilities": ["{{.required_capabilities}}"]
+        }
+      },
+      {
+        "id": "test_input",
+        "type": "input_panel",
+        "position": {
+          "x": 270,
+          "y": 100,
+          "width": 300,
+          "height": 150
+        },
+        "properties": {
+          "title": "Test Input",
+          "inputType": "{{.input_type}}",
+          "placeholder": "Enter your test prompt or upload content...",
+          "supportedTypes": ["text", "image", "audio"]
+        }
+      },
+      {
+        "id": "comparison_settings",
+        "type": "settings_panel",
+        "position": {
+          "x": 590,
+          "y": 100,
+          "width": 200,
+          "height": 150
+        },
+        "properties": {
+          "title": "Comparison Settings",
+          "settings": [
+            {
+              "name": "temperature",
+              "type": "slider",
+              "min": 0,
+              "max": 2,
+              "default": "{{.default_temperature}}",
+              "step": 0.1
+            },
+            {
+              "name": "max_tokens",
+              "type": "number",
+              "min": 1,
+              "max": 4096,
+              "default": "{{.default_max_tokens}}"
+            },
+            {
+              "name": "evaluation_metrics",
+              "type": "checkbox_group",
+              "options": ["quality", "speed", "cost", "safety"],
+              "default": ["quality", "speed"]
+            }
+          ]
+        }
+      },
+      {
+        "id": "results_grid",
+        "type": "results_grid",
+        "position": {
+          "x": 50,
+          "y": 270,
+          "width": 740,
+          "height": 300
+        },
+        "properties": {
+          "title": "Comparison Results",
+          "columns": [
+            {
+              "name": "model",
+              "title": "Model",
+              "width": 120
+            },
+            {
+              "name": "response",
+              "title": "Response",
+              "width": 300
+            },
+            {
+              "name": "quality_score",
+              "title": "Quality",
+              "width": 80,
+              "type": "score"
+            },
+            {
+              "name": "latency",
+              "title": "Speed (ms)",
+              "width": 80,
+              "type": "number"
+            },
+            {
+              "name": "cost",
+              "title": "Cost ($)",
+              "width": 80,
+              "type": "currency"
+            },
+            {
+              "name": "actions",
+              "title": "Actions",
+              "width": 80,
+              "type": "actions"
+            }
+          ],
+          "sortable": true,
+          "filterable": true
+        }
+      },
+      {
+        "id": "metrics_chart",
+        "type": "chart",
+        "position": {
+          "x": 50,
+          "y": 590,
+          "width": 360,
+          "height": 200
+        },
+        "properties": {
+          "title": "Performance Metrics",
+          "chartType": "radar",
+          "metrics": ["quality", "speed", "cost", "safety"],
+          "showLegend": true
+        }
+      },
+      {
+        "id": "cost_analysis",
+        "type": "chart",
+        "position": {
+          "x": 430,
+          "y": 590,
+          "width": 360,
+          "height": 200
+        },
+        "properties": {
+          "title": "Cost Analysis",
+          "chartType": "bar",
+          "xAxis": "model",
+          "yAxis": "cost_per_1k_tokens",
+          "showProjection": true,
+          "projectionVolume": "{{.monthly_volume}}"
+        }
+      },
+      {
+        "id": "export_controls",
+        "type": "toolbar",
+        "position": {
+          "x": 50,
+          "y": 810,
+          "width": 740,
+          "height": 50
+        },
+        "properties": {
+          "buttons": [
+            {
+              "id": "export_csv",
+              "label": "Export CSV",
+              "action": "export",
+              "format": "csv"
+            },
+            {
+              "id": "export_pdf",
+              "label": "Export PDF",
+              "action": "export",
+              "format": "pdf"
+            },
+            {
+              "id": "save_template",
+              "label": "Save as Template",
+              "action": "save_template"
+            },
+            {
+              "id": "share",
+              "label": "Share Results",
+              "action": "share"
+            }
+          ]
+        }
+      }
+    ],
+    "connections": [
+      {
+        "from": "model_selector",
+        "to": "results_grid",
+        "type": "data_flow",
+        "property": "selected_models"
+      },
+      {
+        "from": "test_input",
+        "to": "results_grid",
+        "type": "data_flow",
+        "property": "input_content"
+      },
+      {
+        "from": "comparison_settings",
+        "to": "results_grid",
+        "type": "data_flow",
+        "property": "settings"
+      },
+      {
+        "from": "results_grid",
+        "to": "metrics_chart",
+        "type": "data_flow",
+        "property": "performance_data"
+      },
+      {
+        "from": "results_grid",
+        "to": "cost_analysis",
+        "type": "data_flow",
+        "property": "cost_data"
+      }
+    ],
+    "interactions": [
+      {
+        "trigger": "model_selector.selection_changed",
+        "actions": [
+          {
+            "type": "update_element",
+            "target": "results_grid",
+            "property": "models",
+            "value": "{{selected_models}}"
+          },
+          {
+            "type": "clear_results",
+            "target": "results_grid"
+          }
+        ]
+      },
+      {
+        "trigger": "test_input.content_changed",
+        "actions": [
+          {
+            "type": "validate_input",
+            "target": "test_input"
+          },
+          {
+            "type": "enable_element",
+            "target": "results_grid",
+            "condition": "input_valid"
+          }
+        ]
+      },
+      {
+        "trigger": "results_grid.run_comparison",
+        "actions": [
+          {
+            "type": "show_loading",
+            "target": "results_grid"
+          },
+          {
+            "type": "api_call",
+            "endpoint": "/api/v1/models/compare",
+            "method": "POST",
+            "data": {
+              "models": "{{selected_models}}",
+              "input": "{{test_input}}",
+              "settings": "{{comparison_settings}}"
+            }
+          },
+          {
+            "type": "update_charts",
+            "targets": ["metrics_chart", "cost_analysis"]
+          }
+        ]
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name": "title",
+      "type": "string",
+      "default": "AI Model Comparison",
+      "description": "Canvas title"
+    },
+    {
+      "name": "providers",
+      "type": "array",
+      "default": ["github", "openai", "anthropic"],
+      "description": "Available model providers"
+    },
+    {
+      "name": "required_capabilities",
+      "type": "array",
+      "default": ["text"],
+      "description": "Required model capabilities"
+    },
+    {
+      "name": "input_type",
+      "type": "string",
+      "default": "text",
+      "description": "Primary input type for testing"
+    },
+    {
+      "name": "default_temperature",
+      "type": "number",
+      "default": 0.7,
+      "description": "Default temperature setting"
+    },
+    {
+      "name": "default_max_tokens",
+      "type": "number",
+      "default": 1024,
+      "description": "Default max tokens setting"
+    },
+    {
+      "name": "monthly_volume",
+      "type": "number",
+      "default": 100000,
+      "description": "Projected monthly token volume for cost analysis"
+    }
+  ],
+  "state_management": {
+    "initial_state": {
+      "selected_models": [],
+      "test_input": "",
+      "results": [],
+      "comparison_settings": {
+        "temperature": "{{.default_temperature}}",
+        "max_tokens": "{{.default_max_tokens}}",
+        "evaluation_metrics": ["quality", "speed"]
+      }
+    },
+    "state_updates": [
+      {
+        "action": "SELECT_MODEL",
+        "reducer": "add_to_selected_models"
+      },
+      {
+        "action": "REMOVE_MODEL", 
+        "reducer": "remove_from_selected_models"
+      },
+      {
+        "action": "UPDATE_INPUT",
+        "reducer": "update_test_input"
+      },
+      {
+        "action": "UPDATE_SETTINGS",
+        "reducer": "merge_comparison_settings"
+      },
+      {
+        "action": "SET_RESULTS",
+        "reducer": "replace_results"
+      }
+    ]
+  },
+  "api_integration": {
+    "endpoints": [
+      {
+        "id": "compare_models",
+        "url": "/api/v1/models/compare",
+        "method": "POST",
+        "response_mapping": {
+          "results": "state.results",
+          "metrics": "metrics_chart.data",
+          "costs": "cost_analysis.data"
+        }
+      },
+      {
+        "id": "get_model_info",
+        "url": "/api/v1/models/{model_id}",
+        "method": "GET",
+        "response_mapping": {
+          "capabilities": "model_selector.available_capabilities",
+          "pricing": "cost_analysis.base_pricing"
+        }
+      }
+    ]
+  },
+  "validation": {
+    "rules": [
+      {
+        "field": "selected_models",
+        "rule": "min_length:1",
+        "message": "At least one model must be selected"
+      },
+      {
+        "field": "test_input",
+        "rule": "not_empty",
+        "message": "Test input is required"
+      },
+      {
+        "field": "comparison_settings.max_tokens",
+        "rule": "range:1,32768",
+        "message": "Max tokens must be between 1 and 32768"
+      }
+    ]
+  }
+}

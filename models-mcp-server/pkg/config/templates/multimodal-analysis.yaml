@@ -1,0 +1,326 @@
+name: "{{.name}}"
+description: "{{.description}}"
+version: "v1"
+created_by: "{{.created_by}}"
+tags:
+  - "multimodal"
+  - "analysis"
+  - "vision"
+  - "advanced"
+
+models:
+  primary:
+    provider: "{{.provider}}"
+    model: "{{.model}}"
+    max_tokens: {{.max_tokens}}
+    temperature: 0.1
+    capabilities: ["vision", "text", "analysis"]
+  fallback:
+    - provider: "github"
+      model: "gpt-4o"
+      max_tokens: {{.max_tokens}}
+    - provider: "github"
+      model: "claude-3-sonnet"
+      max_tokens: {{.max_tokens}}
+  selection:
+    type: "performance_optimized"
+    criteria:
+      required_capabilities: ["vision", "multimodal"]
+      max_latency: "5s"
+      min_quality: 0.9
+
+pipeline:
+  steps:
+    - id: "input_analysis"
+      name: "Input Analysis"
+      type: "validation"
+      config:
+        analyze_modalities: true
+        detect_content_type: true
+    - id: "modality_preprocessing"
+      name: "Modality Preprocessing"
+      type: "data_transform"
+      dependencies: ["input_analysis"]
+      parallel: true
+      config:
+        image_preprocessing:
+          resize: "1024x1024"
+          format: "jpeg"
+          quality: 90
+        text_preprocessing:
+          normalize: true
+          language_detection: true
+    - id: "multimodal_analysis"
+      name: "Multimodal Analysis"
+      type: "model_inference"
+      dependencies: ["modality_preprocessing"]
+      config:
+        model_ref: "primary"
+        analysis_depth: "comprehensive"
+        cross_modal_alignment: true
+    - id: "results_fusion"
+      name: "Results Fusion"
+      type: "aggregation"
+      dependencies: ["multimodal_analysis"]
+      config:
+        fusion_strategy: "attention_based"
+        confidence_scoring: true
+    - id: "output_structuring"
+      name: "Output Structuring"
+      type: "data_transform"
+      dependencies: ["results_fusion"]
+      config:
+        format: "structured_json"
+        include_metadata: true
+        confidence_thresholds:
+          high: 0.9
+          medium: 0.7
+          low: 0.5
+
+  concurrency:
+    max_parallel: 3
+    max_concurrent: 20
+  timeouts:
+    total: "30s"
+    per_step: "10s"
+
+multimodal:
+  modes:
+    - type: "text"
+      processors:
+        - type: "tokenizer"
+        - type: "embedder"
+      validation:
+        enabled: true
+        rules:
+          - name: "length_check"
+            type: "format"
+            config:
+              max_length: 10000
+    - type: "image"
+      processors:
+        - type: "vision_encoder"
+        - type: "object_detector"
+        - type: "ocr"
+      constraints:
+        max_size: "10MB"
+        formats: ["jpeg", "png", "webp"]
+      preprocessing:
+        auto_resize: true
+        quality_optimization: true
+    - type: "audio"
+      processors:
+        - type: "transcriber"
+        - type: "audio_classifier"
+      constraints:
+        max_duration: "10m"
+        formats: ["wav", "mp3", "m4a"]
+    - type: "video"
+      processors:
+        - type: "frame_extractor"
+        - type: "video_analyzer"
+      constraints:
+        max_duration: "5m"
+        max_size: "100MB"
+        
+  fusion:
+    type: "attention_based"
+    method: "cross_attention"
+    weights:
+      text: 0.4
+      image: 0.4
+      audio: 0.15
+      video: 0.05
+    config:
+      attention_heads: 8
+      hidden_size: 512
+      
+  alignment:
+    enabled: true
+    method: "temporal_alignment"
+    threshold: 0.8
+    
+  translation:
+    enabled: true
+    rules:
+      - from: "audio"
+        to: "text"
+        model: "whisper-large"
+      - from: "image"
+        to: "text"
+        model: "vision_encoder"
+
+performance:
+  caching:
+    enabled: true
+    strategy: "multilayer"
+    layers: ["memory", "redis", "vector"]
+    ttl: "24h"
+    max_size: 10000
+    invalidation:
+      mode: "automatic"
+      triggers: ["content_change", "model_update"]
+      
+  optimization:
+    enabled: true
+    techniques: ["batch_processing", "model_quantization", "cache_warming"]
+    auto_tuning: true
+    threshold_rules:
+      - metric: "latency"
+        threshold: 3000
+        action: "scale_up"
+      - metric: "memory_usage"
+        threshold: 0.8
+        action: "optimize_cache"
+        
+  scaling:
+    enabled: true
+    mode: "automatic"
+    triggers:
+      - metric: "queue_length"
+        threshold: 50
+        action: "scale_up"
+      - metric: "cpu_usage"
+        threshold: 0.7
+        action: "scale_up"
+    limits:
+      min_instances: 2
+      max_instances: 10
+    policy:
+      cooldown_period: "5m"
+      scale_up_rate: 2.0
+      scale_down_rate: 0.5
+
+security:
+  authentication:
+    enabled: true
+    methods: ["jwt", "oauth2"]
+    token_ttl: "24h"
+  authorization:
+    enabled: true
+    model: "rbac"
+    rules:
+      - name: "analysis_access"
+        resources: ["multimodal_analysis"]
+        actions: ["read", "execute"]
+        effect: "allow"
+  encryption:
+    enabled: true
+    algorithm: "AES-256"
+    in_transit: true
+    at_rest: true
+  audit:
+    enabled: true
+    events: ["analysis_request", "model_inference", "data_access"]
+    retention: "90d"
+
+monitoring:
+  enabled: true
+  metrics:
+    enabled: true
+    provider: "prometheus"
+    interval: "10s"
+    custom:
+      - name: "analysis_accuracy"
+        type: "gauge"
+        description: "Analysis accuracy score"
+      - name: "modality_processing_time"
+        type: "histogram"
+        description: "Processing time per modality"
+  logging:
+    enabled: true
+    level: "info"
+    format: "json"
+    sampling:
+      enabled: true
+      rate: 0.1
+  tracing:
+    enabled: true
+    provider: "jaeger"
+    sample_rate: 0.1
+  alerting:
+    enabled: true
+    channels:
+      - name: "slack"
+        type: "webhook"
+        config:
+          url: "{{.slack_webhook}}"
+    rules:
+      - name: "high_latency"
+        metric: "response_time"
+        condition: ">"
+        threshold: 5000
+        severity: "warning"
+      - name: "analysis_failure"
+        metric: "error_rate"
+        condition: ">"
+        threshold: 0.05
+        severity: "critical"
+
+collaboration:
+  enabled: {{.enable_collaboration}}
+  mode: "realtime"
+  sessions:
+    max_users: 10
+    timeout: "2h"
+    persistence: true
+    snapshots: true
+  permissions:
+    default: "read"
+    rules:
+      - role: "analyst"
+        permissions: ["read", "execute"]
+      - role: "admin"
+        permissions: ["read", "write", "execute", "manage"]
+  conflict:
+    strategy: "operational_transform"
+    resolution: "automatic"
+    timeout: "30s"
+
+cost:
+  tracking:
+    enabled: true
+    granularity: "session"
+    currency: "USD"
+    reporting: "1h"
+  budgets:
+    - name: "daily_analysis"
+      amount: {{.daily_budget}}
+      period: "daily"
+      alerts:
+        - threshold: 0.8
+          type: "percentage"
+    - name: "monthly_total"
+      amount: {{.monthly_budget}}
+      period: "monthly"
+  optimization:
+    enabled: true
+    strategies: ["model_selection", "caching", "batch_processing"]
+    auto_apply: true
+    threshold: 0.9
+
+resource:
+  limits:
+    cpu: "{{.cpu_limit}}"
+    memory: "{{.memory_limit}}"
+    gpu: "{{.gpu_limit}}"
+    concurrent: 50
+    duration: "30m"
+  requests:
+    cpu: "{{.cpu_request}}"
+    memory: "{{.memory_request}}"
+    gpu: "{{.gpu_request}}"
+  quotas:
+    - name: "analysis_quota"
+      type: "requests"
+      limit: "1000"
+      period: "1h"
+  monitoring:
+    enabled: true
+    interval: "30s"
+    metrics: ["cpu", "memory", "gpu", "network"]
+    alerts:
+      - resource: "memory"
+        threshold: 0.9
+        condition: ">"
+        action: "scale_up"

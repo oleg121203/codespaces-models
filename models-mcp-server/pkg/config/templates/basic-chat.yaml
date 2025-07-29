@@ -1,0 +1,99 @@
+name: "{{.name}}"
+description: "{{.description}}"
+version: "v1"
+created_by: "{{.created_by}}"
+tags:
+  - "chat"
+  - "basic"
+  - "text"
+
+models:
+  primary:
+    provider: "{{.provider}}"
+    model: "{{.model}}"
+    max_tokens: {{.max_tokens}}
+    temperature: {{.temperature}}
+    top_p: 0.9
+  selection:
+    type: "balanced"
+    criteria:
+      max_latency: "2s"
+      max_cost: 0.01
+      min_quality: 0.8
+
+pipeline:
+  steps:
+    - id: "input_validation"
+      name: "Input Validation"
+      type: "validation"
+      config:
+        max_length: 4000
+        content_filter: true
+    - id: "text_processing"
+      name: "Text Processing"
+      type: "model_inference"
+      dependencies: ["input_validation"]
+      config:
+        model_ref: "primary"
+    - id: "output_formatting"
+      name: "Output Formatting"
+      type: "data_transform"
+      dependencies: ["text_processing"]
+      config:
+        format: "markdown"
+        
+  validation:
+    enabled: true
+    fail_on_error: true
+    rules:
+      - name: "content_safety"
+        type: "custom"
+        config:
+          check_harmful_content: true
+
+multimodal:
+  modes:
+    - type: "text"
+      processors:
+        - type: "tokenizer"
+          config:
+            model: "{{.model}}"
+
+performance:
+  caching:
+    enabled: {{.use_caching}}
+    strategy: "lru"
+    ttl: "1h"
+    max_size: 1000
+  optimization:
+    enabled: true
+    auto_tuning: false
+  monitoring:
+    enabled: true
+    interval: "30s"
+
+security:
+  authentication:
+    enabled: true
+    methods: ["jwt"]
+  rate_limit:
+    enabled: true
+    global:
+      requests: 100
+      window: "1m"
+  encryption:
+    enabled: false
+
+cost:
+  tracking:
+    enabled: true
+    granularity: "request"
+  budgets:
+    - name: "daily_limit"
+      amount: {{.daily_budget}}
+      period: "daily"
+
+resource:
+  limits:
+    concurrent: 10
+    duration: "5m"
