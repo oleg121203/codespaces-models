@@ -1,0 +1,917 @@
+# 🚀 Models MCP Server Development Plan
+
+## 📁 Target Project Structure
+
+**IMPORTANT**: Always reference this structure when creating new files or directories. This represents the final target architecture that should be maintained throughout development.
+
+```
+models-mcp-server/
+├── cmd/                                    # Executable applications
+│   ├── models-mcp-server/                  # 🟢 Existing MCP server
+│   │   └── main.go
+│   ├── models-api-server/                  # 🔴 NEW: REST API server
+│   │   ├── main.go
+│   │   └── config.yaml
+│   └── models-worker/                      # 🔴 NEW: Background job processor
+│       ├── main.go
+│       └── worker_config.yaml
+│
+├── internal/                               # Private application code
+│   ├── server/                             # 🟢 Existing MCP server logic
+│   │   └── mcp_server.go
+│   ├── api/                                # 🔴 NEW: REST API implementation
+│   │   ├── server.go                       # Main API server
+│   │   ├── routes/                         # Route definitions
+│   │   │   ├── models.go                   # /api/v1/models/*
+│   │   │   ├── ratings.go                  # /api/v1/ratings/*
+│   │   │   ├── configurations.go           # /api/v1/configurations/*
+│   │   │   ├── multimodal_systems.go       # /api/v1/multimodal-systems/*
+│   │   │   ├── canvas.go                   # /api/v1/canvas/* (Canvas management)
+│   │   │   ├── projects.go                 # /api/v1/projects/* (Canvas projects)
+│   │   │   ├── collaboration.go            # /api/v1/collaboration/* (Real-time)
+│   │   │   └── health.go                   # Health checks
+│   │   ├── handlers/                       # HTTP request handlers
+│   │   │   ├── models_handler.go
+│   │   │   ├── ratings_handler.go
+│   │   │   ├── config_handler.go
+│   │   │   ├── multimodal_handler.go
+│   │   │   ├── canvas_handler.go           # Canvas state management
+│   │   │   ├── project_handler.go          # Project management
+│   │   │   └── collaboration_handler.go    # Collaboration features
+│   │   └── middleware/                     # HTTP middleware
+│   │       ├── auth.go                     # JWT authentication
+│   │       ├── ratelimit.go                # Rate limiting
+│   │       ├── cors.go                     # CORS headers
+│   │       ├── logging.go                  # Request logging
+│   │       ├── collaboration.go            # Collaboration middleware
+│   │       └── validation.go               # Input validation
+│   ├── websocket/                          # 🔴 NEW: Real-time WebSocket server
+│   │   ├── hub.go                          # Connection hub
+│   │   ├── client.go                       # Client management
+│   │   ├── events.go                       # Event system
+│   │   ├── handlers.go                     # Message handlers
+│   │   ├── canvas_events.go                # Canvas-specific events
+│   │   ├── collaboration.go                # Real-time collaboration
+│   │   └── operational_transform.go        # Conflict resolution
+│   ├── worker/                             # 🔴 NEW: Background job processing
+│   │   ├── processor.go                    # Job processor
+│   │   ├── jobs/                           # Job definitions
+│   │   │   ├── model_discovery.go          # Auto-discover models
+│   │   │   ├── capability_analysis.go      # Analyze model capabilities
+│   │   │   └── embedding_generation.go     # Generate embeddings
+│   │   └── scheduler.go                    # Job scheduling
+│   └── database/                           # 🔴 NEW: Database abstraction layer
+│       ├── postgres.go                     # PostgreSQL implementation
+│       ├── migrations/                     # Database migrations
+│       └── models.go                       # Database models
+│
+├── pkg/                                    # Public library code
+│   ├── models/                             # 🟡 Enhanced model management
+│   │   ├── models.go                       # 🟢 Existing base models
+│   │   ├── github_provider.go              # 🟡 Enhanced GitHub provider
+│   │   ├── auto_selector.go                # 🟡 Enhanced auto-selection
+│   │   ├── registry.go                     # 🔴 NEW: Extended model registry
+│   │   ├── discovery.go                    # 🔴 NEW: Auto-discovery service
+│   │   ├── capabilities.go                 # 🔴 NEW: Capability analyzer
+│   │   └── providers/                      # 🔴 NEW: Provider-specific implementations
+│   │       ├── openai.go                   # OpenAI models (GPT-4o, etc.)
+│   │       ├── anthropic.go                # Anthropic models (Claude 3.5)
+│   │       ├── meta.go                     # Meta models (Llama 3.2)
+│   │       ├── mistral.go                  # Mistral models
+│   │       ├── cohere.go                   # Cohere models
+│   │       └── ai21.go                     # AI21 models
+│   ├── cache/                              # 🔴 NEW: Multi-layer caching system
+│   │   ├── cache.go                        # Cache interface
+│   │   ├── redis.go                        # Redis implementation
+│   │   ├── memory.go                       # In-memory LRU cache
+│   │   ├── strategy.go                     # Caching strategies
+│   │   └── multilayer.go                   # L1/L2/L3 cache orchestration
+│   ├── vectordb/                           # 🔴 NEW: Vector database integration
+│   │   ├── client.go                       # Vector DB client interface
+│   │   ├── qdrant.go                       # Qdrant implementation
+│   │   ├── embedder.go                     # Text embedding generation
+│   │   ├── search.go                       # Semantic search
+│   │   └── collections.go                  # Collection management
+│   ├── rating/                             # 🟡 Enhanced rating system
+│   │   ├── rating.go                       # 🟢 Existing rating logic
+│   │   ├── analytics.go                    # 🔴 NEW: Advanced analytics
+│   │   ├── trends.go                       # 🔴 NEW: Trend analysis
+│   │   └── recommendations.go              # 🔴 NEW: AI-powered recommendations
+│   ├── config/                             # 🔴 NEW: Configuration management
+│   │   ├── multimodal_system.go            # Multimodal system configs
+│   │   ├── pipeline.go                     # Pipeline configurations
+│   │   ├── canvas.go                       # Canvas configuration management
+│   │   ├── manager.go                      # Configuration CRUD
+│   │   ├── validator.go                    # Configuration validation
+│   │   └── templates/                      # Configuration templates
+│   │       ├── image_analysis.yaml         # Image analysis pipeline
+│   │       ├── code_generation.yaml        # Code generation pipeline
+│   │       ├── document_processing.yaml    # Document processing pipeline
+│   │       └── canvas_templates/           # Canvas-specific templates
+│   │           ├── model_comparison.json   # Model comparison canvas
+│   │           ├── pipeline_builder.json   # Pipeline builder canvas
+│   │           └── rating_dashboard.json   # Rating dashboard canvas
+│   ├── pipeline/                           # 🔴 NEW: Advanced pipeline system
+│   │   ├── orchestrator.go                 # Pipeline orchestration
+│   │   ├── executor.go                     # Step execution engine
+│   │   ├── step.go                         # Pipeline step definitions
+│   │   ├── validator.go                    # Pipeline validation
+│   │   ├── scheduler.go                    # Pipeline scheduling
+│   │   └── steps/                          # Built-in pipeline steps
+│   │       ├── model_inference.go          # Model inference step
+│   │       ├── data_transform.go           # Data transformation step
+│   │       ├── validation.go               # Validation step
+│   │       └── aggregation.go              # Result aggregation step
+│   ├── github/                             # 🔴 NEW: Enhanced GitHub integration
+│   │   ├── client.go                       # GitHub API client
+│   │   ├── models_registry.go              # GitHub Models registry
+│   │   ├── discovery.go                    # Model discovery service
+│   │   ├── webhooks.go                     # Webhook handlers
+│   │   └── auth.go                         # GitHub authentication
+│   ├── security/                           # 🔴 NEW: Security layer
+│   │   ├── auth.go                         # Authentication providers
+│   │   ├── authorization.go                # RBAC authorization
+│   │   ├── ratelimit.go                    # Adaptive rate limiting
+│   │   ├── anomaly.go                      # Anomaly detection
+│   │   └── encryption.go                   # Data encryption
+│   ├── observability/                      # 🔴 NEW: Monitoring & observability
+│   │   ├── metrics.go                      # Prometheus metrics
+│   │   ├── tracing.go                      # OpenTelemetry tracing
+│   │   ├── logging.go                      # Structured logging
+│   │   ├── profiling.go                    # Continuous profiling
+│   │   ├── canvas_metrics.go               # Canvas-specific metrics
+│   │   └── health.go                       # Health check system
+│   ├── canvas/                             # 🔴 NEW: Canvas management system
+│   │   ├── state.go                        # Canvas state definitions
+│   │   ├── operations.go                   # Canvas operations (CRDT-based)
+│   │   ├── history.go                      # Operation history management
+│   │   ├── sync.go                         # Real-time synchronization
+│   │   ├── collaboration.go                # Collaborative editing
+│   │   ├── templates.go                    # Template management
+│   │   ├── export.go                       # Export functionality
+│   │   └── validation.go                   # Canvas validation
+│   └── toolsets/                           # 🟡 Enhanced MCP toolsets
+│       ├── models_toolset.go               # 🟢 Existing models toolset
+│       ├── multimodal_toolset.go           # 🟢 Existing multimodal toolset  
+│       ├── rating_toolset.go               # 🟢 Existing rating toolset
+│       ├── validation_toolset.go           # 🟢 Existing validation toolset
+│       ├── configuration_toolset.go        # 🔴 NEW: Configuration management tools
+│       ├── pipeline_toolset.go             # 🔴 NEW: Pipeline execution tools
+│       ├── canvas_toolset.go               # 🔴 NEW: Canvas management tools
+│       └── analytics_toolset.go            # 🔴 NEW: Analytics and reporting tools
+│
+├── vscode-extension/                       # 🔴 NEW: VS Code extension
+│   ├── src/                                # TypeScript source code
+│   │   ├── extension.ts                    # Main extension entry point
+│   │   ├── mcp/                            # MCP client implementation
+│   │   │   ├── client.ts                   # MCP protocol client
+│   │   │   └── transport.ts                # Transport layer (stdio/websocket)
+│   │   ├── copilot/                        # Copilot Chat integration
+│   │   │   ├── chat.ts                     # Chat participant
+│   │   │   ├── commands.ts                 # Chat commands
+│   │   │   └── context.ts                  # Context providers
+│   │   ├── ui/                             # UI components
+│   │   │   ├── panels.ts                   # WebView panels
+│   │   │   ├── quickpick.ts                # Quick pick UI
+│   │   │   └── progress.ts                 # Progress indicators
+│   │   └── utils/                          # Utility functions
+│   │       ├── config.ts                   # Configuration helpers
+│   │       └── logging.ts                  # Logging utilities
+│   ├── package.json                        # Extension manifest
+│   ├── tsconfig.json                       # TypeScript configuration
+│   └── README.md                           # Extension documentation
+│
+├── api/                                    # 🔴 NEW: API documentation
+│   ├── openapi.yaml                        # OpenAPI/Swagger specification
+│   ├── canvas-api.yaml                     # Canvas-specific API specification
+│   ├── postman/                            # Postman collections
+│   │   ├── models-api.postman_collection.json
+│   │   ├── canvas-api.postman_collection.json
+│   │   └── environments/                   # Environment configurations
+│   └── examples/                           # API usage examples
+│       ├── curl/                           # cURL examples
+│       ├── javascript/                     # JavaScript examples
+│       ├── python/                         # Python examples
+│       └── canvas/                         # Canvas API examples
+│           ├── collaboration.md            # Real-time collaboration examples
+│           ├── templates.md                # Template usage examples
+│           └── state-management.md         # State management examples
+│
+├── deployments/                            # 🔴 NEW: Deployment configurations
+│   ├── docker/                             # Docker configurations
+│   │   ├── Dockerfile.api                  # API server Docker image
+│   │   ├── Dockerfile.worker               # Worker Docker image
+│   │   ├── docker-compose.dev.yml          # Development environment
+│   │   ├── docker-compose.prod.yml         # Production environment
+│   │   └── .dockerignore                   # Docker ignore file
+│   ├── kubernetes/                         # Kubernetes manifests
+│   │   ├── namespace.yaml                  # Namespace definition
+│   │   ├── configmap.yaml                  # Configuration maps
+│   │   ├── secrets.yaml                    # Secret management
+│   │   ├── deployments/                    # Deployment configurations
+│   │   │   ├── mcp-server.yaml
+│   │   │   ├── api-server.yaml
+│   │   │   └── worker.yaml
+│   │   ├── services/                       # Service definitions
+│   │   │   ├── mcp-server-service.yaml
+│   │   │   └── api-server-service.yaml
+│   │   └── ingress/                        # Ingress configurations
+│   │       └── api-ingress.yaml
+│   ├── helm/                               # Helm charts
+│   │   ├── Chart.yaml                      # Chart metadata
+│   │   ├── values.yaml                     # Default values
+│   │   ├── values-dev.yaml                 # Development values
+│   │   ├── values-prod.yaml                # Production values
+│   │   └── templates/                      # Helm templates
+│   └── terraform/                          # Infrastructure as Code
+│       ├── main.tf                         # Main Terraform configuration
+│       ├── variables.tf                    # Variable definitions
+│       ├── outputs.tf                      # Output definitions
+│       └── modules/                        # Terraform modules
+│           ├── redis/                      # Redis cluster module
+│           ├── qdrant/                     # Qdrant vector DB module
+│           └── monitoring/                 # Monitoring stack module
+│
+├── scripts/                                # 🔴 NEW: Utility scripts
+│   ├── dev/                                # Development scripts
+│   │   ├── setup.sh                        # Development environment setup
+│   │   ├── reset-db.sh                     # Reset development database
+│   │   └── generate-mocks.sh               # Generate test mocks
+│   ├── deployment/                         # Deployment scripts
+│   │   ├── deploy-dev.sh                   # Deploy to development
+│   │   ├── deploy-staging.sh               # Deploy to staging
+│   │   └── deploy-prod.sh                  # Deploy to production
+│   ├── migration/                          # Data migration scripts
+│   │   ├── migrate-ratings.sh              # Migrate rating data
+│   │   └── seed-models.sh                  # Seed model data
+│   └── monitoring/                         # Monitoring scripts
+│       ├── check-health.sh                 # Health check script
+│       └── export-metrics.sh               # Export metrics
+│
+├── tests/                                  # 🔴 NEW: Test organization
+│   ├── unit/                               # Unit tests (go alongside source)
+│   ├── integration/                        # Integration tests
+│   │   ├── api_test.go                     # API integration tests
+│   │   ├── mcp_test.go                     # MCP protocol tests
+│   │   └── pipeline_test.go                # Pipeline execution tests
+│   ├── e2e/                                # End-to-end tests
+│   │   ├── vscode_extension_test.js        # VS Code extension tests
+│   │   └── full_pipeline_test.go           # Complete workflow tests
+│   ├── performance/                        # Performance tests
+│   │   ├── load_test.go                    # Load testing
+│   │   ├── stress_test.go                  # Stress testing
+│   │   └── benchmark_test.go               # Benchmarking
+│   └── fixtures/                           # Test data and fixtures
+│       ├── configurations/                 # Sample configurations
+│       ├── models/                         # Mock model responses
+│       └── data/                           # Test datasets
+│
+├── docs/                                   # 🔴 NEW: Documentation
+│   ├── architecture/                       # Architecture documentation
+│   │   ├── overview.md                     # System overview
+│   │   ├── api-design.md                   # API design principles
+│   │   ├── data-flow.md                    # Data flow diagrams
+│   │   └── security.md                     # Security architecture
+│   ├── user-guides/                        # User documentation
+│   │   ├── getting-started.md              # Getting started guide
+│   │   ├── vscode-extension.md             # VS Code extension guide
+│   │   ├── pipeline-configuration.md       # Pipeline setup guide
+│   │   └── model-selection.md              # Model selection guide
+│   ├── development/                        # Development documentation
+│   │   ├── setup.md                        # Development setup
+│   │   ├── contributing.md                 # Contribution guidelines
+│   │   ├── testing.md                      # Testing guidelines
+│   │   └── deployment.md                   # Deployment procedures
+│   └── api/                                # Generated API documentation
+│       └── index.html                      # API documentation site
+│
+├── configs/                                # 🔴 NEW: Configuration files
+│   ├── development/                        # Development configurations
+│   │   ├── api-server.yaml
+│   │   ├── mcp-server.yaml
+│   │   ├── worker.yaml
+│   │   └── canvas.yaml                     # Canvas-specific configuration
+│   ├── staging/                            # Staging configurations
+│   │   ├── api-server.yaml
+│   │   ├── mcp-server.yaml
+│   │   ├── worker.yaml
+│   │   └── canvas.yaml
+│   ├── production/                         # Production configurations
+│   │   ├── api-server.yaml
+│   │   ├── mcp-server.yaml
+│   │   ├── worker.yaml
+│   │   └── canvas.yaml
+│   └── templates/                          # Configuration templates
+│       ├── pipeline-templates/             # Pre-built pipeline templates
+│       ├── model-configs/                  # Model-specific configurations
+│       └── canvas-templates/               # Canvas layout templates
+│           ├── development-environment/    # Full IDE canvas templates
+│           └── model-development/          # Model development canvas templates
+│
+├── examples/                               # 🟡 Enhanced examples
+│   ├── README.md                           # 🟢 Existing examples overview
+│   ├── basic_inference.md                  # 🟢 Existing basic usage
+│   ├── api-usage/                          # 🔴 NEW: API usage examples
+│   │   ├── models-api.md                   # Models API examples
+│   │   ├── configurations.md               # Configuration examples
+│   │   ├── websocket.md                    # WebSocket examples
+│   │   └── canvas-api.md                   # Canvas API examples
+│   ├── pipeline-examples/                  # 🔴 NEW: Pipeline examples
+│   │   ├── image-analysis-pipeline.md      # Image analysis example
+│   │   ├── code-generation-pipeline.md     # Code generation example
+│   │   └── multi-model-comparison.md       # Model comparison example
+│   ├── canvas-examples/                    # 🔴 NEW: Canvas usage examples
+│   │   ├── model-development-canvas.md     # Model development canvas
+│   │   ├── collaborative-editing.md        # Real-time collaboration
+│   │   ├── template-creation.md            # Creating custom templates
+│   │   └── canvas-integration.md           # API integration examples
+│   └── vscode-examples/                    # 🔴 NEW: VS Code extension examples
+│       ├── copilot-commands.md             # Copilot Chat commands
+│       └── custom-workflows.md             # Custom workflow examples
+│
+├── .github/                                # 🔴 NEW: GitHub workflows
+│   ├── workflows/                          # GitHub Actions
+│   │   ├── ci.yml                          # Continuous integration
+│   │   ├── cd.yml                          # Continuous deployment
+│   │   ├── security-scan.yml               # Security scanning
+│   │   └── performance-test.yml            # Performance testing
+│   ├── ISSUE_TEMPLATE/                     # Issue templates
+│   └── PULL_REQUEST_TEMPLATE.md            # PR template
+│
+├── monitoring/                             # 🔴 NEW: Monitoring configurations
+│   ├── prometheus/                         # Prometheus configuration
+│   │   ├── prometheus.yml                  # Main Prometheus config
+│   │   └── alerts.yml                      # Alert rules
+│   ├── grafana/                            # Grafana dashboards
+│   │   ├── dashboards/                     # Dashboard definitions
+│   │   └── datasources/                    # Data source configurations
+│   └── logging/                            # Logging configurations
+│       ├── fluentd.conf                    # Log collection
+│       └── logstash.conf                   # Log processing
+│
+├── go.mod                                  # 🟡 Enhanced Go module dependencies
+├── go.sum                                  # Go module checksums
+├── Makefile                                # 🟡 Enhanced build automation
+├── Dockerfile                              # 🟡 Enhanced MCP server container
+├── docker-compose.yml                      # 🟡 Enhanced multi-service composition
+├── .env.example                            # 🟢 Environment variables template
+├── .gitignore                              # Git ignore rules
+├── LICENSE                                 # License file
+├── README.md                               # 🟡 Enhanced project documentation
+├── DEVPLAN.md                              # 🟢 This development plan
+└── SUMMARY.md                              # 🟢 Existing project summary
+```
+
+### Legend:
+- 🟢 **Existing** - Currently present in the project
+- 🟡 **Enhanced** - Existing files that need updates/enhancements  
+- 🔴 **NEW** - New files/directories to be created
+
+### Key Architectural Principles:
+1. **Separation of Concerns** - Clear separation between MCP server, API server, and worker processes
+2. **Modularity** - Reusable packages in `pkg/` for shared functionality
+3. **Scalability** - Independent services that can scale horizontally
+4. **Observability** - Built-in monitoring, logging, and tracing
+5. **Security** - Layered security with authentication, authorization, and encryption
+6. **Developer Experience** - Comprehensive tooling, documentation, and examples
+
+---
+
+## 📋 Instructions for Contributors
+
+**CRITICAL**: Always reference the Target Project Structure above when creating files/directories!
+
+**IMPORTANT**: Before starting work on any task, please:
+1. **Read this entire development plan carefully**
+2. **ALWAYS check the Target Project Structure above** before creating any new files or directories
+3. **Verify file placement** matches the structure diagram exactly
+4. **Mark tasks as in progress** by changing `[ ]` to `[🔄]` when you start working
+5. **Mark tasks as completed** by changing `[ ]` to `[x]` when finished
+6. **Update progress regularly** and commit changes to this file
+7. **Follow the task dependencies** - complete prerequisite tasks first
+8. **Test thoroughly** before marking any task as complete
+9. **Document any changes** in commit messages and code comments
+10. **DOUBLE-CHECK** that your implementation aligns with the project structure above
+
+### Task Status Legend:
+- `[ ]` - Not started
+- `[🔄]` - In progress
+- `[x]` - Completed
+- `[⚠️]` - Blocked/Issues
+- `[📝]` - Needs review
+
+---
+
+## 🎯 Project Overview
+
+This development plan extends the existing Models MCP Server with:
+- REST API for future React web interface integration with dual Canvas modes
+- Native VS Code Copilot Chat integration
+- Enhanced GitHub Models support (20+ models)
+- Advanced caching with Redis and vector databases
+- Multimodal system configuration via API
+- Real-time WebSocket updates
+- Production-ready observability and security
+
+### 🎨 Future Web Interface Architecture (Canvas-Based)
+
+The API is designed to support a future React web interface with two main Canvas modes:
+
+#### 1. **Model Development Canvas** 🔧
+- **Visual pipeline builder** for multimodal systems
+- **Drag-and-drop model components** with real-time configuration
+- **Rating system integration** with visual feedback
+- **Cost optimization dashboard** with performance metrics
+- **A/B testing framework** for model comparison
+- **Template library** for common use cases
+
+#### 2. **Full Development Environment Canvas** 🚀
+- **Complete IDE-like experience** using the created MCP systems
+- **Integrated code editor** with model-assisted development
+- **Live model inference** within the development workflow
+- **Project management** with model-powered features
+- **Collaboration tools** with AI assistance
+- **Deployment pipeline** integration
+
+### API Design Considerations for Canvas Interface:
+- **Real-time updates** via WebSocket for live canvas synchronization
+- **Granular permissions** for collaborative editing
+- **State management** for complex canvas interactions
+- **Undo/Redo operations** for canvas modifications
+- **Export/Import** functionality for canvas configurations
+- **Version control** integration for canvas projects
+
+## 📅 Development Timeline: 8 Weeks
+
+---
+
+## 🏗️ Phase 1: Core Infrastructure & API Foundation (Weeks 1-2)
+
+### 1.1 Project Structure & Dependencies
+- [ ] Create new directory structure for API server
+  - [ ] `cmd/models-api-server/main.go`
+  - [ ] `internal/api/` package structure
+  - [ ] `pkg/cache/` for caching layer
+  - [ ] `pkg/vectordb/` for vector database integration
+- [ ] Update `go.mod` with new dependencies
+  - [ ] Gin web framework
+  - [ ] Redis client (go-redis/v9)
+  - [ ] Qdrant Go client
+  - [ ] Prometheus client
+  - [ ] JWT libraries
+- [ ] Create Docker configurations
+  - [ ] `docker/Dockerfile.api` for API server
+  - [ ] Update `docker-compose.yml` with Redis and Qdrant services
+
+### 1.2 Redis Caching Layer Implementation
+- [ ] Implement `pkg/cache/redis.go`
+  - [ ] Redis cluster client setup
+  - [ ] Connection pooling and health checks
+  - [ ] Serialization/deserialization helpers
+- [ ] Create `pkg/cache/strategy.go`
+  - [ ] Multi-layer caching strategy (L1: Memory, L2: Redis, L3: Vector)
+  - [ ] TTL management for different data types
+  - [ ] Cache invalidation patterns
+- [ ] Implement `pkg/cache/memory.go`
+  - [ ] LRU in-memory cache
+  - [ ] Memory usage limits
+  - [ ] Eviction policies
+
+### 1.3 Vector Database Integration
+- [ ] Implement `pkg/vectordb/client.go`
+  - [ ] Qdrant client initialization
+  - [ ] Collection management
+  - [ ] Health monitoring
+- [ ] Create `pkg/vectordb/embedder.go`
+  - [ ] Text embedding generation
+  - [ ] Model capability embeddings
+  - [ ] Caching for embeddings
+- [ ] Implement `pkg/vectordb/search.go`
+  - [ ] Semantic similarity search
+  - [ ] Batch operations
+  - [ ] Result ranking and filtering
+
+### 1.4 REST API Server Foundation
+- [ ] Create `internal/api/server.go`
+  - [ ] Gin router setup with middleware
+  - [ ] CORS configuration for React frontend
+  - [ ] Request/response logging
+  - [ ] Graceful shutdown handling
+- [ ] Implement `internal/api/middleware/`
+  - [ ] Authentication middleware (JWT)
+  - [ ] Rate limiting middleware
+  - [ ] Request validation middleware
+  - [ ] Error handling middleware
+- [ ] Create API route structure (Canvas-ready)
+  - [ ] `/api/v1/models/*` endpoints
+  - [ ] `/api/v1/ratings/*` endpoints
+  - [ ] `/api/v1/configurations/*` endpoints
+  - [ ] `/api/v1/canvas/*` endpoints (Canvas state management)
+  - [ ] `/api/v1/projects/*` endpoints (Canvas projects)
+  - [ ] `/api/v1/collaboration/*` endpoints (Real-time collaboration)
+  - [ ] Health check endpoints
+
+### 1.5 Canvas-Specific API Endpoints
+- [ ] **Canvas State Management API**
+  - [ ] `GET /api/v1/canvas/{id}/state` - Get canvas state
+  - [ ] `PUT /api/v1/canvas/{id}/state` - Update canvas state
+  - [ ] `POST /api/v1/canvas/{id}/operations` - Apply canvas operations
+  - [ ] `GET /api/v1/canvas/{id}/history` - Get operation history
+- [ ] **Canvas Collaboration API**
+  - [ ] `POST /api/v1/canvas/{id}/collaborate` - Join collaboration session
+  - [ ] `DELETE /api/v1/canvas/{id}/collaborate` - Leave session
+  - [ ] `GET /api/v1/canvas/{id}/participants` - Get active participants
+  - [ ] `POST /api/v1/canvas/{id}/lock` - Lock canvas elements
+- [ ] **Canvas Templates API**
+  - [ ] `GET /api/v1/canvas/templates` - List available templates
+  - [ ] `POST /api/v1/canvas/{id}/from-template` - Create from template
+  - [ ] `POST /api/v1/canvas/{id}/save-template` - Save as template
+- [ ] **Canvas Export/Import API**
+  - [ ] `GET /api/v1/canvas/{id}/export` - Export canvas configuration
+  - [ ] `POST /api/v1/canvas/import` - Import canvas configuration
+  - [ ] `GET /api/v1/canvas/{id}/code` - Generate code from canvas
+
+---
+
+## 🔌 Phase 2: GitHub Models Extended Integration (Weeks 3-4)
+
+### 2.1 Enhanced GitHub Provider
+- [ ] Extend `pkg/github/models_registry.go`
+  - [ ] Add support for 20+ GitHub Models
+  - [ ] Model capability detection
+  - [ ] Provider-specific configurations
+- [ ] Implement `pkg/github/discovery.go`
+  - [ ] Automatic model discovery service
+  - [ ] Webhook handler for GitHub updates
+  - [ ] Model metadata caching
+- [ ] Create model capability analyzer
+  - [ ] Vision capabilities testing
+  - [ ] Function calling support detection
+  - [ ] Context length validation
+  - [ ] Performance benchmarking
+
+### 2.2 Dynamic Model Registry
+- [ ] Implement auto-discovery mechanism
+  - [ ] Periodic GitHub API polling
+  - [ ] Webhook integration for real-time updates
+  - [ ] Model availability monitoring
+- [ ] Create capability embedding system
+  - [ ] Generate embeddings for model capabilities
+  - [ ] Store in vector database for similarity search
+  - [ ] Update embeddings on capability changes
+- [ ] Implement intelligent model selection
+  - [ ] Cost-based selection
+  - [ ] Performance-based routing
+  - [ ] User preference learning
+
+### 2.3 Extended Model Support
+- [ ] OpenAI models integration
+  - [ ] GPT-4o, GPT-4o-mini
+  - [ ] Vision and function calling support
+- [ ] Anthropic models integration
+  - [ ] Claude 3.5 Sonnet, Claude 3 Haiku
+  - [ ] Long context handling
+- [ ] Meta models integration
+  - [ ] Llama 3.2 variants (90B, 11B vision)
+  - [ ] Llama 3.1 (405B, 70B)
+- [ ] Mistral models integration
+  - [ ] Mistral Large, Small
+  - [ ] Codestral for code generation
+- [ ] Additional providers
+  - [ ] Cohere Command R+, Command R
+  - [ ] AI21 Jamba variants
+  - [ ] Provider-specific optimizations
+
+---
+
+## 🔗 Phase 3: VS Code Copilot Chat Integration (Weeks 5-6)
+
+### 3.1 VS Code Extension Development
+- [ ] Create `vscode-extension/` directory structure
+  - [ ] TypeScript project setup
+  - [ ] VS Code extension manifest
+  - [ ] MCP client implementation
+- [ ] Implement MCP protocol client
+  - [ ] Connection management (stdio/websocket)
+  - [ ] Protocol message handling
+  - [ ] Error recovery and reconnection
+- [ ] Create Copilot Chat integration
+  - [ ] Register as chat participant
+  - [ ] Command handlers setup
+  - [ ] Context providers
+
+### 3.2 Chat Commands Implementation
+- [ ] Implement `@models inference` command
+  - [ ] Model selection UI
+  - [ ] Input handling and validation
+  - [ ] Response streaming support
+- [ ] Implement `@models compare` command
+  - [ ] Multi-model comparison
+  - [ ] Side-by-side results display
+  - [ ] Performance metrics
+- [ ] Implement `@models rate` command
+  - [ ] Rating submission interface
+  - [ ] Historical ratings display
+  - [ ] Community ratings integration
+- [ ] Implement `@models configure` command
+  - [ ] Configuration wizard
+  - [ ] Pipeline builder UI
+  - [ ] System validation
+- [ ] Implement `@models analyze-image` command
+  - [ ] Image upload handling
+  - [ ] Multi-model vision analysis
+  - [ ] Results comparison
+
+### 3.3 Extension Features
+- [ ] Auto-completion for model names
+- [ ] Inline suggestions for optimal models
+- [ ] Cost estimation display
+- [ ] Performance history tracking
+- [ ] Settings synchronization
+
+---
+
+## ⚙️ Phase 4: Advanced Configuration & Pipeline System (Week 7)
+
+### 4.1 Configuration Management API
+- [ ] Implement `pkg/config/multimodal_system.go`
+  - [ ] Configuration schema definition
+  - [ ] Validation rules
+  - [ ] Version management
+- [ ] Create `pkg/config/manager.go`
+  - [ ] CRUD operations for configurations
+  - [ ] Configuration templates
+  - [ ] Import/export functionality
+- [ ] Implement `pkg/config/validator.go`
+  - [ ] Schema validation
+  - [ ] Dependency checking
+  - [ ] Cost estimation
+
+### 4.2 Pipeline Orchestration System
+- [ ] Create `pkg/pipeline/orchestrator.go`
+  - [ ] Pipeline execution engine
+  - [ ] Step dependency resolution
+  - [ ] Parallel execution support
+- [ ] Implement `pkg/pipeline/executor.go`
+  - [ ] Individual step execution
+  - [ ] Error handling and retries
+  - [ ] Checkpoint management
+- [ ] Create `pkg/pipeline/validator.go`
+  - [ ] Pipeline validation
+  - [ ] Resource requirement checking
+  - [ ] Security policy enforcement
+
+### 4.3 Advanced Pipeline Features
+- [ ] Conditional execution logic
+- [ ] Dynamic model selection within pipelines
+- [ ] Cost optimization algorithms
+- [ ] A/B testing framework for model comparison
+- [ ] Pipeline versioning and rollback
+
+### 4.4 WebSocket Real-time Updates (Canvas-Enhanced)
+- [ ] Implement `internal/websocket/server.go`
+  - [ ] WebSocket connection management
+  - [ ] Client authentication
+  - [ ] Message broadcasting
+  - [ ] Canvas-specific event handling
+- [ ] Create real-time event system for Canvas
+  - [ ] Canvas element updates (drag, resize, connect)
+  - [ ] Collaborative cursor tracking
+  - [ ] Live model execution results
+  - [ ] Real-time validation feedback
+  - [ ] Pipeline execution updates
+  - [ ] Model performance notifications
+  - [ ] System metrics streaming
+- [ ] Implement Canvas collaboration features
+  - [ ] Operational Transform for concurrent editing
+  - [ ] Conflict resolution algorithms
+  - [ ] Presence indicators
+  - [ ] Live chat integration
+- [ ] Implement client libraries
+  - [ ] JavaScript/TypeScript client for Canvas
+  - [ ] React hooks for Canvas state management
+  - [ ] Go client for internal services
+  - [ ] Connection management helpers
+
+### 4.5 Canvas State Management System
+- [ ] **Canvas State Store**
+  - [ ] `pkg/canvas/state.go` - Canvas state definitions
+  - [ ] `pkg/canvas/operations.go` - Canvas operations (CRDT-based)
+  - [ ] `pkg/canvas/history.go` - Operation history management
+  - [ ] `pkg/canvas/sync.go` - Real-time synchronization
+- [ ] **Canvas Persistence Layer**
+  - [ ] Database schema for canvas storage
+  - [ ] Incremental state saving
+  - [ ] Snapshot management
+  - [ ] Version control integration
+- [ ] **Canvas Template System**
+  - [ ] Template definition format
+  - [ ] Template instantiation logic
+  - [ ] Custom template creation
+  - [ ] Template marketplace preparation
+
+---
+
+## 🔒 Phase 5: Security, Observability & Production Features (Week 8)
+
+### 5.1 Security Enhancements
+- [ ] Implement `pkg/security/auth.go`
+  - [ ] JWT token management
+  - [ ] OAuth2 integration
+  - [ ] API key management
+- [ ] Create `pkg/security/ratelimit.go`
+  - [ ] Adaptive rate limiting
+  - [ ] User behavior profiling
+  - [ ] DDoS protection
+- [ ] Implement `pkg/security/anomaly.go`
+  - [ ] Anomaly detection algorithms
+  - [ ] Suspicious pattern recognition
+  - [ ] Automated threat response
+
+### 5.2 Observability Stack
+- [ ] Implement `pkg/observability/metrics.go`
+  - [ ] Prometheus metrics collection
+  - [ ] Custom model performance metrics
+  - [ ] Business metrics tracking
+- [ ] Create `pkg/observability/tracing.go`
+  - [ ] OpenTelemetry integration
+  - [ ] Distributed tracing setup
+  - [ ] Trace sampling and export
+- [ ] Implement `pkg/observability/profiling.go`
+  - [ ] Continuous profiling setup
+  - [ ] Memory and CPU profiling
+  - [ ] Performance bottleneck detection
+
+### 5.3 Production Deployment
+- [ ] Create Kubernetes manifests
+  - [ ] Deployment configurations
+  - [ ] Service definitions
+  - [ ] ConfigMaps and Secrets
+- [ ] Implement Helm charts
+  - [ ] Parameterized deployments
+  - [ ] Environment-specific values
+  - [ ] Upgrade strategies
+- [ ] Create Terraform configurations
+  - [ ] Infrastructure provisioning
+  - [ ] Network setup
+  - [ ] Security groups
+
+### 5.4 API Documentation & Testing
+- [ ] Generate OpenAPI/Swagger documentation
+- [ ] Create Postman collection
+- [ ] Implement integration tests
+- [ ] Performance benchmark suite
+- [ ] Load testing scenarios
+
+---
+
+## 🧪 Testing & Quality Assurance
+
+### Unit Testing
+- [ ] Core API endpoints testing
+- [ ] Caching layer unit tests
+- [ ] Vector database operations testing
+- [ ] Pipeline execution testing
+- [ ] Configuration validation testing
+
+### Integration Testing
+- [ ] MCP protocol compliance testing
+- [ ] GitHub Models API integration
+- [ ] VS Code extension testing
+- [ ] WebSocket communication testing
+- [ ] End-to-end pipeline testing
+
+### Performance Testing
+- [ ] Load testing (10k req/s target)
+- [ ] Stress testing (memory/CPU limits)
+- [ ] Latency testing (P99 < 1s target)
+- [ ] Concurrent connection testing
+- [ ] Cache performance validation
+
+---
+
+## 📚 Documentation Tasks
+
+### Technical Documentation
+- [ ] API documentation with examples
+- [ ] Canvas API documentation with interaction flows
+- [ ] Real-time collaboration protocol documentation
+- [ ] Architecture decision records (ADRs)
+- [ ] Deployment guides
+- [ ] Configuration reference
+- [ ] Canvas integration guide
+- [ ] Troubleshooting guides
+
+### User Documentation
+- [ ] VS Code extension usage guide
+- [ ] Pipeline configuration tutorial
+- [ ] Canvas interface user guide
+- [ ] Collaborative editing best practices
+- [ ] Model selection best practices
+- [ ] Cost optimization guide
+- [ ] Security configuration
+- [ ] Template creation guide
+
+---
+
+## 🚀 Deployment & DevOps
+
+### CI/CD Pipeline
+- [ ] GitHub Actions workflow setup
+- [ ] Automated testing pipeline
+- [ ] Docker image building
+- [ ] Security scanning
+- [ ] Deployment automation
+
+### Monitoring & Alerting
+- [ ] Grafana dashboard creation
+- [ ] Prometheus alerting rules
+- [ ] PagerDuty integration
+- [ ] Log aggregation setup
+- [ ] Error tracking (Sentry)
+
+### Backup & Recovery
+- [ ] Redis data backup strategy
+- [ ] Vector database backup
+- [ ] Configuration backup
+- [ ] Disaster recovery procedures
+
+---
+
+## ✅ Completion Criteria
+
+### Phase 1 Complete When:
+- [ ] API server responds to health checks
+- [ ] Redis caching is functional
+- [ ] Vector database is operational
+- [ ] Basic CRUD endpoints work
+
+### Phase 2 Complete When:
+- [ ] All 20+ GitHub models are discoverable
+- [ ] Model capabilities are automatically detected
+- [ ] Semantic model search works
+- [ ] Real-time model updates function
+
+### Phase 3 Complete When:
+- [ ] VS Code extension installs successfully
+- [ ] All chat commands work in Copilot Chat
+- [ ] MCP protocol communication is stable
+- [ ] Extension settings sync properly
+
+### Phase 4 Complete When:
+- [ ] Complex pipelines execute successfully
+- [ ] WebSocket real-time updates work
+- [ ] Configuration API is fully functional
+- [ ] Pipeline validation prevents errors
+- [ ] Canvas state management works correctly
+- [ ] Real-time collaboration is functional
+- [ ] Canvas templates are available
+- [ ] Export/Import functionality works
+
+### Phase 5 Complete When:
+- [ ] Security measures are active
+- [ ] Monitoring dashboards show metrics
+- [ ] Production deployment is successful
+- [ ] Performance targets are met
+
+---
+
+## 🔧 Technical Debt & Future Improvements
+
+### Known Technical Debt
+- [ ] Migrate from file-based storage to PostgreSQL
+- [ ] Implement proper database migrations
+- [ ] Add comprehensive error handling
+- [ ] Optimize memory usage patterns
+- [ ] Improve test coverage to >90%
+
+### Future Enhancements
+- [ ] Multi-tenant support
+- [ ] Fine-tuning capabilities
+- [ ] Custom model hosting
+- [ ] Advanced analytics dashboard
+- [ ] Mobile app integration
+
+---
+
+## 📞 Support & Troubleshooting
+
+### Common Issues
+- [ ] Document Redis connection problems
+- [ ] Vector database startup issues
+- [ ] VS Code extension installation problems
+- [ ] GitHub API rate limiting
+- [ ] Performance troubleshooting guide
+
+### Getting Help
+- Create GitHub issues for bugs
+- Check troubleshooting documentation
+- Review logs for error details
+- Test with minimal configuration first
+- Validate network connectivity
+
+---
+
+**Last Updated**: July 29, 2025  
+**Version**: 1.0  
+**Contributors**: [Add your name when contributing]
