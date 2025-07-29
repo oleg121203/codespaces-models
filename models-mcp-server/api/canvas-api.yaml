@@ -1,0 +1,613 @@
+# Canvas API Specification
+
+## Overview
+
+The Canvas API provides comprehensive functionality for managing collaborative canvas interfaces for AI model development and deployment. This API supports real-time collaboration, state management, and template systems.
+
+## Base URL
+
+```
+/api/v1/canvas
+```
+
+## Authentication
+
+All endpoints require JWT authentication via the `Authorization` header:
+
+```
+Authorization: Bearer <your_jwt_token>
+```
+
+## Canvas State Management Endpoints
+
+### Get Canvas State
+
+**GET** `/api/v1/canvas/{id}/state`
+
+Returns the current state of a canvas including all elements, connections, and metadata.
+
+**Parameters:**
+- `id` (path, required): Canvas ID
+
+**Response:**
+```json
+{
+  "canvas_id": "canvas-123",
+  "state": {
+    "id": "canvas-123",
+    "name": "Model Comparison Dashboard",
+    "description": "Compare AI model performance",
+    "type": "model_comparison",
+    "elements": [
+      {
+        "id": "element-1",
+        "type": "model",
+        "position": {"x": 100, "y": 200},
+        "size": {"width": 200, "height": 150},
+        "properties": {},
+        "config": {
+          "model_id": "gpt-4o",
+          "parameters": {}
+        },
+        "style": {
+          "background_color": "#ffffff",
+          "border_color": "#cccccc"
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "conn-1",
+        "source_id": "element-1",
+        "target_id": "element-2",
+        "type": "data_flow",
+        "style": {
+          "color": "#333333",
+          "width": 2
+        }
+      }
+    ],
+    "metadata": {},
+    "created_at": "2025-07-29T10:00:00Z",
+    "updated_at": "2025-07-29T10:30:00Z",
+    "version": 5,
+    "owner_id": "user-123",
+    "permissions": {
+      "public": false,
+      "viewers": ["user-456"],
+      "editors": ["user-789"],
+      "admins": ["user-123"]
+    }
+  },
+  "timestamp": "2025-07-29T10:30:00Z"
+}
+```
+
+### Update Canvas State
+
+**PUT** `/api/v1/canvas/{id}/state`
+
+Updates the complete canvas state. This operation will validate the new state before applying changes.
+
+**Parameters:**
+- `id` (path, required): Canvas ID
+
+**Request Body:**
+```json
+{
+  "id": "canvas-123",
+  "name": "Updated Canvas Name",
+  "description": "Updated description",
+  "type": "model_comparison",
+  "elements": [...],
+  "connections": [...],
+  "metadata": {},
+  "permissions": {...}
+}
+```
+
+**Response:**
+```json
+{
+  "message": "Canvas state updated successfully",
+  "canvas_id": "canvas-123",
+  "timestamp": "2025-07-29T10:35:00Z"
+}
+```
+
+### Apply Canvas Operations
+
+**POST** `/api/v1/canvas/{id}/operations`
+
+Applies a batch of operations to the canvas. This is the preferred method for making incremental changes as it supports real-time collaboration and conflict resolution.
+
+**Parameters:**
+- `id` (path, required): Canvas ID
+
+**Request Body:**
+```json
+[
+  {
+    "id": "op-123",
+    "type": "create",
+    "timestamp": "2025-07-29T10:30:00Z",
+    "user_id": "user-123",
+    "target": "element-new",
+    "data": {
+      "element_type": "model",
+      "position": {"x": 300, "y": 400},
+      "size": {"width": 200, "height": 150},
+      "properties": {},
+      "config": {
+        "model_id": "claude-3.5-sonnet"
+      }
+    }
+  },
+  {
+    "id": "op-124",
+    "type": "move",
+    "timestamp": "2025-07-29T10:31:00Z",
+    "user_id": "user-123",
+    "target": "element-1",
+    "data": {
+      "position": {"x": 150, "y": 250}
+    }
+  }
+]
+```
+
+**Response:**
+```json
+{
+  "canvas_id": "canvas-123",
+  "results": [
+    {
+      "operation_id": "op-123",
+      "success": true
+    },
+    {
+      "operation_id": "op-124",
+      "success": true
+    }
+  ],
+  "timestamp": "2025-07-29T10:31:00Z"
+}
+```
+
+### Get Canvas History
+
+**GET** `/api/v1/canvas/{id}/history`
+
+Returns the operation history for a canvas with optional filtering.
+
+**Parameters:**
+- `id` (path, required): Canvas ID
+- `limit` (query, optional): Maximum number of operations to return (default: 100)
+- `offset` (query, optional): Number of operations to skip (default: 0)
+- `user_id` (query, optional): Filter by user ID
+- `element_id` (query, optional): Filter by element ID
+- `type` (query, optional): Filter by operation type
+
+**Response:**
+```json
+{
+  "canvas_id": "canvas-123",
+  "operations": [
+    {
+      "id": "op-123",
+      "type": "create",
+      "timestamp": "2025-07-29T10:30:00Z",
+      "user_id": "user-123",
+      "target": "element-new",
+      "data": {...}
+    }
+  ],
+  "total_count": 156,
+  "limit": 100,
+  "offset": 0,
+  "filters": {
+    "user_id": null,
+    "element_id": null,
+    "type": null
+  }
+}
+```
+
+### Validate Canvas
+
+**POST** `/api/v1/canvas/{id}/validate`
+
+Validates a canvas configuration without applying changes.
+
+**Parameters:**
+- `id` (path, required): Canvas ID
+
+**Request Body:**
+```json
+{
+  "id": "canvas-123",
+  "name": "Test Canvas",
+  "elements": [...],
+  "connections": [...]
+}
+```
+
+**Response:**
+```json
+{
+  "canvas_id": "canvas-123",
+  "validation": {
+    "valid": false,
+    "errors": [
+      {
+        "code": "DUPLICATE_ELEMENT_ID",
+        "message": "Duplicate element ID: element-1",
+        "element_id": "element-1",
+        "severity": "error",
+        "suggestion": "Each element must have a unique ID"
+      }
+    ],
+    "warnings": [
+      {
+        "code": "MISSING_DESCRIPTION",
+        "message": "Canvas description is empty",
+        "severity": "warning",
+        "suggestion": "Add a description to help others understand the canvas purpose"
+      }
+    ],
+    "summary": {
+      "total_elements": 5,
+      "valid_elements": 4,
+      "error_count": 1,
+      "warning_count": 1,
+      "total_connections": 3,
+      "valid_connections": 3
+    }
+  },
+  "timestamp": "2025-07-29T10:35:00Z"
+}
+```
+
+## Canvas Template Endpoints
+
+### List Templates
+
+**GET** `/api/v1/canvas/templates`
+
+Returns available canvas templates.
+
+**Query Parameters:**
+- `category` (optional): Filter by template category
+- `type` (optional): Filter by canvas type
+- `public` (optional): Filter public/private templates
+
+**Response:**
+```json
+{
+  "templates": [
+    {
+      "id": "template-1",
+      "name": "Model Comparison Template",
+      "description": "Template for comparing AI model performance",
+      "category": "evaluation",
+      "type": "model_comparison",
+      "author": "user-123",
+      "version": "1.2.0",
+      "created_at": "2025-07-29T09:00:00Z",
+      "downloads": 45,
+      "rating": 4.7,
+      "public": true,
+      "tags": ["ai", "comparison", "evaluation"]
+    }
+  ],
+  "total_count": 1
+}
+```
+
+### Create Canvas from Template
+
+**POST** `/api/v1/canvas/{id}/from-template`
+
+Creates a canvas from an existing template.
+
+**Parameters:**
+- `id` (path, required): New canvas ID
+
+**Request Body:**
+```json
+{
+  "template_id": "template-1",
+  "name": "My Model Comparison",
+  "description": "Comparing GPT-4 vs Claude-3.5",
+  "customizations": {
+    "model_ids": ["gpt-4o", "claude-3.5-sonnet"]
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "message": "Canvas created from template successfully",
+  "canvas_id": "canvas-123",
+  "template_id": "template-1",
+  "timestamp": "2025-07-29T10:40:00Z"
+}
+```
+
+### Save Canvas as Template
+
+**POST** `/api/v1/canvas/{id}/save-template`
+
+Saves a canvas as a reusable template.
+
+**Parameters:**
+- `id` (path, required): Canvas ID
+
+**Request Body:**
+```json
+{
+  "name": "Custom Model Pipeline Template",
+  "description": "Template for multi-step model processing",
+  "category": "pipeline",
+  "public": true,
+  "tags": ["pipeline", "custom", "processing"]
+}
+```
+
+**Response:**
+```json
+{
+  "message": "Canvas saved as template successfully",
+  "canvas_id": "canvas-123",
+  "template_id": "template-456",
+  "timestamp": "2025-07-29T10:45:00Z"
+}
+```
+
+## Canvas Export/Import Endpoints
+
+### Export Canvas
+
+**GET** `/api/v1/canvas/{id}/export`
+
+Exports a canvas configuration in a portable format.
+
+**Parameters:**
+- `id` (path, required): Canvas ID
+- `format` (query, optional): Export format (`json`, `yaml`) (default: `json`)
+- `include_history` (query, optional): Include operation history (default: `false`)
+
+**Response:**
+```json
+{
+  "version": "1.0",
+  "exported_at": "2025-07-29T10:50:00Z",
+  "exported_by": "user-123",
+  "canvas": {
+    "id": "canvas-123",
+    "name": "Exported Canvas",
+    "elements": [...],
+    "connections": [...]
+  },
+  "dependencies": [
+    "gpt-4o",
+    "claude-3.5-sonnet"
+  ],
+  "metadata": {
+    "export_format": "json",
+    "include_history": false
+  }
+}
+```
+
+### Import Canvas
+
+**POST** `/api/v1/canvas/import`
+
+Imports a canvas configuration from an exported file.
+
+**Request Body:**
+```json
+{
+  "name": "Imported Canvas",
+  "description": "Canvas imported from export file",
+  "overwrite_id": null,
+  "config": {
+    "version": "1.0",
+    "canvas": {...},
+    "dependencies": [...]
+  },
+  "options": {
+    "preserve_ids": false,
+    "update_dependencies": true
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "message": "Canvas imported successfully",
+  "canvas_id": "canvas-789",
+  "warnings": [
+    "Some dependencies were updated to newer versions"
+  ],
+  "timestamp": "2025-07-29T10:55:00Z"
+}
+```
+
+### Generate Code from Canvas
+
+**GET** `/api/v1/canvas/{id}/code`
+
+Generates executable code from a canvas configuration.
+
+**Parameters:**
+- `id` (path, required): Canvas ID
+- `language` (query, optional): Target language (`python`, `javascript`, `typescript`) (default: `python`)
+- `framework` (query, optional): Target framework (`langchain`, `llamaindex`, `custom`)
+
+**Response:**
+```json
+{
+  "canvas_id": "canvas-123",
+  "language": "python",
+  "framework": "langchain",
+  "code": "# Generated code from canvas\nfrom langchain import ...\n\ndef main():\n    # Initialize models\n    gpt4 = OpenAI(model='gpt-4o')\n    claude = Anthropic(model='claude-3.5-sonnet')\n    \n    # Process data\n    ...",
+  "files": {
+    "main.py": "# Main application file\n...",
+    "requirements.txt": "langchain==0.1.0\nopenai==1.0.0\n...",
+    "config.yaml": "models:\n  - gpt-4o\n  - claude-3.5-sonnet"
+  },
+  "dependencies": [
+    "langchain>=0.1.0",
+    "openai>=1.0.0",
+    "anthropic>=0.8.0"
+  ],
+  "instructions": "1. Install dependencies: pip install -r requirements.txt\n2. Set environment variables\n3. Run: python main.py",
+  "timestamp": "2025-07-29T11:00:00Z"
+}
+```
+
+## Error Responses
+
+All endpoints may return these error responses:
+
+### 400 Bad Request
+```json
+{
+  "error": "Invalid request format",
+  "details": "Canvas ID is required"
+}
+```
+
+### 401 Unauthorized
+```json
+{
+  "error": "Authentication required",
+  "details": "JWT token is missing or invalid"
+}
+```
+
+### 403 Forbidden
+```json
+{
+  "error": "Access denied",
+  "details": "User does not have permission to modify this canvas"
+}
+```
+
+### 404 Not Found
+```json
+{
+  "error": "Canvas not found",
+  "details": "Canvas with ID 'canvas-123' does not exist"
+}
+```
+
+### 409 Conflict
+```json
+{
+  "error": "Canvas validation failed",
+  "validation": {
+    "valid": false,
+    "errors": [...]
+  }
+}
+```
+
+### 500 Internal Server Error
+```json
+{
+  "error": "Internal server error",
+  "details": "An unexpected error occurred"
+}
+```
+
+## Canvas Types
+
+Supported canvas types:
+
+- `model_development`: Canvas for developing and testing AI models
+- `full_environment`: Complete development environment canvas
+- `pipeline_builder`: Canvas for building processing pipelines  
+- `model_comparison`: Canvas for comparing model performance
+- `rating_dashboard`: Canvas for rating and analytics dashboards
+
+## Element Types
+
+Supported canvas element types:
+
+- `model`: AI model component
+- `pipeline`: Processing pipeline component
+- `data_source`: Data input component
+- `transform`: Data transformation component
+- `validator`: Validation component
+- `output`: Output/result component
+- `note`: Text note/documentation
+- `group`: Element grouping container
+- `rating_widget`: Rating display widget
+- `metrics_widget`: Metrics display widget
+- `cost_widget`: Cost analysis widget
+
+## Connection Types
+
+Supported connection types:
+
+- `data_flow`: Data flows between elements
+- `dependency`: Dependency relationship
+- `reference`: Reference relationship
+- `comparison`: Comparison relationship
+
+## Operation Types
+
+Supported canvas operations:
+
+- `create`: Create new element or connection
+- `update`: Update element properties
+- `delete`: Delete element or connection
+- `move`: Move element position
+- `resize`: Resize element
+- `connect`: Create connection between elements
+- `disconnect`: Remove connection
+- `lock`: Lock element for exclusive editing
+- `unlock`: Unlock element
+
+## Rate Limits
+
+- **Canvas operations**: 1000 operations per minute per canvas
+- **API requests**: 10,000 requests per hour per user
+- **WebSocket connections**: 50 concurrent connections per user
+- **Export/Import**: 10 operations per minute per user
+
+## WebSocket Real-time Updates
+
+For real-time collaboration, connect to the WebSocket endpoint:
+
+```
+ws://localhost:8080/api/v1/canvas/{id}/ws
+```
+
+WebSocket message format:
+```json
+{
+  "type": "canvas_operation",
+  "canvas_id": "canvas-123",
+  "user_id": "user-456",
+  "operation": {
+    "id": "op-123",
+    "type": "move",
+    "target": "element-1",
+    "data": {...}
+  },
+  "timestamp": "2025-07-29T11:00:00Z"
+}
+```
+
+Message types:
+- `canvas_state`: Full canvas state
+- `canvas_operation`: Canvas operation applied
+- `canvas_error`: Operation error
+- `presence_update`: User presence update
+- `lock_update`: Element lock status change

@@ -15,19 +15,19 @@ import (
 
 // Server represents the API server
 type Server struct {
-	config  *Config
-	router  *gin.Engine
+	config   *Config
+	router   *gin.Engine
 	handlers *handlers.Handlers
 }
 
 // Config holds the server configuration
 type Config struct {
-	Port         string                      `json:"port"`
-	CORSOrigins  []string                    `json:"cors_origins"`
-	JWTSecret    string                      `json:"jwt_secret"`
-	RateLimits   map[string]string           `json:"rate_limits"`
-	Cache        *cache.MultiLayerCache      `json:"-"`
-	VectorClient vectordb.VectorDBClient     `json:"-"`
+	Port         string                  `json:"port"`
+	CORSOrigins  []string                `json:"cors_origins"`
+	JWTSecret    string                  `json:"jwt_secret"`
+	RateLimits   map[string]string       `json:"rate_limits"`
+	Cache        *cache.MultiLayerCache  `json:"-"`
+	VectorClient vectordb.VectorDBClient `json:"-"`
 }
 
 // NewServer creates a new API server instance
@@ -131,12 +131,6 @@ func (s *Server) setupRoutes() {
 		projects := v1.Group("/projects")
 		{
 			routes.SetupProjectRoutes(projects, s.handlers.Projects)
-		}
-
-		// Collaboration routes (Real-time collaboration)
-		collaboration := v1.Group("/collaboration")
-		{
-			routes.SetupCollaborationRoutes(collaboration, s.handlers.Collaboration)
 		}
 
 		// Search routes

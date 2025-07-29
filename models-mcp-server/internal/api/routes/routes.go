@@ -48,12 +48,21 @@ func SetupCanvasRoutes(group *gin.RouterGroup, handler *handlers.CanvasHandler) 
 
 // SetupProjectRoutes configures project-related routes
 func SetupProjectRoutes(group *gin.RouterGroup, handler *handlers.ProjectsHandler) {
+	// Project CRUD
 	group.GET("", handler.List)
-}
+	group.GET("/:id", handler.Get)
+	group.POST("", handler.Create)
+	group.PUT("/:id", handler.Update)
+	group.DELETE("/:id", handler.Delete)
 
-// SetupCollaborationRoutes configures collaboration routes
-func SetupCollaborationRoutes(group *gin.RouterGroup, handler *handlers.CollaborationHandler) {
-	group.POST("/join", handler.Join)
+	// Project Canvas Management
+	group.GET("/:id/canvas", handler.GetCanvas)
+	group.POST("/:id/canvas", handler.CreateCanvas)
+	group.PUT("/:id/canvas", handler.UpdateCanvas)
+
+	// Project Sharing
+	group.POST("/:id/share", handler.Share)
+	group.POST("/:id/fork", handler.Fork)
 }
 
 // SetupSearchRoutes configures search routes
