@@ -1,6 +1,7 @@
 .vscode/*
 !.vscode/extensions.json
 !.vscode/launch.json
+!.vscode/mcp.json
 __pycache__/
 .env
 .DS_Store
