@@ -28,7 +28,22 @@ func SetupMultimodalRoutes(group *gin.RouterGroup, handler *handlers.MultimodalH
 
 // SetupCanvasRoutes configures canvas-related routes
 func SetupCanvasRoutes(group *gin.RouterGroup, handler *handlers.CanvasHandler) {
+	// Canvas State Management
 	group.GET("/:id/state", handler.GetState)
+	group.PUT("/:id/state", handler.UpdateState)
+	group.POST("/:id/operations", handler.ApplyOperations)
+	group.GET("/:id/history", handler.GetHistory)
+	group.POST("/:id/validate", handler.ValidateCanvas)
+
+	// Canvas Templates
+	group.GET("/templates", handler.ListTemplates)
+	group.POST("/:id/from-template", handler.CreateFromTemplate)
+	group.POST("/:id/save-template", handler.SaveAsTemplate)
+
+	// Canvas Export/Import
+	group.GET("/:id/export", handler.ExportCanvas)
+	group.POST("/import", handler.ImportCanvas)
+	group.GET("/:id/code", handler.GenerateCode)
 }
 
 // SetupProjectRoutes configures project-related routes

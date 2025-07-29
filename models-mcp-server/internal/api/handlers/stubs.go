@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/oleg121203/models-mcp-server/pkg/canvas"
 )
 
 // ModelsHandler handles model-related endpoints
@@ -89,19 +91,128 @@ func (h *MultimodalHandler) List(c *gin.Context) {
 
 // CanvasHandler handles canvas-related endpoints
 type CanvasHandler struct {
-	config *Config
+	config        *Config
+	collaboration *canvas.CollaborationManager
+	validator     *canvas.Validator
 }
 
 // NewCanvasHandler creates a new canvas handler
 func NewCanvasHandler(config *Config) *CanvasHandler {
-	return &CanvasHandler{config: config}
+	return &CanvasHandler{
+		config:        config,
+		collaboration: canvas.NewCollaborationManager(),
+		validator:     canvas.NewValidator(),
+	}
 }
 
-// GetState returns canvas state
+// GetState returns the current state of a canvas
 func (h *CanvasHandler) GetState(c *gin.Context) {
 	canvasID := c.Param("id")
+	if canvasID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Canvas ID is required"})
+		return
+	}
+
+	// Get sync manager for the canvas
+	syncManager, err := h.collaboration.GetSyncManager(canvasID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Canvas not found"})
+		return
+	}
+
+	// Get current state
+	state := syncManager.GetState()
+
 	c.JSON(http.StatusOK, gin.H{
-		"message":   "Canvas state endpoint - to be implemented",
+		"canvas_id": canvasID,
+		"state":     state,
+		"timestamp": time.Now(),
+	})
+}
+
+// UpdateState updates the canvas state
+func (h *CanvasHandler) UpdateState(c *gin.Context) {
+	canvasID := c.Param("id")
+	c.JSON(http.StatusOK, gin.H{
+		"message":   "Canvas state update endpoint - to be implemented",
+		"canvas_id": canvasID,
+	})
+}
+
+// ApplyOperations applies operations to the canvas
+func (h *CanvasHandler) ApplyOperations(c *gin.Context) {
+	canvasID := c.Param("id")
+	c.JSON(http.StatusOK, gin.H{
+		"message":   "Canvas operations endpoint - to be implemented",
+		"canvas_id": canvasID,
+	})
+}
+
+// GetHistory returns canvas operation history
+func (h *CanvasHandler) GetHistory(c *gin.Context) {
+	canvasID := c.Param("id")
+	c.JSON(http.StatusOK, gin.H{
+		"message":   "Canvas history endpoint - to be implemented",
+		"canvas_id": canvasID,
+	})
+}
+
+// ValidateCanvas validates a canvas configuration
+func (h *CanvasHandler) ValidateCanvas(c *gin.Context) {
+	canvasID := c.Param("id")
+	c.JSON(http.StatusOK, gin.H{
+		"message":   "Canvas validation endpoint - to be implemented",
+		"canvas_id": canvasID,
+	})
+}
+
+// ListTemplates lists available canvas templates
+func (h *CanvasHandler) ListTemplates(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{
+		"message":   "Canvas templates list endpoint - to be implemented",
+		"templates": []string{},
+	})
+}
+
+// CreateFromTemplate creates a canvas from a template
+func (h *CanvasHandler) CreateFromTemplate(c *gin.Context) {
+	canvasID := c.Param("id")
+	c.JSON(http.StatusOK, gin.H{
+		"message":   "Create canvas from template endpoint - to be implemented",
+		"canvas_id": canvasID,
+	})
+}
+
+// SaveAsTemplate saves a canvas as a template
+func (h *CanvasHandler) SaveAsTemplate(c *gin.Context) {
+	canvasID := c.Param("id")
+	c.JSON(http.StatusOK, gin.H{
+		"message":   "Save canvas as template endpoint - to be implemented",
+		"canvas_id": canvasID,
+	})
+}
+
+// ExportCanvas exports a canvas configuration
+func (h *CanvasHandler) ExportCanvas(c *gin.Context) {
+	canvasID := c.Param("id")
+	c.JSON(http.StatusOK, gin.H{
+		"message":   "Canvas export endpoint - to be implemented",
+		"canvas_id": canvasID,
+	})
+}
+
+// ImportCanvas imports a canvas configuration
+func (h *CanvasHandler) ImportCanvas(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Canvas import endpoint - to be implemented",
+	})
+}
+
+// GenerateCode generates code from a canvas
+func (h *CanvasHandler) GenerateCode(c *gin.Context) {
+	canvasID := c.Param("id")
+	c.JSON(http.StatusOK, gin.H{
+		"message":   "Canvas code generation endpoint - to be implemented",
 		"canvas_id": canvasID,
 	})
 }
