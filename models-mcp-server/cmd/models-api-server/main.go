@@ -10,7 +10,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/gin-gonic/gin"
 	"github.com/oleg121203/models-mcp-server/internal/api"
 	"github.com/oleg121203/models-mcp-server/pkg/cache"
 	"github.com/oleg121203/models-mcp-server/pkg/vectordb"
@@ -105,9 +104,9 @@ func (c *CacheClients) Close() {
 	}
 }
 
-// VectorCacheAdapter adapts vectordb.Client to cache.VectorCache interface
+// VectorCacheAdapter adapts vectordb.VectorDBClient to cache.VectorCache interface
 type VectorCacheAdapter struct {
-	client *vectordb.Client
+	client vectordb.VectorDBClient
 }
 
 func (v *VectorCacheAdapter) SetEmbedding(key string, embedding []float32, metadata map[string]interface{}, ttl time.Duration) error {
@@ -227,27 +226,33 @@ func initializeCacheClients(config *Config) (*CacheClients, error) {
 	}, nil
 }
 
-func initializeVectorDB(config *Config) (*vectordb.Client, error) {
-	vectorConfig := &vectordb.Config{
-		Host:              config.GetString("qdrant.host"),
-		Port:              config.GetInt("qdrant.port"),
-		UseHTTPS:          config.GetBool("qdrant.use_https"),
-		APIKey:            config.GetString("qdrant.api_key"),
-		Timeout:           30 * time.Second,
-		MaxRetries:        3,
-		DefaultCollection: config.GetString("qdrant.collection"),
+func initializeVectorDB(config *Config) (vectordb.VectorDBClient, error) {
+	vectorConfig := &vectordb.QdrantConfig{
+		Host:    config.GetString("qdrant.host"),
+		Port:    config.GetInt("qdrant.port"),
+		APIKey:  config.GetString("qdrant.api_key"),
+		Timeout: 30 * time.Second,
 	}
 
-	client, err := vectordb.NewClient(vectorConfig)
+	client := vectordb.NewQdrantClient(vectorConfig)
+	
+	// Connect to Qdrant
+	err := client.Connect(context.Background())
 	if err != nil {
-		return nil, fmt.Errorf("failed to create vector database client: %w", err)
+		return nil, fmt.Errorf("failed to connect to vector database: %w", err)
 	}
 
 	// Create default collection if it doesn't exist
+	defaultCollection := config.GetString("qdrant.collection")
+	if defaultCollection == "" {
+		defaultCollection = "models"
+	}
+	
 	err = client.CreateCollection(
-		vectorConfig.DefaultCollection,
+		context.Background(),
+		defaultCollection,
 		384, // Default embedding size (adjust based on your embedding model)
-		1,   // Cosine distance
+	)
 	)
 	if err != nil {
 		log.Printf("Warning: Failed to create default collection: %v", err)
