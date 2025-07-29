@@ -1,0 +1,134 @@
+{
+  "name": "models-mcp-copilot",
+  "displayName": "Models MCP Copilot",
+  "description": "AI Models management and intelligent selection through GitHub Copilot Chat",
+  "version": "0.1.0",
+  "publisher": "models-mcp",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Machine Learning",
+    "Chat",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "models",
+    "mcp",
+    "copilot",
+    "github",
+    "inference",
+    "multimodal"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "models-mcp.models",
+        "name": "models",
+        "description": "AI Models management and intelligent selection",
+        "isSticky": true
+      }
+    ],
+    "commands": [
+      {
+        "command": "models-mcp.refresh",
+        "title": "Refresh Models",
+        "category": "Models MCP"
+      },
+      {
+        "command": "models-mcp.configure",
+        "title": "Configure MCP Server",
+        "category": "Models MCP"
+      },
+      {
+        "command": "models-mcp.showStatus",
+        "title": "Show Server Status",
+        "category": "Models MCP"
+      }
+    ],
+    "configuration": {
+      "title": "Models MCP",
+      "properties": {
+        "models-mcp.serverPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the Models MCP Server executable"
+        },
+        "models-mcp.serverArgs": {
+          "type": "array",
+          "default": [],
+          "description": "Arguments to pass to the MCP server"
+        },
+        "models-mcp.autoStart": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically start the MCP server when VS Code opens"
+        },
+        "models-mcp.logLevel": {
+          "type": "string",
+          "enum": ["debug", "info", "warn", "error"],
+          "default": "info",
+          "description": "Log level for the extension"
+        },
+        "models-mcp.githubToken": {
+          "type": "string",
+          "default": "",
+          "description": "GitHub token for accessing GitHub Models (optional, uses environment variable if not set)"
+        }
+      }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "models-mcp.refresh",
+          "when": "true"
+        },
+        {
+          "command": "models-mcp.configure",
+          "when": "true"
+        },
+        {
+          "command": "models-mcp.showStatus",
+          "when": "true"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "18.x",
+    "@typescript-eslint/eslint-plugin": "^6.13.1",
+    "@typescript-eslint/parser": "^6.13.1",
+    "eslint": "^8.54.0",
+    "typescript": "^5.3.2",
+    "@vscode/test-cli": "^0.0.4",
+    "@vscode/test-electron": "^2.3.8"
+  },
+  "dependencies": {
+    "ws": "^8.14.2",
+    "@types/ws": "^8.5.10"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/models-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/models-mcp-server/issues"
+  },
+  "homepage": "https://github.com/your-org/models-mcp-server#readme",
+  "license": "MIT"
+}
