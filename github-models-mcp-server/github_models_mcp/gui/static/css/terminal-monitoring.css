@@ -1,0 +1,511 @@
+/* === СИСТЕМА МОНІТОРИНГУ ТЕРМІНАЛУ === */
+
+/* Панель статистики */
+.terminal-stats-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 280px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+.terminal-stats-panel.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+}
+
+.stats-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stats-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.stats-close {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.stats-close:hover {
+    background: var(--hover-color);
+    color: var(--text-primary);
+}
+
+.stats-content {
+    padding: 16px;
+}
+
+.stats-section {
+    margin-bottom: 16px;
+}
+
+.stats-section:last-child {
+    margin-bottom: 0;
+}
+
+.stats-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+}
+
+/* Статистичні показники */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.stat-card {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 8px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+/* Історія команд */
+.command-history-list {
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.command-history-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-bottom: 2px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.command-history-item:hover {
+    background: var(--hover-color);
+}
+
+.command-time {
+    color: var(--text-secondary);
+    font-family: monospace;
+    min-width: 50px;
+}
+
+.command-text {
+    flex: 1;
+    color: var(--text-primary);
+    font-family: monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.command-status {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.command-status.success {
+    background: var(--success-color);
+}
+
+.command-status.error {
+    background: var(--danger-color);
+}
+
+.command-status.running {
+    background: var(--warning-color);
+    animation: pulse 1.5s infinite;
+}
+
+/* Графік активності */
+.activity-chart {
+    height: 60px;
+    display: flex;
+    align-items: end;
+    gap: 2px;
+    padding: 8px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.activity-bar {
+    flex: 1;
+    background: var(--accent-color);
+    border-radius: 1px;
+    min-height: 2px;
+    opacity: 0.7;
+    transition: all 0.3s ease;
+}
+
+.activity-bar:hover {
+    opacity: 1;
+    background: #4da6ff;
+}
+
+/* Кнопки дій */
+.stats-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.stats-btn {
+    flex: 1;
+    padding: 6px 12px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.stats-btn:hover {
+    background: var(--hover-color);
+}
+
+.stats-btn.danger {
+    color: var(--danger-color);
+    border-color: var(--danger-color);
+}
+
+.stats-btn.danger:hover {
+    background: rgba(244, 67, 54, 0.1);
+}
+
+/* Порожня статистика */
+.stats-empty {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 12px;
+    padding: 20px;
+}
+
+.stats-empty i {
+    font-size: 24px;
+    margin-bottom: 8px;
+    opacity: 0.5;
+}
+
+/* === КНОПКА СТАТИСТИКИ В ТЕРМІНАЛІ === */
+.terminal-stats-btn {
+    position: absolute;
+    top: 12px;
+    right: 120px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+    z-index: 10;
+}
+
+.terminal-stats-btn:hover {
+    background: var(--hover-color);
+    color: var(--text-primary);
+    border-color: var(--accent-color);
+}
+
+.terminal-stats-btn.active {
+    background: var(--accent-color);
+    color: #ffffff;
+    border-color: var(--accent-color);
+}
+
+/* === ПОРАДИ ТЕРМІНАЛУ === */
+.terminal-tips {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+.terminal-tips.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: all;
+}
+
+.tips-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tips-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.tips-close {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.tips-close:hover {
+    background: var(--hover-color);
+    color: var(--text-primary);
+}
+
+.tips-content {
+    padding: 16px;
+}
+
+.tip-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 8px;
+    background: var(--bg-tertiary);
+    border-radius: 4px;
+}
+
+.tip-item:last-child {
+    margin-bottom: 0;
+}
+
+.tip-icon {
+    color: var(--accent-color);
+    font-size: 14px;
+    margin-top: 1px;
+}
+
+.tip-content {
+    flex: 1;
+}
+
+.tip-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.tip-description {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.tip-shortcut {
+    font-family: monospace;
+    background: var(--bg-primary);
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-size: 10px;
+    color: var(--accent-color);
+}
+
+/* === КНОПКА ПОРАД === */
+.terminal-tips-btn {
+    position: absolute;
+    top: 12px;
+    right: 80px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+    z-index: 10;
+}
+
+.terminal-tips-btn:hover {
+    background: var(--hover-color);
+    color: var(--text-primary);
+    border-color: var(--warning-color);
+}
+
+.terminal-tips-btn.active {
+    background: var(--warning-color);
+    color: #ffffff;
+    border-color: var(--warning-color);
+}
+
+/* === ШВИДКІ ДІЇ ТЕРМІНАЛУ === */
+.terminal-quick-actions {
+    position: absolute;
+    top: 50px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: all 0.3s ease;
+    z-index: 5;
+}
+
+.terminal:hover .terminal-quick-actions {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.quick-action-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+}
+
+.quick-action-btn:hover {
+    background: var(--hover-color);
+    color: var(--text-primary);
+    transform: scale(1.05);
+}
+
+.quick-action-btn.clear {
+    border-color: var(--danger-color);
+    color: var(--danger-color);
+}
+
+.quick-action-btn.clear:hover {
+    background: rgba(244, 67, 54, 0.1);
+}
+
+.quick-action-btn.settings {
+    border-color: var(--text-secondary);
+}
+
+.quick-action-btn.settings:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+/* === АНІМАЦІЇ === */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.terminal-stats-panel.visible,
+.terminal-tips.visible {
+    animation: slideIn 0.3s ease;
+}
+
+/* === АДАПТИВНІСТЬ === */
+@media (max-width: 768px) {
+    .terminal-stats-panel {
+        width: 250px;
+        right: -10px;
+    }
+    
+    .terminal-tips {
+        width: 280px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .terminal-quick-actions {
+        position: static;
+        flex-direction: row;
+        justify-content: flex-end;
+        margin: 8px 12px 0;
+        opacity: 1;
+        transform: none;
+    }
+}

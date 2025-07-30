@@ -1,0 +1,15 @@
+{
+    "mcpServers": {
+        "github-models": {
+            "command": "/usr/local/python/current/bin/python3",
+            "args": [
+                "-m",
+                "github_models_mcp.core.server"
+            ],
+            "cwd": "/workspaces/codespaces-models/github-models-mcp-server",
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+            }
+        }
+    }
+}

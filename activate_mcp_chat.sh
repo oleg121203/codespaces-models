@@ -1,0 +1,18 @@
+#!/bin/bash
+
+echo "🔄 АКТИВАЦІЯ @mcp-enhanced В COPILOT CHAT"
+echo "========================================"
+echo ""
+echo "❗ ІНСТРУКЦІЯ:"
+echo "1. Запустіть Reload Window: Ctrl+Shift+P → 'Developer: Reload Window'"
+echo "2. Зачекайте повного перезавантаження VS Code"
+echo "3. Відкрийте Copilot Chat: Ctrl+Shift+I або натисніть на іконку чату"
+echo "4. Напишіть у чаті: @mcp-enhanced Привіт!"
+echo ""
+echo "🔍 Примітка: @mcp-enhanced підключається до ваших GitHub Models"
+echo "і дозволяє використовувати всі 16 моделей у Copilot Chat"
+echo ""
+echo "📢 ВАЖЛИВО: Перезавантаження вікна VS Code - обов'язковий крок!"
+echo "Без цього Copilot Chat НЕ побачить @mcp-enhanced учасника чату."
+echo ""
+echo "🚀 ВИКОНАЙТЕ ЗАРАЗ: Ctrl+Shift+P → 'Developer: Reload Window'"

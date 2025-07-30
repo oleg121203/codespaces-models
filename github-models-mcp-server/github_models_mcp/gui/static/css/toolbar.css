@@ -1,0 +1,156 @@
+/* Верхня панель інструментів в стилі VS Code */
+.toolbar {
+    height: 35px;
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.toolbar-section {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+}
+
+.toolbar-separator {
+    width: 1px;
+    height: 20px;
+    background-color: var(--border-color);
+    margin: 0 6px;
+    flex-shrink: 0;
+}
+
+.toolbar-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--vscode-tab-inactiveForeground, #969696);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.15s ease;
+    font-size: 16px;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.toolbar-btn:hover {
+    background-color: var(--vscode-toolbar-hoverBackground, rgba(90, 93, 94, 0.31));
+    color: var(--vscode-tab-activeForeground, #ffffff);
+}
+
+.toolbar-btn.active,
+.toolbar-btn.panel-active {
+    background-color: var(--vscode-button-background, #0e639c);
+    color: var(--vscode-button-foreground, #ffffff);
+}
+
+/* Забезпечуємо правильне відображення іконок */
+.toolbar-btn .codicon {
+    font-family: 'codicon', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif !important;
+    font-size: 16px !important;
+    font-weight: normal !important;
+    font-style: normal !important;
+    font-variant: normal !important;
+    text-transform: none !important;
+    line-height: 1 !important;
+    text-rendering: optimizeLegibility !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    display: inline-block !important;
+    width: 16px !important;
+    height: 16px !important;
+    text-align: center !important;
+}
+
+/* Fallback для Font Awesome коли CodeIcon не працює */
+.toolbar-btn .codicon:before {
+    font-family: 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif !important;
+    font-weight: 900 !important;
+    display: inline-block !important;
+}
+
+.toolbar-btn.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.toolbar-btn.disabled:hover {
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+/* Індикатор активної панелі */
+.toolbar-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--accent-color);
+}
+
+/* Статус індикатори */
+.status-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    position: absolute;
+    top: 4px;
+    right: 4px;
+}
+
+.status-indicator.online { 
+    background-color: var(--success-color); 
+}
+
+.status-indicator.offline { 
+    background-color: var(--text-secondary); 
+}
+
+.status-indicator.error { 
+    background-color: var(--danger-color); 
+}
+
+.status-indicator.warning { 
+    background-color: var(--warning-color); 
+}
+
+/* Групування кнопок */
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    background-color: var(--bg-secondary);
+    border-radius: 4px;
+    padding: 2px;
+}
+
+.toolbar-group .toolbar-btn {
+    border-radius: 2px;
+    margin: 0 1px;
+}
+
+/* Розширений toolbar для більших екранів */
+@media (min-width: 1200px) {
+    .toolbar {
+        padding: 0 12px;
+        gap: 6px;
+    }
+    
+    .toolbar-separator {
+        margin: 0 8px;
+    }
+    
+    .toolbar-btn {
+        width: 32px;
+        height: 32px;
+    }
+}

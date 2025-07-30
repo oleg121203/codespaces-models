@@ -1,0 +1,554 @@
+{
+  "name": "copilot-mcp-enhanced",
+  "displayName": "GitHub Copilot MCP Enhanced",
+  "description": "Enhanced GitHub Copilot with MCP integration, 24 AI models, and custom agents",
+  "version": "1.1.0",
+  "publisher": "mcp-enhanced",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/example/copilot-mcp-enhanced.git"
+  },
+  "engines": {
+    "vscode": "^1.102.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "copilot",
+    "mcp",
+    "github-models",
+    "chat",
+    "completion",
+    "agents",
+    "llama",
+    "phi",
+    "mistral",
+    "cohere",
+    "embedding",
+    "24-models"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Copilot MCP Enhanced",
+      "properties": {
+        "copilot-mcp.mcpServers": {
+          "type": "object",
+          "description": "MCP servers configuration",
+          "default": {
+            "github-models": {
+              "name": "GitHub Models MCP",
+              "command": "python",
+              "args": [
+                "-m",
+                "github_models_mcp"
+              ],
+              "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+              },
+              "endpoint": "http://localhost:5001",
+              "enabled": true
+            }
+          }
+        },
+        "copilot-mcp.aiModels": {
+          "type": "object",
+          "description": "Available AI models configuration",
+          "default": {
+            "github-gpt-4o": {
+              "name": "GPT-4o (GitHub)",
+              "provider": "github",
+              "model": "gpt-4o",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-gpt-4o-mini": {
+              "name": "GPT-4o Mini (GitHub)",
+              "provider": "github",
+              "model": "gpt-4o-mini",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-llama-3.1-405b": {
+              "name": "Llama 3.1 405B (GitHub)",
+              "provider": "github",
+              "model": "Meta-Llama-3.1-405B-Instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-llama-3.1-70b": {
+              "name": "Llama 3.1 70B (GitHub)",
+              "provider": "github",
+              "model": "Meta-Llama-3.1-70B-Instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-llama-3.1-8b": {
+              "name": "Llama 3.1 8B (GitHub)",
+              "provider": "github",
+              "model": "Meta-Llama-3.1-8B-Instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-llama-3-70b": {
+              "name": "Llama 3 70B (GitHub)",
+              "provider": "github",
+              "model": "Meta-Llama-3-70B-Instruct",
+              "maxTokens": 8192,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-llama-3-8b": {
+              "name": "Llama 3 8B (GitHub)",
+              "provider": "github",
+              "model": "Meta-Llama-3-8B-Instruct",
+              "maxTokens": 8192,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3.5-mini": {
+              "name": "Phi 3.5 Mini (GitHub)",
+              "provider": "github",
+              "model": "Phi-3.5-mini-instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-medium-128k": {
+              "name": "Phi 3 Medium 128K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-medium-128k-instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-medium-4k": {
+              "name": "Phi 3 Medium 4K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-medium-4k-instruct",
+              "maxTokens": 4096,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-mini-128k": {
+              "name": "Phi 3 Mini 128K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-mini-128k-instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-mini-4k": {
+              "name": "Phi 3 Mini 4K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-mini-4k-instruct",
+              "maxTokens": 4096,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-small-128k": {
+              "name": "Phi 3 Small 128K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-small-128k-instruct",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-phi-3-small-8k": {
+              "name": "Phi 3 Small 8K (GitHub)",
+              "provider": "github",
+              "model": "Phi-3-small-8k-instruct",
+              "maxTokens": 8192,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-mistral-nemo": {
+              "name": "Mistral Nemo (GitHub)",
+              "provider": "github",
+              "model": "Mistral-Nemo",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-mistral-small": {
+              "name": "Mistral Small (GitHub)",
+              "provider": "github",
+              "model": "Mistral-small",
+              "maxTokens": 32000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-mistral-large": {
+              "name": "Mistral Large (GitHub)",
+              "provider": "github",
+              "model": "Mistral-large-2407",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-jamba-instruct": {
+              "name": "AI21 Jamba Instruct (GitHub)",
+              "provider": "github",
+              "model": "AI21-Jamba-Instruct",
+              "maxTokens": 256000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-cohere-command-r": {
+              "name": "Cohere Command R (GitHub)",
+              "provider": "github",
+              "model": "Cohere-command-r",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "github-cohere-command-r-plus": {
+              "name": "Cohere Command R+ (GitHub)",
+              "provider": "github",
+              "model": "Cohere-command-r-plus",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": true
+            },
+            "openai-gpt-4": {
+              "name": "GPT-4 (OpenAI)",
+              "provider": "openai",
+              "model": "gpt-4",
+              "apiKey": "${env:OPENAI_API_KEY}",
+              "maxTokens": 128000,
+              "temperature": 0.7,
+              "enabled": false
+            }
+          }
+        },
+        "copilot-mcp.embeddingModels": {
+          "type": "object",
+          "description": "Available embedding models configuration",
+          "default": {
+            "github-text-embedding-3-large": {
+              "name": "Text Embedding 3 Large (GitHub)",
+              "provider": "github",
+              "model": "text-embedding-3-large",
+              "dimensions": 3072,
+              "enabled": true
+            },
+            "github-text-embedding-3-small": {
+              "name": "Text Embedding 3 Small (GitHub)",
+              "provider": "github",
+              "model": "text-embedding-3-small",
+              "dimensions": 1536,
+              "enabled": true
+            },
+            "github-cohere-embed-english": {
+              "name": "Cohere Embed English (GitHub)",
+              "provider": "github",
+              "model": "Cohere-embed-v3-english",
+              "dimensions": 1024,
+              "enabled": true
+            },
+            "github-cohere-embed-multilingual": {
+              "name": "Cohere Embed Multilingual (GitHub)",
+              "provider": "github",
+              "model": "Cohere-embed-v3-multilingual",
+              "dimensions": 1024,
+              "enabled": true
+            }
+          }
+        },
+        "copilot-mcp.agents": {
+          "type": "object",
+          "description": "Custom agents configuration",
+          "default": {
+            "code-reviewer": {
+              "name": "🔍 Code Reviewer",
+              "model": "github-gpt-4o",
+              "systemPrompt": "You are an expert code reviewer. Analyze code for bugs, performance issues, security vulnerabilities, and best practices. Provide detailed feedback with specific suggestions.",
+              "temperature": 0.3,
+              "enabled": true
+            },
+            "architect": {
+              "name": "🏗️ Software Architect",
+              "model": "github-llama-3.1-405b",
+              "systemPrompt": "You are a senior software architect with expertise in system design, scalability, and maintainability. Design robust and scalable solutions.",
+              "temperature": 0.5,
+              "enabled": true
+            },
+            "debug-specialist": {
+              "name": "🐛 Debug Specialist",
+              "model": "github-phi-3.5-mini",
+              "systemPrompt": "You are an expert debugging specialist. Help identify and fix bugs, trace issues, and provide troubleshooting guidance.",
+              "temperature": 0.2,
+              "enabled": true
+            },
+            "performance-optimizer": {
+              "name": "⚡ Performance Optimizer",
+              "model": "github-mistral-large",
+              "systemPrompt": "You are a performance optimization expert. Analyze code for performance bottlenecks and suggest optimizations.",
+              "temperature": 0.4,
+              "enabled": true
+            },
+            "security-expert": {
+              "name": "🔒 Security Expert",
+              "model": "github-cohere-command-r-plus",
+              "systemPrompt": "You are a cybersecurity expert. Identify security vulnerabilities, suggest security best practices, and provide secure coding guidance.",
+              "temperature": 0.3,
+              "enabled": true
+            },
+            "documentation-writer": {
+              "name": "📝 Documentation Writer",
+              "model": "github-phi-3-medium-128k",
+              "systemPrompt": "You are a technical documentation expert. Create clear, comprehensive, and well-structured documentation.",
+              "temperature": 0.6,
+              "enabled": true
+            },
+            "test-engineer": {
+              "name": "🧪 Test Engineer",
+              "model": "github-llama-3.1-70b",
+              "systemPrompt": "You are a test engineering specialist. Design comprehensive test strategies, write test cases, and ensure quality assurance.",
+              "temperature": 0.4,
+              "enabled": true
+            },
+            "refactoring-expert": {
+              "name": "♻️ Refactoring Expert",
+              "model": "github-mistral-nemo",
+              "systemPrompt": "You are a code refactoring expert. Improve code structure, readability, and maintainability while preserving functionality.",
+              "temperature": 0.3,
+              "enabled": true
+            }
+          }
+        },
+        "copilot-mcp.behaviorModel": {
+          "type": "object",
+          "description": "Dynamic behavior model configuration",
+          "default": {
+            "enabled": true,
+            "adaptiveMode": true,
+            "learningRate": 0.1,
+            "contextWindow": 10,
+            "agentSelection": "auto"
+          }
+        },
+        "copilot-mcp.interceptMode": {
+          "type": "string",
+          "enum": [
+            "full",
+            "partial",
+            "disabled"
+          ],
+          "default": "full",
+          "description": "Copilot interception mode"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "copilot-mcp.openSettings",
+        "title": "Open MCP Settings",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.selectModel",
+        "title": "Select AI Model",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.selectAgent",
+        "title": "Select Agent",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.createAgent",
+        "title": "Create Custom Agent",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.analyzeCode",
+        "title": "Analyze Code with MCP",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.chatWithAgent",
+        "title": "Chat with Agent",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.testModel",
+        "title": "Test Selected Model",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.listModels",
+        "title": "List All Available Models",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.refreshModels",
+        "title": "Refresh Model List",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.toggleModel",
+        "title": "Enable/Disable Model",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.semanticSearch",
+        "title": "Semantic Search (Embedding)",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.compareModels",
+        "title": "Compare Model Responses",
+        "category": "Copilot MCP"
+      },
+      {
+        "command": "copilot-mcp.activateChat",
+        "title": "Copilot MCP: Activate Enhanced Chat",
+        "category": "Copilot MCP",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "copilot-mcp.configure",
+        "title": "Copilot MCP: Configure Extension",
+        "category": "Copilot MCP",
+        "icon": "$(gear)"
+      }
+    ],
+    "chatParticipants": [
+      {
+        "id": "copilot-mcp-enhanced",
+        "fullName": "MCP Enhanced",
+        "name": "mcp",
+        "description": "Enhanced AI Assistant with 24+ models, MCP integration, and custom agents",
+        "isSticky": true,
+        "commands": [
+          {
+            "name": "model",
+            "description": "Select or switch AI model"
+          },
+          {
+            "name": "agent",
+            "description": "Use custom agent"
+          },
+          {
+            "name": "compare",
+            "description": "Compare responses from multiple models"
+          },
+          {
+            "name": "search",
+            "description": "Semantic search using embeddings"
+          },
+          {
+            "name": "analyze",
+            "description": "Deep code analysis"
+          }
+        ]
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "copilot-mcp-servers",
+          "name": "MCP Servers",
+          "icon": "$(server-process)",
+          "contextualTitle": "MCP Servers"
+        },
+        {
+          "id": "copilot-mcp-models",
+          "name": "AI Models",
+          "icon": "$(hubot)",
+          "contextualTitle": "AI Models"
+        },
+        {
+          "id": "copilot-mcp-agents",
+          "name": "Agents",
+          "icon": "$(person)",
+          "contextualTitle": "Custom Agents"
+        },
+        {
+          "id": "copilot-mcp-embeddings",
+          "name": "Embedding Models",
+          "icon": "$(search)",
+          "contextualTitle": "Embedding Models"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "copilot-mcp",
+          "title": "Copilot MCP",
+          "icon": "$(rocket)"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "copilot-mcp.openSettings",
+          "when": "view =~ /copilot-mcp/",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "copilot-mcp.analyzeCode",
+          "when": "editorHasSelection",
+          "group": "copilot-mcp"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "copilot-mcp.selectModel",
+        "key": "ctrl+shift+m",
+        "mac": "cmd+shift+m"
+      },
+      {
+        "command": "copilot-mcp.selectAgent",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./dist/test/runTest.js",
+    "package": "vsce package",
+    "install-local": "code --install-extension ./copilot-mcp-enhanced-1.0.0.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.120",
+    "@types/vscode": "^1.102.0",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
+    "@vscode/test-electron": "^2.3.4",
+    "eslint": "^8.47.0",
+    "typescript": "^5.8.3",
+    "vsce": "^2.15.0"
+  },
+  "dependencies": {
+    "@types/ws": "^8.18.1",
+    "axios": "^1.6.0",
+    "openai": "^4.20.0",
+    "uuid": "^9.0.0",
+    "ws": "^8.14.0"
+  }
+}

@@ -25,7 +25,7 @@
     },
     "ghcr.io/devcontainers/features/github-cli:1": {
       "version": "latest"
-    }  
+    }
   },
   "overrideFeatureInstallOrder": [
     "ghcr.io/devcontainers/features/common-utils",
@@ -37,7 +37,12 @@
   ],
   "remoteUser": "codespace",
   "containerUser": "codespace",
+  "containerEnv": {
+    "GITHUB_TOKEN": "${localEnv:GITHUB_TOKEN}"
+  },
   "onCreateCommand": "${containerWorkspaceFolder}/.devcontainer/bootstrap",
+  "postCreateCommand": "${containerWorkspaceFolder}/.devcontainer/auto_setup_mcp.sh",
+  "postStartCommand": "${containerWorkspaceFolder}/.devcontainer/post_start_install.sh && (${containerWorkspaceFolder}/.devcontainer/quick_check.sh || echo 'Quick check completed')",
   "customizations": {
     "codespaces": {
       "disableAutomaticConfiguration": true,
@@ -47,23 +52,15 @@
     },
     "vscode": {
       "extensions": [
+        "ms-ceintl.vscode-language-pack-ru",
         "ms-python.python",
-        "ms-toolsai.jupyter",
-        "ms-toolsai.prompty"
+        "ms-python.vscode-pylance",
+        "ms-vscode.vscode-json"
       ],
       "settings": {
-        /* 
-        NOTE: excluding these Python environments causes Jupyter to select the remaining environment by default
-        The default environment will be: /usr/local/python/current/bin/python
-        */
-        "jupyter.kernels.excludePythonEnvironments": [
-          "/usr/local/python/current/bin/python3",
-          "/usr/bin/python3",
-          "/bin/python3"
-        ],
-        "workbench.editorAssociations": {
-          "*.md": "vscode.markdown.preview.editor"
-        }
+        "python.defaultInterpreterPath": "/usr/local/python/current/bin/python3",
+        "extensions.autoUpdate": false,
+        "extensions.autoCheckUpdates": false
       }
     }
   }

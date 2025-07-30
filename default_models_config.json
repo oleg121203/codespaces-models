@@ -1,0 +1,94 @@
+{
+  "copilot-mcp": {
+    "aiModels": {
+      "gpt-4o": {
+        "name": "GPT-4o (GitHub)",
+        "provider": "github",
+        "model": "gpt-4o",
+        "apiKey": "${env:GITHUB_TOKEN}",
+        "maxTokens": 4096,
+        "temperature": 0.7,
+        "enabled": true,
+        "capabilities": [
+          "completion",
+          "chat"
+        ],
+        "pricing": {
+          "input": 0.0,
+          "output": 0.0
+        }
+      },
+      "gpt-4o-mini": {
+        "name": "GPT-4o Mini (GitHub)",
+        "provider": "github",
+        "model": "gpt-4o-mini",
+        "apiKey": "${env:GITHUB_TOKEN}",
+        "maxTokens": 4096,
+        "temperature": 0.7,
+        "enabled": true,
+        "capabilities": [
+          "completion",
+          "chat"
+        ],
+        "pricing": {
+          "input": 0.0,
+          "output": 0.0
+        }
+      },
+      "meta-llama-3.1-405b-instruct": {
+        "name": "Llama 3.1 405B (GitHub)",
+        "provider": "github",
+        "model": "meta-llama-3.1-405b-instruct",
+        "apiKey": "${env:GITHUB_TOKEN}",
+        "maxTokens": 4096,
+        "temperature": 0.7,
+        "enabled": true,
+        "capabilities": [
+          "completion",
+          "chat"
+        ],
+        "pricing": {
+          "input": 0.0,
+          "output": 0.0
+        }
+      },
+      "o1-preview": {
+        "name": "o1-preview (GitHub)",
+        "provider": "github",
+        "model": "o1-preview",
+        "apiKey": "${env:GITHUB_TOKEN}",
+        "maxTokens": 32768,
+        "temperature": 1.0,
+        "enabled": true,
+        "capabilities": [
+          "completion",
+          "chat"
+        ],
+        "pricing": {
+          "input": 0.0,
+          "output": 0.0
+        }
+      },
+      "o1-mini": {
+        "name": "o1-mini (GitHub)",
+        "provider": "github",
+        "model": "o1-mini",
+        "apiKey": "${env:GITHUB_TOKEN}",
+        "maxTokens": 65536,
+        "temperature": 1.0,
+        "enabled": true,
+        "capabilities": [
+          "completion",
+          "chat"
+        ],
+        "pricing": {
+          "input": 0.0,
+          "output": 0.0
+        }
+      }
+    },
+    "activeModel": "gpt-4o",
+    "mcpServers": {},
+    "agents": {}
+  }
+}

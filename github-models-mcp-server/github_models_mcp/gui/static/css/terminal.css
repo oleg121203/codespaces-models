@@ -1,0 +1,577 @@
+/* === СТИЛІ ТЕРМІНАЛУ VS CODE === */
+
+.terminal-panel .panel-content {
+    padding: 0;
+    background: #1e1e1e;
+}
+
+/* Основний контейнер терміналу */
+.terminal-session {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #1e1e1e;
+}
+
+/* Заголовок терміналу */
+.terminal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #2d2d30;
+    border-bottom: 1px solid #3e3e42;
+    min-height: 35px;
+}
+
+.terminal-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cccccc;
+    font-size: 13px;
+}
+
+.terminal-title i {
+    font-size: 16px;
+    color: #f0f0f0;
+}
+
+.terminal-controls {
+    display: flex;
+    gap: 4px;
+}
+
+.terminal-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    color: #cccccc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.terminal-btn:hover {
+    background: #37373d;
+    color: #ffffff;
+}
+
+.terminal-btn:active {
+    background: #464647;
+}
+
+/* Вкладки терміналу */
+.terminal-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.terminal-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: #252526;
+    border-radius: 3px;
+    color: #cccccc;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.terminal-tab.active {
+    background: #1e1e1e;
+    color: #ffffff;
+}
+
+.terminal-tab:hover:not(.active) {
+    background: #2d2d30;
+}
+
+.terminal-tab-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    background: transparent;
+    border: none;
+    border-radius: 2px;
+    color: #969696;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.terminal-tab-close:hover {
+    background: #464647;
+    color: #ffffff;
+}
+
+.terminal-new-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    color: #969696;
+    cursor: pointer;
+    margin-left: 4px;
+}
+
+.terminal-new-tab:hover {
+    background: #37373d;
+    color: #ffffff;
+}
+
+/* Область виводу терміналу */
+#terminalOutput {
+    flex: 1;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    padding: 12px;
+    background: #1e1e1e;
+    color: #cccccc;
+    overflow-y: auto;
+    overflow-x: hidden;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Лінії терміналу */
+.terminal-line {
+    margin: 0;
+    padding: 0;
+    min-height: 1.4em;
+}
+
+.terminal-line.terminal-command {
+    color: #d4d4d4;
+    font-weight: normal;
+}
+
+.terminal-line.terminal-info {
+    color: #cccccc;
+}
+
+.terminal-line.terminal-success {
+    color: #4caf50;
+}
+
+.terminal-line.terminal-error {
+    color: #f44336;
+}
+
+.terminal-line.terminal-warning {
+    color: #ff9800;
+}
+
+/* Курсор терміналу */
+.terminal-cursor {
+    background: #cccccc;
+    color: #1e1e1e;
+    animation: terminal-blink 1s infinite;
+    font-weight: bold;
+}
+
+@keyframes terminal-blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+/* Вітальне повідомлення */
+.terminal-welcome {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+}
+
+/* Промпт терміналу */
+.terminal-prompt {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+/* Контейнер для вводу */
+.terminal-input-container {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: #1e1e1e;
+    border-top: 1px solid #3e3e42;
+    gap: 8px;
+}
+
+/* Поле вводу терміналу */
+.terminal-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #cccccc;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    outline: none;
+    padding: 0;
+}
+
+.terminal-input::placeholder {
+    color: #969696;
+    font-style: italic;
+}
+
+/* Допомога терміналу */
+.terminal-help {
+    background: #252526;
+    border: 1px solid #3e3e42;
+    border-radius: 4px;
+    padding: 12px;
+    margin: 8px 0;
+    font-size: 13px;
+}
+
+/* === ПАНЕЛЬ ПРОБЛЕМ === */
+.problems-panel {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #1e1e1e;
+}
+
+.problems-header {
+    padding: 8px 12px;
+    background: #2d2d30;
+    border-bottom: 1px solid #3e3e42;
+}
+
+.problems-filter {
+    display: flex;
+    gap: 4px;
+}
+
+.filter-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    color: #cccccc;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+    background: #37373d;
+}
+
+.filter-btn.active {
+    background: #094771;
+    border-color: #007acc;
+    color: #ffffff;
+}
+
+.problems-list {
+    flex: 1;
+    padding: 8px;
+    overflow-y: auto;
+}
+
+.problem-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.problem-item:hover {
+    background: #2d2d30;
+}
+
+.problem-item.error {
+    border-left: 3px solid #f44336;
+}
+
+.problem-item.warning {
+    border-left: 3px solid #ff9800;
+}
+
+.problem-item.info {
+    border-left: 3px solid #2196f3;
+}
+
+.problem-item i {
+    font-size: 16px;
+    margin-top: 2px;
+}
+
+.problem-item.error i {
+    color: #f44336;
+}
+
+.problem-item.warning i {
+    color: #ff9800;
+}
+
+.problem-item.info i {
+    color: #2196f3;
+}
+
+.problem-details {
+    flex: 1;
+}
+
+.problem-message {
+    color: #cccccc;
+    font-size: 13px;
+    margin-bottom: 2px;
+}
+
+.problem-location {
+    color: #969696;
+    font-size: 11px;
+}
+
+/* === ПАНЕЛЬ ВИВОДУ === */
+.output-panel {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #1e1e1e;
+}
+
+.output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #2d2d30;
+    border-bottom: 1px solid #3e3e42;
+}
+
+.output-selector {
+    background: #3c3c3c;
+    border: 1px solid #3e3e42;
+    border-radius: 3px;
+    color: #cccccc;
+    font-size: 12px;
+    padding: 4px 8px;
+    outline: none;
+}
+
+.output-selector:focus {
+    border-color: #007acc;
+}
+
+.output-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    color: #cccccc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.output-btn:hover {
+    background: #37373d;
+    color: #ffffff;
+}
+
+.output-content {
+    flex: 1;
+    padding: 8px 12px;
+    overflow-y: auto;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.output-line {
+    margin: 2px 0;
+    color: #cccccc;
+}
+
+.output-line:has-text("[ERROR]") {
+    color: #f44336;
+}
+
+.output-line:has-text("[WARNING]") {
+    color: #ff9800;
+}
+
+.output-line:has-text("[SUCCESS]") {
+    color: #4caf50;
+}
+
+.output-line:has-text("[INFO]") {
+    color: #2196f3;
+}
+
+/* === КОНСОЛЬ НАЛАГОДЖЕННЯ === */
+.debug-panel {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #1e1e1e;
+}
+
+.debug-header {
+    padding: 8px 12px;
+    background: #2d2d30;
+    border-bottom: 1px solid #3e3e42;
+}
+
+.debug-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.debug-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    color: #cccccc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.debug-btn:hover {
+    background: #37373d;
+    color: #ffffff;
+}
+
+.debug-filter {
+    flex: 1;
+    max-width: 200px;
+}
+
+.debug-filter-input {
+    width: 100%;
+    background: #3c3c3c;
+    border: 1px solid #3e3e42;
+    border-radius: 3px;
+    color: #cccccc;
+    font-size: 12px;
+    padding: 4px 8px;
+    outline: none;
+}
+
+.debug-filter-input:focus {
+    border-color: #007acc;
+}
+
+.debug-filter-input::placeholder {
+    color: #969696;
+}
+
+.debug-content {
+    flex: 1;
+    padding: 8px 12px;
+    overflow-y: auto;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.debug-line {
+    margin: 2px 0;
+    color: #cccccc;
+}
+
+.debug-line.log {
+    color: #cccccc;
+}
+
+.debug-line.warn {
+    color: #ff9800;
+}
+
+.debug-line.error {
+    color: #f44336;
+}
+
+.debug-line.info {
+    color: #2196f3;
+}
+
+/* Скролбари VS Code стилю */
+.terminal-panel ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.terminal-panel ::-webkit-scrollbar-corner {
+    background: #1e1e1e;
+}
+
+.terminal-panel ::-webkit-scrollbar-thumb {
+    background: #424242;
+    border-radius: 5px;
+}
+
+.terminal-panel ::-webkit-scrollbar-thumb:hover {
+    background: #4f4f4f;
+}
+
+.terminal-panel ::-webkit-scrollbar-track {
+    background: #2d2d30;
+}
+
+/* Deep Agent стилі */
+#agentStatus {
+    border-left: 4px solid var(--accent-color);
+}
+
+#agentLog {
+    font-family: 'Consolas', 'Courier New', monospace;
+}
+
+#agentLog details {
+    cursor: pointer;
+    margin: 4px 0;
+}
+
+#agentLog details summary {
+    font-weight: bold;
+    color: var(--accent-color);
+    padding: 4px 0;
+}
+
+#agentLog details summary:hover {
+    background: var(--hover-color);
+}
+
+#agentLog pre {
+    background: var(--bg-secondary);
+    padding: 8px;
+    border-radius: 4px;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    margin: 4px 0;
+}

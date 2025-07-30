@@ -1,0 +1,44 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "MCP Server",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/server.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src",
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+            },
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Run Simple Test",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/simple_test.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src",
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+            },
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Run Demo",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/demo.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src",
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+            },
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

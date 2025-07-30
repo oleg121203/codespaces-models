@@ -1,0 +1,221 @@
+/* Виправлення іконок для кнопок toolbar */
+
+/* ВАЖЛИВО: Основні стилі для CodeIcon - НЕ переписувати! */
+.codicon {
+    font-family: 'codicon' !important;
+    font-style: normal !important;
+    font-weight: normal !important;
+    font-variant: normal !important;
+    text-transform: none !important;
+    line-height: 1 !important;
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    display: inline-block !important;
+    text-decoration: inherit !important;
+    width: auto !important;
+    height: auto !important;
+    text-align: center !important;
+    font-size: inherit !important;
+}
+
+/* Стилі для кнопок панелі */
+.toolbar-btn .codicon {
+    font-size: 16px !important;
+    line-height: 1 !important;
+    width: 16px !important;
+    height: 16px !important;
+    text-align: center !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* FALLBACK: Тільки якщо body має клас fallback */
+body.codicon-fallback .codicon:before {
+    font-family: 'Font Awesome 6 Free', 'Font Awesome 6 Brands', sans-serif !important;
+    font-weight: 900 !important;
+    display: inline-block !important;
+}
+
+/* Font Awesome mapping - тільки для fallback */
+body.codicon-fallback .codicon-files:before { 
+    content: '\f07b'; /* folder */
+}
+
+body.codicon-fallback .codicon-search:before { 
+    content: '\f002'; /* search */
+}
+
+body.codicon-fallback .codicon-source-control:before { 
+    content: '\f126'; /* code-branch */
+}
+
+body.codicon-fallback .codicon-extensions:before { 
+    content: '\f12e'; /* puzzle-piece */
+}
+
+body.codicon-fallback .codicon-robot:before { 
+    content: '\f544'; /* robot */
+}
+
+body.codicon-fallback .codicon-plug:before { 
+    content: '\f1e6'; /* plug */
+}
+
+body.codicon-fallback .codicon-brain:before { 
+    content: '\f5dc'; /* brain */
+}
+
+body.codicon-fallback .codicon-settings-gear:before { 
+    content: '\f013'; /* cog */
+}
+
+body.codicon-fallback .codicon-graph:before { 
+    content: '\f080'; /* chart-line */
+}
+
+body.codicon-fallback .codicon-comment-discussion:before { 
+    content: '\f086'; /* comments */
+}
+
+body.codicon-fallback .codicon-terminal:before { 
+    content: '\f120'; /* terminal */
+}
+
+body.codicon-fallback .codicon-warning:before { 
+    content: '\f071'; /* exclamation-triangle */
+}
+
+body.codicon-fallback .codicon-output:before { 
+    content: '\f0c7'; /* save */
+}
+
+body.codicon-fallback .codicon-debug-console:before { 
+    content: '\f188'; /* bug */
+}
+
+/* Emoji fallback - тільки якщо все інше не працює */
+body.icons-fallback .codicon::before {
+    display: none !important;
+}
+
+body.icons-fallback .codicon::after {
+    display: block !important;
+}
+
+body.icons-fallback .codicon-files::after {
+    content: '📁';
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+}
+
+body.icons-fallback .codicon-search::after {
+    content: '🔍';
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+}
+
+body.icons-fallback .codicon-source-control::after {
+    content: '🌿';
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+}
+
+body.icons-fallback .codicon-extensions::after {
+    content: '🧩';
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+}
+
+body.icons-fallback .codicon-robot::after {
+    content: '🤖';
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+}
+
+body.icons-fallback .codicon-plug::after {
+    content: '�';
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+}
+
+body.icons-fallback .codicon-brain::after {
+    content: '🧠';
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+}
+
+body.icons-fallback .codicon-settings-gear::after {
+    content: '⚙️';
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+}
+
+body.icons-fallback .codicon-graph::after {
+    content: '�';
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+}
+
+body.icons-fallback .codicon-comment-discussion::after {
+    content: '�';
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif !important;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+}
+
+/* Загальні стилі для fallback */
+.toolbar-btn .codicon {
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+    position: relative;
+}
+
+.toolbar-btn:hover .codicon {
+    opacity: 1;
+}
+
+.toolbar-btn.active .codicon,
+.toolbar-btn.panel-active .codicon {
+    opacity: 1;
+    color: inherit;
+}

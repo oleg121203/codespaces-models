@@ -1,0 +1,62 @@
+.editor-container {
+    flex: 1;
+    position: relative;
+}
+
+.editor-tabs {
+    height: 40px;
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    overflow-x: auto;
+}
+
+.editor-tab {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    margin-right: 2px;
+    cursor: pointer;
+    border-radius: 4px 4px 0 0;
+    white-space: nowrap;
+}
+
+.editor-tab.active {
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--bg-primary);
+}
+
+.tab-close {
+    margin-left: 8px;
+    opacity: 0.6;
+}
+
+.tab-close:hover {
+    opacity: 1;
+}
+
+.file-tree {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.file-tree li {
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    margin: 1px 0;
+}
+
+.file-tree li:hover {
+    background-color: var(--bg-tertiary);
+}
+
+.file-tree li.selected {
+    background-color: var(--accent-color);
+}

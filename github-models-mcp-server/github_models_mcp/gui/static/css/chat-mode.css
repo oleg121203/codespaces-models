@@ -1,0 +1,48 @@
+/* Стили для переключения режимов чата */
+.mode-toggle-btn {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 14px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.mode-toggle-btn.active {
+    background: var(--accent-color);
+    color: white;
+}
+
+.mode-toggle-btn.inactive {
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.mode-toggle-btn:hover {
+    opacity: 0.9;
+}
+
+#chatModeToggle {
+    display: flex;
+    background: var(--bg-primary);
+    border-radius: 16px;
+    padding: 2px;
+}
+
+#connectionModeIcon {
+    margin-right: 5px;
+}
+
+#connectionModeIcon.fa-bolt {
+    color: var(--accent-color);
+}
+
+#connectionModeIcon.fa-network-wired {
+    color: var(--success-color);
+}
+
+#modeDescription {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin: 3px 0;
+}

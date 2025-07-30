@@ -1,0 +1,27 @@
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+exclude = [
+    "^cli\\.py$",
+    "^demo\\.py$", 
+    "^test_.*\\.py$",
+    "^models_demo\\.py$",
+    "^show_models\\.py$",
+    "^simple_test\\.py$"
+]
+
+# Игнорируем определенные ошибки
+[[tool.mypy.overrides]]
+module = "src.*"
+ignore_errors = true
+
+[tool.pytest.ini_options]
+markers = [
+    "asyncio: mark test as an asyncio coroutine",
+    "integration: mark test as integration test requiring real API access"
+]
+testpaths = ["tests"]
+asyncio_mode = "auto"

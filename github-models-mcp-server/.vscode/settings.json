@@ -1,0 +1,41 @@
+{
+    "mcp.servers": {
+        "github-models": {
+            "command": "/workspaces/codespaces-models/.venv/bin/python",
+            "args": [
+                "-m",
+                "github_models_mcp.core.server"
+            ],
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+            },
+            "cwd": "${workspaceFolder}"
+        }
+    },
+    "copilot.chat.participants": {
+        "github-models": {
+            "name": "GitHub Models Assistant",
+            "description": "Интеллектуальный помощник с возможностями рассуждения для анализа кода и проектов",
+            "icon": "$(robot)",
+            "category": "development"
+        }
+    },
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/src"
+    ],
+    "python.linting.enabled": true,
+    "python.linting.mypyEnabled": true,
+    "python.linting.flake8Enabled": true,
+    "python.formatting.provider": "black",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+        "source.organizeImports": "explicit"
+    },
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.python",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    }
+}
