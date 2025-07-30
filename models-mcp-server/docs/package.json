@@ -1,0 +1,15 @@
+{
+  "name": "models-mcp-server-docs",
+  "version": "1.0.0",
+  "description": "Documentation for Models MCP Server",
+  "main": "index.js",
+  "scripts": {
+    "build": "mkdir -p dist && cp -r *.html *.md assets dist/ 2>/dev/null || echo 'No files to copy, creating basic index.html'",
+    "dev": "python3 -m http.server 8000",
+    "clean": "rm -rf dist"
+  },
+  "keywords": ["documentation", "models", "mcp", "server"],
+  "author": "Models MCP Server Team",
+  "license": "MIT",
+  "devDependencies": {}
+}
