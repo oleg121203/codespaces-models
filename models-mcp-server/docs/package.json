@@ -4,7 +4,7 @@
   "description": "Documentation for Models MCP Server",
   "main": "index.js",
   "scripts": {
-    "build": "mkdir -p dist && cp -r *.html *.md assets dist/ 2>/dev/null || echo 'No files to copy, creating basic index.html'",
+    "build": "mkdir -p dist && (cp -r *.html *.md assets dist/ 2>/dev/null || true) && (test -f dist/index.html || cp index.html dist/)",
     "dev": "python3 -m http.server 8000",
     "clean": "rm -rf dist"
   },
