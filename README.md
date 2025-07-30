@@ -1,4 +1,48 @@
-# GitHub Models - Limited Public Beta
+# GitHub Models - Models MCP Server
+
+Welcome to the Models MCP Server project! This is an enterprise-grade AI model management platform with real-time collaborative features.
+
+## 🚀 Project Status
+
+### ✅ Completed Features
+- Enterprise MCP Server implementation
+- Real-time collaborative canvas editing
+- WebSocket-based collaboration
+- GitHub Models integration (20+ models)
+- VS Code Copilot Chat integration
+- Docker containerization
+- Kubernetes deployment manifests
+- GitHub Actions CI/CD pipelines
+- Comprehensive documentation
+
+### ⚠️ Setup Required
+
+**GitHub Pages**: Documentation deployment is currently disabled. To enable:
+1. Go to Repository Settings > Pages
+2. Select "GitHub Actions" as source
+3. See `GITHUB_PAGES_SETUP.md` for detailed instructions
+
+**AWS Integration**: Cloud deployment features are ready but require AWS credentials configuration in repository secrets.
+
+## 📁 Project Structure
+
+- `models-mcp-server/` - Main server implementation
+- `github-mcp-server/` - GitHub integration server
+- `docs/` - Project documentation
+- `.github/workflows/` - CI/CD pipelines
+
+## 🛠️ Quick Start
+
+```bash
+# Start development environment
+docker-compose up -d
+
+# Run tests
+cd models-mcp-server && go test ./...
+
+# Build documentation
+cd models-mcp-server/docs && npm run build
+```b Models - Limited Public Beta
 
 Welcome to your shiny new Codespace for interacting with GitHub Models! We've got everything fired up and ready for you to explore AI Models hosted on Azure AI.
 
