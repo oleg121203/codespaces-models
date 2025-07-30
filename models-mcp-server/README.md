@@ -12,6 +12,14 @@ A comprehensive, production-ready Model Context Protocol (MCP) server featuring 
 **✅ Full testing and validation suite**  
 **✅ Ready for immediate deployment**
 
+### 🚀 **Production Deployment Resources**
+- **[📋 EXECUTION_SUMMARY.md](./EXECUTION_SUMMARY.md)** - Quick overview and next steps
+- **[📋 PRODUCTION_DEPLOYMENT_TASKS.md](./PRODUCTION_DEPLOYMENT_TASKS.md)** - Detailed tasks with timelines
+- **[🚀 QUICK_DEPLOYMENT_GUIDE.md](./QUICK_DEPLOYMENT_GUIDE.md)** - Commands and troubleshooting
+- **[📊 DEVPLAN1.md](./DEVPLAN1.md)** - Complete development plan and status
+
+**⚡ One-Command Deployment:** `./scripts/deploy-production.sh`
+
 ---
 
 ## 🎯 **Core Features**
