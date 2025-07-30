@@ -4,7 +4,7 @@
   "description": "Documentation for Models MCP Server",
   "main": "index.js",
   "scripts": {
-    "build": "mkdir -p dist && (cp -r *.html *.md assets dist/ 2>/dev/null || true) && (test -f dist/index.html || cp index.html dist/)",
+    "build": "rm -rf dist && mkdir -p dist && cp *.html dist/ 2>/dev/null && cp -r api dist/ 2>/dev/null && cp -r deployment dist/ 2>/dev/null && echo 'Documentation built successfully'",
     "dev": "python3 -m http.server 8000",
     "clean": "rm -rf dist"
   },

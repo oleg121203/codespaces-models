@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Models MCP Server Documentation</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8fafc;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+        .header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.9;
+        }
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+        .card h2 {
+            margin-top: 0;
+            color: #4a5568;
+        }
+        .badge {
+            display: inline-block;
+            background: #48bb78;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .endpoint {
+            background: #f7fafc;
+            border-left: 4px solid #4299e1;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .method {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+        }
+        .method.get { background: #48bb78; color: white; }
+        .method.post { background: #ed8936; color: white; }
+        .method.put { background: #4299e1; color: white; }
+        .method.delete { background: #f56565; color: white; }
+        code {
+            background: #edf2f7;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+        pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .link-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s;
+        }
+        .link-card:hover {
+            transform: translateY(-2px);
+        }
+        .link-card h3 {
+            margin: 0 0 0.5rem 0;
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Models MCP Server</h1>
+        <p>High-performance Model Context Protocol Server for AI Applications</p>
+        <span class="badge">Production Ready</span>
+    </div>
+
+    <div class="card">
+        <h2>📖 Overview</h2>
+        <p>Models MCP Server is a robust, scalable server implementation of the Model Context Protocol (MCP) designed for production AI applications. It provides efficient model management, context handling, and seamless integration with various AI frameworks.</p>
+    </div>
+
+    <div class="card">
+        <h2>🚀 Quick Start</h2>
+        <p>Deploy using Docker Compose:</p>
+        <pre><code># Clone the repository
+git clone https://github.com/oleg121203/codespaces-models.git
+cd codespaces-models/models-mcp-server
+
+# Start with Docker Compose
+docker-compose up -d
+
+# Check status
+curl http://localhost:8080/health</code></pre>
+    </div>
+
+    <div class="card">
+        <h2>🔌 API Endpoints</h2>
+        
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <code>/health</code>
+            <p>Health check endpoint</p>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <code>/metrics</code>
+            <p>Prometheus metrics endpoint</p>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <code>/status</code>
+            <p>Detailed server status</p>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <code>/v1/models</code>
+            <p>List available models</p>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <code>/v1/completions</code>
+            <p>Generate completions</p>
+        </div>
+        
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <code>/v1/embeddings</code>
+            <p>Generate embeddings</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>⚙️ Configuration</h2>
+        <p>Configure the server using environment variables:</p>
+        <pre><code>NODE_ENV=production
+LOG_LEVEL=info
+REDIS_URL=redis://localhost:6379
+QDRANT_URL=http://localhost:6333
+SERVER_PORT=8080
+MAX_CONCURRENT_REQUESTS=100</code></pre>
+    </div>
+
+    <div class="card">
+        <h2>🔗 Links</h2>
+        <div class="links">
+            <a href="https://github.com/oleg121203/codespaces-models" class="link-card">
+                <h3>📦 GitHub Repository</h3>
+                <p>Source code and issues</p>
+            </a>
+            <a href="https://github.com/oleg121203/codespaces-models/pkgs/container/models-mcp-server" class="link-card">
+                <h3>🐳 Container Registry</h3>
+                <p>Docker images</p>
+            </a>
+            <a href="https://github.com/oleg121203/codespaces-models/actions" class="link-card">
+                <h3>🔄 CI/CD Pipeline</h3>
+                <p>GitHub Actions</p>
+            </a>
+            <a href="https://github.com/oleg121203/codespaces-models/releases" class="link-card">
+                <h3>📋 Releases</h3>
+                <p>Version history</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📊 Features</h2>
+        <ul>
+            <li>✅ High-performance MCP implementation</li>
+            <li>✅ Docker containerization</li>
+            <li>✅ GitHub Actions CI/CD</li>
+            <li>✅ Redis caching support</li>
+            <li>✅ Qdrant vector database integration</li>
+            <li>✅ Prometheus metrics</li>
+            <li>✅ Health checks and monitoring</li>
+            <li>✅ Auto-scaling and load balancing</li>
+            <li>✅ Production-ready logging</li>
+            <li>✅ WebSocket support</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>🛠️ Development</h2>
+        <p>For local development:</p>
+        <pre><code># Install dependencies
+go mod download
+
+# Run tests
+go test ./...
+
+# Build locally
+go build -o models-mcp-server ./cmd/models-mcp-server
+
+# Run development server
+./models-mcp-server</code></pre>
+    </div>
+
+    <footer style="text-align: center; margin-top: 3rem; padding: 2rem; color: #718096;">
+        <p>Models MCP Server - Built with ❤️ for the AI community</p>
+        <p>Generated on: <span id="build-date"></span></p>
+    </footer>
+
+    <script>
+        document.getElementById('build-date').textContent = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>
