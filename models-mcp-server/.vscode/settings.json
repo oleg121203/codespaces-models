@@ -1,10 +1,24 @@
 {
     "go.toolsManagement.checkForUpdates": "local",
     "go.useLanguageServer": true,
+    "go.languageServerFlags": [
+        "-rpc.trace"
+    ],
+    "go.languageServerExperimentalFeatures": {
+        "diagnostics": true,
+        "documentLink": true,
+        "completionDocumentation": true
+    },
+    "gopls": {
+        "ui.diagnostic.analyses": {
+            "unusedparams": true,
+            "unreachable": true
+        },
+        "ui.completion.usePlaceholders": true
+    },
     "go.gocodeAutoBuild": false,
     "go.lintOnSave": "package",
     "go.vetOnSave": "package",
-    "go.buildOnSave": "package",
     "go.testOnSave": false,
     "go.coverOnSave": false,
     "go.formatTool": "gofumpt",
@@ -72,9 +86,13 @@
     "yaml.schemas": {
         "https://json.schemastore.org/github-workflow.json": ".github/workflows/*.yml",
         "https://json.schemastore.org/docker-compose.json": ["docker-compose.yml", "docker-compose.*.yml"],
-        "https://json.schemastore.org/prometheus.json": "prometheus.yml",
-        "https://raw.githubusercontent.com/kubernetes/kubernetes/master/api/openapi-spec/swagger.json": ["deployments/kubernetes/*.yaml", "deployments/kubernetes/*.yml"]
+        "https://json.schemastore.org/prometheus.json": ["prometheus.yml", "!grafana/datasources/prometheus.yml"],
+        "https://raw.githubusercontent.com/kubernetes/kubernetes/master/api/openapi-spec/swagger.json": ["deployments/kubernetes/*.yaml", "deployments/kubernetes/*.yml"],
+        ".vscode/grafana-datasource-schema.json": ["grafana/datasources/*.yml", "**/grafana/datasources/*.yml"]
     },
+
+    "yaml.schemaStore.enable": true,
+    "yaml.schemaStore.url": "https://www.schemastore.org/api/json/catalog.json",
 
     "docker.defaultRegistryPath": "",
     "docker.dockerPath": "docker",
@@ -188,5 +206,8 @@
     "files.associations": {
         "**/grafana/datasources/*.yml": "yaml",
         "**/grafana/dashboards/*.json": "json"
-    }
+    },
+
+    "yaml.customTags": [],
+    "yaml.maxItemsComputed": 5000
 }
