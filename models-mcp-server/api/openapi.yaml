@@ -1,0 +1,1110 @@
+openapi: 3.0.3
+info:
+  title: Models MCP Server API
+  description: |
+    Enterprise-grade AI Model Management Platform with collaborative canvas editing,
+    real-time WebSocket communication, and GitHub Models integration.
+    
+    ## Key Features
+    - 🤖 **20+ AI Models**: OpenAI, Anthropic, Meta, Mistral, Cohere, AI21
+    - 🎨 **Collaborative Canvas**: Real-time editing with operational transform
+    - ⚡ **WebSocket Real-time**: Live collaboration and updates
+    - 🔒 **Enterprise Security**: JWT authentication, rate limiting, anomaly detection
+    - 📊 **Advanced Analytics**: Performance metrics, cost optimization
+    - 🚀 **Pipeline Orchestration**: Intelligent model selection and A/B testing
+    
+    ## Authentication
+    Most endpoints require JWT authentication. Include the token in the Authorization header:
+    ```
+    Authorization: Bearer your-jwt-token-here
+    ```
+    
+    ## Rate Limiting
+    API requests are rate limited per user. Current limits:
+    - **Standard endpoints**: 1000 requests/hour
+    - **Model inference**: 100 requests/hour
+    - **Canvas operations**: 10000 operations/hour
+    
+    ## WebSocket Connection
+    For real-time features, connect to the WebSocket endpoint:
+    ```
+    wss://api.yourdomain.com/ws
+    ```
+    
+  version: 1.0.0
+  contact:
+    name: Models MCP Server Support
+    email: support@yourdomain.com
+    url: https://github.com/oleg121203/models-mcp-server
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  
+servers:
+  - url: https://api.yourdomain.com
+    description: Production server
+  - url: https://staging-api.yourdomain.com
+    description: Staging server
+  - url: http://localhost:8080
+    description: Local development server
+
+paths:
+  # Health and Status
+  /health:
+    get:
+      tags: [System]
+      summary: Health check
+      description: Check if the API server is healthy and operational
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Service is unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/status:
+    get:
+      tags: [System]
+      summary: Detailed system status
+      description: Get detailed status of all system components
+      operationId: systemStatus
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: System status retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatusResponse'
+
+  # Models Management
+  /api/v1/models:
+    get:
+      tags: [Models]
+      summary: List available models
+      description: Get list of all available AI models with their capabilities
+      operationId: listModels
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: provider
+          in: query
+          description: Filter by model provider
+          schema:
+            type: string
+            enum: [openai, anthropic, meta, mistral, cohere, ai21, github]
+        - name: capability
+          in: query
+          description: Filter by model capability
+          schema:
+            type: string
+            enum: [text-generation, vision, function-calling, embedding]
+        - name: limit
+          in: query
+          description: Maximum number of models to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          description: Number of models to skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Models retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelsListResponse'
+
+  /api/v1/models/{modelId}:
+    get:
+      tags: [Models]
+      summary: Get model details
+      description: Get detailed information about a specific model
+      operationId: getModel
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          description: Unique identifier of the model
+          schema:
+            type: string
+            example: "gpt-4o"
+      responses:
+        '200':
+          description: Model details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelDetailsResponse'
+        '404':
+          description: Model not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/models/inference:
+    post:
+      tags: [Models]
+      summary: Run model inference
+      description: Execute inference on selected model with intelligent routing
+      operationId: runInference
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InferenceRequest'
+      responses:
+        '200':
+          description: Inference completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InferenceResponse'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/models/compare:
+    post:
+      tags: [Models]
+      summary: Compare multiple models
+      description: Run the same prompt across multiple models for comparison
+      operationId: compareModels
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompareModelsRequest'
+      responses:
+        '200':
+          description: Comparison completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompareModelsResponse'
+
+  # Canvas Management
+  /api/v1/canvas:
+    get:
+      tags: [Canvas]
+      summary: List canvases
+      description: Get list of accessible canvases with pagination
+      operationId: listCanvases
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of canvases to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          description: Number of canvases to skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: shared
+          in: query
+          description: Include shared canvases
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: Canvases retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasListResponse'
+
+    post:
+      tags: [Canvas]
+      summary: Create new canvas
+      description: Create a new collaborative canvas
+      operationId: createCanvas
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCanvasRequest'
+      responses:
+        '201':
+          description: Canvas created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasResponse'
+
+  /api/v1/canvas/{canvasId}:
+    get:
+      tags: [Canvas]
+      summary: Get canvas
+      description: Get canvas details and current state
+      operationId: getCanvas
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: canvasId
+          in: path
+          required: true
+          description: Unique identifier of the canvas
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Canvas retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasResponse'
+        '404':
+          description: Canvas not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags: [Canvas]
+      summary: Update canvas
+      description: Update canvas metadata (not content - use WebSocket for real-time updates)
+      operationId: updateCanvas
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: canvasId
+          in: path
+          required: true
+          description: Unique identifier of the canvas
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCanvasRequest'
+      responses:
+        '200':
+          description: Canvas updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CanvasResponse'
+
+    delete:
+      tags: [Canvas]
+      summary: Delete canvas
+      description: Delete a canvas and all its content
+      operationId: deleteCanvas
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: canvasId
+          in: path
+          required: true
+          description: Unique identifier of the canvas
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Canvas deleted successfully
+        '404':
+          description: Canvas not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/canvas/{canvasId}/share:
+    post:
+      tags: [Canvas]
+      summary: Share canvas
+      description: Share canvas with other users
+      operationId: shareCanvas
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: canvasId
+          in: path
+          required: true
+          description: Unique identifier of the canvas
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShareCanvasRequest'
+      responses:
+        '200':
+          description: Canvas shared successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShareCanvasResponse'
+
+  # Projects Management
+  /api/v1/projects:
+    get:
+      tags: [Projects]
+      summary: List projects
+      description: Get list of accessible projects
+      operationId: listProjects
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Projects retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectsListResponse'
+
+    post:
+      tags: [Projects]
+      summary: Create project
+      description: Create a new project
+      operationId: createProject
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectRequest'
+      responses:
+        '201':
+          description: Project created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponse'
+
+  # Pipeline Management
+  /api/v1/pipelines:
+    get:
+      tags: [Pipelines]
+      summary: List pipelines
+      description: Get list of configured pipelines
+      operationId: listPipelines
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Pipelines retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelinesListResponse'
+
+    post:
+      tags: [Pipelines]
+      summary: Create pipeline
+      description: Create a new AI pipeline configuration
+      operationId: createPipeline
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePipelineRequest'
+      responses:
+        '201':
+          description: Pipeline created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelineResponse'
+
+  /api/v1/pipelines/{pipelineId}/execute:
+    post:
+      tags: [Pipelines]
+      summary: Execute pipeline
+      description: Execute a configured pipeline with input data
+      operationId: executePipeline
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: pipelineId
+          in: path
+          required: true
+          description: Unique identifier of the pipeline
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecutePipelineRequest'
+      responses:
+        '200':
+          description: Pipeline execution started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PipelineExecutionResponse'
+
+  # WebSocket Connection
+  /ws:
+    get:
+      tags: [WebSocket]
+      summary: WebSocket connection
+      description: |
+        Establish WebSocket connection for real-time features:
+        - Canvas collaborative editing
+        - Live model inference streaming
+        - Pipeline execution status updates
+        - System notifications
+        
+        **Connection URL**: `wss://api.yourdomain.com/ws`
+        
+        **Authentication**: Include JWT token as query parameter:
+        `wss://api.yourdomain.com/ws?token=your-jwt-token`
+        
+        **Message Format**:
+        ```json
+        {
+          "type": "canvas_operation",
+          "canvasId": "uuid",
+          "operation": {
+            "type": "insert_text",
+            "position": 10,
+            "text": "Hello"
+          }
+        }
+        ```
+      operationId: connectWebSocket
+      responses:
+        '101':
+          description: WebSocket connection established
+        '401':
+          description: Authentication failed
+        '403':
+          description: Access denied
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT token authentication. Include the token in the Authorization header:
+        `Authorization: Bearer your-jwt-token`
+
+  schemas:
+    # Common Response Types
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy]
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+        uptime:
+          type: string
+        dependencies:
+          type: object
+          properties:
+            redis:
+              type: string
+              enum: [healthy, unhealthy]
+            qdrant:
+              type: string
+              enum: [healthy, unhealthy]
+            github_api:
+              type: string
+              enum: [healthy, unhealthy]
+
+    SystemStatusResponse:
+      type: object
+      properties:
+        system:
+          $ref: '#/components/schemas/HealthResponse'
+        metrics:
+          type: object
+          properties:
+            active_connections:
+              type: integer
+            requests_per_minute:
+              type: integer
+            cache_hit_rate:
+              type: number
+              format: float
+            average_response_time_ms:
+              type: number
+              format: float
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        code:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        request_id:
+          type: string
+
+    # Model Types
+    Model:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "gpt-4o"
+        name:
+          type: string
+          example: "GPT-4o"
+        provider:
+          type: string
+          enum: [openai, anthropic, meta, mistral, cohere, ai21, github]
+        capabilities:
+          type: array
+          items:
+            type: string
+            enum: [text-generation, vision, function-calling, embedding]
+        context_length:
+          type: integer
+          example: 128000
+        max_tokens:
+          type: integer
+          example: 4096
+        pricing:
+          type: object
+          properties:
+            input_tokens_per_million:
+              type: number
+              format: float
+            output_tokens_per_million:
+              type: number
+              format: float
+        performance:
+          type: object
+          properties:
+            average_latency_ms:
+              type: number
+              format: float
+            tokens_per_second:
+              type: number
+              format: float
+        availability:
+          type: string
+          enum: [available, unavailable, limited]
+
+    ModelsListResponse:
+      type: object
+      properties:
+        models:
+          type: array
+          items:
+            $ref: '#/components/schemas/Model'
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+
+    ModelDetailsResponse:
+      type: object
+      properties:
+        model:
+          $ref: '#/components/schemas/Model'
+        usage_stats:
+          type: object
+          properties:
+            requests_last_24h:
+              type: integer
+            total_tokens_processed:
+              type: integer
+            average_rating:
+              type: number
+              format: float
+        recent_performance:
+          type: object
+          properties:
+            p95_latency_ms:
+              type: number
+              format: float
+            success_rate:
+              type: number
+              format: float
+
+    # Inference Types
+    InferenceRequest:
+      type: object
+      required:
+        - prompt
+      properties:
+        prompt:
+          type: string
+          example: "Explain quantum computing in simple terms"
+        model_id:
+          type: string
+          description: "Specific model to use (optional - will auto-select if not provided)"
+          example: "gpt-4o"
+        max_tokens:
+          type: integer
+          minimum: 1
+          maximum: 4096
+          default: 1000
+        temperature:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 2
+          default: 0.7
+        stream:
+          type: boolean
+          default: false
+          description: "Stream response via WebSocket"
+        context:
+          type: object
+          description: "Additional context for intelligent model selection"
+          properties:
+            task_type:
+              type: string
+              enum: [chat, completion, analysis, creative, code, translation]
+            complexity:
+              type: string
+              enum: [simple, medium, complex]
+            budget_preference:
+              type: string
+              enum: [cost_optimized, balanced, performance_optimized]
+
+    InferenceResponse:
+      type: object
+      properties:
+        response:
+          type: string
+        model_used:
+          type: string
+        usage:
+          type: object
+          properties:
+            prompt_tokens:
+              type: integer
+            completion_tokens:
+              type: integer
+            total_tokens:
+              type: integer
+        performance:
+          type: object
+          properties:
+            latency_ms:
+              type: number
+              format: float
+            tokens_per_second:
+              type: number
+              format: float
+        cost:
+          type: object
+          properties:
+            input_cost:
+              type: number
+              format: float
+            output_cost:
+              type: number
+              format: float
+            total_cost:
+              type: number
+              format: float
+        request_id:
+          type: string
+
+    CompareModelsRequest:
+      type: object
+      required:
+        - prompt
+        - models
+      properties:
+        prompt:
+          type: string
+        models:
+          type: array
+          items:
+            type: string
+          minItems: 2
+          maxItems: 5
+        parameters:
+          type: object
+          properties:
+            max_tokens:
+              type: integer
+              default: 1000
+            temperature:
+              type: number
+              format: float
+              default: 0.7
+
+    CompareModelsResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              model_id:
+                type: string
+              response:
+                type: string
+              usage:
+                type: object
+              performance:
+                type: object
+              cost:
+                type: object
+        comparison:
+          type: object
+          properties:
+            fastest_model:
+              type: string
+            cheapest_model:
+              type: string
+            recommended_model:
+              type: string
+
+    # Canvas Types
+    Canvas:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        owner_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        shared_with:
+          type: array
+          items:
+            type: object
+            properties:
+              user_id:
+                type: string
+              permission:
+                type: string
+                enum: [read, write, admin]
+        content:
+          type: object
+          description: "Canvas content structure (CRDT-based)"
+        version:
+          type: integer
+        is_public:
+          type: boolean
+
+    CanvasListResponse:
+      type: object
+      properties:
+        canvases:
+          type: array
+          items:
+            $ref: '#/components/schemas/Canvas'
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+
+    CreateCanvasRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 1000
+        is_public:
+          type: boolean
+          default: false
+        template_id:
+          type: string
+          description: "Create from template"
+
+    CanvasResponse:
+      type: object
+      properties:
+        canvas:
+          $ref: '#/components/schemas/Canvas'
+
+    UpdateCanvasRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 1000
+        is_public:
+          type: boolean
+
+    ShareCanvasRequest:
+      type: object
+      required:
+        - user_emails
+        - permission
+      properties:
+        user_emails:
+          type: array
+          items:
+            type: string
+            format: email
+        permission:
+          type: string
+          enum: [read, write, admin]
+        message:
+          type: string
+          maxLength: 500
+
+    ShareCanvasResponse:
+      type: object
+      properties:
+        shared_with:
+          type: array
+          items:
+            type: object
+            properties:
+              email:
+                type: string
+              permission:
+                type: string
+              status:
+                type: string
+                enum: [sent, delivered, failed]
+
+    # Project Types  
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        owner_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        canvas_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        settings:
+          type: object
+
+    ProjectsListResponse:
+      type: object
+      properties:
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+
+    CreateProjectRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 1000
+
+    ProjectResponse:
+      type: object
+      properties:
+        project:
+          $ref: '#/components/schemas/Project'
+
+    # Pipeline Types
+    Pipeline:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        steps:
+          type: array
+          items:
+            type: object
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    PipelinesListResponse:
+      type: object
+      properties:
+        pipelines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pipeline'
+
+    CreatePipelineRequest:
+      type: object
+      required:
+        - name
+        - steps
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        steps:
+          type: array
+          items:
+            type: object
+
+    PipelineResponse:
+      type: object
+      properties:
+        pipeline:
+          $ref: '#/components/schemas/Pipeline'
+
+    ExecutePipelineRequest:
+      type: object
+      required:
+        - input
+      properties:
+        input:
+          type: object
+        parameters:
+          type: object
+
+    PipelineExecutionResponse:
+      type: object
+      properties:
+        execution_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued, running, completed, failed]
+        created_at:
+          type: string
+          format: date-time
+
+tags:
+  - name: System
+    description: System health and status endpoints
+  - name: Models
+    description: AI model management and inference
+  - name: Canvas
+    description: Collaborative canvas operations
+  - name: Projects
+    description: Project management
+  - name: Pipelines
+    description: AI pipeline orchestration
+  - name: WebSocket
+    description: Real-time communication
