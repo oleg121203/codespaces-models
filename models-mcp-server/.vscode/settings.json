@@ -72,6 +72,7 @@
     "yaml.schemas": {
         "https://json.schemastore.org/github-workflow.json": ".github/workflows/*.yml",
         "https://json.schemastore.org/docker-compose.json": ["docker-compose.yml", "docker-compose.*.yml"],
+        "https://json.schemastore.org/prometheus.json": ["prometheus.yml", "**/prometheus.yml"],
         "https://raw.githubusercontent.com/kubernetes/kubernetes/master/api/openapi-spec/swagger.json": ["deployments/kubernetes/*.yaml", "deployments/kubernetes/*.yml"]
     },
 
@@ -182,5 +183,10 @@
 
     "extensions.ignoreRecommendations": false,
     "containers.containerCommand": "docker",
-    "containers.enableComposeLanguageService": true
+    "containers.enableComposeLanguageService": true,
+
+    "files.associations": {
+        "**/grafana/datasources/*.yml": "yaml",
+        "**/grafana/dashboards/*.json": "json"
+    }
 }
