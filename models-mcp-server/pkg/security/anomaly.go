@@ -39,9 +39,9 @@ type Anomaly struct {
 	ID          string                 `json:"id"`
 	Type        AnomalyType            `json:"type"`
 	Level       ThreatLevel            `json:"level"`
-	Source      string                 `json:"source"`      // IP, UserID, etc.
+	Source      string                 `json:"source"` // IP, UserID, etc.
 	Description string                 `json:"description"`
-	Confidence  float64                `json:"confidence"`  // 0.0 - 1.0
+	Confidence  float64                `json:"confidence"` // 0.0 - 1.0
 	Timestamp   time.Time              `json:"timestamp"`
 	Metadata    map[string]interface{} `json:"metadata"`
 	Resolved    bool                   `json:"resolved"`
@@ -51,55 +51,55 @@ type Anomaly struct {
 // AnomalyDetectorConfig configures the anomaly detection system
 type AnomalyDetectorConfig struct {
 	// Detection thresholds
-	TrafficSpikeThreshold       float64       `yaml:"traffic_spike_threshold"`
-	UnusualPatternThreshold     float64       `yaml:"unusual_pattern_threshold"`
-	CanvasFloodThreshold        int           `yaml:"canvas_flood_threshold"`
-	BruteForceThreshold         int           `yaml:"brute_force_threshold"`
-	ModelAbuseThreshold         int           `yaml:"model_abuse_threshold"`
-	PipelineFloodingThreshold   int           `yaml:"pipeline_flooding_threshold"`
-	WebSocketFloodingThreshold  int           `yaml:"websocket_flooding_threshold"`
-	DataExfiltrationThreshold   int64         `yaml:"data_exfiltration_threshold"`
-	
+	TrafficSpikeThreshold      float64 `yaml:"traffic_spike_threshold"`
+	UnusualPatternThreshold    float64 `yaml:"unusual_pattern_threshold"`
+	CanvasFloodThreshold       int     `yaml:"canvas_flood_threshold"`
+	BruteForceThreshold        int     `yaml:"brute_force_threshold"`
+	ModelAbuseThreshold        int     `yaml:"model_abuse_threshold"`
+	PipelineFloodingThreshold  int     `yaml:"pipeline_flooding_threshold"`
+	WebSocketFloodingThreshold int     `yaml:"websocket_flooding_threshold"`
+	DataExfiltrationThreshold  int64   `yaml:"data_exfiltration_threshold"`
+
 	// Detection windows
-	AnalysisWindowDuration      time.Duration `yaml:"analysis_window_duration"`
-	HistoryRetentionDuration    time.Duration `yaml:"history_retention_duration"`
-	
+	AnalysisWindowDuration   time.Duration `yaml:"analysis_window_duration"`
+	HistoryRetentionDuration time.Duration `yaml:"history_retention_duration"`
+
 	// Machine learning parameters
-	EnableMLDetection           bool          `yaml:"enable_ml_detection"`
-	ModelUpdateInterval         time.Duration `yaml:"model_update_interval"`
-	MinSamplesForML             int           `yaml:"min_samples_for_ml"`
-	AnomalyScoreThreshold       float64       `yaml:"anomaly_score_threshold"`
-	
+	EnableMLDetection     bool          `yaml:"enable_ml_detection"`
+	ModelUpdateInterval   time.Duration `yaml:"model_update_interval"`
+	MinSamplesForML       int           `yaml:"min_samples_for_ml"`
+	AnomalyScoreThreshold float64       `yaml:"anomaly_score_threshold"`
+
 	// Response configuration
-	EnableAutomaticResponse     bool          `yaml:"enable_automatic_response"`
-	ResponseEscalationEnabled   bool          `yaml:"response_escalation_enabled"`
-	NotificationWebhookURL      string        `yaml:"notification_webhook_url"`
-	
+	EnableAutomaticResponse   bool   `yaml:"enable_automatic_response"`
+	ResponseEscalationEnabled bool   `yaml:"response_escalation_enabled"`
+	NotificationWebhookURL    string `yaml:"notification_webhook_url"`
+
 	// Feature extraction
-	ExtractUserBehaviorFeatures bool          `yaml:"extract_user_behavior_features"`
-	ExtractNetworkFeatures      bool          `yaml:"extract_network_features"`
-	ExtractCanvasFeatures       bool          `yaml:"extract_canvas_features"`
+	ExtractUserBehaviorFeatures bool `yaml:"extract_user_behavior_features"`
+	ExtractNetworkFeatures      bool `yaml:"extract_network_features"`
+	ExtractCanvasFeatures       bool `yaml:"extract_canvas_features"`
 }
 
 // AnomalyDetector provides ML-based anomaly detection with automated response
 type AnomalyDetector struct {
-	config      AnomalyDetectorConfig
-	anomalies   []Anomaly
-	patterns    map[string]*BehaviorPattern
-	baselines   map[string]*Baseline
-	features    map[string]*FeatureExtractor
-	responder   *ThreatResponder
-	mutex       sync.RWMutex
+	config    AnomalyDetectorConfig
+	anomalies []Anomaly
+	patterns  map[string]*BehaviorPattern
+	baselines map[string]*Baseline
+	features  map[string]*FeatureExtractor
+	responder *ThreatResponder
+	mutex     sync.RWMutex
 }
 
 // BehaviorPattern tracks normal behavior patterns for entities
 type BehaviorPattern struct {
-	EntityID       string                 `json:"entity_id"`
-	EntityType     string                 `json:"entity_type"` // ip, user, etc.
-	Features       map[string][]float64   `json:"features"`
-	Statistics     map[string]*Statistics `json:"statistics"`
-	LastUpdated    time.Time              `json:"last_updated"`
-	SampleCount    int                    `json:"sample_count"`
+	EntityID    string                 `json:"entity_id"`
+	EntityType  string                 `json:"entity_type"` // ip, user, etc.
+	Features    map[string][]float64   `json:"features"`
+	Statistics  map[string]*Statistics `json:"statistics"`
+	LastUpdated time.Time              `json:"last_updated"`
+	SampleCount int                    `json:"sample_count"`
 }
 
 // Baseline represents normal behavior baseline
@@ -115,11 +115,11 @@ type Baseline struct {
 
 // Statistics holds statistical measures for a feature
 type Statistics struct {
-	Mean      float64   `json:"mean"`
-	StdDev    float64   `json:"std_dev"`
-	Min       float64   `json:"min"`
-	Max       float64   `json:"max"`
-	Median    float64   `json:"median"`
+	Mean        float64         `json:"mean"`
+	StdDev      float64         `json:"std_dev"`
+	Min         float64         `json:"min"`
+	Max         float64         `json:"max"`
+	Median      float64         `json:"median"`
 	Percentiles map[int]float64 `json:"percentiles"`
 }
 
@@ -131,17 +131,17 @@ type FeatureExtractor struct {
 
 // SecurityEvent represents a security-relevant event
 type SecurityEvent struct {
-	ID         string                 `json:"id"`
-	Type       string                 `json:"type"`
-	Source     string                 `json:"source"`
-	Target     string                 `json:"target"`
-	Timestamp  time.Time              `json:"timestamp"`
-	Metadata   map[string]interface{} `json:"metadata"`
-	UserAgent  string                 `json:"user_agent"`
-	IP         string                 `json:"ip"`
-	UserID     string                 `json:"user_id"`
-	Success    bool                   `json:"success"`
-	Size       int64                  `json:"size"`
+	ID        string                 `json:"id"`
+	Type      string                 `json:"type"`
+	Source    string                 `json:"source"`
+	Target    string                 `json:"target"`
+	Timestamp time.Time              `json:"timestamp"`
+	Metadata  map[string]interface{} `json:"metadata"`
+	UserAgent string                 `json:"user_agent"`
+	IP        string                 `json:"ip"`
+	UserID    string                 `json:"user_id"`
+	Success   bool                   `json:"success"`
+	Size      int64                  `json:"size"`
 }
 
 // ThreatResponder provides automated threat response
@@ -212,7 +212,7 @@ func NewAnomalyDetector(config AnomalyDetectorConfig, rl *RateLimiter, am *AuthM
 	}
 
 	detector.initializeFeatureExtractors()
-	
+
 	// Start background analysis
 	go detector.continuousAnalysis()
 
@@ -242,7 +242,7 @@ func (ad *AnomalyDetector) ProcessEvent(event *SecurityEvent) []Anomaly {
 	// Process detected anomalies
 	for _, anomaly := range detectedAnomalies {
 		ad.anomalies = append(ad.anomalies, anomaly)
-		
+
 		// Trigger automated response if enabled
 		if ad.config.EnableAutomaticResponse {
 			ad.responder.RespondToAnomaly(&anomaly)
@@ -287,7 +287,7 @@ func (ad *AnomalyDetector) detectRuleBasedAnomalies(event *SecurityEvent) []Anom
 				Confidence:  0.95,
 				Timestamp:   time.Now(),
 				Metadata: map[string]interface{}{
-					"event_id":       event.ID,
+					"event_id":        event.ID,
 					"failed_attempts": ad.getFailedAuthAttempts(event.Source),
 				},
 			})
@@ -325,8 +325,8 @@ func (ad *AnomalyDetector) detectRuleBasedAnomalies(event *SecurityEvent) []Anom
 				Confidence:  0.85,
 				Timestamp:   time.Now(),
 				Metadata: map[string]interface{}{
-					"event_id":      event.ID,
-					"message_rate":  ad.getWebSocketMessageRate(event.Source),
+					"event_id":     event.ID,
+					"message_rate": ad.getWebSocketMessageRate(event.Source),
 				},
 			})
 		}
@@ -343,9 +343,9 @@ func (ad *AnomalyDetector) detectRuleBasedAnomalies(event *SecurityEvent) []Anom
 			Confidence:  0.7,
 			Timestamp:   time.Now(),
 			Metadata: map[string]interface{}{
-				"event_id":   event.ID,
-				"data_size":  event.Size,
-				"threshold":  ad.config.DataExfiltrationThreshold,
+				"event_id":  event.ID,
+				"data_size": event.Size,
+				"threshold": ad.config.DataExfiltrationThreshold,
 			},
 		})
 	}
@@ -359,14 +359,14 @@ func (ad *AnomalyDetector) detectMLBasedAnomalies(event *SecurityEvent) []Anomal
 
 	// Extract features from the event
 	features := ad.extractFeatures(event)
-	
+
 	// Calculate anomaly score using various methods
 	score := ad.calculateAnomalyScore(event.Source, features)
-	
+
 	if score > ad.config.AnomalyScoreThreshold {
 		confidence := math.Min(score, 1.0)
 		level := ad.determineTheatLevel(score)
-		
+
 		anomalies = append(anomalies, Anomaly{
 			ID:          generateID(),
 			Type:        AnomalyTypeUnusualPattern,
@@ -413,52 +413,52 @@ func (ad *AnomalyDetector) getCanvasOperationRate(source string) float64 {
 	// Count canvas operations in the last minute
 	count := 0
 	cutoff := time.Now().Add(-1 * time.Minute)
-	
+
 	for _, anomaly := range ad.anomalies {
 		if anomaly.Source == source && anomaly.Type == AnomalyTypeCanvasFlood && anomaly.Timestamp.After(cutoff) {
 			count++
 		}
 	}
-	
+
 	return float64(count)
 }
 
 func (ad *AnomalyDetector) getFailedAuthAttempts(source string) int {
 	count := 0
 	cutoff := time.Now().Add(-15 * time.Minute) // 15-minute window
-	
+
 	for _, anomaly := range ad.anomalies {
 		if anomaly.Source == source && anomaly.Type == AnomalyTypeBruteForce && anomaly.Timestamp.After(cutoff) {
 			count++
 		}
 	}
-	
+
 	return count
 }
 
 func (ad *AnomalyDetector) getModelRequestCount(source string) int {
 	count := 0
 	cutoff := time.Now().Add(-1 * time.Hour)
-	
+
 	for _, anomaly := range ad.anomalies {
 		if anomaly.Source == source && anomaly.Type == AnomalyTypeModelAbuse && anomaly.Timestamp.After(cutoff) {
 			count++
 		}
 	}
-	
+
 	return count
 }
 
 func (ad *AnomalyDetector) getWebSocketMessageRate(source string) float64 {
 	count := 0
 	cutoff := time.Now().Add(-1 * time.Minute)
-	
+
 	for _, anomaly := range ad.anomalies {
 		if anomaly.Source == source && anomaly.Type == AnomalyTypeWebSocketFlooding && anomaly.Timestamp.After(cutoff) {
 			count++
 		}
 	}
-	
+
 	return float64(count)
 }
 
@@ -469,21 +469,21 @@ func (ad *AnomalyDetector) initializeFeatureExtractors() {
 			Name: "user_behavior",
 			ExtractFunc: func(event *SecurityEvent) map[string]float64 {
 				features := make(map[string]float64)
-				
+
 				// Time-based features
 				hour := float64(event.Timestamp.Hour())
 				dayOfWeek := float64(event.Timestamp.Weekday())
-				
+
 				features["hour_of_day"] = hour
 				features["day_of_week"] = dayOfWeek
 				features["is_weekend"] = 0
 				if dayOfWeek == 0 || dayOfWeek == 6 {
 					features["is_weekend"] = 1
 				}
-				
+
 				// Request size feature
 				features["request_size"] = float64(event.Size)
-				
+
 				return features
 			},
 		}
@@ -494,13 +494,13 @@ func (ad *AnomalyDetector) initializeFeatureExtractors() {
 			Name: "network",
 			ExtractFunc: func(event *SecurityEvent) map[string]float64 {
 				features := make(map[string]float64)
-				
+
 				// User agent entropy (simplified)
 				features["user_agent_length"] = float64(len(event.UserAgent))
-				
+
 				// IP-based features would go here
 				features["is_internal_ip"] = 0 // Simplified
-				
+
 				return features
 			},
 		}
@@ -511,14 +511,14 @@ func (ad *AnomalyDetector) initializeFeatureExtractors() {
 			Name: "canvas",
 			ExtractFunc: func(event *SecurityEvent) map[string]float64 {
 				features := make(map[string]float64)
-				
+
 				if event.Type == "canvas_operation" {
 					// Canvas-specific features
 					if opType, ok := event.Metadata["operation_type"].(string); ok {
 						features["is_create_operation"] = 0
 						features["is_update_operation"] = 0
 						features["is_delete_operation"] = 0
-						
+
 						switch opType {
 						case "create":
 							features["is_create_operation"] = 1
@@ -529,7 +529,7 @@ func (ad *AnomalyDetector) initializeFeatureExtractors() {
 						}
 					}
 				}
-				
+
 				return features
 			},
 		}
@@ -538,14 +538,14 @@ func (ad *AnomalyDetector) initializeFeatureExtractors() {
 
 func (ad *AnomalyDetector) extractFeatures(event *SecurityEvent) map[string]float64 {
 	allFeatures := make(map[string]float64)
-	
+
 	for _, extractor := range ad.features {
 		features := extractor.ExtractFunc(event)
 		for k, v := range features {
 			allFeatures[fmt.Sprintf("%s_%s", extractor.Name, k)] = v
 		}
 	}
-	
+
 	return allFeatures
 }
 
@@ -555,10 +555,10 @@ func (ad *AnomalyDetector) calculateAnomalyScore(source string, features map[str
 	if pattern == nil || pattern.SampleCount < ad.config.MinSamplesForML {
 		return 0.0 // Not enough data for ML detection
 	}
-	
+
 	score := 0.0
 	featureCount := 0
-	
+
 	for featureName, value := range features {
 		if stats, exists := pattern.Statistics[featureName]; exists {
 			// Calculate z-score based anomaly
@@ -570,11 +570,11 @@ func (ad *AnomalyDetector) calculateAnomalyScore(source string, features map[str
 			}
 		}
 	}
-	
+
 	if featureCount > 0 {
 		score = score / float64(featureCount)
 	}
-	
+
 	return score
 }
 
@@ -591,22 +591,22 @@ func (ad *AnomalyDetector) updateBehaviorPattern(event *SecurityEvent) {
 		}
 		ad.patterns[event.Source] = pattern
 	}
-	
+
 	// Extract and store features
 	features := ad.extractFeatures(event)
 	for name, value := range features {
 		pattern.Features[name] = append(pattern.Features[name], value)
-		
+
 		// Keep only recent samples (sliding window)
 		maxSamples := 1000
 		if len(pattern.Features[name]) > maxSamples {
 			pattern.Features[name] = pattern.Features[name][len(pattern.Features[name])-maxSamples:]
 		}
-		
+
 		// Update statistics
 		pattern.Statistics[name] = ad.calculateStatistics(pattern.Features[name])
 	}
-	
+
 	pattern.SampleCount++
 	pattern.LastUpdated = time.Now()
 }
@@ -615,33 +615,33 @@ func (ad *AnomalyDetector) calculateStatistics(values []float64) *Statistics {
 	if len(values) == 0 {
 		return &Statistics{}
 	}
-	
+
 	// Sort for percentile calculations
 	sorted := make([]float64, len(values))
 	copy(sorted, values)
 	sort.Float64s(sorted)
-	
+
 	// Calculate mean
 	sum := 0.0
 	for _, v := range values {
 		sum += v
 	}
 	mean := sum / float64(len(values))
-	
+
 	// Calculate standard deviation
 	variance := 0.0
 	for _, v := range values {
 		variance += math.Pow(v-mean, 2)
 	}
 	stdDev := math.Sqrt(variance / float64(len(values)))
-	
+
 	// Calculate percentiles
 	percentiles := make(map[int]float64)
 	for _, p := range []int{25, 50, 75, 90, 95, 99} {
 		index := int(float64(len(sorted)-1) * float64(p) / 100.0)
 		percentiles[p] = sorted[index]
 	}
-	
+
 	return &Statistics{
 		Mean:        mean,
 		StdDev:      stdDev,
@@ -667,7 +667,7 @@ func (ad *AnomalyDetector) determineTheatLevel(score float64) ThreatLevel {
 func (ad *AnomalyDetector) continuousAnalysis() {
 	ticker := time.NewTicker(ad.config.ModelUpdateInterval)
 	defer ticker.Stop()
-	
+
 	for range ticker.C {
 		ad.performPeriodicAnalysis()
 		ad.cleanupOldData()
@@ -677,10 +677,10 @@ func (ad *AnomalyDetector) continuousAnalysis() {
 func (ad *AnomalyDetector) performPeriodicAnalysis() {
 	ad.mutex.Lock()
 	defer ad.mutex.Unlock()
-	
+
 	// Update baselines
 	ad.updateBaselines()
-	
+
 	// Perform batch anomaly detection on recent patterns
 	ad.detectBatchAnomalies()
 }
@@ -697,7 +697,7 @@ func (ad *AnomalyDetector) detectBatchAnomalies() {
 
 func (ad *AnomalyDetector) cleanupOldData() {
 	cutoff := time.Now().Add(-ad.config.HistoryRetentionDuration)
-	
+
 	// Clean up old anomalies
 	filtered := make([]Anomaly, 0)
 	for _, anomaly := range ad.anomalies {
@@ -712,7 +712,7 @@ func (ad *AnomalyDetector) cleanupOldData() {
 func (ad *AnomalyDetector) GetAnomalies(since time.Time) []Anomaly {
 	ad.mutex.RLock()
 	defer ad.mutex.RUnlock()
-	
+
 	var result []Anomaly
 	for _, anomaly := range ad.anomalies {
 		if anomaly.Timestamp.After(since) {
@@ -725,7 +725,7 @@ func (ad *AnomalyDetector) GetAnomalies(since time.Time) []Anomaly {
 func (ad *AnomalyDetector) GetAnomaliesBySource(source string) []Anomaly {
 	ad.mutex.RLock()
 	defer ad.mutex.RUnlock()
-	
+
 	var result []Anomaly
 	for _, anomaly := range ad.anomalies {
 		if anomaly.Source == source {
@@ -738,7 +738,7 @@ func (ad *AnomalyDetector) GetAnomaliesBySource(source string) []Anomaly {
 func (ad *AnomalyDetector) ResolveAnomaly(anomalyID string) error {
 	ad.mutex.Lock()
 	defer ad.mutex.Unlock()
-	
+
 	for i := range ad.anomalies {
 		if ad.anomalies[i].ID == anomalyID {
 			ad.anomalies[i].Resolved = true
@@ -756,7 +756,7 @@ func NewThreatResponder(config AnomalyDetectorConfig, rl *RateLimiter, am *AuthM
 		rateLimiter: rl,
 		authManager: am,
 	}
-	
+
 	responder.initializeResponseActions()
 	return responder
 }
@@ -772,7 +772,7 @@ func (tr *ThreatResponder) initializeResponseActions() {
 			},
 		},
 	}
-	
+
 	// Medium threat level actions
 	tr.actions[ThreatLevelMedium] = []ResponseAction{
 		{
@@ -791,7 +791,7 @@ func (tr *ThreatResponder) initializeResponseActions() {
 			},
 		},
 	}
-	
+
 	// High threat level actions
 	tr.actions[ThreatLevelHigh] = []ResponseAction{
 		{
@@ -809,7 +809,7 @@ func (tr *ThreatResponder) initializeResponseActions() {
 			},
 		},
 	}
-	
+
 	// Critical threat level actions
 	tr.actions[ThreatLevelCritical] = []ResponseAction{
 		{
@@ -832,14 +832,14 @@ func (tr *ThreatResponder) initializeResponseActions() {
 // RespondToAnomaly executes automated response actions for an anomaly
 func (tr *ThreatResponder) RespondToAnomaly(anomaly *Anomaly) {
 	actions := tr.actions[anomaly.Level]
-	
+
 	for _, action := range actions {
 		err := tr.executeAction(anomaly, action)
 		if err != nil {
 			// Log error but continue with other actions
 			continue
 		}
-		
+
 		// Record action taken
 		anomaly.Actions = append(anomaly.Actions, action.Description)
 	}
@@ -850,14 +850,14 @@ func (tr *ThreatResponder) executeAction(anomaly *Anomaly, action ResponseAction
 	case "log":
 		// Log the anomaly (implementation depends on logging framework)
 		return nil
-		
+
 	case "rate_limit":
 		if tr.rateLimiter != nil {
 			// Apply stricter rate limiting
 			// Implementation would modify rate limits for the source
 		}
 		return nil
-		
+
 	case "temporary_ban", "immediate_ban":
 		if tr.rateLimiter != nil {
 			duration := 1 * time.Hour
@@ -869,18 +869,18 @@ func (tr *ThreatResponder) executeAction(anomaly *Anomaly, action ResponseAction
 			tr.rateLimiter.BanIP(anomaly.Source, duration)
 		}
 		return nil
-		
+
 	case "revoke_sessions":
 		if tr.authManager != nil {
 			// Revoke user sessions (simplified implementation)
 			// Would need to identify and revoke actual sessions
 		}
 		return nil
-		
+
 	case "notify", "emergency_alert":
 		// Send notifications (implementation depends on notification system)
 		return nil
-		
+
 	default:
 		return fmt.Errorf("unknown action type: %s", action.Type)
 	}

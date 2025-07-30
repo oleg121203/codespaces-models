@@ -17,11 +17,11 @@ import (
 type RateLimitType string
 
 const (
-	RateLimitAPI           RateLimitType = "api"
-	RateLimitWebSocket     RateLimitType = "websocket"
-	RateLimitCanvasOps     RateLimitType = "canvas_ops"
+	RateLimitAPI            RateLimitType = "api"
+	RateLimitWebSocket      RateLimitType = "websocket"
+	RateLimitCanvasOps      RateLimitType = "canvas_ops"
 	RateLimitModelInference RateLimitType = "model_inference"
-	RateLimitPipelineExec  RateLimitType = "pipeline_exec"
+	RateLimitPipelineExec   RateLimitType = "pipeline_exec"
 	RateLimitAuthentication RateLimitType = "auth"
 )
 
@@ -30,32 +30,32 @@ type RateLimitConfig struct {
 	// API rate limits
 	APIRequestsPerMinute int `yaml:"api_requests_per_minute"`
 	APIBurstSize         int `yaml:"api_burst_size"`
-	
+
 	// WebSocket rate limits
-	WSConnectionsPerIP     int `yaml:"ws_connections_per_ip"`
-	WSMessagesPerSecond    int `yaml:"ws_messages_per_second"`
-	WSMessageBurstSize     int `yaml:"ws_message_burst_size"`
-	
+	WSConnectionsPerIP  int `yaml:"ws_connections_per_ip"`
+	WSMessagesPerSecond int `yaml:"ws_messages_per_second"`
+	WSMessageBurstSize  int `yaml:"ws_message_burst_size"`
+
 	// Canvas operation rate limits
-	CanvasOpsPerSecond     int `yaml:"canvas_ops_per_second"`
-	CanvasOpsBurstSize     int `yaml:"canvas_ops_burst_size"`
-	
+	CanvasOpsPerSecond int `yaml:"canvas_ops_per_second"`
+	CanvasOpsBurstSize int `yaml:"canvas_ops_burst_size"`
+
 	// Model inference rate limits
 	ModelInferencePerMinute int `yaml:"model_inference_per_minute"`
 	ModelInferenceBurstSize int `yaml:"model_inference_burst_size"`
-	
+
 	// Pipeline execution rate limits
-	PipelineExecPerHour     int `yaml:"pipeline_exec_per_hour"`
-	PipelineExecBurstSize   int `yaml:"pipeline_exec_burst_size"`
-	
+	PipelineExecPerHour   int `yaml:"pipeline_exec_per_hour"`
+	PipelineExecBurstSize int `yaml:"pipeline_exec_burst_size"`
+
 	// Authentication rate limits
-	AuthAttemptsPerMinute   int           `yaml:"auth_attempts_per_minute"`
-	AuthLockoutDuration     time.Duration `yaml:"auth_lockout_duration"`
-	
+	AuthAttemptsPerMinute int           `yaml:"auth_attempts_per_minute"`
+	AuthLockoutDuration   time.Duration `yaml:"auth_lockout_duration"`
+
 	// Global DDoS protection
 	GlobalRequestsPerSecond int `yaml:"global_requests_per_second"`
 	MaxConnectionsPerIP     int `yaml:"max_connections_per_ip"`
-	
+
 	// Behavioral analysis
 	EnableBehavioralAnalysis bool          `yaml:"enable_behavioral_analysis"`
 	SuspiciousThreshold      float64       `yaml:"suspicious_threshold"`
@@ -74,12 +74,12 @@ type RateLimiter struct {
 
 // ClientLimiter tracks rate limits for a specific client
 type ClientLimiter struct {
-	IP        string
-	UserID    string
-	LastSeen  time.Time
-	Limiters  map[RateLimitType]*rate.Limiter
-	Counters  map[string]*Counter
-	Score     *ReputationScore
+	IP       string
+	UserID   string
+	LastSeen time.Time
+	Limiters map[RateLimitType]*rate.Limiter
+	Counters map[string]*Counter
+	Score    *ReputationScore
 }
 
 // Counter tracks request counts over time windows
@@ -101,9 +101,9 @@ type ReputationScore struct {
 
 // BehavioralAnalyzer analyzes client behavior patterns
 type BehavioralAnalyzer struct {
-	enabled           bool
+	enabled            bool
 	suspiciousPatterns map[string]func(*ClientLimiter) bool
-	mutex             sync.RWMutex
+	mutex              sync.RWMutex
 }
 
 // RateLimitResult represents the result of a rate limit check
@@ -214,7 +214,7 @@ func (rl *RateLimiter) CheckRateLimit(ctx context.Context, clientIP, userID stri
 	if !limiter.Allow() {
 		// Record failed request
 		rl.recordFailedRequest(client, limitType)
-		
+
 		return &RateLimitResult{
 			Allowed:    false,
 			Remaining:  0,
@@ -258,7 +258,7 @@ func (rl *RateLimiter) CheckWebSocketConnection(clientIP, userID string) *RateLi
 // CheckCanvasOperation checks if a canvas operation should be allowed
 func (rl *RateLimiter) CheckCanvasOperation(clientIP, userID string, operationType string) *RateLimitResult {
 	result := rl.CheckRateLimit(context.Background(), clientIP, userID, RateLimitCanvasOps)
-	
+
 	// Additional checks for specific canvas operations
 	if result.Allowed {
 		// Check for rapid-fire operations that might indicate automation
@@ -269,7 +269,7 @@ func (rl *RateLimiter) CheckCanvasOperation(clientIP, userID string, operationTy
 			rl.recordSuspiciousEvent(client)
 		}
 	}
-	
+
 	return result
 }
 
@@ -282,7 +282,7 @@ func (rl *RateLimiter) RecordWebSocketMessage(clientIP, userID string) {
 func (rl *RateLimiter) BanIP(ip string, duration time.Duration) {
 	rl.banMutex.Lock()
 	defer rl.banMutex.Unlock()
-	
+
 	rl.blocklist[ip] = time.Now().Add(duration)
 }
 
@@ -290,7 +290,7 @@ func (rl *RateLimiter) BanIP(ip string, duration time.Duration) {
 func (rl *RateLimiter) UnbanIP(ip string) {
 	rl.banMutex.Lock()
 	defer rl.banMutex.Unlock()
-	
+
 	delete(rl.blocklist, ip)
 }
 
@@ -298,7 +298,7 @@ func (rl *RateLimiter) UnbanIP(ip string) {
 func (rl *RateLimiter) GetClientStats(clientIP, userID string) *ClientLimiter {
 	rl.mutex.RLock()
 	defer rl.mutex.RUnlock()
-	
+
 	clientKey := rl.getClientKey(clientIP, userID)
 	return rl.limiters[clientKey]
 }
@@ -428,7 +428,7 @@ func (rl *RateLimiter) recordSuccessfulRequest(client *ClientLimiter, limitType 
 func (rl *RateLimiter) recordFailedRequest(client *ClientLimiter, limitType RateLimitType) {
 	client.Score.TotalRequests++
 	client.Score.FailedRequests++
-	
+
 	// Degrade reputation for failed requests
 	client.Score.Score -= 0.01
 	if client.Score.Score < 0.1 {
@@ -449,35 +449,35 @@ func (rl *RateLimiter) recordSuspiciousEvent(client *ClientLimiter) {
 func (rl *RateLimiter) isBlocked(ip string) bool {
 	rl.banMutex.RLock()
 	defer rl.banMutex.RUnlock()
-	
+
 	banExpiry, banned := rl.blocklist[ip]
 	if !banned {
 		return false
 	}
-	
+
 	if time.Now().After(banExpiry) {
 		// Ban expired, remove it
 		delete(rl.blocklist, ip)
 		return false
 	}
-	
+
 	return true
 }
 
 func (rl *RateLimiter) getBanTimeRemaining(ip string) time.Duration {
 	rl.banMutex.RLock()
 	defer rl.banMutex.RUnlock()
-	
+
 	banExpiry, banned := rl.blocklist[ip]
 	if !banned {
 		return 0
 	}
-	
+
 	remaining := time.Until(banExpiry)
 	if remaining < 0 {
 		return 0
 	}
-	
+
 	return remaining
 }
 
@@ -504,15 +504,15 @@ func (rl *RateLimiter) isRapidFireOperation(client *ClientLimiter, operationType
 		}
 		client.Counters[operationType] = counter
 	}
-	
+
 	now := time.Now()
 	minute := now.Unix() / 60
-	
+
 	counter.mutex.Lock()
 	defer counter.mutex.Unlock()
-	
+
 	counter.Minute[minute]++
-	
+
 	// Consider rapid-fire if more than 30 operations per minute
 	return counter.Minute[minute] > 30
 }
@@ -527,7 +527,7 @@ func (rl *RateLimiter) handleSuspiciousActivity(client *ClientLimiter) {
 func (rl *RateLimiter) cleanup() {
 	ticker := time.NewTicker(5 * time.Minute)
 	defer ticker.Stop()
-	
+
 	for range ticker.C {
 		rl.cleanupExpiredClients()
 		rl.cleanupExpiredBans()
@@ -537,7 +537,7 @@ func (rl *RateLimiter) cleanup() {
 func (rl *RateLimiter) cleanupExpiredClients() {
 	rl.mutex.Lock()
 	defer rl.mutex.Unlock()
-	
+
 	cutoff := time.Now().Add(-1 * time.Hour)
 	for key, client := range rl.limiters {
 		if client.LastSeen.Before(cutoff) {
@@ -549,7 +549,7 @@ func (rl *RateLimiter) cleanupExpiredClients() {
 func (rl *RateLimiter) cleanupExpiredBans() {
 	rl.banMutex.Lock()
 	defer rl.banMutex.Unlock()
-	
+
 	now := time.Now()
 	for ip, expiry := range rl.blocklist {
 		if now.After(expiry) {
@@ -564,11 +564,11 @@ func NewBehavioralAnalyzer(enabled bool) *BehavioralAnalyzer {
 		enabled:            enabled,
 		suspiciousPatterns: make(map[string]func(*ClientLimiter) bool),
 	}
-	
+
 	if enabled {
 		analyzer.registerDefaultPatterns()
 	}
-	
+
 	return analyzer
 }
 
@@ -577,16 +577,16 @@ func (ba *BehavioralAnalyzer) IsSuspicious(client *ClientLimiter) bool {
 	if !ba.enabled {
 		return false
 	}
-	
+
 	ba.mutex.RLock()
 	defer ba.mutex.RUnlock()
-	
+
 	for _, pattern := range ba.suspiciousPatterns {
 		if pattern(client) {
 			return true
 		}
 	}
-	
+
 	return false
 }
 
@@ -599,12 +599,12 @@ func (ba *BehavioralAnalyzer) registerDefaultPatterns() {
 		failureRate := float64(client.Score.FailedRequests) / float64(client.Score.TotalRequests)
 		return failureRate > 0.5
 	}
-	
+
 	// Too many suspicious events
 	ba.suspiciousPatterns["suspicious_events"] = func(client *ClientLimiter) bool {
 		return client.Score.SuspiciousEvents > 10
 	}
-	
+
 	// Reputation score too low
 	ba.suspiciousPatterns["low_reputation"] = func(client *ClientLimiter) bool {
 		return client.Score.Score < 0.2
@@ -624,25 +624,25 @@ func ExtractClientIP(headers map[string]string, remoteAddr string) string {
 			}
 		}
 	}
-	
+
 	// Check X-Real-IP header
 	if xri := headers["X-Real-IP"]; xri != "" {
 		if net.ParseIP(xri) != nil {
 			return xri
 		}
 	}
-	
+
 	// Check CF-Connecting-IP (Cloudflare)
 	if cfip := headers["CF-Connecting-IP"]; cfip != "" {
 		if net.ParseIP(cfip) != nil {
 			return cfip
 		}
 	}
-	
+
 	// Fall back to remote address
 	if host, _, err := net.SplitHostPort(remoteAddr); err == nil {
 		return host
 	}
-	
+
 	return remoteAddr
 }

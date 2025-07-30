@@ -15,71 +15,71 @@ import (
 // WebSocketSecurityConfig configures WebSocket security settings
 type WebSocketSecurityConfig struct {
 	// Authentication
-	RequireAuthentication   bool     `yaml:"require_authentication"`
-	AllowedTokenTypes      []string  `yaml:"allowed_token_types"`
-	
+	RequireAuthentication bool     `yaml:"require_authentication"`
+	AllowedTokenTypes     []string `yaml:"allowed_token_types"`
+
 	// Origin validation
-	AllowedOrigins         []string  `yaml:"allowed_origins"`
-	StrictOriginCheck      bool      `yaml:"strict_origin_check"`
-	
+	AllowedOrigins    []string `yaml:"allowed_origins"`
+	StrictOriginCheck bool     `yaml:"strict_origin_check"`
+
 	// Connection limits
-	MaxConnectionsPerUser  int       `yaml:"max_connections_per_user"`
-	MaxConnectionsPerIP    int       `yaml:"max_connections_per_ip"`
-	MaxConnectionsGlobal   int       `yaml:"max_connections_global"`
-	
+	MaxConnectionsPerUser int `yaml:"max_connections_per_user"`
+	MaxConnectionsPerIP   int `yaml:"max_connections_per_ip"`
+	MaxConnectionsGlobal  int `yaml:"max_connections_global"`
+
 	// Message validation
-	MaxMessageSize         int64     `yaml:"max_message_size"`
-	MaxMessagesPerSecond   int       `yaml:"max_messages_per_second"`
-	RequireMessageValidation bool    `yaml:"require_message_validation"`
-	
+	MaxMessageSize           int64 `yaml:"max_message_size"`
+	MaxMessagesPerSecond     int   `yaml:"max_messages_per_second"`
+	RequireMessageValidation bool  `yaml:"require_message_validation"`
+
 	// Canvas-specific security
-	RequireCanvasPermissions bool    `yaml:"require_canvas_permissions"`
-	ValidateCanvasOperations bool    `yaml:"validate_canvas_operations"`
-	
+	RequireCanvasPermissions bool `yaml:"require_canvas_permissions"`
+	ValidateCanvasOperations bool `yaml:"validate_canvas_operations"`
+
 	// Rate limiting
-	EnableRateLimiting     bool      `yaml:"enable_rate_limiting"`
-	EnableAnomalyDetection bool      `yaml:"enable_anomaly_detection"`
-	
+	EnableRateLimiting     bool `yaml:"enable_rate_limiting"`
+	EnableAnomalyDetection bool `yaml:"enable_anomaly_detection"`
+
 	// Timeouts
-	HandshakeTimeout       time.Duration `yaml:"handshake_timeout"`
-	ReadTimeout            time.Duration `yaml:"read_timeout"`
-	WriteTimeout           time.Duration `yaml:"write_timeout"`
-	PingInterval           time.Duration `yaml:"ping_interval"`
-	PongTimeout            time.Duration `yaml:"pong_timeout"`
+	HandshakeTimeout time.Duration `yaml:"handshake_timeout"`
+	ReadTimeout      time.Duration `yaml:"read_timeout"`
+	WriteTimeout     time.Duration `yaml:"write_timeout"`
+	PingInterval     time.Duration `yaml:"ping_interval"`
+	PongTimeout      time.Duration `yaml:"pong_timeout"`
 }
 
 // WebSocketSecurity provides security middleware for WebSocket connections
 type WebSocketSecurity struct {
-	config           WebSocketSecurityConfig
-	authManager      *AuthManager
-	rateLimiter      *RateLimiter
-	anomalyDetector  *AnomalyDetector
+	config            WebSocketSecurityConfig
+	authManager       *AuthManager
+	rateLimiter       *RateLimiter
+	anomalyDetector   *AnomalyDetector
 	connectionTracker *ConnectionTracker
-	upgrader         websocket.Upgrader
+	upgrader          websocket.Upgrader
 }
 
 // ConnectionTracker tracks active WebSocket connections
 type ConnectionTracker struct {
-	connections      map[string]*ConnectionInfo
-	userConnections  map[string]int    // userID -> count
-	ipConnections    map[string]int    // IP -> count
-	globalCount      int
+	connections     map[string]*ConnectionInfo
+	userConnections map[string]int // userID -> count
+	ipConnections   map[string]int // IP -> count
+	globalCount     int
 	mutex           sync.RWMutex
 }
 
 // ConnectionInfo holds information about a WebSocket connection
 type ConnectionInfo struct {
-	ID               string            `json:"id"`
-	UserID           string            `json:"user_id"`
-	IP               string            `json:"ip"`
-	UserAgent        string            `json:"user_agent"`
-	ConnectedAt      time.Time         `json:"connected_at"`
-	LastActivity     time.Time         `json:"last_activity"`
-	MessageCount     int64             `json:"message_count"`
-	CanvasRooms      []string          `json:"canvas_rooms"`
-	Permissions      []string          `json:"permissions"`
-	IsAuthenticated  bool              `json:"is_authenticated"`
-	Metadata         map[string]string `json:"metadata"`
+	ID              string            `json:"id"`
+	UserID          string            `json:"user_id"`
+	IP              string            `json:"ip"`
+	UserAgent       string            `json:"user_agent"`
+	ConnectedAt     time.Time         `json:"connected_at"`
+	LastActivity    time.Time         `json:"last_activity"`
+	MessageCount    int64             `json:"message_count"`
+	CanvasRooms     []string          `json:"canvas_rooms"`
+	Permissions     []string          `json:"permissions"`
+	IsAuthenticated bool              `json:"is_authenticated"`
+	Metadata        map[string]string `json:"metadata"`
 }
 
 // WebSocketMessage represents a validated WebSocket message
@@ -292,7 +292,7 @@ func (wss *WebSocketSecurity) ValidateMessage(connInfo *ConnectionInfo, messageT
 			Success:   true,
 			Size:      int64(len(data)),
 			Metadata: map[string]interface{}{
-				"message_type": messageType,
+				"message_type":  messageType,
 				"connection_id": connInfo.ID,
 			},
 		}
