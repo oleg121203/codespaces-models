@@ -1,6 +1,4 @@
-# Docker Compose configuration for Models MCP Server
-
-version: '3.8'
+version: "3.8"
 
 services:
   # MCP Server
@@ -21,19 +19,19 @@ services:
       - MODELS_MCP_TOKENS_OPENAI=${OPENAI_API_KEY}
       - MODELS_MCP_TOKENS_ANTHROPIC=${ANTHROPIC_API_KEY}
       - MODELS_MCP_TOKENS_MISTRAL=${MISTRAL_API_KEY}
-      
+
       # Server Configuration
       - MODELS_MCP_DEFAULT_MODEL=${DEFAULT_MODEL:-gpt-4o-mini}
       - MODELS_MCP_MODEL_AUTO_SELECTION=${AUTO_SELECTION:-true}
       - MODELS_MCP_ENABLE_RATING_SYSTEM=${ENABLE_RATING:-true}
       - MODELS_MCP_TOOLSETS=${TOOLSETS:-models,multimodal,rating,validation}
       - MODELS_MCP_LOG_LEVEL=${LOG_LEVEL:-info}
-      
+
       # Database connections
       - REDIS_URL=redis://redis:6379
       - QDRANT_URL=http://qdrant:6333
       - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-models_mcp}?sslmode=disable
-      
+
       # Paths
       - MODELS_MCP_RATING_STORE_PATH=/app/data/rating_store.json
       - MODELS_MCP_LOG_FILE=/app/logs/server.log
@@ -72,7 +70,7 @@ services:
       - REDIS_URL=redis://redis:6379
       - QDRANT_URL=http://qdrant:6333
       - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-models_mcp}?sslmode=disable
-      
+
       # API Configuration
       - API_PORT=8080
       - API_CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
@@ -83,7 +81,15 @@ services:
     ports:
       - "8081:8080"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:8080/health",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -108,7 +114,7 @@ services:
       - REDIS_URL=redis://redis:6379
       - QDRANT_URL=http://qdrant:6333
       - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-models_mcp}?sslmode=disable
-      
+
       # Worker Configuration
       - WORKER_CONCURRENCY=${WORKER_CONCURRENCY:-5}
       - LOG_LEVEL=${LOG_LEVEL:-info}
@@ -205,12 +211,12 @@ services:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--web.console.libraries=/etc/prometheus/console_libraries'
-      - '--web.console.templates=/etc/prometheus/consoles'
-      - '--storage.tsdb.retention.time=200h'
-      - '--web.enable-lifecycle'
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/etc/prometheus/console_libraries"
+      - "--web.console.templates=/etc/prometheus/consoles"
+      - "--storage.tsdb.retention.time=200h"
+      - "--web.enable-lifecycle"
     networks:
       - mcp-network
     profiles:
@@ -247,6 +253,12 @@ volumes:
       type: none
       o: bind
       device: ./logs
+  redis_data:
+    driver: local
+  qdrant_data:
+    driver: local
+  postgres_data:
+    driver: local
   prometheus_data:
     driver: local
   grafana_data:

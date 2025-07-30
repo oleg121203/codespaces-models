@@ -3,7 +3,47 @@
 # Build script for Models MCP Server
 set -e
 
-echo "🔧 Building Models MCP Server..."
+# Help function
+show_help() {
+    echo "Usage: $0 [OPTIONS]"
+    echo ""
+    echo "Options:"
+    echo "  --skip-tests        Skip running tests during build"
+    echo "  --cross-platform    Build for multiple platforms"
+    echo "  --help, -h          Show this help message"
+    echo ""
+    echo "Examples:"
+    echo "  $0                  # Standard build with tests"
+    echo "  $0 --skip-tests     # Build without running tests"
+    echo "  $0 --cross-platform # Build for multiple platforms"
+    echo "  $0 --skip-tests --cross-platform # Build for multiple platforms without tests"
+}
+
+# Parse command line arguments
+SKIP_TESTS=false
+CROSS_PLATFORM=false
+
+for arg in "$@"; do
+    case $arg in
+        --skip-tests)
+            SKIP_TESTS=true
+            shift
+            ;;
+        --cross-platform)
+            CROSS_PLATFORM=true
+            shift
+            ;;
+        --help|-h)
+            show_help
+            exit 0
+            ;;
+        *)
+            print_error "Unknown option: $arg"
+            show_help
+            exit 1
+            ;;
+    esac
+done
 
 # Colors for output
 RED='\033[0;31m'
@@ -24,14 +64,23 @@ print_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
+echo "🔧 Building Models MCP Server..."
+
 # Check Go version
 print_status "Checking Go version..."
 if ! command -v go &> /dev/null; then
-    print_error "Go is not installed. Please install Go 1.23 or later."
+    print_error "Go is not installed. Please install Go 1.21 or later."
     exit 1
 fi
 
 GO_VERSION=$(go version | awk '{print $3}' | sed 's/go//')
+REQUIRED_VERSION="1.21"
+
+# Simple version comparison (works for semantic versioning)
+if ! printf '%s\n' "$REQUIRED_VERSION" "$GO_VERSION" | sort -V | head -n1 | grep -q "^$REQUIRED_VERSION$"; then
+    print_warning "Go version $GO_VERSION might be too old. Recommended: $REQUIRED_VERSION or later."
+fi
+
 print_status "Found Go version: $GO_VERSION"
 
 # Set build variables
@@ -63,9 +112,14 @@ print_status "Verifying dependencies..."
 go mod verify
 
 # Run tests (optional)
-if [ "$1" != "--skip-tests" ]; then
+if [ "$SKIP_TESTS" = false ]; then
     print_status "Running tests..."
-    go test ./... -v
+    if ! go test ./... -v; then
+        print_error "Tests failed! Use --skip-tests to bypass."
+        exit 1
+    fi
+else
+    print_status "Skipping tests as requested..."
 fi
 
 # Build for current platform
@@ -78,11 +132,11 @@ CGO_ENABLED=0 go build \
 # Verify the build
 if [ -f "$BUILD_DIR/$BINARY_NAME" ]; then
     print_status "Build successful! Binary created: $BUILD_DIR/$BINARY_NAME"
-    
+
     # Get binary size
     BINARY_SIZE=$(du -h "$BUILD_DIR/$BINARY_NAME" | cut -f1)
     print_status "Binary size: $BINARY_SIZE"
-    
+
     # Test the binary
     print_status "Testing binary..."
     if "$BUILD_DIR/$BINARY_NAME" --version &> /dev/null; then
@@ -96,9 +150,9 @@ else
 fi
 
 # Build for multiple platforms (optional)
-if [ "$1" = "--cross-platform" ] || [ "$2" = "--cross-platform" ]; then
+if [ "$CROSS_PLATFORM" = true ]; then
     print_status "Building for multiple platforms..."
-    
+
     # Define target platforms
     platforms=(
         "linux/amd64"
@@ -107,22 +161,25 @@ if [ "$1" = "--cross-platform" ] || [ "$2" = "--cross-platform" ]; then
         "darwin/arm64"
         "windows/amd64"
     )
-    
+
     for platform in "${platforms[@]}"; do
         IFS='/' read -r os arch <<< "$platform"
         output_name="$BUILD_DIR/${BINARY_NAME}-${os}-${arch}"
-        
+
         if [ "$os" = "windows" ]; then
             output_name="${output_name}.exe"
         fi
-        
+
         print_status "Building for $os/$arch..."
-        
-        GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build \
+
+        if ! GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build \
             -ldflags "$LDFLAGS" \
             -o "$output_name" \
-            ./cmd/models-mcp-server
-        
+            ./cmd/models-mcp-server 2>/dev/null; then
+            print_warning "✗ $os/$arch build failed"
+            continue
+        fi
+
         if [ -f "$output_name" ]; then
             size=$(du -h "$output_name" | cut -f1)
             print_status "✓ $os/$arch build complete ($size)"
@@ -215,14 +272,27 @@ After=network.target
 
 [Service]
 Type=simple
-User=nobody
-Group=nogroup
+User=models-mcp
+Group=models-mcp
 ExecStart=/usr/local/bin/models-mcp-server stdio
 Restart=always
 RestartSec=5
+WorkingDirectory=/var/lib/models-mcp
 Environment=MODELS_MCP_TOKENS_GITHUB=your_github_token_here
 Environment=MODELS_MCP_DEFAULT_MODEL=gpt-4o-mini
 Environment=MODELS_MCP_TOOLSETS=models,multimodal,rating,validation
+
+# Security settings
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/models-mcp
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
 
 [Install]
 WantedBy=multi-user.target
@@ -261,4 +331,3 @@ echo ""
 echo "📖 Documentation:"
 echo "   • README.md - Full documentation"
 echo "   • examples/ - Usage examples"
-EOF

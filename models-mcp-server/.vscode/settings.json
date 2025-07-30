@@ -3,7 +3,7 @@
     "go.useLanguageServer": true,
     "go.gocodeAutoBuild": false,
     "go.lintOnSave": "package",
-    "go.vetOnSave": "package", 
+    "go.vetOnSave": "package",
     "go.buildOnSave": "package",
     "go.testOnSave": false,
     "go.coverOnSave": false,
@@ -20,7 +20,7 @@
         "coveredGutterStyle": "blockblue",
         "uncoveredGutterStyle": "blockred"
     },
-    
+
     "editor.formatOnSave": true,
     "editor.formatOnPaste": true,
     "editor.formatOnType": false,
@@ -35,7 +35,7 @@
     "editor.detectIndentation": false,
     "editor.renderWhitespace": "boundary",
     "editor.trimAutoWhitespace": true,
-    
+
     "files.eol": "\n",
     "files.insertFinalNewline": true,
     "files.trimTrailingWhitespace": true,
@@ -60,12 +60,12 @@
         "**/.git/objects/**": true,
         "**/.git/subtree-cache/**": true
     },
-    
+
     "typescript.preferences.quoteStyle": "single",
     "javascript.preferences.quoteStyle": "single",
     "typescript.suggest.autoImports": true,
     "javascript.suggest.autoImports": true,
-    
+
     "json.format.enable": true,
     "yaml.format.enable": true,
     "yaml.validate": true,
@@ -74,25 +74,25 @@
         "https://json.schemastore.org/docker-compose.json": ["docker-compose.yml", "docker-compose.*.yml"],
         "https://raw.githubusercontent.com/kubernetes/kubernetes/master/api/openapi-spec/swagger.json": ["deployments/kubernetes/*.yaml", "deployments/kubernetes/*.yml"]
     },
-    
+
     "docker.defaultRegistryPath": "",
     "docker.dockerPath": "docker",
     "docker.enableDockerComposeLanguageService": true,
-    
+
     "git.enableSmartCommit": true,
     "git.confirmSync": false,
     "git.autofetch": true,
     "git.defaultCloneDirectory": "",
-    
+
     "terminal.integrated.defaultProfile.linux": "bash",
-    "terminal.integrated.defaultProfile.osx": "zsh", 
+    "terminal.integrated.defaultProfile.osx": "zsh",
     "terminal.integrated.defaultProfile.windows": "PowerShell",
     "terminal.integrated.cwd": "${workspaceFolder}",
-    
+
     "explorer.confirmDelete": false,
     "explorer.confirmDragAndDrop": false,
     "explorer.openEditors.visible": 1,
-    
+
     "search.exclude": {
         "**/node_modules": true,
         "**/bower_components": true,
@@ -102,18 +102,18 @@
         "**/vendor": true,
         "**/.git": true
     },
-    
+
     "workbench.editor.enablePreview": false,
     "workbench.editor.enablePreviewFromQuickOpen": false,
     "workbench.startupEditor": "readme",
-    
+
     "debug.console.fontSize": 12,
     "debug.console.lineHeight": 16,
     "debug.inlineValues": "on",
-    
+
     "problems.decorations.enabled": true,
     "problems.showCurrentInStatus": true,
-    
+
     "[go]": {
         "editor.insertSpaces": false,
         "editor.formatOnSave": true,
@@ -154,11 +154,11 @@
         "editor.insertSpaces": true,
         "editor.tabSize": 2
     },
-    
+
     "rest-client.environmentVariables": {
         "local": {
             "baseUrl": "http://localhost:8080",
-            "mcpUrl": "ws://localhost:8081", 
+            "mcpUrl": "ws://localhost:8081",
             "wsUrl": "ws://localhost:8082"
         },
         "staging": {
@@ -172,13 +172,15 @@
             "wsUrl": "wss://models-mcp.com/ws"
         }
     },
-    
+
     "http.proxyStrictSSL": false,
     "http.systemCertificates": true,
-    
+
     "security.workspace.trust.untrustedFiles": "open",
-    
+
     "telemetry.telemetryLevel": "off",
-    
-    "extensions.ignoreRecommendations": false
+
+    "extensions.ignoreRecommendations": false,
+    "containers.containerCommand": "docker",
+    "containers.enableComposeLanguageService": true
 }
