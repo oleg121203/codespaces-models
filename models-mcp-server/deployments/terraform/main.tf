@@ -254,12 +254,24 @@ module "monitoring" {
   vpc_id       = module.vpc.vpc_id
   subnet_ids   = module.vpc.private_subnet_ids
   environment  = var.environment
+  aws_region   = var.aws_region
   
   # Prometheus configuration
   prometheus_storage_size = var.prometheus_storage_size
   grafana_admin_password  = var.grafana_admin_password
   
+  # OIDC configuration for IRSA
+  oidc_provider_arn = module.eks.oidc_provider_arn
+  oidc_provider_url = module.eks.oidc_provider_url
+  
+  # Ingress configuration
+  enable_ingress        = var.domain_name != "" ? true : false
+  domain_name          = var.domain_name
+  ssl_certificate_arn  = var.ssl_certificate_arn
+  
   tags = local.common_tags
+
+  depends_on = [module.eks]
 }
 
 # Route53 DNS (if domain is provided)

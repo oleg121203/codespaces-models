@@ -1,0 +1,287 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "WebSocket Monitoring",
+    "tags": ["models-mcp", "websocket", "realtime"],
+    "style": "dark",
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Active WebSocket Connections",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "websocket_connections_active{job=\"models-mcp-websocket\"}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "yellow",
+                  "value": 100
+                },
+                {
+                  "color": "red",
+                  "value": 1000
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": 2,
+        "title": "Message Throughput",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(websocket_messages_sent_total{job=\"models-mcp-websocket\"}[5m])",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "msg/sec"
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 6,
+          "y": 0
+        }
+      },
+      {
+        "id": 3,
+        "title": "Connection Errors",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "rate(websocket_connection_errors_total{job=\"models-mcp-websocket\"}[5m])",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "errors/sec",
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "yellow",
+                  "value": 0.1
+                },
+                {
+                  "color": "red",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 12,
+          "y": 0
+        }
+      },
+      {
+        "id": 4,
+        "title": "Average Message Size",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "websocket_message_size_bytes{job=\"models-mcp-websocket\"}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes"
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 18,
+          "y": 0
+        }
+      },
+      {
+        "id": 5,
+        "title": "WebSocket Connections Over Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "websocket_connections_active{job=\"models-mcp-websocket\"}",
+            "refId": "A",
+            "legendFormat": "Active Connections"
+          },
+          {
+            "expr": "rate(websocket_connections_total{job=\"models-mcp-websocket\"}[5m])",
+            "refId": "B",
+            "legendFormat": "New Connections/sec"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Connections",
+            "min": 0
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 4
+        }
+      },
+      {
+        "id": 6,
+        "title": "Message Flow",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(websocket_messages_sent_total{job=\"models-mcp-websocket\"}[5m])",
+            "refId": "A",
+            "legendFormat": "Messages Sent/sec"
+          },
+          {
+            "expr": "rate(websocket_messages_received_total{job=\"models-mcp-websocket\"}[5m])",
+            "refId": "B",
+            "legendFormat": "Messages Received/sec"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Messages/sec",
+            "min": 0
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 4
+        }
+      },
+      {
+        "id": 7,
+        "title": "Canvas Operations",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(canvas_operations_total{job=\"models-mcp-websocket\"}[5m])",
+            "refId": "A",
+            "legendFormat": "Canvas Ops/sec ({{operation}})"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Operations/sec",
+            "min": 0
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 12
+        }
+      },
+      {
+        "id": 8,
+        "title": "Connection Duration Distribution",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, rate(websocket_connection_duration_seconds_bucket{job=\"models-mcp-websocket\"}[5m]))",
+            "refId": "A",
+            "legendFormat": "50th percentile"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(websocket_connection_duration_seconds_bucket{job=\"models-mcp-websocket\"}[5m]))",
+            "refId": "B",
+            "legendFormat": "95th percentile"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Duration (seconds)",
+            "min": 0
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 12
+        }
+      },
+      {
+        "id": 9,
+        "title": "Real-time WebSocket Status",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "websocket_connections_active{job=\"models-mcp-websocket\"}",
+            "refId": "A",
+            "format": "table",
+            "instant": true
+          },
+          {
+            "expr": "rate(websocket_messages_sent_total{job=\"models-mcp-websocket\"}[1m])",
+            "refId": "B",
+            "format": "table",
+            "instant": true
+          }
+        ],
+        "transformations": [
+          {
+            "id": "merge",
+            "options": {}
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 24,
+          "x": 0,
+          "y": 20
+        }
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "timepicker": {},
+    "templating": {
+      "list": []
+    },
+    "annotations": {
+      "list": []
+    },
+    "refresh": "5s",
+    "schemaVersion": 36,
+    "version": 0,
+    "links": []
+  }
+}
