@@ -1,0 +1,58 @@
+apiVersion: v2
+name: models-mcp-server
+description: A comprehensive Helm chart for Models MCP Server with WebSocket collaboration, background workers, and enterprise features
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+
+keywords:
+  - mcp
+  - ai
+  - models
+  - websocket
+  - collaboration
+  - github-models
+  - background-worker
+  - observability
+
+home: https://github.com/your-org/models-mcp-server
+sources:
+  - https://github.com/your-org/models-mcp-server
+
+maintainers:
+  - name: Development Team
+    email: dev@your-org.com
+    url: https://github.com/your-org
+
+dependencies:
+  - name: redis
+    version: "17.11.3"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: redis.enabled
+  - name: qdrant
+    version: "0.5.0"
+    repository: "https://qdrant.github.io/qdrant-helm"
+    condition: qdrant.enabled
+
+annotations:
+  category: AI/ML
+  licenses: Apache-2.0
+  
+  # Cloud-specific annotations
+  artifacthub.io/operator: "false"
+  artifacthub.io/prerelease: "false"
+  artifacthub.io/containsSecurityUpdates: "true"
+  
+  # Capabilities
+  artifacthub.io/changes: |
+    - kind: added
+      description: Initial Helm chart for Models MCP Server
+    - kind: added  
+      description: WebSocket collaboration support
+    - kind: added
+      description: Background worker system
+    - kind: added
+      description: Enterprise security and observability
+
+engine: gotpl
+kubeVersion: ">=1.24.0-0"

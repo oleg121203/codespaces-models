@@ -1,0 +1,188 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Launch MCP Server",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/models-mcp-server",
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}",
+                "SERVER_PORT": "8080",
+                "MCP_PORT": "8081", 
+                "WEBSOCKET_PORT": "8082",
+                "LOG_LEVEL": "debug",
+                "DEBUG_MODE": "true",
+                "CORS_ORIGINS": "*",
+                "PROMETHEUS_ENABLED": "true"
+            },
+            "args": [],
+            "showLog": true,
+            "trace": "verbose",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Launch API Server",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/models-api-server",
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}",
+                "SERVER_PORT": "8080",
+                "LOG_LEVEL": "debug",
+                "DEBUG_MODE": "true",
+                "CORS_ORIGINS": "*"
+            },
+            "args": [],
+            "showLog": true,
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Launch Test Server",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/test-server",
+            "env": {
+                "SERVER_PORT": "8090",
+                "LOG_LEVEL": "debug"
+            },
+            "args": [],
+            "showLog": true,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Debug Current Test",
+            "type": "go",
+            "request": "launch",
+            "mode": "test",
+            "program": "${workspaceFolder}",
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}",
+                "LOG_LEVEL": "debug"
+            },
+            "args": ["-test.v", "-test.run", "^${input:testName}$"],
+            "showLog": true,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Debug Package Tests",
+            "type": "go",
+            "request": "launch",
+            "mode": "test",
+            "program": "${fileDirname}",
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}",
+                "LOG_LEVEL": "debug"
+            },
+            "args": ["-test.v"],
+            "showLog": true,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Debug All Tests",
+            "type": "go",
+            "request": "launch",
+            "mode": "test", 
+            "program": "${workspaceFolder}",
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}",
+                "LOG_LEVEL": "debug"
+            },
+            "args": ["-test.v", "-test.race"],
+            "showLog": true,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Debug Benchmark",
+            "type": "go",
+            "request": "launch",
+            "mode": "test",
+            "program": "${workspaceFolder}",
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+            },
+            "args": ["-test.bench=.", "-test.benchmem"],
+            "showLog": true,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Attach to Process",
+            "type": "go",
+            "request": "attach",
+            "mode": "local",
+            "processId": "${command:pickProcess}",
+            "showLog": true
+        },
+        {
+            "name": "Connect to Remote Delve",
+            "type": "go",
+            "request": "attach",
+            "mode": "remote",
+            "remotePath": "${workspaceFolder}",
+            "port": 2345,
+            "host": "127.0.0.1",
+            "showLog": true
+        },
+        {
+            "name": "Launch with Custom Config",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/cmd/models-mcp-server",
+            "env": {
+                "GITHUB_TOKEN": "${env:GITHUB_TOKEN}",
+                "SERVER_PORT": "${input:serverPort}",
+                "MCP_PORT": "${input:mcpPort}",
+                "WEBSOCKET_PORT": "${input:websocketPort}",
+                "LOG_LEVEL": "${input:logLevel}",
+                "DEBUG_MODE": "true"
+            },
+            "args": [],
+            "showLog": true,
+            "console": "integratedTerminal"
+        }
+    ],
+    "inputs": [
+        {
+            "id": "testName",
+            "description": "Test function name",
+            "default": "TestMain",
+            "type": "promptString"
+        },
+        {
+            "id": "serverPort",
+            "description": "Server port",
+            "default": "8080",
+            "type": "promptString"
+        },
+        {
+            "id": "mcpPort", 
+            "description": "MCP port",
+            "default": "8081",
+            "type": "promptString"
+        },
+        {
+            "id": "websocketPort",
+            "description": "WebSocket port", 
+            "default": "8082",
+            "type": "promptString"
+        },
+        {
+            "id": "logLevel",
+            "description": "Log level",
+            "default": "debug",
+            "type": "pickString",
+            "options": [
+                "debug",
+                "info", 
+                "warn",
+                "error"
+            ]
+        }
+    ]
+}

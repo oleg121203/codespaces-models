@@ -1,0 +1,75 @@
+# Models Worker Configuration
+
+# Worker Pool Configuration
+worker_pool_size: 10
+job_timeout: 300s
+health_port: 9090
+
+# Redis Configuration (Job Queue)
+redis_url: "redis://localhost:6379"
+redis_password: ""
+redis_db: 1
+
+# Vector Database Configuration
+qdrant_url: "http://localhost:6333"
+qdrant_collection: "models_embeddings"
+
+# GitHub Configuration
+github_token: "" # Set via environment variable
+
+# Observability Configuration
+metrics_enabled: true
+tracing_enabled: true
+log_level: "info"
+log_format: "json"
+
+# Job Types Configuration
+job_types:
+  model_discovery:
+    enabled: true
+    schedule: "0 */6 * * *"  # Every 6 hours
+    timeout: 600s
+    max_retries: 3
+    
+  capability_analysis:
+    enabled: true
+    schedule: "0 0 * * *"    # Daily at midnight
+    timeout: 900s
+    max_retries: 2
+    
+  embedding_generation:
+    enabled: true
+    schedule: "0 */2 * * *"  # Every 2 hours
+    timeout: 1800s
+    max_retries: 5
+    
+  cache_cleanup:
+    enabled: true
+    schedule: "0 3 * * *"    # Daily at 3 AM
+    timeout: 300s
+    max_retries: 1
+
+# Performance Configuration
+performance:
+  max_concurrent_jobs: 50
+  queue_check_interval: 10s
+  job_retention_days: 7
+  failed_job_retention_days: 30
+  
+# Security Configuration
+security:
+  api_key_required: false
+  rate_limit_per_hour: 1000
+  max_payload_size: "10MB"
+
+# Monitoring Configuration
+monitoring:
+  health_check_interval: 30s
+  metrics_collection_interval: 15s
+  trace_sample_rate: 0.1
+  
+# Development Configuration (used in development mode)
+development:
+  debug_mode: false
+  mock_external_apis: false
+  local_storage_path: "/tmp/models-worker"

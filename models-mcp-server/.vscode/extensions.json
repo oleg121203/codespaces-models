@@ -1,0 +1,41 @@
+{
+    "recommendations": [
+        "golang.go",
+        "ms-vscode.vscode-typescript-next",
+        "ms-vscode.vscode-json",
+        "redhat.vscode-yaml",
+        "ms-vscode-remote.remote-containers",
+        "ms-azuretools.vscode-docker",
+        "humao.rest-client",
+        "github.copilot",
+        "github.copilot-chat",
+        "ms-vscode.test-adapter-converter",
+        "hbenl.vscode-test-explorer",
+        "ethan-reesor.vscode-go-test-adapter",
+        "ms-vscode.makefile-tools",
+        "ms-kubernetes-tools.vscode-kubernetes-tools",
+        "ms-vscode.remote-ssh",
+        "ms-vscode.remote-ssh-edit",
+        "ms-vscode-remote.remote-wsl",
+        "github.vscode-pull-request-github",
+        "eamodio.gitlens",
+        "davidanson.vscode-markdownlint",
+        "yzhang.markdown-all-in-one",
+        "bradlc.vscode-tailwindcss",
+        "formulahendry.auto-rename-tag",
+        "esbenp.prettier-vscode",
+        "ms-vscode.vscode-json",
+        "tamasfe.even-better-toml",
+        "ms-vscode.hexeditor",
+        "alefragnani.bookmarks",
+        "gruntfuggly.todo-tree",
+        "aaron-bond.better-comments",
+        "visualstudioexptteam.vscodeintellicode",
+        "ms-vscode.vscode-github-issue-notebooks",
+        "github.remotehub"
+    ],
+    "unwantedRecommendations": [
+        "ms-vscode.vscode-typescript",
+        "vscode.typescript-language-features"
+    ]
+}

@@ -1,0 +1,238 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-websocket-server
+  namespace: models-mcp-server
+  labels:
+    app.kubernetes.io/name: models-mcp-server
+    app.kubernetes.io/component: websocket-server
+    app.kubernetes.io/version: "1.0.0"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: models-mcp-server
+      app.kubernetes.io/component: websocket-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: models-mcp-server
+        app.kubernetes.io/component: websocket-server
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/ws/metrics"
+    spec:
+      serviceAccountName: models-mcp-service-account
+      imagePullSecrets:
+      - name: registry-credentials
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 2000
+      containers:
+      - name: websocket-server
+        image: models-mcp-server:latest
+        imagePullPolicy: IfNotPresent
+        command: ["/app/models-mcp-server"]
+        args: ["--mode=websocket"]
+        ports:
+        - name: websocket
+          containerPort: 8081
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        env:
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: models-mcp-secrets
+              key: github-token
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: models-mcp-secrets
+              key: jwt-secret
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: models-mcp-secrets
+              key: redis-password
+              optional: true
+        envFrom:
+        - configMapRef:
+            name: models-mcp-config
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /ws/health
+            port: websocket
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ws/ready
+            port: websocket
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: websocket-cache
+          mountPath: /app/websocket-cache
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: websocket-cache
+        emptyDir:
+          sizeLimit: 2Gi
+      nodeSelector:
+        kubernetes.io/os: linux
+      tolerations:
+      - key: "models-mcp-server/dedicated"
+        operator: "Equal"
+        value: "true"
+        effect: "NoSchedule"
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app.kubernetes.io/component
+                  operator: In
+                  values:
+                  - websocket-server
+              topologyKey: kubernetes.io/hostname
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-worker
+  namespace: models-mcp-server
+  labels:
+    app.kubernetes.io/name: models-mcp-server
+    app.kubernetes.io/component: worker
+    app.kubernetes.io/version: "1.0.0"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: models-mcp-server
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: models-mcp-server
+        app.kubernetes.io/component: worker
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: models-mcp-service-account
+      imagePullSecrets:
+      - name: registry-credentials
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 2000
+      containers:
+      - name: worker
+        image: models-mcp-server:latest
+        imagePullPolicy: IfNotPresent
+        command: ["/app/models-worker"]
+        ports:
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        env:
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: models-mcp-secrets
+              key: github-token
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: models-mcp-secrets
+              key: redis-password
+              optional: true
+        envFrom:
+        - configMapRef:
+            name: models-mcp-config
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: metrics
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: metrics
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: worker-data
+          mountPath: /app/data
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: worker-data
+        emptyDir:
+          sizeLimit: 5Gi
+      nodeSelector:
+        kubernetes.io/os: linux
+      tolerations:
+      - key: "models-mcp-server/dedicated"
+        operator: "Equal"
+        value: "true"
+        effect: "NoSchedule"

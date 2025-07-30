@@ -1,0 +1,112 @@
+# Development environment values
+# Override default values for development deployment
+
+# Reduced resource requirements for development
+replicaCount:
+  apiServer: 1
+  websocketServer: 1
+  worker: 1
+
+resources:
+  apiServer:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  websocketServer:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  worker:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# Development configuration
+config:
+  server:
+    logLevel: "debug"
+  observability:
+    tracingSampleRate: 1.0  # Sample all traces in dev
+  pipeline:
+    workerPoolSize: 2
+    maxConcurrentJobs: 10
+
+# Disable autoscaling in development
+autoscaling:
+  enabled: false
+
+# Use NodePort for local development
+service:
+  type: NodePort
+
+# Disable ingress or use local domains
+ingress:
+  enabled: true
+  hosts:
+    - host: api.models-mcp.dev
+      paths:
+        - path: /
+          pathType: Prefix
+          backend: api
+    - host: ws.models-mcp.dev
+      paths:
+        - path: /ws
+          pathType: Prefix
+          backend: websocket
+  tls: []  # Disable TLS in development
+
+# Use smaller storage for development
+redis:
+  enabled: true
+  master:
+    persistence:
+      size: 1Gi
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+qdrant:
+  enabled: true
+  persistence:
+    size: 5Gi
+  resources:
+    limits:
+      cpu: 200m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+# Enable development features
+development:
+  enabled: true
+  debug: true
+  mockExternalApis: true
+
+# Disable monitoring in development
+monitoring:
+  serviceMonitor:
+    enabled: false
+  prometheusRule:
+    enabled: false
+
+# Disable network policies for easier development
+networkPolicy:
+  enabled: false
+
+# Enable tests
+tests:
+  enabled: true

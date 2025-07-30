@@ -1,0 +1,184 @@
+{
+    "go.toolsManagement.checkForUpdates": "local",
+    "go.useLanguageServer": true,
+    "go.gocodeAutoBuild": false,
+    "go.lintOnSave": "package",
+    "go.vetOnSave": "package", 
+    "go.buildOnSave": "package",
+    "go.testOnSave": false,
+    "go.coverOnSave": false,
+    "go.formatTool": "gofumpt",
+    "go.lintTool": "golangci-lint",
+    "go.generateTestsFlags": ["-exported"],
+    "go.testFlags": ["-v", "-race"],
+    "go.buildFlags": ["-v"],
+    "go.testTimeout": "30s",
+    "go.coverageDecorator": {
+        "type": "gutter",
+        "coveredHighlightColor": "rgba(64,128,128,0.5)",
+        "uncoveredHighlightColor": "rgba(128,64,64,0.25)",
+        "coveredGutterStyle": "blockblue",
+        "uncoveredGutterStyle": "blockred"
+    },
+    
+    "editor.formatOnSave": true,
+    "editor.formatOnPaste": true,
+    "editor.formatOnType": false,
+    "editor.codeActionsOnSave": {
+        "source.organizeImports": "explicit",
+        "source.fixAll": "explicit",
+        "source.fixAll.eslint": "explicit"
+    },
+    "editor.rulers": [80, 120],
+    "editor.tabSize": 4,
+    "editor.insertSpaces": false,
+    "editor.detectIndentation": false,
+    "editor.renderWhitespace": "boundary",
+    "editor.trimAutoWhitespace": true,
+    
+    "files.eol": "\n",
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true,
+    "files.trimFinalNewlines": true,
+    "files.encoding": "utf8",
+    "files.exclude": {
+        "**/node_modules": true,
+        "**/tmp": true,
+        "**/bin": true,
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/CVS": true,
+        "**/.DS_Store": true,
+        "**/coverage.out": true,
+        "**/coverage.html": true
+    },
+    "files.watcherExclude": {
+        "**/node_modules/**": true,
+        "**/tmp/**": true,
+        "**/bin/**": true,
+        "**/.git/objects/**": true,
+        "**/.git/subtree-cache/**": true
+    },
+    
+    "typescript.preferences.quoteStyle": "single",
+    "javascript.preferences.quoteStyle": "single",
+    "typescript.suggest.autoImports": true,
+    "javascript.suggest.autoImports": true,
+    
+    "json.format.enable": true,
+    "yaml.format.enable": true,
+    "yaml.validate": true,
+    "yaml.schemas": {
+        "https://json.schemastore.org/github-workflow.json": ".github/workflows/*.yml",
+        "https://json.schemastore.org/docker-compose.json": ["docker-compose.yml", "docker-compose.*.yml"],
+        "https://raw.githubusercontent.com/kubernetes/kubernetes/master/api/openapi-spec/swagger.json": ["deployments/kubernetes/*.yaml", "deployments/kubernetes/*.yml"]
+    },
+    
+    "docker.defaultRegistryPath": "",
+    "docker.dockerPath": "docker",
+    "docker.enableDockerComposeLanguageService": true,
+    
+    "git.enableSmartCommit": true,
+    "git.confirmSync": false,
+    "git.autofetch": true,
+    "git.defaultCloneDirectory": "",
+    
+    "terminal.integrated.defaultProfile.linux": "bash",
+    "terminal.integrated.defaultProfile.osx": "zsh", 
+    "terminal.integrated.defaultProfile.windows": "PowerShell",
+    "terminal.integrated.cwd": "${workspaceFolder}",
+    
+    "explorer.confirmDelete": false,
+    "explorer.confirmDragAndDrop": false,
+    "explorer.openEditors.visible": 1,
+    
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/bower_components": true,
+        "**/*.code-search": true,
+        "**/tmp": true,
+        "**/bin": true,
+        "**/vendor": true,
+        "**/.git": true
+    },
+    
+    "workbench.editor.enablePreview": false,
+    "workbench.editor.enablePreviewFromQuickOpen": false,
+    "workbench.startupEditor": "readme",
+    
+    "debug.console.fontSize": 12,
+    "debug.console.lineHeight": 16,
+    "debug.inlineValues": "on",
+    
+    "problems.decorations.enabled": true,
+    "problems.showCurrentInStatus": true,
+    
+    "[go]": {
+        "editor.insertSpaces": false,
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    },
+    "[json]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.autoIndent": "advanced"
+    },
+    "[jsonc]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.autoIndent": "advanced"
+    },
+    "[yaml]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.autoIndent": "advanced"
+    },
+    "[markdown]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.wordWrap": "on",
+        "editor.quickSuggestions": {
+            "other": false,
+            "comments": false,
+            "strings": false
+        }
+    },
+    "[dockerfile]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4
+    },
+    "[shellscript]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2
+    },
+    
+    "rest-client.environmentVariables": {
+        "local": {
+            "baseUrl": "http://localhost:8080",
+            "mcpUrl": "ws://localhost:8081", 
+            "wsUrl": "ws://localhost:8082"
+        },
+        "staging": {
+            "baseUrl": "https://staging.models-mcp.com",
+            "mcpUrl": "wss://staging.models-mcp.com/mcp",
+            "wsUrl": "wss://staging.models-mcp.com/ws"
+        },
+        "production": {
+            "baseUrl": "https://models-mcp.com",
+            "mcpUrl": "wss://models-mcp.com/mcp",
+            "wsUrl": "wss://models-mcp.com/ws"
+        }
+    },
+    
+    "http.proxyStrictSSL": false,
+    "http.systemCertificates": true,
+    
+    "security.workspace.trust.untrustedFiles": "open",
+    
+    "telemetry.telemetryLevel": "off",
+    
+    "extensions.ignoreRecommendations": false
+}

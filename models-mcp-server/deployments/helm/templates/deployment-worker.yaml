@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "models-mcp-server.fullname" . }}-worker
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "models-mcp-server.workerLabels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount.worker }}
+  {{- end }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "models-mcp-server.workerSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.service.metricsPort | quote }}
+        prometheus.io/path: "/metrics"
+      labels:
+        {{- include "models-mcp-server.workerSelectorLabels" . | nindent 8 }}
+    spec:
+      {{- include "models-mcp-server.imagePullSecrets" . | nindent 6 }}
+      serviceAccountName: {{ include "models-mcp-server.serviceAccountName" . }}
+      securityContext:
+        {{- include "models-mcp-server.podSecurityContext" . | nindent 8 }}
+      containers:
+      - name: worker
+        image: {{ include "models-mcp-server.image" . }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        command: ["/app/models-worker"]
+        ports:
+        - name: metrics
+          containerPort: {{ .Values.config.server.metricsPort }}
+          protocol: TCP
+        env:
+        {{- include "models-mcp-server.commonEnv" . | nindent 8 }}
+        {{- include "models-mcp-server.secretEnv" . | nindent 8 }}
+        envFrom:
+        - configMapRef:
+            name: {{ include "models-mcp-server.fullname" . }}-config
+        resources:
+          {{- include "models-mcp-server.workerResources" . | nindent 10 }}
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: metrics
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: metrics
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          {{- include "models-mcp-server.securityContext" . | nindent 10 }}
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: worker-data
+          mountPath: /app/data
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: worker-data
+        emptyDir:
+          sizeLimit: 5Gi
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

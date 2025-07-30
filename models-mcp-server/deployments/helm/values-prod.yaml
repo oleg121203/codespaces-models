@@ -1,0 +1,235 @@
+# Production environment values
+# Override default values for production deployment
+
+# Production-scale replicas
+replicaCount:
+  apiServer: 5
+  websocketServer: 3
+  worker: 3
+
+# Production resource requirements
+resources:
+  apiServer:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  websocketServer:
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
+      cpu: 1000m
+      memory: 1Gi
+  worker:
+    limits:
+      cpu: 1500m
+      memory: 1.5Gi
+    requests:
+      cpu: 750m
+      memory: 768Mi
+
+# Enable autoscaling for production
+autoscaling:
+  enabled: true
+  apiServer:
+    minReplicas: 5
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 60
+    targetMemoryUtilizationPercentage: 70
+  websocketServer:
+    minReplicas: 3
+    maxReplicas: 15
+    targetCPUUtilizationPercentage: 60
+    targetMemoryUtilizationPercentage: 70
+  worker:
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+# Production configuration
+config:
+  server:
+    logLevel: "info"
+  observability:
+    tracingSampleRate: 0.05  # Sample 5% of traces in production
+  pipeline:
+    workerPoolSize: 20
+    maxConcurrentJobs: 100
+  security:
+    rateLimitPerMinute: 120
+    rateLimitBurst: 200
+  websocket:
+    maxConnections: 5000
+
+# Production ingress with proper domains
+ingress:
+  enabled: true
+  annotations:
+    nginx.ingress.kubernetes.io/rate-limit: "200"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: api.models-mcp.yourdomain.com
+      paths:
+        - path: /
+          pathType: Prefix
+          backend: api
+    - host: ws.models-mcp.yourdomain.com
+      paths:
+        - path: /ws
+          pathType: Prefix
+          backend: websocket
+  tls:
+    - secretName: models-mcp-prod-tls
+      hosts:
+        - api.models-mcp.yourdomain.com
+        - ws.models-mcp.yourdomain.com
+
+# Production storage requirements
+redis:
+  enabled: true
+  master:
+    persistence:
+      enabled: true
+      size: 50Gi
+      storageClass: "fast-ssd"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  
+  # Redis HA configuration for production
+  replica:
+    replicaCount: 2
+    persistence:
+      enabled: true
+      size: 50Gi
+      storageClass: "fast-ssd"
+
+qdrant:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 200Gi
+    storageClass: "fast-ssd"
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+
+# Enable production monitoring
+monitoring:
+  serviceMonitor:
+    enabled: true
+    interval: 15s
+    labels:
+      release: prometheus
+  
+  prometheusRule:
+    enabled: true
+    rules:
+      - alert: ModelsServerHighCPU
+        expr: rate(container_cpu_usage_seconds_total[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Models MCP Server high CPU usage"
+      
+      - alert: ModelsServerHighMemory
+        expr: container_memory_usage_bytes / container_spec_memory_limit_bytes > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Models MCP Server high memory usage"
+      
+      - alert: WebSocketConnectionsHigh
+        expr: websocket_connections_active > 4000
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High number of WebSocket connections"
+
+# Enable network policies for security
+networkPolicy:
+  enabled: true
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            name: ingress-nginx
+      ports:
+      - protocol: TCP
+        port: 8080
+      - protocol: TCP
+        port: 8081
+  egress:
+    - to: []
+      ports:
+      - protocol: TCP
+        port: 443  # HTTPS outbound
+      - protocol: UDP
+        port: 53   # DNS
+
+# Production pod disruption budget
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2
+
+# Enable backup for production
+backup:
+  enabled: true
+  schedule: "0 2 * * *"  # Daily at 2 AM
+  retention: "30d"
+  s3:
+    bucket: "models-mcp-backups"
+    region: "us-west-2"
+    # Credentials should be set via secrets
+
+# Disable development features
+development:
+  enabled: false
+  debug: false
+  mockExternalApis: false
+
+# Production affinity rules
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+    - weight: 100
+      podAffinityTerm:
+        labelSelector:
+          matchExpressions:
+          - key: app.kubernetes.io/name
+            operator: In
+            values:
+            - models-mcp-server
+        topologyKey: kubernetes.io/hostname
+
+# Production tolerations for dedicated nodes
+tolerations:
+- key: "models-mcp-server/dedicated"
+  operator: "Equal"
+  value: "true"
+  effect: "NoSchedule"
+
+# Production node selector
+nodeSelector:
+  kubernetes.io/os: linux
+  node-type: "compute-optimized"

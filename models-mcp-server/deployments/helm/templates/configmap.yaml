@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "models-mcp-server.fullname" . }}-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "models-mcp-server.labels" . | nindent 4 }}
+data:
+  SERVER_PORT: {{ .Values.config.server.port | quote }}
+  WEBSOCKET_PORT: {{ .Values.config.server.websocketPort | quote }}
+  METRICS_PORT: {{ .Values.config.server.metricsPort | quote }}
+  LOG_LEVEL: {{ .Values.config.server.logLevel | quote }}
+  LOG_FORMAT: {{ .Values.config.server.logFormat | quote }}
+  
+  GITHUB_MODELS_BASE_URL: {{ .Values.config.github.modelsBaseURL | quote }}
+  GITHUB_MODELS_API_VERSION: {{ .Values.config.github.apiVersion | quote }}
+  
+  REDIS_URL: {{ include "models-mcp-server.redisUrl" . | quote }}
+  REDIS_DB: "0"
+  REDIS_MAX_RETRIES: "3"
+  REDIS_POOL_SIZE: "10"
+  
+  QDRANT_URL: {{ include "models-mcp-server.qdrantUrl" . | quote }}
+  QDRANT_COLLECTION_NAME: "models_embeddings"
+  QDRANT_VECTOR_SIZE: "1536"
+  
+  CACHE_TTL: {{ .Values.config.cache.ttl | quote }}
+  CACHE_MAX_SIZE: {{ .Values.config.cache.maxSize | quote }}
+  
+  WEBSOCKET_MAX_CONNECTIONS: {{ .Values.config.websocket.maxConnections | quote }}
+  WEBSOCKET_READ_BUFFER_SIZE: {{ .Values.config.websocket.readBufferSize | quote }}
+  WEBSOCKET_WRITE_BUFFER_SIZE: {{ .Values.config.websocket.writeBufferSize | quote }}
+  WEBSOCKET_HEARTBEAT_INTERVAL: {{ .Values.config.websocket.heartbeatInterval | quote }}
+  
+  PIPELINE_WORKER_POOL_SIZE: {{ .Values.config.pipeline.workerPoolSize | quote }}
+  PIPELINE_MAX_CONCURRENT_JOBS: {{ .Values.config.pipeline.maxConcurrentJobs | quote }}
+  PIPELINE_JOB_TIMEOUT: {{ .Values.config.pipeline.jobTimeout | quote }}
+  
+  JWT_EXPIRY: {{ .Values.config.security.jwtExpiry | quote }}
+  RATE_LIMIT_PER_MINUTE: {{ .Values.config.security.rateLimitPerMinute | quote }}
+  RATE_LIMIT_BURST: {{ .Values.config.security.rateLimitBurst | quote }}
+  
+  METRICS_ENABLED: {{ .Values.config.observability.metricsEnabled | quote }}
+  TRACING_ENABLED: {{ .Values.config.observability.tracingEnabled | quote }}
+  TRACING_SAMPLE_RATE: {{ .Values.config.observability.tracingSampleRate | quote }}
+  HEALTH_CHECK_INTERVAL: {{ .Values.config.observability.healthCheckInterval | quote }}
+  
+  {{- if .Values.development.enabled }}
+  DEBUG_MODE: {{ .Values.development.debug | quote }}
+  MOCK_EXTERNAL_APIS: {{ .Values.development.mockExternalApis | quote }}
+  LOCAL_STORAGE_PATH: {{ .Values.development.localStoragePath | quote }}
+  {{- end }}

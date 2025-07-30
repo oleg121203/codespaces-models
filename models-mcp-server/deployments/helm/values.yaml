@@ -1,0 +1,289 @@
+# Default values for models-mcp-server.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# Global settings
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  storageClass: ""
+
+# Service configuration
+replicaCount:
+  apiServer: 3
+  websocketServer: 2
+  worker: 2
+
+image:
+  repository: models-mcp-server
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Service Account
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Pod Security Context
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 2000
+
+# Container Security Context
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+    - ALL
+
+# Services configuration
+service:
+  type: ClusterIP
+  apiPort: 8080
+  websocketPort: 8081
+  metricsPort: 9090
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/websocket-services: "models-mcp-server-websocket"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: api.models-mcp.local
+      paths:
+        - path: /
+          pathType: Prefix
+          backend: api
+    - host: ws.models-mcp.local
+      paths:
+        - path: /ws
+          pathType: Prefix
+          backend: websocket
+  tls:
+    - secretName: models-mcp-tls
+      hosts:
+        - api.models-mcp.local
+        - ws.models-mcp.local
+
+# Resource limits and requests
+resources:
+  apiServer:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  websocketServer:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  worker:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+
+# Autoscaling
+autoscaling:
+  enabled: false
+  apiServer:
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  websocketServer:
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  worker:
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 80
+
+# Node selection
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Pod disruption budget
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Configuration
+config:
+  # Server configuration
+  server:
+    port: 8080
+    websocketPort: 8081
+    metricsPort: 9090
+    logLevel: "info"
+    logFormat: "json"
+  
+  # GitHub Models configuration
+  github:
+    modelsBaseURL: "https://models.inference.ai.azure.com"
+    apiVersion: "2024-02-01"
+    token: ""  # Set via secret
+  
+  # Cache configuration
+  cache:
+    ttl: "3600s"
+    maxSize: 1000
+  
+  # WebSocket configuration
+  websocket:
+    maxConnections: 1000
+    readBufferSize: 1024
+    writeBufferSize: 1024
+    heartbeatInterval: "30s"
+  
+  # Pipeline configuration
+  pipeline:
+    workerPoolSize: 10
+    maxConcurrentJobs: 50
+    jobTimeout: "300s"
+  
+  # Security configuration
+  security:
+    jwtExpiry: "24h"
+    rateLimitPerMinute: 60
+    rateLimitBurst: 100
+  
+  # Observability configuration
+  observability:
+    metricsEnabled: true
+    tracingEnabled: true
+    tracingSampleRate: 0.1
+    healthCheckInterval: "30s"
+
+# Secrets configuration
+secrets:
+  github:
+    token: ""
+  jwt:
+    secret: ""
+  redis:
+    password: ""
+  qdrant:
+    apiKey: ""
+  externalApis:
+    openaiApiKey: ""
+    anthropicApiKey: ""
+    azureOpenaiApiKey: ""
+
+# Redis configuration (if not using external)
+redis:
+  enabled: true
+  auth:
+    enabled: false
+    password: ""
+  master:
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: ""
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 256Mi
+
+# Qdrant configuration (if not using external)
+qdrant:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 50Gi
+    storageClass: ""
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+# External services (when using managed services)
+externalRedis:
+  enabled: false
+  url: ""
+  password: ""
+
+externalQdrant:
+  enabled: false
+  url: ""
+  apiKey: ""
+
+# Monitoring configuration
+monitoring:
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    path: /metrics
+    labels: {}
+  
+  prometheusRule:
+    enabled: false
+    rules: []
+
+# Network policy
+networkPolicy:
+  enabled: false
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress: []
+
+# Backup configuration
+backup:
+  enabled: false
+  schedule: "0 2 * * *"
+  retention: "7d"
+  s3:
+    bucket: ""
+    region: ""
+    accessKeyId: ""
+    secretAccessKey: ""
+
+# Testing configuration
+tests:
+  enabled: true
+  image:
+    repository: curlimages/curl
+    tag: "7.85.0"
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+# Development overrides
+development:
+  enabled: false
+  debug: false
+  mockExternalApis: false
+  localStoragePath: "/tmp/models-mcp"
