@@ -54,3 +54,5 @@ const ViewportControls = ({
     </div>
   )
 }
+
+export default ViewportControls

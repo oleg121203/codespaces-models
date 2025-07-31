@@ -121,22 +121,22 @@ const WorkflowDashboard = () => {
                   <div className="p-8">
                     {/* Icon and Title */}
                     <div className="flex items-center mb-6">
-                      <div className={`w-16 h-16 bg-gradient-to-br ${canvas.color} rounded-2xl flex items-center justify-center shadow-lg`}>
+                      <div className={`w-16 h-16 bg-gradient-to-br ${canvas.color} rounded-2xl flex items-center justify-center shadow-glow`}>
                         <IconComponent className="w-8 h-8 text-white" />
                       </div>
                       <div className="ml-4">
-                        <h3 className="text-xl font-bold text-gray-900">{canvas.title}</h3>
-                        <p className="text-gray-600">{canvas.description}</p>
+                        <h3 className="text-xl font-bold text-white">{canvas.title}</h3>
+                        <p className="text-dark-300">{canvas.description}</p>
                       </div>
                     </div>
 
                     {/* Features */}
                     <div className="mb-6">
-                      <h4 className="text-sm font-medium text-gray-700 mb-3">Key Features:</h4>
+                      <h4 className="text-sm font-medium text-dark-200 mb-3">Key Features:</h4>
                       <ul className="space-y-2">
                         {canvas.features.map((feature, index) => (
-                          <li key={index} className="flex items-center text-sm text-gray-600">
-                            <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mr-3" />
+                          <li key={index} className="flex items-center text-sm text-dark-300">
+                            <div className="w-1.5 h-1.5 bg-accent-primary rounded-full mr-3" />
                             {feature}
                           </li>
                         ))}
@@ -146,7 +146,7 @@ const WorkflowDashboard = () => {
                     {/* Action Button */}
                     <button
                       onClick={() => handleCreateWorkflow(canvas.type)}
-                      className={`w-full bg-gradient-to-r ${canvas.color} text-white py-3 px-6 rounded-xl font-medium hover:shadow-lg transition-all duration-300 flex items-center justify-center group`}
+                      className={`w-full bg-gradient-to-r ${canvas.color} text-white py-3 px-6 rounded-xl font-medium hover:shadow-glow transition-all duration-300 flex items-center justify-center group`}
                     >
                       <Plus className="w-5 h-5 mr-2" />
                       Create New {canvas.title}
@@ -163,8 +163,8 @@ const WorkflowDashboard = () => {
         {workflows.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">Recent Workflows</h2>
-              <button className="flex items-center text-blue-600 hover:text-blue-700 font-medium">
+              <h2 className="text-3xl font-bold text-white">Recent Workflows</h2>
+              <button className="flex items-center text-accent-primary hover:text-accent-secondary font-medium transition-colors">
                 <FolderOpen className="w-5 h-5 mr-2" />
                 View All
               </button>
@@ -177,7 +177,7 @@ const WorkflowDashboard = () => {
                   <div
                     key={workflow.id}
                     onClick={() => handleOpenWorkflow(workflow.id)}
-                    className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg hover:border-gray-300 transition-all cursor-pointer group"
+                    className="bg-dark-800/50 backdrop-blur-sm rounded-xl border border-dark-600 p-6 hover:shadow-glow hover:border-dark-500 transition-all cursor-pointer group"
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center">
@@ -185,17 +185,17 @@ const WorkflowDashboard = () => {
                           <TypeIcon className="w-5 h-5" />
                         </div>
                         <div className="ml-3">
-                          <h3 className="font-medium text-gray-900 group-hover:text-blue-600 transition-colors">
+                          <h3 className="font-medium text-white group-hover:text-accent-primary transition-colors">
                             {workflow.name}
                           </h3>
-                          <p className="text-sm text-gray-500">
+                          <p className="text-sm text-dark-300">
                             {workflow.type === CanvasTypes.AGENT_BUILDER ? 'Agent' : 'Workflow'}
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
+                    <div className="flex items-center justify-between text-sm text-dark-400 mb-4">
                       <span>{workflow.nodes?.length || 0} nodes</span>
                       <span>{workflow.connections?.length || 0} connections</span>
                     </div>

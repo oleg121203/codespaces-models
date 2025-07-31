@@ -1,340 +1,244 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react'
+import { useParams } from 'react-router-dom'
 import { useWorkflow } from '../contexts/WorkflowContext'
 import Node from './Node'
 import Connection from './Connection'
 import NodePalette from './NodePalette'
 import PropertyPanel from './PropertyPanel'
 import ViewportControls from './ViewportControls'
+import StatusBar from './StatusBar'
 import { 
-  Save, 
-  Undo, 
-  Redo, 
-  Play, 
-  Pause, 
-  Square,
-  ZoomIn,
-  ZoomOut,
-  Maximize,
-  Grid3X3,
-  Settings,
   Menu,
-  X,
-  Layers,
-  Eye,
-  EyeOff,
-  ChevronLeft,
-  ChevronRight,
+  Settings,
   Terminal,
-  FileCode,
-  Zap
+  X
 } from 'lucide-react'
 
-const WorkflowCanvas = ({ type }) => {
+export default function WorkflowCanvas() {
+  const { id } = useParams()
   const {
+    workflows,
     currentWorkflow,
-    selectedNodes,
-    selectedConnections,
-    addNode,
+    setCurrentWorkflow,
+    canvasType,
     updateNode,
+    addNode,
     deleteNode,
     addConnection,
     deleteConnection,
     selectNode,
     selectConnection,
     clearSelection,
-    copySelected,
-    pasteClipboard,
-    undo,
-    redo,
-    viewport,
-    setViewport,
-    NodeTypes
+    selectedNodes,
+    selectedConnections
   } = useWorkflow()
+
+  // Panel states
+  const [leftPanelOpen, setLeftPanelOpen] = useState(false)
+  const [rightPanelOpen, setRightPanelOpen] = useState(false)
+  const [bottomPanelOpen, setBottomPanelOpen] = useState(false)
+
+  // Canvas states
+  const [viewport, setViewport] = useState({ x: 0, y: 0, zoom: 1 })
+  const [showGrid, setShowGrid] = useState(true)
+  const [isPanning, setIsPanning] = useState(false)
+  const [lastPanPoint, setLastPanPoint] = useState({ x: 0, y: 0 })
+  const [isConnecting, setIsConnecting] = useState(false)
+  const [connectionStart, setConnectionStart] = useState(null)
+  const [tempConnection, setTempConnection] = useState(null)
 
   const canvasRef = useRef(null)
   const containerRef = useRef(null)
-  const [isConnecting, setIsConnecting] = useState(false)
-  const [connectionStart, setConnectionStart] = useState(null)
-  const [isPanning, setIsPanning] = useState(false)
-  const [lastPanPoint, setLastPanPoint] = useState({ x: 0, y: 0 })
-  const [draggedNode, setDraggedNode] = useState(null)
-  const [showGrid, setShowGrid] = useState(true)
-  const [isExecuting, setIsExecuting] = useState(false)
-  
-  // Panel states
-  const [leftPanelOpen, setLeftPanelOpen] = useState(true)
-  const [rightPanelOpen, setRightPanelOpen] = useState(true)
-  const [bottomPanelOpen, setBottomPanelOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
+
+  // Load workflow on mount
+  useEffect(() => {
+    if (id && workflows.length > 0) {
+      const workflow = workflows.find(w => w.id === id)
+      if (workflow) {
+        setCurrentWorkflow(workflow)
+      }
+    }
+  }, [id, workflows, setCurrentWorkflow])
 
   // Canvas event handlers
-  const handleCanvasClick = useCallback((e) => {
-    if (e.target === canvasRef.current) {
+  const handleCanvasMouseDown = useCallback((e) => {
+    if (e.target === canvasRef.current || e.target === containerRef.current) {
       clearSelection()
+      setIsPanning(true)
+      setLastPanPoint({ x: e.clientX, y: e.clientY })
     }
   }, [clearSelection])
 
-  const handleCanvasDrop = useCallback((e) => {
-    e.preventDefault()
-    const nodeType = e.dataTransfer.getData('node-type')
-    if (!nodeType) return
+  const handleCanvasMouseMove = useCallback((e) => {
+    if (isPanning && !isConnecting) {
+      const deltaX = e.clientX - lastPanPoint.x
+      const deltaY = e.clientY - lastPanPoint.y
+      
+      setViewport(prev => ({
+        ...prev,
+        x: prev.x + deltaX,
+        y: prev.y + deltaY
+      }))
+      
+      setLastPanPoint({ x: e.clientX, y: e.clientY })
+    }
+  }, [isPanning, isConnecting, lastPanPoint])
 
-    const rect = canvasRef.current.getBoundingClientRect()
-    const position = {
-      x: (e.clientX - rect.left - viewport.x) / viewport.zoom,
-      y: (e.clientY - rect.top - viewport.y) / viewport.zoom
+  const handleCanvasMouseUp = useCallback(() => {
+    setIsPanning(false)
+    if (isConnecting) {
+      setIsConnecting(false)
+      setConnectionStart(null)
+      setTempConnection(null)
+    }
+  }, [isConnecting])
+
+  // Zoom handlers
+  const handleWheel = useCallback((e) => {
+    e.preventDefault()
+    const delta = e.deltaY * -0.001
+    const newZoom = Math.min(Math.max(viewport.zoom + delta, 0.1), 3)
+    
+    setViewport(prev => ({
+      ...prev,
+      zoom: newZoom
+    }))
+  }, [viewport.zoom])
+
+  const handleZoomIn = () => {
+    setViewport(prev => ({ ...prev, zoom: Math.min(prev.zoom * 1.2, 3) }))
+  }
+
+  const handleZoomOut = () => {
+    setViewport(prev => ({ ...prev, zoom: Math.max(prev.zoom / 1.2, 0.1) }))
+  }
+
+  const handleResetView = () => {
+    setViewport({ x: 0, y: 0, zoom: 1 })
+  }
+
+  const handleFitToScreen = () => {
+    if (!currentWorkflow?.nodes?.length) return
+    
+    const padding = 50
+    const containerRect = containerRef.current?.getBoundingClientRect()
+    if (!containerRect) return
+
+    // Calculate bounds of all nodes
+    const bounds = currentWorkflow.nodes.reduce((acc, node) => {
+      return {
+        minX: Math.min(acc.minX, node.position.x),
+        minY: Math.min(acc.minY, node.position.y),
+        maxX: Math.max(acc.maxX, node.position.x + 200), // Approximate node width
+        maxY: Math.max(acc.maxY, node.position.y + 100)  // Approximate node height
+      }
+    }, { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity })
+
+    const contentWidth = bounds.maxX - bounds.minX
+    const contentHeight = bounds.maxY - bounds.minY
+    
+    const scaleX = (containerRect.width - padding * 2) / contentWidth
+    const scaleY = (containerRect.height - padding * 2) / contentHeight
+    const scale = Math.min(scaleX, scaleY, 1)
+    
+    const centerX = (bounds.minX + bounds.maxX) / 2
+    const centerY = (bounds.minY + bounds.maxY) / 2
+    
+    const offsetX = containerRect.width / 2 - centerX * scale
+    const offsetY = containerRect.height / 2 - centerY * scale
+    
+    setViewport({ x: offsetX, y: offsetY, zoom: scale })
+  }
+
+  // Node handlers
+  const handleNodeDrop = useCallback((nodeType, position) => {
+    const canvasRect = canvasRef.current?.getBoundingClientRect()
+    if (!canvasRect) return
+
+    const canvasX = (position.x - canvasRect.left - viewport.x) / viewport.zoom
+    const canvasY = (position.y - canvasRect.top - viewport.y) / viewport.zoom
+
+    const newNode = {
+      id: `node_${Date.now()}`,
+      type: nodeType,
+      position: { x: canvasX, y: canvasY },
+      data: {},
+      inputs: [],
+      outputs: []
     }
 
-    addNode({
-      type: nodeType,
-      position
-    })
+    addNode(newNode)
   }, [addNode, viewport])
 
-  const handleCanvasDragOver = useCallback((e) => {
-    e.preventDefault()
-  }, [])
-
-  // Node event handlers
   const handleNodeClick = useCallback((nodeId, e) => {
     e.stopPropagation()
-    selectNode(nodeId, e.ctrlKey || e.metaKey)
-  }, [selectNode])
-
-  const handleNodeDragStart = useCallback((nodeId, e) => {
-    setDraggedNode(nodeId)
-    const rect = canvasRef.current.getBoundingClientRect()
-    setLastPanPoint({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
-    })
-  }, [])
-
-  const handleNodeDrag = useCallback((e) => {
-    if (!draggedNode) return
-
-    const rect = canvasRef.current.getBoundingClientRect()
-    const deltaX = (e.clientX - rect.left - lastPanPoint.x) / viewport.zoom
-    const deltaY = (e.clientY - rect.top - lastPanPoint.y) / viewport.zoom
-
-    const node = currentWorkflow?.nodes.find(n => n.id === draggedNode)
-    if (node) {
-      updateNode(draggedNode, {
-        position: {
-          x: node.position.x + deltaX,
-          y: node.position.y + deltaY
-        }
-      })
+    if (e.ctrlKey || e.metaKey) {
+      // Multi-select
+      if (selectedNodes.includes(nodeId)) {
+        // Remove from selection
+        selectNode(nodeId, false)
+      } else {
+        // Add to selection
+        selectNode(nodeId, true)
+      }
+    } else {
+      // Single select
+      clearSelection()
+      selectNode(nodeId)
     }
+  }, [selectedNodes, selectNode, clearSelection])
 
-    setLastPanPoint({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
-    })
-  }, [draggedNode, lastPanPoint, viewport.zoom, currentWorkflow, updateNode])
-
-  const handleNodeDragEnd = useCallback(() => {
-    setDraggedNode(null)
-  }, [])
-
-  // Connection event handlers
-  const handleConnectionStart = useCallback((nodeId, portType, portId) => {
+  const handleConnectionStart = useCallback((nodeId, outputIndex) => {
     setIsConnecting(true)
-    setConnectionStart({ nodeId, portType, portId })
+    setConnectionStart({ nodeId, outputIndex })
   }, [])
 
-  const handleConnectionEnd = useCallback((nodeId, portType, portId) => {
-    if (!isConnecting || !connectionStart) return
-
-    const { nodeId: sourceNodeId, portType: sourcePortType, portId: sourcePortId } = connectionStart
+  const handleConnectionEnd = useCallback((nodeId, inputIndex) => {
+    if (connectionStart && connectionStart.nodeId !== nodeId) {
+      const newConnection = {
+        id: `connection_${Date.now()}`,
+        from: {
+          nodeId: connectionStart.nodeId,
+          outputIndex: connectionStart.outputIndex
+        },
+        to: {
+          nodeId,
+          inputIndex
+        }
+      }
+      addConnection(newConnection)
+    }
     
-    // Validate connection
-    if (sourceNodeId === nodeId) return
-    if (sourcePortType === portType) return // Can't connect same port types
-
-    const sourcePort = sourcePortType === 'output' ? sourcePortId : portId
-    const targetPort = sourcePortType === 'output' ? portId : sourcePortId
-    const sourceId = sourcePortType === 'output' ? sourceNodeId : nodeId
-    const targetId = sourcePortType === 'output' ? nodeId : sourceNodeId
-
-    addConnection(sourceId, targetId, sourcePort, targetPort)
     setIsConnecting(false)
     setConnectionStart(null)
-  }, [isConnecting, connectionStart, addConnection])
+    setTempConnection(null)
+  }, [connectionStart, addConnection])
 
-  // Viewport controls
-  const handleZoomIn = useCallback(() => {
-    setViewport(prev => ({
-      ...prev,
-      zoom: Math.min(prev.zoom * 1.2, 3)
-    }))
-  }, [setViewport])
-
-  const handleZoomOut = useCallback(() => {
-    setViewport(prev => ({
-      ...prev,
-      zoom: Math.max(prev.zoom / 1.2, 0.1)
-    }))
-  }, [setViewport])
-
-  const handleResetView = useCallback(() => {
-    setViewport({ x: 0, y: 0, zoom: 1 })
-  }, [setViewport])
-
-  const handleFitToScreen = useCallback(() => {
-    if (!currentWorkflow?.nodes.length) return
-
-    const nodes = currentWorkflow.nodes
-    const minX = Math.min(...nodes.map(n => n.position.x))
-    const maxX = Math.max(...nodes.map(n => n.position.x + 200)) // Assuming node width 200
-    const minY = Math.min(...nodes.map(n => n.position.y))
-    const maxY = Math.max(...nodes.map(n => n.position.y + 100)) // Assuming node height 100
-
-    const containerRect = containerRef.current.getBoundingClientRect()
-    const contentWidth = maxX - minX
-    const contentHeight = maxY - minY
-    
-    const scaleX = containerRect.width / contentWidth
-    const scaleY = containerRect.height / contentHeight
-    const scale = Math.min(scaleX, scaleY, 1) * 0.8 // 80% of available space
-
-    setViewport({
-      x: (containerRect.width - contentWidth * scale) / 2 - minX * scale,
-      y: (containerRect.height - contentHeight * scale) / 2 - minY * scale,
-      zoom: scale
-    })
-  }, [currentWorkflow, setViewport])
+  const handleConnectionClick = useCallback((connectionId, e) => {
+    e.stopPropagation()
+    clearSelection()
+    selectConnection(connectionId)
+  }, [selectConnection, clearSelection])
 
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
-
-      switch (e.key) {
-        case 'Delete':
-        case 'Backspace':
-          selectedNodes.forEach(nodeId => deleteNode(nodeId))
-          selectedConnections.forEach(connId => deleteConnection(connId))
-          break
-        case 'c':
-          if (e.ctrlKey || e.metaKey) {
-            copySelected()
-          }
-          break
-        case 'v':
-          if (e.ctrlKey || e.metaKey) {
-            pasteClipboard()
-          }
-          break
-        case 'z':
-          if (e.ctrlKey || e.metaKey) {
-            if (e.shiftKey) {
-              redo()
-            } else {
-              undo()
-            }
-          }
-          break
-        case 'a':
-          if (e.ctrlKey || e.metaKey) {
-            e.preventDefault()
-            // Select all nodes
-          }
-          break
-        case 'Escape':
-          clearSelection()
-          setIsConnecting(false)
-          setConnectionStart(null)
-          break
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        selectedNodes.forEach(nodeId => deleteNode(nodeId))
+        selectedConnections.forEach(connId => deleteConnection(connId))
       }
     }
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [selectedNodes, selectedConnections, deleteNode, deleteConnection, copySelected, pasteClipboard, undo, redo, clearSelection])
-
-  // Mouse events for panning
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      if (draggedNode) {
-        handleNodeDrag(e)
-      } else if (isPanning) {
-        const deltaX = e.clientX - lastPanPoint.x
-        const deltaY = e.clientY - lastPanPoint.y
-        
-        setViewport(prev => ({
-          ...prev,
-          x: prev.x + deltaX,
-          y: prev.y + deltaY
-        }))
-        
-        setLastPanPoint({ x: e.clientX, y: e.clientY })
-      }
-    }
-
-    const handleMouseUp = () => {
-      if (draggedNode) {
-        handleNodeDragEnd()
-      }
-      setIsPanning(false)
-      setIsConnecting(false)
-      setConnectionStart(null)
-    }
-
-    if (draggedNode || isPanning) {
-      document.addEventListener('mousemove', handleMouseMove)
-      document.addEventListener('mouseup', handleMouseUp)
-    }
-
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('mouseup', handleMouseUp)
-    }
-  }, [draggedNode, isPanning, lastPanPoint, handleNodeDrag, handleNodeDragEnd, setViewport])
-
-  // Execute workflow
-  const handleExecute = useCallback(async () => {
-    if (!currentWorkflow || isExecuting) return
-
-    setIsExecuting(true)
-    try {
-      // Send workflow to MCP server for execution
-      const response = await fetch('/api/workflow/execute', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          workflow: currentWorkflow,
-          type
-        })
-      })
-
-      if (response.ok) {
-        const result = await response.json()
-        console.log('Workflow execution result:', result)
-        // Handle execution result
-      }
-    } catch (error) {
-      console.error('Workflow execution failed:', error)
-    } finally {
-      setIsExecuting(false)
-    }
-  }, [currentWorkflow, type, isExecuting])
+  }, [selectedNodes, selectedConnections, deleteNode, deleteConnection])
 
   if (!currentWorkflow) {
     return (
       <div className="h-screen bg-gradient-dark flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 bg-gradient-accent rounded-2xl flex items-center justify-center mx-auto mb-4 animate-pulse-glow">
-            <Zap className="w-8 h-8 text-white" />
-          </div>
-          <h3 className="text-xl font-semibold text-white mb-2">
-            No workflow selected
-          </h3>
-          <p className="text-dark-300">
-            Create a new workflow or open an existing one to get started.
-          </p>
+          <div className="text-white text-lg mb-2">Loading workflow...</div>
+          <div className="text-dark-400">Please wait while we load your workflow</div>
         </div>
       </div>
     )
@@ -342,161 +246,37 @@ const WorkflowCanvas = ({ type }) => {
 
   return (
     <div className="h-screen bg-gradient-dark flex flex-col overflow-hidden">
-      {/* Top Navigation Bar */}
-      <div className="bg-dark-800/80 backdrop-blur-md border-b border-dark-600 px-4 py-3 flex items-center justify-between relative z-50">
-        <div className="flex items-center gap-3">
-          {/* Menu Toggle */}
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="p-2 text-dark-300 hover:text-white hover:bg-dark-700 rounded-lg transition-all"
-            title="Menu"
-          >
-            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+      {/* Thin Status Bar */}
+      <StatusBar />
 
-          {/* Left Panel Toggle */}
-          <button
-            onClick={() => setLeftPanelOpen(!leftPanelOpen)}
-            className={`p-2 rounded-lg transition-all ${
-              leftPanelOpen 
-                ? 'text-accent-primary bg-accent-primary/20' 
-                : 'text-dark-300 hover:text-white hover:bg-dark-700'
-            }`}
-            title="Toggle Components Panel"
-          >
-            <Layers className="w-5 h-5" />
-          </button>
-
-          {/* Workflow Info */}
-          <div className="flex items-center gap-3">
-            <div className={`w-3 h-3 rounded-full ${
-              type === 'agent_builder' ? 'bg-purple-500' : 'bg-green-500'
-            }`} />
-            <h1 className="text-lg font-semibold text-white">
-              {currentWorkflow.name}
-            </h1>
-            <span className="px-2 py-1 rounded-md text-xs font-medium bg-dark-700 text-dark-200">
-              {type === 'agent_builder' ? 'Agent Builder' : 'Workflow Builder'}
-            </span>
-          </div>
-        </div>
-
-        {/* Center Controls */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center bg-dark-700/50 rounded-lg p-1">
-            <button
-              onClick={undo}
-              className="p-2 text-dark-300 hover:text-white hover:bg-dark-600 rounded transition-all"
-              title="Undo"
-            >
-              <Undo className="w-4 h-4" />
-            </button>
-            <button
-              onClick={redo}
-              className="p-2 text-dark-300 hover:text-white hover:bg-dark-600 rounded transition-all"
-              title="Redo"
-            >
-              <Redo className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="h-6 w-px bg-dark-600 mx-2" />
-
-          <button
-            onClick={handleExecute}
-            disabled={isExecuting}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
-              isExecuting 
-                ? 'bg-dark-600 text-dark-400 cursor-not-allowed' 
-                : 'bg-gradient-accent text-white hover:shadow-glow'
-            }`}
-            title={isExecuting ? 'Executing...' : 'Execute Workflow'}
-          >
-            {isExecuting ? (
-              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <Play className="w-4 h-4" />
-            )}
-            {isExecuting ? 'Executing...' : 'Run'}
-          </button>
-
-          <div className="h-6 w-px bg-dark-600 mx-2" />
-
-          <button
-            onClick={() => setShowGrid(!showGrid)}
-            className={`p-2 rounded-lg transition-all ${
-              showGrid 
-                ? 'text-accent-primary bg-accent-primary/20' 
-                : 'text-dark-300 hover:text-white hover:bg-dark-700'
-            }`}
-            title="Toggle Grid"
-          >
-            <Grid3X3 className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Right Controls */}
-        <div className="flex items-center gap-2">
-          <ViewportControls
-            zoom={viewport.zoom}
-            onZoomIn={handleZoomIn}
-            onZoomOut={handleZoomOut}
-            onReset={handleResetView}
-            onFitToScreen={handleFitToScreen}
-          />
-
-          {/* Right Panel Toggle */}
-          <button
-            onClick={() => setRightPanelOpen(!rightPanelOpen)}
-            className={`p-2 rounded-lg transition-all ${
-              rightPanelOpen 
-                ? 'text-accent-primary bg-accent-primary/20' 
-                : 'text-dark-300 hover:text-white hover:bg-dark-700'
-            }`}
-            title="Toggle Properties Panel"
-          >
-            <Settings className="w-5 h-5" />
-          </button>
-
-          {/* Bottom Panel Toggle */}
-          <button
-            onClick={() => setBottomPanelOpen(!bottomPanelOpen)}
-            className={`p-2 rounded-lg transition-all ${
-              bottomPanelOpen 
-                ? 'text-accent-primary bg-accent-primary/20' 
-                : 'text-dark-300 hover:text-white hover:bg-dark-700'
-            }`}
-            title="Toggle Output Panel"
-          >
-            <Terminal className="w-5 h-5" />
-          </button>
-        </div>
-      </div>
-
-      {/* Main Content Area */}
+      {/* Main Content */}
       <div className="flex-1 flex relative">
-        {/* Slide-out Menu */}
-        {menuOpen && (
-          <div className="absolute top-0 left-0 w-80 h-full bg-dark-800/95 backdrop-blur-md border-r border-dark-600 z-40 animate-slide-in-left">
-            <div className="p-4">
-              <h3 className="text-lg font-semibold text-white mb-4">Workflow Menu</h3>
-              <div className="space-y-2">
-                <button className="w-full text-left p-3 rounded-lg text-dark-200 hover:text-white hover:bg-dark-700 transition-all">
-                  <FileCode className="w-4 h-4 inline mr-2" />
-                  Export Workflow
-                </button>
-                <button className="w-full text-left p-3 rounded-lg text-dark-200 hover:text-white hover:bg-dark-700 transition-all">
-                  <Save className="w-4 h-4 inline mr-2" />
-                  Save Template
-                </button>
-                <button className="w-full text-left p-3 rounded-lg text-dark-200 hover:text-white hover:bg-dark-700 transition-all">
-                  <Settings className="w-4 h-4 inline mr-2" />
-                  Workflow Settings
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Left Panel Toggle - Fixed Position */}
+        <button
+          onClick={() => setLeftPanelOpen(!leftPanelOpen)}
+          className="fixed top-10 left-2 z-50 p-2 text-dark-300 hover:text-white hover:bg-dark-700/80 rounded-lg transition-all backdrop-blur-md"
+          title="Toggle Node Palette"
+        >
+          <Menu className="w-4 h-4" />
+        </button>
+
+        {/* Right Panel Toggle - Fixed Position */}
+        <button
+          onClick={() => setRightPanelOpen(!rightPanelOpen)}
+          className="fixed top-10 right-2 z-50 p-2 text-dark-300 hover:text-white hover:bg-dark-700/80 rounded-lg transition-all backdrop-blur-md"
+          title="Toggle Properties"
+        >
+          <Settings className="w-4 h-4" />
+        </button>
+
+        {/* Bottom Panel Toggle - Fixed Position */}
+        <button
+          onClick={() => setBottomPanelOpen(!bottomPanelOpen)}
+          className="fixed bottom-4 right-4 z-50 p-2 text-dark-300 hover:text-white hover:bg-dark-700/80 rounded-lg transition-all backdrop-blur-md"
+          title="Toggle Output"
+        >
+          <Terminal className="w-4 h-4" />
+        </button>
 
         {/* Left Panel - Node Palette */}
         <div className={`transition-all duration-300 ${
@@ -504,90 +284,87 @@ const WorkflowCanvas = ({ type }) => {
         } overflow-hidden bg-dark-800/50 backdrop-blur-sm border-r border-dark-600 relative z-30`}>
           {leftPanelOpen && (
             <div className="w-80 h-full animate-fade-in">
-              <NodePalette type={type} />
+              <NodePalette
+                onNodeDrop={handleNodeDrop}
+                canvasType={canvasType}
+              />
             </div>
           )}
-          
-          {/* Left Panel Toggle Button */}
-          <button
-            onClick={() => setLeftPanelOpen(!leftPanelOpen)}
-            className="absolute -right-3 top-1/2 transform -translate-y-1/2 w-6 h-12 bg-dark-700 hover:bg-dark-600 border border-dark-600 rounded-r-lg flex items-center justify-center text-dark-300 hover:text-white transition-all z-40"
-          >
-            {leftPanelOpen ? <ChevronLeft className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-          </button>
         </div>
 
-        {/* Central Canvas Area */}
+        {/* Main Canvas Area */}
         <div className="flex-1 flex flex-col relative">
-          {/* Canvas Container */}
+          {/* Canvas */}
           <div 
             ref={containerRef}
-            className="flex-1 relative overflow-hidden bg-canvas-bg"
-            onMouseDown={(e) => {
-              if (e.target === containerRef.current || e.target === canvasRef.current) {
-                setIsPanning(true)
-                setLastPanPoint({ x: e.clientX, y: e.clientY })
-              }
+            className="flex-1 relative overflow-hidden cursor-grab active:cursor-grabbing"
+            onMouseDown={handleCanvasMouseDown}
+            onMouseMove={handleCanvasMouseMove}
+            onMouseUp={handleCanvasMouseUp}
+            onWheel={handleWheel}
+            style={{ 
+              backgroundImage: showGrid ? `
+                radial-gradient(circle, rgba(148, 163, 184, 0.1) 1px, transparent 1px)
+              ` : 'none',
+              backgroundSize: `${20 * viewport.zoom}px ${20 * viewport.zoom}px`,
+              backgroundPosition: `${viewport.x}px ${viewport.y}px`
             }}
           >
             <svg
               ref={canvasRef}
-              className="absolute inset-0 w-full h-full cursor-grab"
-              style={{ cursor: isPanning ? 'grabbing' : 'grab' }}
-              onClick={handleCanvasClick}
-              onDrop={handleCanvasDrop}
-              onDragOver={handleCanvasDragOver}
+              width="100%"
+              height="100%"
+              className="absolute inset-0"
+              style={{
+                transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
+                transformOrigin: '0 0'
+              }}
             >
-              {/* Grid Pattern */}
-              {showGrid && (
-                <defs>
-                  <pattern
-                    id="grid"
-                    width={20 * viewport.zoom}
-                    height={20 * viewport.zoom}
-                    patternUnits="userSpaceOnUse"
-                  >
-                    <path
-                      d={`M ${20 * viewport.zoom} 0 L 0 0 0 ${20 * viewport.zoom}`}
-                      fill="none"
-                      stroke="#1f1f1f"
-                      strokeWidth="1"
-                      opacity="0.5"
-                    />
-                  </pattern>
-                  <rect width="100%" height="100%" fill="url(#grid)" />
-                </defs>
+              {/* Render Connections */}
+              {currentWorkflow.connections.map(connection => (
+                <Connection
+                  key={connection.id}
+                  connection={connection}
+                  nodes={currentWorkflow.nodes}
+                  isSelected={selectedConnections.includes(connection.id)}
+                  onClick={handleConnectionClick}
+                />
+              ))}
+              
+              {/* Render Temporary Connection */}
+              {tempConnection && (
+                <Connection
+                  connection={tempConnection}
+                  nodes={currentWorkflow.nodes}
+                  isTemporary={true}
+                />
               )}
-
-              {/* Transform group for zoom and pan */}
-              <g transform={`translate(${viewport.x},${viewport.y}) scale(${viewport.zoom})`}>
-                {/* Connections */}
-                {currentWorkflow.connections.map(connection => (
-                  <Connection
-                    key={connection.id}
-                    connection={connection}
-                    nodes={currentWorkflow.nodes}
-                    isSelected={selectedConnections.includes(connection.id)}
-                    onClick={() => selectConnection(connection.id)}
-                    onDelete={() => deleteConnection(connection.id)}
-                  />
-                ))}
-
-                {/* Nodes */}
-                {currentWorkflow.nodes.map(node => (
-                  <Node
-                    key={node.id}
-                    node={node}
-                    isSelected={selectedNodes.includes(node.id)}
-                    onClick={(e) => handleNodeClick(node.id, e)}
-                    onDragStart={(e) => handleNodeDragStart(node.id, e)}
-                    onConnectionStart={handleConnectionStart}
-                    onConnectionEnd={handleConnectionEnd}
-                    canvasType={type}
-                  />
-                ))}
-              </g>
             </svg>
+
+            {/* Render Nodes */}
+            {currentWorkflow.nodes.map(node => (
+              <Node
+                key={node.id}
+                node={node}
+                isSelected={selectedNodes.includes(node.id)}
+                onClick={(e) => handleNodeClick(node.id, e)}
+                onConnectionStart={handleConnectionStart}
+                onConnectionEnd={handleConnectionEnd}
+                canvasType={canvasType}
+                viewport={viewport}
+              />
+            ))}
+          </div>
+
+          {/* Viewport Controls - Fixed Position */}
+          <div className="absolute bottom-4 left-4 z-40">
+            <ViewportControls
+              zoom={viewport.zoom}
+              onZoomIn={handleZoomIn}
+              onZoomOut={handleZoomOut}
+              onReset={handleResetView}
+              onFitToScreen={handleFitToScreen}
+            />
           </div>
 
           {/* Bottom Panel - Output/Logs */}
@@ -627,22 +404,12 @@ const WorkflowCanvas = ({ type }) => {
                   currentWorkflow.connections.find(c => c.id === id)
                 ).filter(Boolean)}
                 onUpdateNode={updateNode}
-                canvasType={type}
+                canvasType={canvasType}
               />
             </div>
           )}
-          
-          {/* Right Panel Toggle Button */}
-          <button
-            onClick={() => setRightPanelOpen(!rightPanelOpen)}
-            className="absolute -left-3 top-1/2 transform -translate-y-1/2 w-6 h-12 bg-dark-700 hover:bg-dark-600 border border-dark-600 rounded-l-lg flex items-center justify-center text-dark-300 hover:text-white transition-all z-40"
-          >
-            {rightPanelOpen ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
-          </button>
         </div>
       </div>
     </div>
   )
 }
-
-export default WorkflowCanvas
