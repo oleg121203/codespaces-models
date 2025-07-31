@@ -1,0 +1,45 @@
+{
+  "id": "1f7306e7-0ca5-4f98-9614-454c01343117",
+  "projectId": "a563c848-142d-4020-8d76-04f5d04cbbe0",
+  "elements": [
+    {
+      "id": "39cabb3e-7262-4dfd-b3a8-7eb54143a40d",
+      "type": "component",
+      "title": "Login Component",
+      "x": 100,
+      "y": 200,
+      "width": 200,
+      "height": 150,
+      "className": "login-form",
+      "createdAt": "2025-07-31T02:45:22.696Z"
+    },
+    {
+      "id": "dbe72ebc-318b-4f00-b361-4674158f593c",
+      "type": "endpoint",
+      "title": "Auth API",
+      "x": 400,
+      "y": 200,
+      "width": 180,
+      "height": 100,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "createdAt": "2025-07-31T02:45:22.696Z"
+    },
+    {
+      "id": "e5031741-5138-4f49-a4b9-d7c92cc50ec9",
+      "type": "component",
+      "title": "Login Component",
+      "x": 100,
+      "y": 200,
+      "createdAt": "2025-07-31T02:45:39.450Z"
+    }
+  ],
+  "connections": [],
+  "metadata": {
+    "title": "Test Canvas Project",
+    "description": "Testing Canvas API"
+  },
+  "createdAt": "2025-07-31T02:44:58.410Z",
+  "updatedAt": "2025-07-31T02:45:39.450Z",
+  "version": 2
+}

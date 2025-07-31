@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-canvas-50 text-canvas-900 font-sans;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none disabled:opacity-50;
+  }
+  
+  .btn-primary {
+    @apply btn bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800;
+  }
+  
+  .btn-secondary {
+    @apply btn bg-canvas-200 text-canvas-900 hover:bg-canvas-300 active:bg-canvas-400;
+  }
+  
+  .btn-ghost {
+    @apply btn hover:bg-canvas-100 active:bg-canvas-200;
+  }
+  
+  .btn-sm {
+    @apply h-8 px-3 text-xs;
+  }
+  
+  .btn-md {
+    @apply h-10 px-4 py-2;
+  }
+  
+  .btn-lg {
+    @apply h-12 px-6 text-base;
+  }
+  
+  .input {
+    @apply flex h-10 w-full rounded-md border border-canvas-300 bg-white px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-canvas-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  
+  .card {
+    @apply rounded-lg border border-canvas-200 bg-white p-6 shadow-sm;
+  }
+  
+  .canvas-element {
+    @apply absolute rounded-lg border-2 border-canvas-300 bg-white shadow-sm cursor-move select-none transition-all duration-200;
+  }
+  
+  .canvas-element:hover {
+    @apply border-primary-400 shadow-md;
+  }
+  
+  .canvas-element.selected {
+    @apply border-primary-600 shadow-lg ring-2 ring-primary-200;
+  }
+  
+  .canvas-element.dragging {
+    @apply z-50 opacity-90 scale-105;
+  }
+  
+  .connection-line {
+    @apply stroke-canvas-400 stroke-2 fill-none;
+  }
+  
+  .connection-line.selected {
+    @apply stroke-primary-600;
+  }
+  
+  .toolbar {
+    @apply flex items-center gap-2 p-4 bg-white border-b border-canvas-200;
+  }
+  
+  .sidebar {
+    @apply w-80 bg-white border-r border-canvas-200 overflow-y-auto;
+  }
+  
+  .property-panel {
+    @apply w-80 bg-white border-l border-canvas-200 overflow-y-auto;
+  }
+  
+  .canvas-workspace {
+    @apply flex-1 relative overflow-hidden bg-canvas-50;
+  }
+  
+  .canvas-grid {
+    background-image: 
+      radial-gradient(circle, #e2e8f0 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  
+  .element-icon {
+    @apply w-5 h-5 text-canvas-600;
+  }
+  
+  .code-editor {
+    @apply w-full h-full border border-canvas-200 rounded-lg overflow-hidden;
+  }
+}

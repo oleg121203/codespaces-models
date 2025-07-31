@@ -1,0 +1,9 @@
+{
+  "id": "react-component",
+  "name": "React Component",
+  "description": "A modern React functional component with TypeScript",
+  "category": "frontend",
+  "language": "typescript",
+  "framework": "react",
+  "template": "import React from 'react';\n\ninterface {{ComponentName}}Props {\n  // Add your props here\n}\n\nconst {{ComponentName}}: React.FC<{{ComponentName}}Props> = (props) => {\n  return (\n    <div className=\"{{component-name}}\">\n      <h1>{{ComponentName}}</h1>\n      {/* Your component content */}\n    </div>\n  );\n};\n\nexport default {{ComponentName}};"
+}

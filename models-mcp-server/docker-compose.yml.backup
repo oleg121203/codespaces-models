@@ -1,0 +1,258 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/c    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:3000/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      - redis
+      - qdrant
+      - postgresschema/compose-spec.json
+version: "3.3"
+
+services:
+  # MCP Server
+  models-mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VERSION: ${VERSION:-dev}
+        COMMIT_HASH: ${COMMIT_HASH:-unknown}
+        BUILD_TIME: ${BUILD_TIME:-unknown}
+    image: models-mcp-server:${VERSION:-latest}
+    container_name: models-mcp-server
+    restart: unless-stopped
+    environment:
+      # API Tokens (set these in .env file)
+      - MODELS_MCP_TOKENS_GITHUB=${GITHUB_TOKEN}
+      - MODELS_MCP_TOKENS_OPENAI=${OPENAI_API_KEY}
+      - MODELS_MCP_TOKENS_ANTHROPIC=${ANTHROPIC_API_KEY}
+      - MODELS_MCP_TOKENS_MISTRAL=${MISTRAL_API_KEY}
+
+      # Server Configuration
+      - MODELS_MCP_DEFAULT_MODEL=${DEFAULT_MODEL:-gpt-4o-mini}
+      - MODELS_MCP_MODEL_AUTO_SELECTION=${AUTO_SELECTION:-true}
+      - MODELS_MCP_ENABLE_RATING_SYSTEM=${ENABLE_RATING:-true}
+      - MODELS_MCP_TOOLSETS=${TOOLSETS:-models,multimodal,rating,validation}
+      - MODELS_MCP_LOG_LEVEL=${LOG_LEVEL:-info}
+
+      # Database connections
+      - REDIS_URL=redis://redis:6379
+      - QDRANT_URL=http://qdrant:6333
+      - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-models_mcp}?sslmode=disable
+
+      # Paths
+      - MODELS_MCP_RATING_STORE_PATH=/app/data/rating_store.json
+      - MODELS_MCP_LOG_FILE=/app/logs/server.log
+    volumes:
+      # Persistent data storage
+      - models_data:/app/data
+      - models_logs:/app/logs
+      # Configuration files (optional)
+      - ./configs:/app/configs:ro
+    ports:
+      # Expose health check port (if implemented)
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "./models-mcp-server", "health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      - redis
+      - qdrant
+      - postgres
+
+  # API Server
+  models-api-server:
+    build:
+      context: .
+      dockerfile: deployments/docker/Dockerfile.api
+    image: models-api-server:${VERSION:-latest}
+    container_name: models-api-server
+    restart: unless-stopped
+    environment:
+      # Database connections
+      - REDIS_URL=redis://redis:6379
+      - QDRANT_URL=http://qdrant:6333
+      - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-models_mcp}?sslmode=disable
+
+      # API Configuration
+      - API_PORT=3000
+      - API_CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      - JWT_SECRET=${JWT_SECRET:-your-secret-key}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    volumes:
+      - ./configs:/app/configs:ro
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:8080/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - mcp-network
+    depends_on:
+      - redis
+      - qdrant
+      - postgres
+
+  # Background Worker
+  models-worker:
+    build:
+      context: .
+      dockerfile: deployments/docker/Dockerfile.worker
+    image: models-worker:${VERSION:-latest}
+    container_name: models-worker
+    restart: unless-stopped
+    environment:
+      # Database connections
+      - REDIS_URL=redis://redis:6379
+      - QDRANT_URL=http://qdrant:6333
+      - DATABASE_URL=postgres://postgres:${POSTGRES_PASSWORD:-password}@postgres:5432/${POSTGRES_DB:-models_mcp}?sslmode=disable
+
+      # Worker Configuration
+      - WORKER_CONCURRENCY=${WORKER_CONCURRENCY:-5}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    volumes:
+      - ./configs:/app/configs:ro
+    depends_on:
+      - redis
+      - qdrant
+      - postgres
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: models-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Qdrant Vector Database
+  qdrant:
+    image: qdrant/qdrant:v1.7.0
+    container_name: models-qdrant
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+    ports:
+      - "6333:6333"
+    environment:
+      - QDRANT__SERVICE__HTTP_PORT=6333
+      - QDRANT__SERVICE__GRPC_PORT=6334
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: models-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-models_mcp}
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./internal/database/migrations:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Optional: Add a logging service
+  fluent-bit:
+    image: fluent/fluent-bit:latest
+    container_name: models-mcp-fluent-bit
+    volumes:
+      - models_logs:/logs:ro
+      - ./fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+    depends_on:
+      - models-mcp-server
+
+  # Optional: Add a monitoring service
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: models-mcp-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/etc/prometheus/console_libraries"
+      - "--web.console.templates=/etc/prometheus/consoles"
+      - "--storage.tsdb.retention.time=200h"
+      - "--web.enable-lifecycle"
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: models-mcp-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  models_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data
+  models_logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./logs
+  redis_data:
+    driver: local
+  qdrant_data:
+    driver: local
+  postgres_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local

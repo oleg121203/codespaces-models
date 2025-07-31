@@ -1,0 +1,9 @@
+{
+  "id": "python-fastapi",
+  "name": "FastAPI Endpoint",
+  "description": "Modern Python API with FastAPI",
+  "category": "backend",
+  "language": "python",
+  "framework": "fastapi",
+  "template": "from fastapi import APIRouter, HTTPException\nfrom pydantic import BaseModel\nfrom typing import List, Optional\n\nrouter = APIRouter()\n\nclass {{ModelName}}(BaseModel):\n    id: Optional[int] = None\n    name: str\n    description: Optional[str] = None\n\n@router.get(\"/{{endpoint}}\", response_model=List[{{ModelName}}])\nasync def get_{{endpoint}}():\n    \"\"\"Get all {{endpoint}}\"\"\"\n    try:\n        # Your logic here\n        return []\n    except Exception as e:\n        raise HTTPException(status_code=500, detail=str(e))\n\n@router.post(\"/{{endpoint}}\", response_model={{ModelName}})\nasync def create_{{endpoint_singular}}(item: {{ModelName}}):\n    \"\"\"Create a new {{endpoint_singular}}\"\"\"\n    try:\n        # Process and save item\n        return item\n    except Exception as e:\n        raise HTTPException(status_code=500, detail=str(e))"
+}

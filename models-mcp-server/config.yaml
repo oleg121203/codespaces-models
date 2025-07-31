@@ -1,0 +1,56 @@
+server:
+  host: "0.0.0.0"
+  port: 3000
+  cors:
+    enabled: true
+    origins:
+      - "http://localhost:3000"
+      - "http://localhost:3001"
+      - "http://localhost:5173"
+      - "*"
+  
+cache:
+  redis:
+    url: "redis://localhost:6379"
+    enabled: true
+    ttl: 3600
+
+database:
+  postgres:
+    url: "postgres://postgres:password@localhost:5432/models_mcp?sslmode=disable"
+    enabled: false
+  sqlite:
+    path: "/tmp/models_mcp.db"
+    enabled: true
+
+vector:
+  qdrant:
+    url: "http://localhost:6333"
+    enabled: false
+
+models:
+  default: "gpt-4o-mini"
+  providers:
+    github:
+      enabled: true
+      token: "${GITHUB_TOKEN}"
+    openai:
+      enabled: true
+      token: "${OPENAI_API_KEY}"
+    anthropic:
+      enabled: true
+      token: "${ANTHROPIC_API_KEY}"
+
+logging:
+  level: "info"
+  format: "json"
+
+features:
+  canvas:
+    enabled: true
+    storage: "file"
+    path: "./data/canvas"
+  rating:
+    enabled: true
+  validation:
+    enabled: true

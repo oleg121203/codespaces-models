@@ -1,0 +1,9 @@
+{
+  "id": "express-api",
+  "name": "Express API Endpoint",
+  "description": "RESTful API endpoint with Express.js",
+  "category": "backend",
+  "language": "javascript",
+  "framework": "express",
+  "template": "const express = require('express');\nconst router = express.Router();\n\n// GET /api/{{endpoint}}\nrouter.get('/', async (req, res) => {\n  try {\n    // Your logic here\n    res.json({ message: 'Success', data: [] });\n  } catch (error) {\n    res.status(500).json({ error: error.message });\n  }\n});\n\n// POST /api/{{endpoint}}\nrouter.post('/', async (req, res) => {\n  try {\n    const data = req.body;\n    // Process data\n    res.status(201).json({ message: 'Created', data });\n  } catch (error) {\n    res.status(500).json({ error: error.message });\n  }\n});\n\nmodule.exports = router;"
+}
