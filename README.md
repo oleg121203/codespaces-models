@@ -205,6 +205,27 @@ If you are already familiar with the GitHub Models service, you can start by run
 
 - [Python](cookbooks/python/README.md)
 
+## Development Plan
+
+A step-by-step plan for integrating the GitHub MCP server with Copilot Chat is
+available in [DEVPLAN.md](DEVPLAN.md).
+
+## Using Chat Copilot with the GitHub MCP Server
+
+This repository includes a helper configuration for running the GitHub MCP
+server locally and connecting it to Copilot Chat.
+
+1. Copy `.env-sample` to `.env` and replace the token value with your GitHub
+   Personal Access Token.
+2. Start the MCP server with `./scripts/run_mcp_server.sh` (Docker must be
+   installed).
+3. Open Copilot Chat in VS Code and ensure agent mode is enabled. The provided
+   `.vscode/mcp.json` lets Copilot connect to the local server and exposes the
+   GitHub tools.
+
+With the server running you can experiment with any of the models from the
+`samples` folder directly from Copilot Chat.
+
 ## Disclosures
 
 Remember when interacting with a model you are experimenting with AI, so content mistakes are possible.  
