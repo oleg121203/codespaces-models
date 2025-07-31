@@ -11,7 +11,7 @@ NC := \033[0m # No Color
 
 # Порти
 API_PORT := 3000
-FRONTEND_PORT := 5174
+FRONTEND_PORT := 5173
 
 # Директорії
 API_DIR := models-mcp-server/canvas-api
