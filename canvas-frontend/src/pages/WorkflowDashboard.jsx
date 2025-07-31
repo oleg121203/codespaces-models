@@ -7,7 +7,7 @@ import {
   Plus, 
   FolderOpen, 
   Bot,
-  Cogs,
+  Settings,
   ArrowRight,
   Sparkles
 } from 'lucide-react'

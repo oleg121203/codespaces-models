@@ -1,5 +1,5 @@
 import React from 'react'
-import { ZoomIn, ZoomOut, Maximize, RotateCcw } from 'lucide-react'
+import { ZoomIn, ZoomOut, Maximize2, RotateCcw } from 'lucide-react'
 
 const ViewportControls = ({ 
   zoom, 
@@ -11,42 +11,42 @@ const ViewportControls = ({
   const zoomPercentage = Math.round(zoom * 100)
 
   return (
-    <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-1">
+    <div className="flex items-center bg-dark-700/50 rounded-lg p-1">
       <button
         onClick={onZoomOut}
-        className="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded"
+        className="p-2 text-dark-300 hover:text-white hover:bg-dark-600 rounded transition-all"
         title="Zoom Out"
         disabled={zoom <= 0.1}
       >
         <ZoomOut className="w-4 h-4" />
       </button>
       
-      <div className="px-2 py-1 text-sm text-gray-700 min-w-[4rem] text-center">
+      <div className="px-3 py-1 text-sm text-dark-200 font-mono min-w-[60px] text-center">
         {zoomPercentage}%
       </div>
       
       <button
         onClick={onZoomIn}
-        className="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded"
+        className="p-2 text-dark-300 hover:text-white hover:bg-dark-600 rounded transition-all"
         title="Zoom In"
         disabled={zoom >= 3}
       >
         <ZoomIn className="w-4 h-4" />
       </button>
       
-      <div className="h-4 w-px bg-gray-300 mx-1" />
+      <div className="h-4 w-px bg-dark-600 mx-1" />
       
       <button
         onClick={onFitToScreen}
-        className="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded"
+        className="p-2 text-dark-300 hover:text-white hover:bg-dark-600 rounded transition-all"
         title="Fit to Screen"
       >
-        <Maximize className="w-4 h-4" />
+        <Maximize2 className="w-4 h-4" />
       </button>
       
       <button
         onClick={onReset}
-        className="p-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded"
+        className="p-2 text-dark-300 hover:text-white hover:bg-dark-600 rounded transition-all"
         title="Reset View"
       >
         <RotateCcw className="w-4 h-4" />
@@ -54,5 +54,3 @@ const ViewportControls = ({
     </div>
   )
 }
-
-export default ViewportControls

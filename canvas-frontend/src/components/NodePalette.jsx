@@ -176,12 +176,12 @@ const NodePalette = ({ type }) => {
   }
 
   return (
-    <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
-      <div className="p-4 border-b border-gray-200">
-        <h3 className="text-sm font-medium text-gray-900">
+    <div className="h-full bg-dark-800/50 backdrop-blur-sm flex flex-col">
+      <div className="p-4 border-b border-dark-600">
+        <h3 className="text-lg font-semibold text-white mb-2">
           {type === CanvasTypes.AGENT_BUILDER ? 'Agent Components' : 'Workflow Components'}
         </h3>
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-sm text-dark-300">
           Drag components to the canvas
         </p>
       </div>
@@ -189,7 +189,7 @@ const NodePalette = ({ type }) => {
       <div className="flex-1 overflow-y-auto p-2">
         {categories.map(category => (
           <div key={category} className="mb-4">
-            <h4 className="text-xs font-medium text-gray-700 uppercase tracking-wider mb-2 px-2">
+            <h4 className="text-xs font-medium text-dark-200 uppercase tracking-wider mb-2 px-2">
               {category}
             </h4>
             
@@ -203,18 +203,18 @@ const NodePalette = ({ type }) => {
                       key={node.type}
                       draggable
                       onDragStart={(e) => handleDragStart(e, node.type)}
-                      className="flex items-center p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 cursor-grab active:cursor-grabbing transition-colors group"
+                      className="flex items-center p-2 rounded-lg border border-dark-600 bg-dark-700/50 hover:bg-dark-600/70 hover:border-dark-500 cursor-grab active:cursor-grabbing transition-all group hover:shadow-lg"
                       title={node.description}
                     >
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center mr-3 group-hover:from-blue-600 group-hover:to-blue-700 transition-colors">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-accent flex items-center justify-center mr-3 group-hover:shadow-glow transition-all">
                         <IconComponent className="w-4 h-4 text-white" />
                       </div>
                       
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-900 truncate">
+                        <p className="text-sm font-medium text-white group-hover:text-accent-primary transition-colors truncate">
                           {node.label}
                         </p>
-                        <p className="text-xs text-gray-500 truncate">
+                        <p className="text-xs text-dark-300 group-hover:text-dark-200 transition-colors truncate">
                           {node.description}
                         </p>
                       </div>
@@ -227,9 +227,9 @@ const NodePalette = ({ type }) => {
       </div>
 
       {/* Tips */}
-      <div className="p-4 border-t border-gray-200 bg-gray-50">
-        <h4 className="text-xs font-medium text-gray-700 mb-2">Tips</h4>
-        <ul className="text-xs text-gray-600 space-y-1">
+      <div className="p-4 border-t border-dark-600 bg-dark-800/80">
+        <h4 className="text-xs font-medium text-dark-200 mb-2">Tips</h4>
+        <ul className="text-xs text-dark-400 space-y-1">
           <li>• Drag nodes to canvas</li>
           <li>• Connect nodes by dragging from ports</li>
           <li>• Select nodes to edit properties</li>

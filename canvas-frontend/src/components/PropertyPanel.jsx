@@ -11,12 +11,12 @@ const PropertyPanel = ({
 
   if (selectedNodes.length === 0 && selectedConnections.length === 0) {
     return (
-      <div className="w-80 bg-white border-l border-gray-200 flex flex-col">
-        <div className="p-4 border-b border-gray-200">
-          <h3 className="text-sm font-medium text-gray-900">Properties</h3>
+      <div className="h-full bg-dark-800/50 backdrop-blur-sm flex flex-col">
+        <div className="p-4 border-b border-dark-600">
+          <h3 className="text-lg font-semibold text-white">Properties</h3>
         </div>
         <div className="flex-1 flex items-center justify-center p-4">
-          <div className="text-center text-gray-500">
+          <div className="text-center text-dark-400">
             <Settings className="w-8 h-8 mx-auto mb-2 opacity-50" />
             <p className="text-sm">Select a node or connection to edit properties</p>
           </div>
@@ -62,7 +62,7 @@ const PropertyPanel = ({
             type="text"
             value={node.data.label || ''}
             onChange={(e) => updateNodeProperty('data.label', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
           />
         </div>
 
@@ -74,7 +74,7 @@ const PropertyPanel = ({
             value={node.data.description || ''}
             onChange={(e) => updateNodeProperty('data.description', e.target.value)}
             rows={3}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
           />
         </div>
 
@@ -111,7 +111,7 @@ const PropertyPanel = ({
               <select
                 value={node.data.config?.provider || 'openai'}
                 onChange={(e) => updateNodeConfig('provider', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               >
                 <option value="openai">OpenAI</option>
                 <option value="anthropic">Anthropic</option>
@@ -126,7 +126,7 @@ const PropertyPanel = ({
               <select
                 value={node.data.config?.model || 'gpt-4o-mini'}
                 onChange={(e) => updateNodeConfig('model', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               >
                 <option value="gpt-4o-mini">GPT-4o Mini</option>
                 <option value="gpt-4o">GPT-4o</option>
@@ -146,7 +146,7 @@ const PropertyPanel = ({
                 step="0.1"
                 value={node.data.config?.temperature || 0.7}
                 onChange={(e) => updateNodeConfig('temperature', parseFloat(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               />
             </div>
 
@@ -160,7 +160,7 @@ const PropertyPanel = ({
                 max="4000"
                 value={node.data.config?.maxTokens || 1000}
                 onChange={(e) => updateNodeConfig('maxTokens', parseInt(e.target.value))}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               />
             </div>
           </div>
@@ -178,7 +178,7 @@ const PropertyPanel = ({
                 onChange={(e) => updateNodeConfig('template', e.target.value)}
                 rows={6}
                 placeholder="Enter your prompt template here..."
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary font-mono"
               />
             </div>
 
@@ -191,7 +191,7 @@ const PropertyPanel = ({
                 value={node.data.config?.variables || ''}
                 onChange={(e) => updateNodeConfig('variables', e.target.value)}
                 placeholder="variable1, variable2, variable3"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               />
             </div>
           </div>
@@ -209,7 +209,7 @@ const PropertyPanel = ({
                 onChange={(e) => updateNodeConfig('code', e.target.value)}
                 rows={8}
                 placeholder="function process(input) {\n  // Your code here\n  return output;\n}"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary font-mono"
               />
             </div>
 
@@ -220,7 +220,7 @@ const PropertyPanel = ({
               <select
                 value={node.data.config?.language || 'javascript'}
                 onChange={(e) => updateNodeConfig('language', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               >
                 <option value="javascript">JavaScript</option>
                 <option value="python">Python</option>
@@ -242,7 +242,7 @@ const PropertyPanel = ({
                 value={node.data.config?.url || ''}
                 onChange={(e) => updateNodeConfig('url', e.target.value)}
                 placeholder="https://api.example.com/endpoint"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               />
             </div>
 
@@ -253,7 +253,7 @@ const PropertyPanel = ({
               <select
                 value={node.data.config?.method || 'GET'}
                 onChange={(e) => updateNodeConfig('method', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               >
                 <option value="GET">GET</option>
                 <option value="POST">POST</option>
@@ -272,7 +272,7 @@ const PropertyPanel = ({
                 onChange={(e) => updateNodeConfig('headers', e.target.value)}
                 rows={3}
                 placeholder='{"Content-Type": "application/json"}'
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary font-mono"
               />
             </div>
           </div>
@@ -302,7 +302,7 @@ const PropertyPanel = ({
                 type="text"
                 value={node?.id || ''}
                 disabled
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-800/50 text-dark-200"
               />
             </div>
             <div>
@@ -313,7 +313,7 @@ const PropertyPanel = ({
                 type="text"
                 value={node?.type || ''}
                 disabled
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-800/50 text-dark-200"
               />
             </div>
             <div>
@@ -366,7 +366,7 @@ const PropertyPanel = ({
                   }
                 }}
                 rows={6}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm font-mono bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               />
             </div>
             <div>
@@ -387,7 +387,7 @@ const PropertyPanel = ({
                   }
                 }}
                 rows={6}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm font-mono bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               />
             </div>
           </div>
@@ -413,7 +413,7 @@ const PropertyPanel = ({
                 })}
                 rows={3}
                 placeholder="console.log('Node executed successfully')"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm font-mono bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               />
             </div>
             <div>
@@ -434,7 +434,7 @@ const PropertyPanel = ({
                 })}
                 rows={3}
                 placeholder="console.error('Node execution failed', error)"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm font-mono bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               />
             </div>
           </div>
@@ -445,15 +445,15 @@ const PropertyPanel = ({
   }
 
   return (
-    <div className="w-80 bg-white border-l border-gray-200 flex flex-col">
+    <div className="h-full bg-dark-800/50 backdrop-blur-sm flex flex-col">
       {/* Header */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="p-4 border-b border-dark-600">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-gray-900">
+          <h3 className="text-lg font-semibold text-white">
             {selectedNodes.length > 0 ? 'Node Properties' : 'Connection Properties'}
           </h3>
           {node && (
-            <div className="text-xs text-gray-500">
+            <div className="text-xs text-dark-300 bg-dark-700 px-2 py-1 rounded">
               {node.type}
             </div>
           )}
@@ -461,20 +461,20 @@ const PropertyPanel = ({
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200">
+      <div className="flex border-b border-dark-600">
         {tabs.map(tab => {
           const IconComponent = tab.icon
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+              className={`flex-1 px-3 py-2 text-xs font-medium border-b-2 transition-all flex flex-col items-center gap-1 ${
                 activeTab === tab.id
-                  ? 'border-blue-500 text-blue-600 bg-blue-50'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                  ? 'border-accent-primary text-accent-primary bg-accent-primary/10'
+                  : 'border-transparent text-dark-300 hover:text-white hover:bg-dark-700/50'
               }`}
             >
-              <IconComponent className="w-3 h-3 mx-auto mb-1" />
+              <IconComponent className="w-3 h-3" />
               {tab.label}
             </button>
           )
@@ -483,7 +483,9 @@ const PropertyPanel = ({
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4">
-        {renderTabContent()}
+        <div className="text-dark-200">
+          {renderTabContent()}
+        </div>
       </div>
     </div>
   )

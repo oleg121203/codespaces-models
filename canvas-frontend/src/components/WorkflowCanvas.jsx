@@ -15,8 +15,18 @@ import {
   ZoomIn,
   ZoomOut,
   Maximize,
-  Grid,
-  Settings
+  Grid3X3,
+  Settings,
+  Menu,
+  X,
+  Layers,
+  Eye,
+  EyeOff,
+  ChevronLeft,
+  ChevronRight,
+  Terminal,
+  FileCode,
+  Zap
 } from 'lucide-react'
 
 const WorkflowCanvas = ({ type }) => {
@@ -50,6 +60,12 @@ const WorkflowCanvas = ({ type }) => {
   const [draggedNode, setDraggedNode] = useState(null)
   const [showGrid, setShowGrid] = useState(true)
   const [isExecuting, setIsExecuting] = useState(false)
+  
+  // Panel states
+  const [leftPanelOpen, setLeftPanelOpen] = useState(true)
+  const [rightPanelOpen, setRightPanelOpen] = useState(true)
+  const [bottomPanelOpen, setBottomPanelOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   // Canvas event handlers
   const handleCanvasClick = useCallback((e) => {
@@ -308,12 +324,15 @@ const WorkflowCanvas = ({ type }) => {
 
   if (!currentWorkflow) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-gray-50">
+      <div className="h-screen bg-gradient-dark flex items-center justify-center">
         <div className="text-center">
-          <h3 className="text-lg font-medium text-gray-900 mb-2">
+          <div className="w-16 h-16 bg-gradient-accent rounded-2xl flex items-center justify-center mx-auto mb-4 animate-pulse-glow">
+            <Zap className="w-8 h-8 text-white" />
+          </div>
+          <h3 className="text-xl font-semibold text-white mb-2">
             No workflow selected
           </h3>
-          <p className="text-gray-600">
+          <p className="text-dark-300">
             Create a new workflow or open an existing one to get started.
           </p>
         </div>
@@ -322,61 +341,102 @@ const WorkflowCanvas = ({ type }) => {
   }
 
   return (
-    <div className="flex-1 flex h-full">
-      {/* Node Palette */}
-      <NodePalette type={type} />
-      
-      {/* Main Canvas Area */}
-      <div className="flex-1 flex flex-col">
-        {/* Toolbar */}
-        <div className="bg-white border-b border-gray-200 px-4 py-2 flex items-center gap-2">
+    <div className="h-screen bg-gradient-dark flex flex-col overflow-hidden">
+      {/* Top Navigation Bar */}
+      <div className="bg-dark-800/80 backdrop-blur-md border-b border-dark-600 px-4 py-3 flex items-center justify-between relative z-50">
+        <div className="flex items-center gap-3">
+          {/* Menu Toggle */}
           <button
-            onClick={undo}
-            className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded"
-            title="Undo"
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="p-2 text-dark-300 hover:text-white hover:bg-dark-700 rounded-lg transition-all"
+            title="Menu"
           >
-            <Undo className="w-4 h-4" />
+            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
+
+          {/* Left Panel Toggle */}
           <button
-            onClick={redo}
-            className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded"
-            title="Redo"
+            onClick={() => setLeftPanelOpen(!leftPanelOpen)}
+            className={`p-2 rounded-lg transition-all ${
+              leftPanelOpen 
+                ? 'text-accent-primary bg-accent-primary/20' 
+                : 'text-dark-300 hover:text-white hover:bg-dark-700'
+            }`}
+            title="Toggle Components Panel"
           >
-            <Redo className="w-4 h-4" />
+            <Layers className="w-5 h-5" />
           </button>
-          
-          <div className="h-4 w-px bg-gray-300 mx-1" />
-          
+
+          {/* Workflow Info */}
+          <div className="flex items-center gap-3">
+            <div className={`w-3 h-3 rounded-full ${
+              type === 'agent_builder' ? 'bg-purple-500' : 'bg-green-500'
+            }`} />
+            <h1 className="text-lg font-semibold text-white">
+              {currentWorkflow.name}
+            </h1>
+            <span className="px-2 py-1 rounded-md text-xs font-medium bg-dark-700 text-dark-200">
+              {type === 'agent_builder' ? 'Agent Builder' : 'Workflow Builder'}
+            </span>
+          </div>
+        </div>
+
+        {/* Center Controls */}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center bg-dark-700/50 rounded-lg p-1">
+            <button
+              onClick={undo}
+              className="p-2 text-dark-300 hover:text-white hover:bg-dark-600 rounded transition-all"
+              title="Undo"
+            >
+              <Undo className="w-4 h-4" />
+            </button>
+            <button
+              onClick={redo}
+              className="p-2 text-dark-300 hover:text-white hover:bg-dark-600 rounded transition-all"
+              title="Redo"
+            >
+              <Redo className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="h-6 w-px bg-dark-600 mx-2" />
+
           <button
             onClick={handleExecute}
             disabled={isExecuting}
-            className={`p-2 rounded ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
               isExecuting 
-                ? 'text-gray-400 cursor-not-allowed' 
-                : 'text-green-600 hover:text-green-700 hover:bg-green-50'
+                ? 'bg-dark-600 text-dark-400 cursor-not-allowed' 
+                : 'bg-gradient-accent text-white hover:shadow-glow'
             }`}
             title={isExecuting ? 'Executing...' : 'Execute Workflow'}
           >
-            {isExecuting ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            {isExecuting ? (
+              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <Play className="w-4 h-4" />
+            )}
+            {isExecuting ? 'Executing...' : 'Run'}
           </button>
-          
-          <div className="h-4 w-px bg-gray-300 mx-1" />
-          
+
+          <div className="h-6 w-px bg-dark-600 mx-2" />
+
           <button
             onClick={() => setShowGrid(!showGrid)}
-            className={`p-2 rounded ${
+            className={`p-2 rounded-lg transition-all ${
               showGrid 
-                ? 'text-blue-600 bg-blue-50' 
-                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                ? 'text-accent-primary bg-accent-primary/20' 
+                : 'text-dark-300 hover:text-white hover:bg-dark-700'
             }`}
             title="Toggle Grid"
           >
-            <Grid className="w-4 h-4" />
+            <Grid3X3 className="w-4 h-4" />
           </button>
+        </div>
 
-          <div className="flex-1" />
-
-          {/* Viewport Controls */}
+        {/* Right Controls */}
+        <div className="flex items-center gap-2">
           <ViewportControls
             zoom={viewport.zoom}
             onZoomIn={handleZoomIn}
@@ -384,90 +444,203 @@ const WorkflowCanvas = ({ type }) => {
             onReset={handleResetView}
             onFitToScreen={handleFitToScreen}
           />
-        </div>
 
-        {/* Canvas Container */}
-        <div 
-          ref={containerRef}
-          className="flex-1 relative overflow-hidden bg-gray-50"
-          onMouseDown={(e) => {
-            if (e.target === containerRef.current || e.target === canvasRef.current) {
-              setIsPanning(true)
-              setLastPanPoint({ x: e.clientX, y: e.clientY })
-            }
-          }}
-        >
-          <svg
-            ref={canvasRef}
-            className="absolute inset-0 w-full h-full cursor-grab"
-            style={{ cursor: isPanning ? 'grabbing' : 'grab' }}
-            onClick={handleCanvasClick}
-            onDrop={handleCanvasDrop}
-            onDragOver={handleCanvasDragOver}
+          {/* Right Panel Toggle */}
+          <button
+            onClick={() => setRightPanelOpen(!rightPanelOpen)}
+            className={`p-2 rounded-lg transition-all ${
+              rightPanelOpen 
+                ? 'text-accent-primary bg-accent-primary/20' 
+                : 'text-dark-300 hover:text-white hover:bg-dark-700'
+            }`}
+            title="Toggle Properties Panel"
           >
-            {/* Grid Pattern */}
-            {showGrid && (
-              <defs>
-                <pattern
-                  id="grid"
-                  width={20 * viewport.zoom}
-                  height={20 * viewport.zoom}
-                  patternUnits="userSpaceOnUse"
-                >
-                  <path
-                    d={`M ${20 * viewport.zoom} 0 L 0 0 0 ${20 * viewport.zoom}`}
-                    fill="none"
-                    stroke="#e5e7eb"
-                    strokeWidth="1"
-                  />
-                </pattern>
-                <rect width="100%" height="100%" fill="url(#grid)" />
-              </defs>
-            )}
+            <Settings className="w-5 h-5" />
+          </button>
 
-            {/* Transform group for zoom and pan */}
-            <g transform={`translate(${viewport.x},${viewport.y}) scale(${viewport.zoom})`}>
-              {/* Connections */}
-              {currentWorkflow.connections.map(connection => (
-                <Connection
-                  key={connection.id}
-                  connection={connection}
-                  nodes={currentWorkflow.nodes}
-                  isSelected={selectedConnections.includes(connection.id)}
-                  onClick={() => selectConnection(connection.id)}
-                  onDelete={() => deleteConnection(connection.id)}
-                />
-              ))}
-
-              {/* Nodes */}
-              {currentWorkflow.nodes.map(node => (
-                <Node
-                  key={node.id}
-                  node={node}
-                  isSelected={selectedNodes.includes(node.id)}
-                  onClick={(e) => handleNodeClick(node.id, e)}
-                  onDragStart={(e) => handleNodeDragStart(node.id, e)}
-                  onConnectionStart={handleConnectionStart}
-                  onConnectionEnd={handleConnectionEnd}
-                  canvasType={type}
-                />
-              ))}
-            </g>
-          </svg>
+          {/* Bottom Panel Toggle */}
+          <button
+            onClick={() => setBottomPanelOpen(!bottomPanelOpen)}
+            className={`p-2 rounded-lg transition-all ${
+              bottomPanelOpen 
+                ? 'text-accent-primary bg-accent-primary/20' 
+                : 'text-dark-300 hover:text-white hover:bg-dark-700'
+            }`}
+            title="Toggle Output Panel"
+          >
+            <Terminal className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
-      {/* Property Panel */}
-      <PropertyPanel 
-        selectedNodes={selectedNodes.map(id => 
-          currentWorkflow.nodes.find(n => n.id === id)
-        ).filter(Boolean)}
-        selectedConnections={selectedConnections.map(id =>
-          currentWorkflow.connections.find(c => c.id === id)
-        ).filter(Boolean)}
-        onUpdateNode={updateNode}
-        canvasType={type}
-      />
+      {/* Main Content Area */}
+      <div className="flex-1 flex relative">
+        {/* Slide-out Menu */}
+        {menuOpen && (
+          <div className="absolute top-0 left-0 w-80 h-full bg-dark-800/95 backdrop-blur-md border-r border-dark-600 z-40 animate-slide-in-left">
+            <div className="p-4">
+              <h3 className="text-lg font-semibold text-white mb-4">Workflow Menu</h3>
+              <div className="space-y-2">
+                <button className="w-full text-left p-3 rounded-lg text-dark-200 hover:text-white hover:bg-dark-700 transition-all">
+                  <FileCode className="w-4 h-4 inline mr-2" />
+                  Export Workflow
+                </button>
+                <button className="w-full text-left p-3 rounded-lg text-dark-200 hover:text-white hover:bg-dark-700 transition-all">
+                  <Save className="w-4 h-4 inline mr-2" />
+                  Save Template
+                </button>
+                <button className="w-full text-left p-3 rounded-lg text-dark-200 hover:text-white hover:bg-dark-700 transition-all">
+                  <Settings className="w-4 h-4 inline mr-2" />
+                  Workflow Settings
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Left Panel - Node Palette */}
+        <div className={`transition-all duration-300 ${
+          leftPanelOpen ? 'w-80' : 'w-0'
+        } overflow-hidden bg-dark-800/50 backdrop-blur-sm border-r border-dark-600 relative z-30`}>
+          {leftPanelOpen && (
+            <div className="w-80 h-full animate-fade-in">
+              <NodePalette type={type} />
+            </div>
+          )}
+          
+          {/* Left Panel Toggle Button */}
+          <button
+            onClick={() => setLeftPanelOpen(!leftPanelOpen)}
+            className="absolute -right-3 top-1/2 transform -translate-y-1/2 w-6 h-12 bg-dark-700 hover:bg-dark-600 border border-dark-600 rounded-r-lg flex items-center justify-center text-dark-300 hover:text-white transition-all z-40"
+          >
+            {leftPanelOpen ? <ChevronLeft className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+          </button>
+        </div>
+
+        {/* Central Canvas Area */}
+        <div className="flex-1 flex flex-col relative">
+          {/* Canvas Container */}
+          <div 
+            ref={containerRef}
+            className="flex-1 relative overflow-hidden bg-canvas-bg"
+            onMouseDown={(e) => {
+              if (e.target === containerRef.current || e.target === canvasRef.current) {
+                setIsPanning(true)
+                setLastPanPoint({ x: e.clientX, y: e.clientY })
+              }
+            }}
+          >
+            <svg
+              ref={canvasRef}
+              className="absolute inset-0 w-full h-full cursor-grab"
+              style={{ cursor: isPanning ? 'grabbing' : 'grab' }}
+              onClick={handleCanvasClick}
+              onDrop={handleCanvasDrop}
+              onDragOver={handleCanvasDragOver}
+            >
+              {/* Grid Pattern */}
+              {showGrid && (
+                <defs>
+                  <pattern
+                    id="grid"
+                    width={20 * viewport.zoom}
+                    height={20 * viewport.zoom}
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d={`M ${20 * viewport.zoom} 0 L 0 0 0 ${20 * viewport.zoom}`}
+                      fill="none"
+                      stroke="#1f1f1f"
+                      strokeWidth="1"
+                      opacity="0.5"
+                    />
+                  </pattern>
+                  <rect width="100%" height="100%" fill="url(#grid)" />
+                </defs>
+              )}
+
+              {/* Transform group for zoom and pan */}
+              <g transform={`translate(${viewport.x},${viewport.y}) scale(${viewport.zoom})`}>
+                {/* Connections */}
+                {currentWorkflow.connections.map(connection => (
+                  <Connection
+                    key={connection.id}
+                    connection={connection}
+                    nodes={currentWorkflow.nodes}
+                    isSelected={selectedConnections.includes(connection.id)}
+                    onClick={() => selectConnection(connection.id)}
+                    onDelete={() => deleteConnection(connection.id)}
+                  />
+                ))}
+
+                {/* Nodes */}
+                {currentWorkflow.nodes.map(node => (
+                  <Node
+                    key={node.id}
+                    node={node}
+                    isSelected={selectedNodes.includes(node.id)}
+                    onClick={(e) => handleNodeClick(node.id, e)}
+                    onDragStart={(e) => handleNodeDragStart(node.id, e)}
+                    onConnectionStart={handleConnectionStart}
+                    onConnectionEnd={handleConnectionEnd}
+                    canvasType={type}
+                  />
+                ))}
+              </g>
+            </svg>
+          </div>
+
+          {/* Bottom Panel - Output/Logs */}
+          <div className={`transition-all duration-300 ${
+            bottomPanelOpen ? 'h-64' : 'h-0'
+          } overflow-hidden bg-dark-800/80 backdrop-blur-sm border-t border-dark-600 relative`}>
+            {bottomPanelOpen && (
+              <div className="h-64 p-4 animate-fade-in">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-medium text-white">Execution Output</h3>
+                  <button
+                    onClick={() => setBottomPanelOpen(false)}
+                    className="p-1 text-dark-300 hover:text-white hover:bg-dark-700 rounded"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="bg-dark-900 rounded-lg p-3 h-48 overflow-y-auto font-mono text-sm text-green-400">
+                  <div className="text-dark-400">No execution logs yet...</div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Panel - Properties */}
+        <div className={`transition-all duration-300 ${
+          rightPanelOpen ? 'w-80' : 'w-0'
+        } overflow-hidden bg-dark-800/50 backdrop-blur-sm border-l border-dark-600 relative z-30`}>
+          {rightPanelOpen && (
+            <div className="w-80 h-full animate-fade-in">
+              <PropertyPanel 
+                selectedNodes={selectedNodes.map(id => 
+                  currentWorkflow.nodes.find(n => n.id === id)
+                ).filter(Boolean)}
+                selectedConnections={selectedConnections.map(id =>
+                  currentWorkflow.connections.find(c => c.id === id)
+                ).filter(Boolean)}
+                onUpdateNode={updateNode}
+                canvasType={type}
+              />
+            </div>
+          )}
+          
+          {/* Right Panel Toggle Button */}
+          <button
+            onClick={() => setRightPanelOpen(!rightPanelOpen)}
+            className="absolute -left-3 top-1/2 transform -translate-y-1/2 w-6 h-12 bg-dark-700 hover:bg-dark-600 border border-dark-600 rounded-l-lg flex items-center justify-center text-dark-300 hover:text-white transition-all z-40"
+          >
+            {rightPanelOpen ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
