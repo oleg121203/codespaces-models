@@ -1,6 +1,7 @@
 name: Security Scanning
 
 on:
+  workflow_dispatch: # Allow manual trigger
   schedule:
     - cron: "0 2 * * *" # Daily at 2 AM
   push:
