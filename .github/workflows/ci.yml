@@ -272,7 +272,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: 🏗️ Build and push models-mcp-server
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: ./models-mcp-server
           file: ./models-mcp-server/Dockerfile
@@ -295,7 +295,7 @@ jobs:
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: 🏗️ Build and push github-mcp-server
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: ./github-mcp-server
           file: ./github-mcp-server/Dockerfile
