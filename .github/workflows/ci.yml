@@ -84,7 +84,7 @@ jobs:
           QDRANT_URL: http://localhost:6333
 
       - name: 📊 Upload coverage to Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v5
         with:
           file: ./models-mcp-server/coverage.out
           flags: models-mcp-server
@@ -130,7 +130,7 @@ jobs:
         run: go test -v -race -coverprofile=coverage.out ./...
 
       - name: 📊 Upload coverage to Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v5
         with:
           file: ./github-mcp-server/coverage.out
           flags: github-mcp-server
