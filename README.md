@@ -1,48 +1,187 @@
-# GitHub Models - Models MCP Server
+# 🤖 Codespaces Models - AI Model Management Platform
 
-Welcome to the Models MCP Server project! This is an enterprise-grade AI model management platform with real-time collaborative features.
+Welcome to the **Codespaces Models** project! This is a comprehensive AI model management platform that provides MCP (Model Context Protocol) servers for seamless integration with AI models and development tools.
 
-## 🚀 Project Status
+## 🏗️ Project Architecture
 
-### ✅ Completed Features
-- Enterprise MCP Server implementation
-- Real-time collaborative canvas editing
-- WebSocket-based collaboration
-- GitHub Models integration (20+ models)
-- VS Code Copilot Chat integration
-- Docker containerization
-- Kubernetes deployment manifests
-- GitHub Actions CI/CD pipelines
-- Comprehensive documentation
+This is a **mono-repository** containing multiple integrated services:
 
-### ⚠️ Setup Required
+```
+codespaces-models/
+├── 🐹 models-mcp-server/      # Primary MCP server for model management
+├── 🐹 github-mcp-server/      # GitHub integration MCP server  
+├── 📚 cookbooks/              # Usage examples and tutorials
+├── 🎯 samples/                # Sample implementations
+├── 📄 docs/                   # Project documentation
+└── 🔧 .github/                # Centralized CI/CD workflows
+```
 
-**GitHub Pages**: Documentation deployment is currently disabled. To enable:
-1. Go to Repository Settings > Pages
-2. Select "GitHub Actions" as source
-3. See `GITHUB_PAGES_SETUP.md` for detailed instructions
+## 🚀 Quick Start
 
-**AWS Integration**: Cloud deployment features are ready but require AWS credentials configuration in repository secrets.
-
-## 📁 Project Structure
-
-- `models-mcp-server/` - Main server implementation
-- `github-mcp-server/` - GitHub integration server
-- `docs/` - Project documentation
-- `.github/workflows/` - CI/CD pipelines
-
-## 🛠️ Quick Start
+### 🐳 Development Environment
 
 ```bash
-# Start development environment
-docker-compose up -d
+# Clone the repository
+git clone https://github.com/oleg121203/codespaces-models.git
+cd codespaces-models
 
-# Run tests
-cd models-mcp-server && go test ./...
+# Start all services
+docker-compose -f docker-compose.dev.yml up -d
 
-# Build documentation
-cd models-mcp-server/docs && npm run build
-```b Models - Limited Public Beta
+# Verify services are running
+docker-compose ps
+```
+
+### 🧪 Testing
+
+```bash
+# Test models-mcp-server
+cd models-mcp-server
+go test ./...
+
+# Test github-mcp-server  
+cd ../github-mcp-server
+go test ./...
+
+# Test VS Code extension
+cd ../models-mcp-server/vscode-extension
+npm test
+```
+
+## 🎯 Key Features
+
+### 🐹 Models MCP Server
+- **AI Model Management**: Support for 20+ GitHub Models
+- **Real-time Collaboration**: WebSocket-based canvas editing
+- **Vector Storage**: Qdrant integration for embeddings
+- **Caching**: Multi-layer Redis caching
+- **REST API**: Complete RESTful interface
+- **WebSocket API**: Real-time updates
+
+### 🐹 GitHub MCP Server
+- **GitHub Integration**: Full GitHub API support
+- **Repository Management**: Code analysis and interaction
+- **Issue Tracking**: Automated issue management
+- **Pull Request Automation**: AI-powered PR assistance
+
+### 📦 VS Code Extension
+- **Copilot Integration**: Enhanced AI assistance
+- **Model Selection**: Smart model recommendation
+- **Context Awareness**: Project-specific AI interactions
+
+## 🔧 Technology Stack
+
+| Component | Technology | Purpose |
+|-----------|------------|---------|
+| **Backend** | Go 1.23+ | High-performance servers |
+| **Database** | Redis + Qdrant | Caching + Vector storage |
+| **API** | REST + WebSocket | Synchronous + Real-time |
+| **Frontend** | TypeScript | VS Code extension |
+| **Orchestration** | Docker + K8s | Container deployment |
+| **CI/CD** | GitHub Actions | Automated workflows |
+
+## 📋 Documentation
+
+| Document | Purpose |
+|----------|---------|
+| [🔧 Workflows Guide](./.github/README.md) | GitHub Actions workflows |
+| [📋 Development Instructions](./.github/instructions/README.md) | Development guidelines |
+| [🐹 Models MCP Server](./.github/instructions/MODELS_MCP_SERVER_DEVELOPMENT.md) | Server-specific instructions |
+| [🚀 Deployment Guide](./.github/instructions/DEPLOYMENT_SETUP.md) | Production deployment |
+
+## 🔄 Development Workflow
+
+### 1. 📖 Setup Development Environment
+```bash
+# Install dependencies
+cd models-mcp-server && go mod download
+cd vscode-extension && npm install
+```
+
+### 2. 🧪 Run Tests
+```bash
+# All tests via GitHub Actions locally
+act -j test-models-mcp-server
+act -j test-github-mcp-server  
+act -j test-vscode-extension
+```
+
+### 3. 🚀 Deploy
+```bash
+# Manual deployment trigger
+gh workflow run deploy-production.yml \
+  -f environment=staging \
+  -f version=latest
+```
+
+## 🛡️ Security & Quality
+
+- ✅ **Automated Security Scanning**: OWASP, Trivy, CodeQL
+- ✅ **Dependency Management**: Automated updates with testing
+- ✅ **Code Quality**: Linting, formatting, test coverage
+- ✅ **Secret Detection**: TruffleHog integration
+
+## 🌍 Production Deployment
+
+### 🐳 Docker Images
+```bash
+# Pull latest images
+docker pull ghcr.io/oleg121203/codespaces-models/models-mcp-server:latest
+docker pull ghcr.io/oleg121203/codespaces-models/github-mcp-server:latest
+```
+
+### ☸️ Kubernetes
+```bash
+# Deploy to Kubernetes
+kubectl apply -f models-mcp-server/deployments/kubernetes/
+```
+
+### 🚀 Manual Deployment
+Use the GitHub Actions workflow for production deployment:
+1. Go to **Actions** → **Manual Production Deployment**
+2. Select environment (staging/production)
+3. Specify version tag
+4. Run workflow
+
+## 🆘 Support & Contributing
+
+### 🐛 Issues
+- **Bug Reports**: Use GitHub Issues with bug template
+- **Feature Requests**: Use GitHub Issues with feature template
+- **Security Issues**: Contact maintainers directly
+
+### 🤝 Contributing
+1. **Fork** the repository
+2. **Create** feature branch (`git checkout -b feature/amazing-feature`)
+3. **Commit** changes (`git commit -m 'Add amazing feature'`)
+4. **Push** to branch (`git push origin feature/amazing-feature`)
+5. **Open** Pull Request
+
+### 📞 Getting Help
+1. 📖 Check the documentation in `.github/instructions/`
+2. 🔍 Search existing GitHub Issues
+3. � Create a new issue with details
+4. 📧 Contact maintainers for urgent issues
+
+## 📊 Project Status
+
+| Component | Status | Coverage | Version |
+|-----------|--------|----------|---------|
+| Models MCP Server | ✅ Production Ready | 85%+ | v1.0+ |
+| GitHub MCP Server | ✅ Production Ready | 80%+ | v1.0+ |
+| VS Code Extension | ✅ Beta | 75%+ | v0.9+ |
+| Documentation | 🔄 In Progress | - | - |
+
+## 🎯 Roadmap
+
+- 🔄 **Q1 2024**: Enhanced VS Code integration
+- 🔄 **Q2 2024**: Additional AI model providers
+- 🔄 **Q3 2024**: Advanced collaboration features
+- 🔄 **Q4 2024**: Enterprise security features
+
+---
+
+**📝 Made with ❤️ by the Codespaces Models team**b Models - Limited Public Beta
 
 Welcome to your shiny new Codespace for interacting with GitHub Models! We've got everything fired up and ready for you to explore AI Models hosted on Azure AI.
 

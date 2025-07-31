@@ -1,0 +1,119 @@
+# Dependabot configuration for codespaces-models mono-repository
+# Monitors all subprojects for dependency updates
+
+version: 2
+updates:
+  # Models MCP Server (Go)
+  - package-ecosystem: "gomod"
+    directory: "/models-mcp-server"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "oleg121203"
+    labels:
+      - "dependencies"
+      - "models-mcp-server"
+
+  # GitHub MCP Server (Go)  
+  - package-ecosystem: "gomod"
+    directory: "/github-mcp-server"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "oleg121203"
+    labels:
+      - "dependencies"
+      - "github-mcp-server"
+
+  # VS Code Extension (npm)
+  - package-ecosystem: "npm"
+    directory: "/models-mcp-server/vscode-extension"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "oleg121203"
+    labels:
+      - "dependencies"
+      - "vscode-extension"
+
+  # Root level package.json (if any)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "oleg121203"
+    labels:
+      - "dependencies"
+      - "root"
+
+  # Docker files in models-mcp-server
+  - package-ecosystem: "docker"
+    directory: "/models-mcp-server"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+    open-pull-requests-limit: 3
+    reviewers:
+      - "oleg121203"
+    labels:
+      - "dependencies"
+      - "docker"
+      - "models-mcp-server"
+
+  # Docker files in github-mcp-server
+  - package-ecosystem: "docker"
+    directory: "/github-mcp-server"
+    schedule:
+      interval: "weekly"
+      day: "monday"  
+      time: "06:00"
+    open-pull-requests-limit: 3
+    reviewers:
+      - "oleg121203"
+    labels:
+      - "dependencies"
+      - "docker"
+      - "github-mcp-server"
+
+  # Root level Docker files
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+    open-pull-requests-limit: 3
+    reviewers:
+      - "oleg121203"
+    labels:
+      - "dependencies"
+      - "docker"
+      - "root"
+
+  # GitHub Actions workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "oleg121203"
+    labels:
+      - "dependencies"
+      - "github-actions"
