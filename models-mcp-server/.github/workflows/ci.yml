@@ -2,19 +2,19 @@ name: CI - Continuous Integration
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main, develop ]
+    branches: [main, develop]
 
 env:
-  GO_VERSION: '1.23'
-  NODE_VERSION: '20'
+  GO_VERSION: "1.23"
+  NODE_VERSION: "20"
 
 jobs:
   test-go:
     name: Go Tests
     runs-on: ubuntu-latest
-    
+
     services:
       redis:
         image: redis:7
@@ -25,103 +25,103 @@ jobs:
           --health-retries 5
         ports:
           - 6379:6379
-      
+
       qdrant:
         image: qdrant/qdrant:latest
         ports:
           - 6333:6333
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: ${{ env.GO_VERSION }}
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
 
-    - name: Cache Go modules
-      uses: actions/cache@v4
-      with:
-        path: |
-          ~/.cache/go-build
-          ~/go/pkg/mod
-        key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-        restore-keys: |
-          ${{ runner.os }}-go-
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-go-
 
-    - name: Download dependencies
-      run: go mod download
+      - name: Download dependencies
+        run: go mod download
 
-    - name: Verify dependencies
-      run: go mod verify
+      - name: Verify dependencies
+        run: go mod verify
 
-    - name: Run go vet
-      run: go vet ./...
+      - name: Run go vet
+        run: go vet ./...
 
-    - name: Run go fmt
-      run: |
-        if [ "$(gofmt -s -l . | wc -l)" -gt 0 ]; then
-          echo "Go code is not formatted:"
-          gofmt -s -l .
-          exit 1
-        fi
+      - name: Run go fmt
+        run: |
+          if [ "$(gofmt -s -l . | wc -l)" -gt 0 ]; then
+            echo "Go code is not formatted:"
+            gofmt -s -l .
+            exit 1
+          fi
 
-    - name: Run unit tests
-      run: go test -v -race -coverprofile=coverage.out ./...
-      env:
-        REDIS_URL: redis://localhost:6379
-        QDRANT_URL: http://localhost:6333
+      - name: Run unit tests
+        run: go test -v -race -coverprofile=coverage.out ./...
+        env:
+          REDIS_URL: redis://localhost:6379
+          QDRANT_URL: http://localhost:6333
 
-    - name: Run integration tests
-      run: go test -v -tags=integration ./tests/integration/...
-      env:
-        REDIS_URL: redis://localhost:6379
-        QDRANT_URL: http://localhost:6333
+      - name: Run integration tests
+        run: go test -v -tags=integration ./tests/integration/...
+        env:
+          REDIS_URL: redis://localhost:6379
+          QDRANT_URL: http://localhost:6333
 
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v4
-      with:
-        file: ./coverage.out
-        flags: unittests
-        name: codecov-umbrella
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./coverage.out
+          flags: unittests
+          name: codecov-umbrella
 
   test-vscode-extension:
     name: VS Code Extension Tests
     runs-on: ubuntu-latest
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: ${{ env.NODE_VERSION }}
-        cache: 'npm'
-        cache-dependency-path: vscode-extension/package-lock.json
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: vscode-extension/package-lock.json
 
-    - name: Install dependencies
-      working-directory: vscode-extension
-      run: npm ci
+      - name: Install dependencies
+        working-directory: vscode-extension
+        run: npm ci
 
-    - name: Run linting
-      working-directory: vscode-extension
-      run: npm run lint
+      - name: Run linting
+        working-directory: vscode-extension
+        run: npm run lint
 
-    - name: Compile TypeScript
-      working-directory: vscode-extension
-      run: npm run compile
+      - name: Compile TypeScript
+        working-directory: vscode-extension
+        run: npm run compile
 
-    - name: Run tests
-      working-directory: vscode-extension
-      run: npm test
+      - name: Run tests
+        working-directory: vscode-extension
+        run: npm test
 
   build-binaries:
     name: Build Binaries
     runs-on: ubuntu-latest
     needs: [test-go]
-    
+
     strategy:
       matrix:
         goos: [linux, darwin, windows]
@@ -131,187 +131,422 @@ jobs:
             goarch: arm64
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: ${{ env.GO_VERSION }}
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
 
-    - name: Build binaries
-      run: |
-        mkdir -p build
-        for cmd in cmd/*/; do
-          if [ -f "$cmd/main.go" ]; then
-            binary_name=$(basename "$cmd")
-            if [ "${{ matrix.goos }}" = "windows" ]; then
-              binary_name="${binary_name}.exe"
+      - name: Build binaries
+        run: |
+          mkdir -p build
+          for cmd in cmd/*/; do
+            if [ -f "$cmd/main.go" ]; then
+              binary_name=$(basename "$cmd")
+              if [ "${{ matrix.goos }}" = "windows" ]; then
+                binary_name="${binary_name}.exe"
+              fi
+
+              echo "Building $binary_name for ${{ matrix.goos }}/${{ matrix.goarch }}"
+              GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} go build \
+                -ldflags="-s -w" \
+                -o "build/${binary_name}-${{ matrix.goos }}-${{ matrix.goarch }}" \
+                "./$cmd"
             fi
-            
-            echo "Building $binary_name for ${{ matrix.goos }}/${{ matrix.goarch }}"
-            GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} go build \
-              -ldflags="-s -w" \
-              -o "build/${binary_name}-${{ matrix.goos }}-${{ matrix.goarch }}" \
-              "./$cmd"
-          fi
-        done
+          done
 
-    - name: Upload build artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: binaries-${{ matrix.goos }}-${{ matrix.goarch }}
-        path: build/
-        retention-days: 7
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: binaries-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: build/
+          retention-days: 7
 
   build-docker:
     name: Build Docker Images
     runs-on: ubuntu-latest
     needs: [test-go]
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-    - name: Login to GitHub Container Registry
-      uses: docker/login-action@v3
-      with:
-        registry: ghcr.io
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Extract metadata
-      id: meta
-      uses: docker/metadata-action@v5
-      with:
-        images: |
-          ghcr.io/${{ github.repository }}
-        tags: |
-          type=ref,event=branch
-          type=ref,event=pr
-          type=sha,prefix={{branch}}-
-          type=raw,value=latest,enable={{is_default_branch}}
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
 
-    - name: Build and push MCP server
-      uses: docker/build-push-action@v5
-      with:
-        context: .
-        file: ./Dockerfile
-        push: true
-        tags: ${{ steps.meta.outputs.tags }}
-        labels: ${{ steps.meta.outputs.labels }}
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
-        platforms: linux/amd64,linux/arm64
+      - name: Build and push MCP server
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64,linux/arm64
 
-    - name: Build and push API server
-      uses: docker/build-push-action@v5
-      with:
-        context: .
-        file: ./deployments/docker/Dockerfile.api
-        push: true
-        tags: ghcr.io/${{ github.repository }}/api-server:${{ github.sha }}
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
+      - name: Build and push API server
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./deployments/docker/Dockerfile.api
+          push: true
+          tags: ghcr.io/${{ github.repository }}/api-server:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   security-scan:
     name: Security Scan
     runs-on: ubuntu-latest
     needs: [test-go]
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: ${{ env.GO_VERSION }}
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
 
-    - name: Run Gosec Security Scanner
-      run: |
-        go install github.com/securecodewarrior/gosec/v2/cmd/gosec@latest
-        gosec -fmt sarif -out gosec.sarif ./...
+      - name: Run Gosec Security Scanner
+        run: |
+          go install github.com/securecodewarrior/gosec/v2/cmd/gosec@latest
+          gosec -fmt sarif -out gosec.sarif ./...
 
-    - name: Upload SARIF file
-      uses: github/codeql-action/upload-sarif@v3
-      with:
-        sarif_file: gosec.sarif
+      - name: Upload SARIF file
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: gosec.sarif
 
-    - name: Run Trivy vulnerability scanner
-      uses: aquasecurity/trivy-action@master
-      with:
-        scan-type: 'fs'
-        ignore-unfixed: true
-        format: 'sarif'
-        output: 'trivy-results.sarif'
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          ignore-unfixed: true
+          format: "sarif"
+          output: "trivy-results.sarif"
 
-    - name: Upload Trivy scan results
-      uses: github/codeql-action/upload-sarif@v3
-      with:
-        sarif_file: 'trivy-results.sarif'
+      - name: Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: "trivy-results.sarif"
 
   lint:
     name: Lint Code
     runs-on: ubuntu-latest
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Set up Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: ${{ env.GO_VERSION }}
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
 
-    - name: golangci-lint
-      uses: golangci/golangci-lint-action@v6
-      with:
-        version: latest
-        args: --timeout=5m
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          args: --timeout=5m
 
   validate-k8s:
     name: Validate Kubernetes Manifests
     runs-on: ubuntu-latest
-    
+
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Validate Kubernetes manifests
-      run: |
-        # Install kubeval
-        curl -L https://github.com/instrumenta/kubeval/releases/latest/download/kubeval-linux-amd64.tar.gz | tar xz
-        sudo mv kubeval /usr/local/bin
-        
-        # Validate all YAML files in deployments/kubernetes
-        find deployments/kubernetes -name "*.yaml" -exec kubeval {} \;
+      - name: Validate Kubernetes manifests
+        run: |
+          # Install kubeval
+          curl -L https://github.com/instrumenta/kubeval/releases/latest/download/kubeval-linux-amd64.tar.gz | tar xz
+          sudo mv kubeval /usr/local/bin
 
-    - name: Validate Helm charts
-      run: |
-        # Install Helm
-        curl https://get.helm.sh/helm-v3.12.0-linux-amd64.tar.gz | tar xz
-        sudo mv linux-amd64/helm /usr/local/bin
-        
-        # Lint Helm charts
-        helm lint deployments/helm/
+          # Validate all YAML files in deployments/kubernetes
+          find deployments/kubernetes -name "*.yaml" -exec kubeval {} \;
+
+      - name: Validate Helm charts
+        run: |
+          # Install Helm
+          curl https://get.helm.sh/helm-v3.12.0-linux-amd64.tar.gz | tar xz
+          sudo mv linux-amd64/helm /usr/local/bin
+
+          # Lint Helm charts
+          helm lint deployments/helm/
+
+  test-performance:
+    name: Performance Tests
+    runs-on: ubuntu-latest
+    needs: [test-go]
+
+    services:
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+      qdrant:
+        image: qdrant/qdrant:latest
+        ports:
+          - 6333:6333
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Install k6
+        run: |
+          sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+          echo "deb https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update
+          sudo apt-get install k6
+
+      - name: Start services
+        run: |
+          go build -o server ./cmd/mcp-server/
+          ./server &
+          sleep 5
+        env:
+          REDIS_URL: redis://localhost:6379
+          QDRANT_URL: http://localhost:6333
+
+      - name: Run load tests
+        run: |
+          k6 run tests/performance/load-test.js --out json=load-test-results.json
+
+      - name: Run stress tests
+        run: |
+          k6 run tests/performance/stress-test.js --out json=stress-test-results.json
+
+      - name: Analyze performance results
+        run: |
+          go run tests/performance/analyze.go load-test-results.json stress-test-results.json
+
+      - name: Upload performance results
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-results
+          path: |
+            load-test-results.json
+            stress-test-results.json
+            performance-report.html
+
+  test-e2e:
+    name: End-to-End Tests
+    runs-on: ubuntu-latest
+    needs: [test-go, test-vscode-extension]
+
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+
+      qdrant:
+        image: qdrant/qdrant:latest
+        ports:
+          - 6333:6333
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Playwright
+        run: |
+          npm install -g playwright
+          playwright install --with-deps
+
+      - name: Build and start services
+        run: |
+          docker-compose -f docker-compose.test.yml up -d
+          ./scripts/wait-for-services.sh
+
+      - name: Run E2E tests
+        run: |
+          npm run test:e2e
+        env:
+          BASE_URL: http://localhost:8080
+          HEADLESS: true
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: |
+            test-results/
+            playwright-report/
+
+  validate-docs:
+    name: Validate Documentation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install mkdocs mkdocs-material mkdocs-mermaid2-plugin
+          pip install markdown-link-check
+
+      - name: Build documentation
+        run: |
+          mkdocs build --strict
+
+      - name: Check markdown links
+        run: |
+          find . -name "*.md" -not -path "./vendor/*" -not -path "./node_modules/*" | xargs markdown-link-check
+
+      - name: Validate API documentation
+        run: |
+          npm install -g @apidevtools/swagger-cli
+          swagger-cli validate docs/api/openapi.yaml
+
+  dependency-check:
+    name: Dependency Security Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run OWASP Dependency Check
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: "models-mcp-server"
+          path: "."
+          format: "ALL"
+          args: >
+            --enableRetired
+            --enableExperimental
+
+      - name: Upload dependency check results
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: reports/
+
+  license-check:
+    name: License Compliance Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Install go-licenses
+        run: go install github.com/google/go-licenses@latest
+
+      - name: Check Go licenses
+        run: |
+          go-licenses check ./... --allowed_licenses=Apache-2.0,BSD-3-Clause,BSD-2-Clause,MIT,ISC
+
+      - name: Generate license report
+        run: |
+          go-licenses report ./... > go-licenses-report.txt
+
+      - name: Check Node.js licenses
+        working-directory: vscode-extension
+        run: |
+          npx license-checker --production --summary
+
+  sonarcloud:
+    name: SonarCloud Analysis
+    runs-on: ubuntu-latest
+    needs: [test-go]
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        continue-on-error: ${{ secrets.SONAR_TOKEN == '' }}
 
   notify:
     name: Notify Results
     runs-on: ubuntu-latest
-    needs: [test-go, test-vscode-extension, build-binaries, build-docker, security-scan, lint, validate-k8s]
+    needs:
+      [
+        test-go,
+        test-vscode-extension,
+        build-binaries,
+        build-docker,
+        security-scan,
+        lint,
+        validate-k8s,
+      ]
     if: always()
-    
-    steps:
-    - name: Notify success
-      if: ${{ needs.test-go.result == 'success' && needs.build-docker.result == 'success' }}
-      run: echo "✅ CI Pipeline completed successfully!"
 
-    - name: Notify failure
-      if: ${{ needs.test-go.result == 'failure' || needs.build-docker.result == 'failure' }}
-      run: |
-        echo "❌ CI Pipeline failed!"
-        exit 1
+    steps:
+      - name: Notify success
+        if: ${{ needs.test-go.result == 'success' && needs.build-docker.result == 'success' }}
+        run: echo "✅ CI Pipeline completed successfully!"
+
+      - name: Notify failure
+        if: ${{ needs.test-go.result == 'failure' || needs.build-docker.result == 'failure' }}
+        run: |
+          echo "❌ CI Pipeline failed!"
+          exit 1

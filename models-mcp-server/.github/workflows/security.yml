@@ -1,0 +1,225 @@
+name: Security Scanning
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # Daily at 2 AM
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  container-scan:
+    name: Container Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t ${{ github.repository }}:scan .
+
+      - name: Run Trivy scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "${{ github.repository }}:scan"
+          format: "sarif"
+          output: "trivy-results.sarif"
+          severity: "CRITICAL,HIGH"
+
+      - name: Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: "trivy-results.sarif"
+
+      - name: Run Snyk container scan
+        uses: snyk/actions/docker@master
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          image: "${{ github.repository }}:scan"
+          args: --severity-threshold=high
+
+  sast-scan:
+    name: Static Application Security Testing
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: go, javascript
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+
+      - name: Run Semgrep
+        uses: returntocorp/semgrep-action@v1
+        with:
+          config: >-
+            p/security-audit
+            p/golang
+            p/javascript
+            p/dockerfile
+
+  secrets-scan:
+    name: Secret Detection
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run TruffleHog
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch }}
+          head: HEAD
+          extra_args: --debug --only-verified
+
+  compliance-check:
+    name: Compliance and Policy Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Open Policy Agent
+        run: |
+          # Install OPA
+          curl -L -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64
+          chmod +x opa
+
+          # Run policy checks
+          ./opa test policies/
+
+      - name: CIS Kubernetes Benchmark
+        run: |
+          # Install kube-bench
+          curl -L https://github.com/aquasecurity/kube-bench/releases/download/v0.6.15/kube-bench_0.6.15_linux_amd64.tar.gz -o kube-bench.tar.gz
+          tar -xvf kube-bench.tar.gz
+
+          # Run CIS benchmark
+          ./kube-bench --config-dir ./deployments/kubernetes/cis-config
+
+      - name: GDPR compliance check
+        run: |
+          # Check for PII handling
+          ./scripts/gdpr-compliance-check.sh
+
+  infrastructure-scan:
+    name: Infrastructure as Code Security
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Checkov
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: .
+          framework: all
+          output_format: sarif
+          output_file_path: reports/checkov.sarif
+
+      - name: Upload Checkov results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/checkov.sarif
+
+      - name: Run tfsec
+        uses: aquasecurity/tfsec-action@v1.0.3
+        with:
+          soft_fail: false
+
+  penetration-test:
+    name: Automated Penetration Testing
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run OWASP ZAP
+        run: |
+          if [ -n "${{ secrets.STAGING_URL }}" ]; then
+            docker run -v $(pwd):/zap/wrk/:rw \
+              -t owasp/zap2docker-stable zap-baseline.py \
+              -t "${{ secrets.STAGING_URL }}" \
+              -g gen.conf \
+              -r zap-report.html
+          else
+            echo "OWASP ZAP scan skipped - configure STAGING_URL secret"
+          fi
+
+      - name: Upload ZAP results
+        if: ${{ hashFiles('zap-report.html') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: zap-report.html
+
+      - name: Run Nuclei scanner
+        run: |
+          if [ -n "${{ secrets.STAGING_URL }}" ]; then
+            docker run projectdiscovery/nuclei:latest \
+              -u "${{ secrets.STAGING_URL }}" \
+              -severity critical,high \
+              -o nuclei-report.txt
+          else
+            echo "Nuclei scan skipped - configure STAGING_URL secret"
+          fi
+
+      - name: Create security report
+        run: |
+          echo "Creating security report..."
+          # ./scripts/generate-security-report.sh
+
+  notify-security-team:
+    name: Notify Security Team
+    runs-on: ubuntu-latest
+    needs:
+      [
+        container-scan,
+        sast-scan,
+        secrets-scan,
+        compliance-check,
+        infrastructure-scan,
+      ]
+    if: failure()
+
+    steps:
+      - name: Send security alert
+        run: |
+          if [ -n "${{ secrets.SECURITY_WEBHOOK_URL }}" ]; then
+            curl -X POST "${{ secrets.SECURITY_WEBHOOK_URL }}" \
+              -H "Content-Type: application/json" \
+              -d '{
+                "severity": "high",
+                "title": "Security scan failed",
+                "repository": "${{ github.repository }}",
+                "branch": "${{ github.ref }}",
+                "run_url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              }'
+          else
+            echo "Security alert skipped - configure SECURITY_WEBHOOK_URL secret"
+          fi

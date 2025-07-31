@@ -1,0 +1,92 @@
+name: Dependency Updates
+
+on:
+  schedule:
+    - cron: "0 0 * * 1" # Weekly on Monday
+  workflow_dispatch:
+
+jobs:
+  update-go-dependencies:
+    name: Update Go Dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Update dependencies
+        run: |
+          go get -u ./...
+          go mod tidy
+
+      - name: Run tests
+        run: go test ./...
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore(deps): update Go dependencies"
+          title: "Automated Go dependency updates"
+          body: |
+            ## Automated Dependency Update
+
+            This PR updates Go dependencies to their latest versions.
+
+            ### Checklist
+            - [ ] All tests pass
+            - [ ] No breaking changes identified
+            - [ ] Security vulnerabilities addressed
+
+            ### Changed Dependencies
+            ```
+            $(go list -u -m all | grep '\[')
+            ```
+          branch: automated-go-updates
+          delete-branch: true
+
+  update-npm-dependencies:
+    name: Update NPM Dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Update dependencies
+        working-directory: vscode-extension
+        run: |
+          npm update
+          npm audit fix --force || true
+
+      - name: Run tests
+        working-directory: vscode-extension
+        run: npm test
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore(deps): update NPM dependencies"
+          title: "Automated NPM dependency updates"
+          body: |
+            ## Automated Dependency Update
+
+            This PR updates NPM dependencies and fixes security vulnerabilities.
+
+            ### Security Fixes
+            ```
+            $(cd vscode-extension && npm audit)
+            ```
+          branch: automated-npm-updates
+          delete-branch: true

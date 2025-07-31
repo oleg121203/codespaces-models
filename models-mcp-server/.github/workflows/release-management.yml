@@ -1,0 +1,190 @@
+name: Release Management
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: "Release type (major, minor, patch)"
+        required: true
+        default: "patch"
+        type: choice
+        options:
+          - major
+          - minor
+          - patch
+
+jobs:
+  prepare-release:
+    name: Prepare Release
+    runs-on: ubuntu-latest
+    outputs:
+      new_version: ${{ steps.version.outputs.new_version }}
+      changelog: ${{ steps.changelog.outputs.changelog }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get current version
+        id: current_version
+        run: |
+          CURRENT_VERSION=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          echo "current_version=${CURRENT_VERSION}" >> $GITHUB_OUTPUT
+
+      - name: Calculate new version
+        id: version
+        run: |
+          CURRENT_VERSION=${{ steps.current_version.outputs.current_version }}
+          RELEASE_TYPE=${{ github.event.inputs.release_type || 'patch' }}
+
+          # Remove 'v' prefix for calculation
+          VERSION=${CURRENT_VERSION#v}
+
+          # Split version
+          IFS='.' read -r -a VERSION_PARTS <<< "$VERSION"
+          MAJOR=${VERSION_PARTS[0]:-0}
+          MINOR=${VERSION_PARTS[1]:-0}
+          PATCH=${VERSION_PARTS[2]:-0}
+
+          # Increment version
+          case $RELEASE_TYPE in
+            major)
+              MAJOR=$((MAJOR + 1))
+              MINOR=0
+              PATCH=0
+              ;;
+            minor)
+              MINOR=$((MINOR + 1))
+              PATCH=0
+              ;;
+            patch)
+              PATCH=$((PATCH + 1))
+              ;;
+          esac
+
+          NEW_VERSION="v${MAJOR}.${MINOR}.${PATCH}"
+          echo "new_version=${NEW_VERSION}" >> $GITHUB_OUTPUT
+
+      - name: Generate changelog
+        id: changelog
+        run: |
+          # Generate simple changelog
+          echo "changelog<<EOF" >> $GITHUB_OUTPUT
+          echo "## What's Changed" >> $GITHUB_OUTPUT
+          git log --pretty=format:"- %s" $(git describe --tags --abbrev=0 2>/dev/null || echo "")..HEAD >> $GITHUB_OUTPUT
+          echo "" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Update version files
+        run: |
+          NEW_VERSION=${{ steps.version.outputs.new_version }}
+
+          # Update Go version if file exists
+          if [ -f "pkg/version/version.go" ]; then
+            sed -i "s/const Version = .*/const Version = \"${NEW_VERSION}\"/" pkg/version/version.go
+          fi
+
+          # Update package.json if exists
+          if [ -f "vscode-extension/package.json" ]; then
+            cd vscode-extension
+            npm version ${NEW_VERSION#v} --no-git-tag-version
+            cd ..
+          fi
+
+          # Update Helm chart if exists
+          if [ -f "deployments/helm/Chart.yaml" ]; then
+            sed -i "s/version: .*/version: ${NEW_VERSION#v}/" deployments/helm/Chart.yaml
+            sed -i "s/appVersion: .*/appVersion: ${NEW_VERSION#v}/" deployments/helm/Chart.yaml
+          fi
+
+      - name: Create release PR
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: prepare release ${{ steps.version.outputs.new_version }}"
+          title: "Release ${{ steps.version.outputs.new_version }}"
+          body: |
+            ## Release ${{ steps.version.outputs.new_version }}
+
+            ### Changes
+            ${{ steps.changelog.outputs.changelog }}
+
+            ### Checklist
+            - [ ] All tests pass
+            - [ ] Documentation updated
+            - [ ] Breaking changes documented
+            - [ ] Migration guide provided (if needed)
+
+            ### Release Process
+            1. Merge this PR
+            2. Tag will be created automatically
+            3. Release pipeline will deploy to production
+          branch: release/${{ steps.version.outputs.new_version }}
+          labels: release
+  create-release-notes:
+    name: Create Release Notes
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Generate release notes
+        run: |
+          # Create comprehensive release notes
+          cat > release-notes.md << EOF
+          # Release ${{ github.ref_name }}
+
+          ## 🎉 Highlights
+
+          $(git log --pretty=format:"- %s" $(git describe --tags --abbrev=0 HEAD^)..HEAD | grep -E "^- (feat|fix):" | head -5)
+
+          ## 📋 Full Changelog
+
+          ### Features
+          $(git log --pretty=format:"- %s" $(git describe --tags --abbrev=0 HEAD^)..HEAD | grep "^- feat:")
+
+          ### Bug Fixes
+          $(git log --pretty=format:"- %s" $(git describe --tags --abbrev=0 HEAD^)..HEAD | grep "^- fix:")
+
+          ### Performance Improvements
+          $(git log --pretty=format:"- %s" $(git describe --tags --abbrev=0 HEAD^)..HEAD | grep "^- perf:")
+
+          ### Documentation
+          $(git log --pretty=format:"- %s" $(git describe --tags --abbrev=0 HEAD^)..HEAD | grep "^- docs:")
+
+          ## 🔧 Installation
+
+          ### Kubernetes
+          \`\`\`bash
+          kubectl apply -f https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/install.yaml
+          \`\`\`
+
+          ### Docker
+          \`\`\`bash
+          docker pull ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+          \`\`\`
+
+          ### Binary
+          Download the appropriate binary for your platform from the assets below.
+
+          ## 📝 Upgrade Notes
+
+          Please review the [migration guide](docs/migration/${{ github.ref_name }}.md) if upgrading from a previous version.
+
+          ## 🙏 Contributors
+
+          $(git log --pretty=format:"- @%an" $(git describe --tags --abbrev=0 HEAD^)..HEAD | sort | uniq)
+          EOF
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md
+          generate_release_notes: true
+          make_latest: true
