@@ -14,16 +14,18 @@ import {
 } from 'lucide-react'
 
 function Dashboard() {
-  const { canvases } = useCanvas()
+  const { canvas, templates } = useCanvas()
   const { projects } = useProject()
 
+  // Create a mock canvases array from available data
+  const canvases = canvas ? [canvas] : []
   const recentCanvases = canvases.slice(0, 6)
-  const recentProjects = projects.slice(0, 6)
+  const recentProjects = (projects || []).slice(0, 6)
 
   const stats = [
     {
       name: 'Active Projects',
-      value: projects.length,
+      value: (projects || []).length,
       icon: Folder,
       color: 'text-blue-600',
       bg: 'bg-blue-100'
