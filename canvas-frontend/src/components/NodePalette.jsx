@@ -1,0 +1,244 @@
+import React from 'react'
+import { useWorkflow } from '../contexts/WorkflowContext'
+import { 
+  Brain,
+  MessageSquare,
+  Settings,
+  Code,
+  GitBranch,
+  Repeat,
+  Database,
+  Wrench,
+  Play,
+  Square,
+  Bot,
+  Globe,
+  RotateCcw,
+  Shuffle,
+  Merge,
+  Zap,
+  MousePointer
+} from 'lucide-react'
+
+const NodePalette = ({ type }) => {
+  const { NodeTypes, CanvasTypes } = useWorkflow()
+
+  const getNodesForType = () => {
+    if (type === CanvasTypes.AGENT_BUILDER) {
+      return [
+        {
+          type: NodeTypes.INPUT,
+          label: 'Input',
+          icon: MessageSquare,
+          description: 'Receives input data or messages',
+          category: 'IO'
+        },
+        {
+          type: NodeTypes.OUTPUT,
+          label: 'Output',
+          icon: MessageSquare,
+          description: 'Sends output data or responses',
+          category: 'IO'
+        },
+        {
+          type: NodeTypes.MODEL,
+          label: 'AI Model',
+          icon: Brain,
+          description: 'Large Language Model for processing',
+          category: 'AI'
+        },
+        {
+          type: NodeTypes.PROMPT,
+          label: 'Prompt',
+          icon: MessageSquare,
+          description: 'Prompt template and formatting',
+          category: 'AI'
+        },
+        {
+          type: NodeTypes.FUNCTION,
+          label: 'Function',
+          icon: Code,
+          description: 'Custom function or code execution',
+          category: 'Logic'
+        },
+        {
+          type: NodeTypes.CONDITION,
+          label: 'Condition',
+          icon: GitBranch,
+          description: 'Conditional branching logic',
+          category: 'Logic'
+        },
+        {
+          type: NodeTypes.LOOP,
+          label: 'Loop',
+          icon: Repeat,
+          description: 'Iterative processing loop',
+          category: 'Logic'
+        },
+        {
+          type: NodeTypes.MEMORY,
+          label: 'Memory',
+          icon: Database,
+          description: 'Store and retrieve context',
+          category: 'Data'
+        },
+        {
+          type: NodeTypes.TOOL,
+          label: 'Tool',
+          icon: Wrench,
+          description: 'External tool or API integration',
+          category: 'Integration'
+        }
+      ]
+    } else if (type === CanvasTypes.WORKFLOW_BUILDER) {
+      return [
+        {
+          type: NodeTypes.START,
+          label: 'Start',
+          icon: Play,
+          description: 'Workflow entry point',
+          category: 'Flow'
+        },
+        {
+          type: NodeTypes.END,
+          label: 'End',
+          icon: Square,
+          description: 'Workflow end point',
+          category: 'Flow'
+        },
+        {
+          type: NodeTypes.AGENT,
+          label: 'Agent',
+          icon: Bot,
+          description: 'Execute a custom agent',
+          category: 'Execution'
+        },
+        {
+          type: NodeTypes.API_CALL,
+          label: 'API Call',
+          icon: Globe,
+          description: 'Make HTTP API requests',
+          category: 'Integration'
+        },
+        {
+          type: NodeTypes.DATA_TRANSFORM,
+          label: 'Transform',
+          icon: RotateCcw,
+          description: 'Transform and manipulate data',
+          category: 'Data'
+        },
+        {
+          type: NodeTypes.DECISION,
+          label: 'Decision',
+          icon: GitBranch,
+          description: 'Conditional workflow branching',
+          category: 'Logic'
+        },
+        {
+          type: NodeTypes.PARALLEL,
+          label: 'Parallel',
+          icon: Shuffle,
+          description: 'Execute multiple paths in parallel',
+          category: 'Flow'
+        },
+        {
+          type: NodeTypes.MERGE,
+          label: 'Merge',
+          icon: Merge,
+          description: 'Merge multiple parallel paths',
+          category: 'Flow'
+        },
+        {
+          type: NodeTypes.TRIGGER,
+          label: 'Trigger',
+          icon: Zap,
+          description: 'Event-based workflow trigger',
+          category: 'Events'
+        },
+        {
+          type: NodeTypes.ACTION,
+          label: 'Action',
+          icon: MousePointer,
+          description: 'Perform an action or operation',
+          category: 'Execution'
+        }
+      ]
+    }
+    return []
+  }
+
+  const nodes = getNodesForType()
+  const categories = [...new Set(nodes.map(node => node.category))]
+
+  const handleDragStart = (e, nodeType) => {
+    e.dataTransfer.setData('node-type', nodeType)
+    e.dataTransfer.effectAllowed = 'copy'
+  }
+
+  return (
+    <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
+      <div className="p-4 border-b border-gray-200">
+        <h3 className="text-sm font-medium text-gray-900">
+          {type === CanvasTypes.AGENT_BUILDER ? 'Agent Components' : 'Workflow Components'}
+        </h3>
+        <p className="text-xs text-gray-500 mt-1">
+          Drag components to the canvas
+        </p>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-2">
+        {categories.map(category => (
+          <div key={category} className="mb-4">
+            <h4 className="text-xs font-medium text-gray-700 uppercase tracking-wider mb-2 px-2">
+              {category}
+            </h4>
+            
+            <div className="space-y-1">
+              {nodes
+                .filter(node => node.category === category)
+                .map(node => {
+                  const IconComponent = node.icon
+                  return (
+                    <div
+                      key={node.type}
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, node.type)}
+                      className="flex items-center p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 cursor-grab active:cursor-grabbing transition-colors group"
+                      title={node.description}
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center mr-3 group-hover:from-blue-600 group-hover:to-blue-700 transition-colors">
+                        <IconComponent className="w-4 h-4 text-white" />
+                      </div>
+                      
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-900 truncate">
+                          {node.label}
+                        </p>
+                        <p className="text-xs text-gray-500 truncate">
+                          {node.description}
+                        </p>
+                      </div>
+                    </div>
+                  )
+                })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Tips */}
+      <div className="p-4 border-t border-gray-200 bg-gray-50">
+        <h4 className="text-xs font-medium text-gray-700 mb-2">Tips</h4>
+        <ul className="text-xs text-gray-600 space-y-1">
+          <li>• Drag nodes to canvas</li>
+          <li>• Connect nodes by dragging from ports</li>
+          <li>• Select nodes to edit properties</li>
+          <li>• Press Delete to remove selected items</li>
+          <li>• Use Ctrl+C/V to copy/paste</li>
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+export default NodePalette

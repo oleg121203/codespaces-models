@@ -6,29 +6,35 @@ import Dashboard from './pages/Dashboard'
 import CanvasEditor from './pages/CanvasEditor'
 import Projects from './pages/Projects'
 import Templates from './pages/Templates'
+import WorkflowDashboard from './pages/WorkflowDashboard'
+import WorkflowEditor from './pages/WorkflowEditor'
 import { CanvasProvider } from './contexts/CanvasContext'
 import { ProjectProvider } from './contexts/ProjectContext'
+import { WorkflowProvider } from './contexts/WorkflowContext'
 
 function App() {
   return (
     <ProjectProvider>
       <CanvasProvider>
-        <Router
-          future={{
-            v7_startTransition: true,
-            v7_relativeSplatPath: true,
-          }}
-        >
-          <div className="app">
-            <Routes>
-              <Route path="/" element={<Layout />}>
-                <Route index element={<Dashboard />} />
-                <Route path="projects" element={<Projects />} />
-                <Route path="templates" element={<Templates />} />
-                <Route path="canvas/:canvasId" element={<CanvasEditor />} />
-                <Route path="project/:projectId/canvas" element={<CanvasEditor />} />
-              </Route>
-            </Routes>
+        <WorkflowProvider>
+          <Router
+            future={{
+              v7_startTransition: true,
+              v7_relativeSplatPath: true,
+            }}
+          >
+            <div className="app">
+              <Routes>
+                <Route path="/" element={<Layout />}>
+                  <Route index element={<WorkflowDashboard />} />
+                  <Route path="dashboard" element={<Dashboard />} />
+                  <Route path="projects" element={<Projects />} />
+                  <Route path="templates" element={<Templates />} />
+                  <Route path="canvas/:canvasId" element={<CanvasEditor />} />
+                  <Route path="project/:projectId/canvas" element={<CanvasEditor />} />
+                  <Route path="workflow/:id" element={<WorkflowEditor />} />
+                </Route>
+              </Routes>
             <Toaster 
               position="top-right"
               toastOptions={{
@@ -56,6 +62,7 @@ function App() {
             />
           </div>
         </Router>
+        </WorkflowProvider>
       </CanvasProvider>
     </ProjectProvider>
   )

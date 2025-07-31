@@ -19,7 +19,7 @@ function Layout() {
   }
 
   const navigation = [
-    { name: 'Dashboard', href: '/', icon: Home },
+    { name: 'Workflows', href: '/', icon: Home },
     { name: 'Projects', href: '/projects', icon: FolderOpen },
     { name: 'Templates', href: '/templates', icon: Palette },
   ]
