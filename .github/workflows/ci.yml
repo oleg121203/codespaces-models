@@ -1,0 +1,333 @@
+name: 🔧 Continuous Integration
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  GO_VERSION: "1.23"
+  NODE_VERSION: "20"
+
+jobs:
+  # Test models-mcp-server Go code
+  test-models-mcp-server:
+    name: 🧪 Test Models MCP Server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./models-mcp-server
+
+    services:
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+      qdrant:
+        image: qdrant/qdrant:latest
+        ports:
+          - 6333:6333
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: 📦 Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: ${{ runner.os }}-go-${{ hashFiles('models-mcp-server/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-go-
+
+      - name: 📥 Download dependencies
+        run: go mod download
+
+      - name: ✅ Verify dependencies
+        run: go mod verify
+
+      - name: 🔍 Run go vet
+        run: go vet ./...
+
+      - name: 🎨 Check formatting
+        run: |
+          if [ "$(gofmt -s -l . | wc -l)" -gt 0 ]; then
+            echo "Go code is not formatted:"
+            gofmt -s -l .
+            exit 1
+          fi
+
+      - name: 🧪 Run unit tests
+        run: go test -v -race -coverprofile=coverage.out ./...
+        env:
+          REDIS_URL: redis://localhost:6379
+          QDRANT_URL: http://localhost:6333
+
+      - name: 🧪 Run integration tests
+        run: go test -v -tags=integration ./tests/integration/...
+        env:
+          REDIS_URL: redis://localhost:6379
+          QDRANT_URL: http://localhost:6333
+
+      - name: 📊 Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./models-mcp-server/coverage.out
+          flags: models-mcp-server
+          name: models-mcp-server-coverage
+
+  # Test github-mcp-server Go code
+  test-github-mcp-server:
+    name: 🧪 Test GitHub MCP Server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./github-mcp-server
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: 📦 Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: ${{ runner.os }}-go-github-${{ hashFiles('github-mcp-server/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-go-github-
+
+      - name: 📥 Download dependencies
+        run: go mod download
+
+      - name: ✅ Verify dependencies
+        run: go mod verify
+
+      - name: 🔍 Run go vet
+        run: go vet ./...
+
+      - name: 🧪 Run tests
+        run: go test -v -race -coverprofile=coverage.out ./...
+
+      - name: 📊 Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./github-mcp-server/coverage.out
+          flags: github-mcp-server
+          name: github-mcp-server-coverage
+
+  # Test VS Code Extension
+  test-vscode-extension:
+    name: 🧪 Test VS Code Extension
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./models-mcp-server/vscode-extension
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 📦 Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: models-mcp-server/vscode-extension/package-lock.json
+
+      - name: 📥 Install dependencies
+        run: npm ci
+
+      - name: 🔍 Run linting
+        run: npm run lint
+
+      - name: 🔨 Compile TypeScript
+        run: npm run compile
+
+      - name: 🧪 Run tests
+        run: npm test
+
+  # Lint all code
+  lint:
+    name: 🔍 Lint Code
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: 🔍 Lint models-mcp-server
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          working-directory: models-mcp-server
+          args: --timeout=5m
+
+      - name: 🔍 Lint github-mcp-server
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          working-directory: github-mcp-server
+          args: --timeout=5m
+
+  # Security scanning
+  security-scan:
+    name: 🔒 Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: 🔒 Run Gosec Security Scanner for models-mcp-server
+        working-directory: models-mcp-server
+        run: |
+          go install github.com/securecodewarrior/gosec/v2/cmd/gosec@latest
+          gosec -fmt sarif -out gosec-models.sarif ./...
+
+      - name: 🔒 Run Gosec Security Scanner for github-mcp-server
+        working-directory: github-mcp-server
+        run: |
+          gosec -fmt sarif -out gosec-github.sarif ./...
+
+      - name: 📤 Upload SARIF files
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: |
+            models-mcp-server/gosec-models.sarif
+            github-mcp-server/gosec-github.sarif
+
+      - name: 🔍 Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          ignore-unfixed: true
+          format: "sarif"
+          output: "trivy-results.sarif"
+
+      - name: 📤 Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: "trivy-results.sarif"
+
+  # Build Docker images
+  build-docker:
+    name: 🐳 Build Docker Images
+    runs-on: ubuntu-latest
+    needs: [test-models-mcp-server, test-github-mcp-server]
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔧 Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 🔐 Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🏷️ Extract metadata for models-mcp-server
+        id: meta-models
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}/models-mcp-server
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: 🏗️ Build and push models-mcp-server
+        uses: docker/build-push-action@v5
+        with:
+          context: ./models-mcp-server
+          file: ./models-mcp-server/Dockerfile
+          push: true
+          tags: ${{ steps.meta-models.outputs.tags }}
+          labels: ${{ steps.meta-models.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64,linux/arm64
+
+      - name: 🏷️ Extract metadata for github-mcp-server
+        id: meta-github
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}/github-mcp-server
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: 🏗️ Build and push github-mcp-server
+        uses: docker/build-push-action@v5
+        with:
+          context: ./github-mcp-server
+          file: ./github-mcp-server/Dockerfile
+          push: true
+          tags: ${{ steps.meta-github.outputs.tags }}
+          labels: ${{ steps.meta-github.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64,linux/arm64
+
+  # Final notification
+  notify:
+    name: 📢 Notify Results
+    runs-on: ubuntu-latest
+    needs:
+      [
+        test-models-mcp-server,
+        test-github-mcp-server,
+        test-vscode-extension,
+        lint,
+        security-scan,
+        build-docker,
+      ]
+    if: always()
+
+    steps:
+      - name: ✅ Notify success
+        if: ${{ needs.test-models-mcp-server.result == 'success' && needs.test-github-mcp-server.result == 'success' && needs.build-docker.result == 'success' }}
+        run: echo "✅ CI Pipeline completed successfully!"
+
+      - name: ❌ Notify failure
+        if: ${{ needs.test-models-mcp-server.result == 'failure' || needs.test-github-mcp-server.result == 'failure' || needs.build-docker.result == 'failure' }}
+        run: |
+          echo "❌ CI Pipeline failed!"
+          exit 1

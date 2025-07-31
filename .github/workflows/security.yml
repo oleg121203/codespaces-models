@@ -1,0 +1,163 @@
+name: 🔒 Security Scan
+
+on:
+  schedule:
+    - cron: '0 2 * * 1' # Weekly on Monday at 2 AM
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  dependency-check:
+    name: 🔍 Dependency Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔍 Run OWASP Dependency Check
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: "codespaces-models"
+          path: "."
+          format: "ALL"
+          args: >
+            --enableRetired
+            --enableExperimental
+
+      - name: 📤 Upload dependency check results
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-check-report
+          path: reports/
+
+  license-check:
+    name: 📄 License Compliance Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: 📦 Install go-licenses
+        run: go install github.com/google/go-licenses@latest
+
+      - name: 🔍 Check models-mcp-server licenses
+        working-directory: models-mcp-server
+        run: |
+          go-licenses check ./... --allowed_licenses=Apache-2.0,BSD-3-Clause,BSD-2-Clause,MIT,ISC
+
+      - name: 🔍 Check github-mcp-server licenses
+        working-directory: github-mcp-server
+        run: |
+          go-licenses check ./... --allowed_licenses=Apache-2.0,BSD-3-Clause,BSD-2-Clause,MIT,ISC
+
+      - name: 📋 Generate license reports
+        run: |
+          mkdir -p license-reports
+          cd models-mcp-server
+          go-licenses report ./... > ../license-reports/models-mcp-server-licenses.txt
+          cd ../github-mcp-server
+          go-licenses report ./... > ../license-reports/github-mcp-server-licenses.txt
+
+      - name: 📤 Upload license reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: license-reports
+          path: license-reports/
+
+  secret-scan:
+    name: 🔑 Secret Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🔍 Run TruffleHog OSS
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: main
+          head: HEAD
+          extra_args: --debug --only-verified
+
+  container-scan:
+    name: 🐳 Container Security Scan
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'schedule'
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔧 Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: 🏗️ Build models-mcp-server image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./models-mcp-server
+          file: ./models-mcp-server/Dockerfile
+          load: true
+          tags: models-mcp-server:latest
+
+      - name: 🔍 Run Trivy on models-mcp-server
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'models-mcp-server:latest'
+          format: 'sarif'
+          output: 'trivy-models.sarif'
+
+      - name: 🏗️ Build github-mcp-server image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./github-mcp-server
+          file: ./github-mcp-server/Dockerfile
+          load: true
+          tags: github-mcp-server:latest
+
+      - name: 🔍 Run Trivy on github-mcp-server
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'github-mcp-server:latest'
+          format: 'sarif'
+          output: 'trivy-github.sarif'
+
+      - name: 📤 Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: |
+            trivy-models.sarif
+            trivy-github.sarif
+
+  codeql:
+    name: 🔍 CodeQL Analysis
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        language: ['go', 'javascript']
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔧 Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+
+      - name: 🏗️ Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: 🔍 Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3

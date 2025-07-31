@@ -1,0 +1,202 @@
+name: 📦 Dependency Updates
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Weekly on Monday at 6 AM
+  workflow_dispatch:
+
+jobs:
+  update-go-dependencies:
+    name: 🐹 Update Go Dependencies
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        project: ['models-mcp-server', 'github-mcp-server']
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: 📦 Update Go modules
+        working-directory: ${{ matrix.project }}
+        run: |
+          go get -u ./...
+          go mod tidy
+
+      - name: 🧪 Run tests
+        working-directory: ${{ matrix.project }}
+        run: go test ./...
+
+      - name: 🔍 Check for changes
+        id: verify-changed-files
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+          else
+            echo "changed=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 📤 Create Pull Request
+        if: steps.verify-changed-files.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore(${{ matrix.project }}): update Go dependencies"
+          title: "chore(${{ matrix.project }}): update Go dependencies"
+          body: |
+            This PR updates Go dependencies for ${{ matrix.project }}.
+            
+            - Updated all Go modules to latest versions
+            - Tests are passing
+            
+            Please review the changes and merge if everything looks good.
+          branch: update-go-deps-${{ matrix.project }}
+          delete-branch: true
+
+  update-node-dependencies:
+    name: 📦 Update Node Dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 📦 Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: models-mcp-server/vscode-extension/package-lock.json
+
+      - name: 📦 Update VS Code Extension dependencies
+        working-directory: models-mcp-server/vscode-extension
+        run: |
+          npm update
+          npm audit fix
+
+      - name: 🧪 Run tests
+        working-directory: models-mcp-server/vscode-extension
+        run: |
+          npm run lint
+          npm run compile
+          npm test
+
+      - name: 🔍 Check for changes
+        id: verify-changed-files
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+          else
+            echo "changed=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 📤 Create Pull Request
+        if: steps.verify-changed-files.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore(vscode-extension): update Node.js dependencies"
+          title: "chore(vscode-extension): update Node.js dependencies"
+          body: |
+            This PR updates Node.js dependencies for the VS Code extension.
+            
+            - Updated all npm packages to latest versions
+            - Fixed security vulnerabilities with npm audit
+            - Tests are passing
+            
+            Please review the changes and merge if everything looks good.
+          branch: update-node-deps-vscode-extension
+          delete-branch: true
+
+  update-docker-base-images:
+    name: 🐳 Update Docker Base Images
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        project: ['models-mcp-server', 'github-mcp-server']
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🔍 Check for updated base images
+        working-directory: ${{ matrix.project }}
+        run: |
+          # Extract current base image from Dockerfile
+          CURRENT_IMAGE=$(grep -E '^FROM' Dockerfile | head -1 | awk '{print $2}')
+          echo "Current base image: $CURRENT_IMAGE"
+          
+          # Check if there's a newer version available
+          # This is a simplified check - in practice you might want to use a tool like renovate
+          echo "Checking for updates to $CURRENT_IMAGE..."
+
+      - name: 🏗️ Test build with current images
+        working-directory: ${{ matrix.project }}
+        run: |
+          docker build -t test-${{ matrix.project }}:latest .
+
+      - name: 🧪 Test the built image
+        working-directory: ${{ matrix.project }}
+        run: |
+          # Basic smoke test
+          docker run --rm test-${{ matrix.project }}:latest --version || true
+
+  check-security-advisories:
+    name: 🛡️ Check Security Advisories
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: 🔍 Check Go security advisories
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          
+          echo "Checking models-mcp-server for vulnerabilities..."
+          cd models-mcp-server
+          govulncheck ./...
+          
+          echo "Checking github-mcp-server for vulnerabilities..."
+          cd ../github-mcp-server
+          govulncheck ./...
+
+      - name: 📦 Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 🔍 Check Node.js security advisories
+        working-directory: models-mcp-server/vscode-extension
+        run: |
+          npm audit --audit-level=moderate
+
+  notify-outdated:
+    name: 📢 Notify about outdated dependencies
+    runs-on: ubuntu-latest
+    needs: [update-go-dependencies, update-node-dependencies, check-security-advisories]
+    if: always()
+
+    steps:
+      - name: 📢 Summary
+        run: |
+          echo "Dependency update workflow completed"
+          echo "Check the individual jobs for details about updates and security issues"

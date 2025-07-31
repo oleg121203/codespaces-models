@@ -1,0 +1,206 @@
+name: 🚀 Continuous Deployment
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_run:
+    workflows: ["🔧 Continuous Integration"]
+    types:
+      - completed
+    branches: [main]
+
+env:
+  GO_VERSION: "1.23"
+  REGISTRY: ghcr.io
+
+jobs:
+  # Deploy to staging
+  deploy-staging:
+    name: 🚀 Deploy to Staging
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: staging
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔐 Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🏗️ Deploy models-mcp-server to staging
+        run: |
+          echo "Deploying models-mcp-server to staging..."
+          # Add actual deployment commands here
+          docker pull ${{ env.REGISTRY }}/${{ github.repository }}/models-mcp-server:${{ github.sha }}
+          
+      - name: 🏗️ Deploy github-mcp-server to staging
+        run: |
+          echo "Deploying github-mcp-server to staging..."
+          # Add actual deployment commands here
+          docker pull ${{ env.REGISTRY }}/${{ github.repository }}/github-mcp-server:${{ github.sha }}
+
+      - name: 🧪 Run smoke tests
+        run: |
+          echo "Running smoke tests..."
+          # Add smoke test commands here
+
+  # Deploy to production
+  deploy-production:
+    name: 🚀 Deploy to Production
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    environment:
+      name: production
+    needs: [deploy-staging]
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔐 Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 🏗️ Deploy models-mcp-server to production
+        run: |
+          echo "Deploying models-mcp-server to production..."
+          # Add actual deployment commands here
+          
+      - name: 🏗️ Deploy github-mcp-server to production
+        run: |
+          echo "Deploying github-mcp-server to production..."
+          # Add actual deployment commands here
+
+      - name: 🧪 Run production health checks
+        run: |
+          echo "Running production health checks..."
+          # Add health check commands here
+
+  # Create GitHub release for tags
+  create-release:
+    name: 📦 Create Release
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: 🏗️ Build release binaries
+        run: |
+          mkdir -p dist
+          
+          # Build models-mcp-server binaries
+          cd models-mcp-server
+          for GOOS in linux darwin windows; do
+            for GOARCH in amd64 arm64; do
+              if [[ "$GOOS" == "windows" && "$GOARCH" == "arm64" ]]; then
+                continue
+              fi
+              
+              for cmd in cmd/*/; do
+                if [[ -f "$cmd/main.go" ]]; then
+                  binary_name=$(basename "$cmd")
+                  if [[ "$GOOS" == "windows" ]]; then
+                    binary_name="${binary_name}.exe"
+                  fi
+                  
+                  echo "Building $binary_name for $GOOS/$GOARCH"
+                  GOOS=$GOOS GOARCH=$GOARCH go build \
+                    -ldflags="-s -w -X main.version=${GITHUB_REF#refs/tags/}" \
+                    -o "../dist/${binary_name}-models-${GOOS}-${GOARCH}" \
+                    "./$cmd"
+                fi
+              done
+            done
+          done
+          
+          # Build github-mcp-server binaries
+          cd ../github-mcp-server
+          for GOOS in linux darwin windows; do
+            for GOARCH in amd64 arm64; do
+              if [[ "$GOOS" == "windows" && "$GOARCH" == "arm64" ]]; then
+                continue
+              fi
+              
+              for cmd in cmd/*/; do
+                if [[ -f "$cmd/main.go" ]]; then
+                  binary_name=$(basename "$cmd")
+                  if [[ "$GOOS" == "windows" ]]; then
+                    binary_name="${binary_name}.exe"
+                  fi
+                  
+                  echo "Building $binary_name for $GOOS/$GOARCH"
+                  GOOS=$GOOS GOARCH=$GOARCH go build \
+                    -ldflags="-s -w -X main.version=${GITHUB_REF#refs/tags/}" \
+                    -o "../dist/${binary_name}-github-${GOOS}-${GOARCH}" \
+                    "./$cmd"
+                fi
+              done
+            done
+          done
+
+      - name: 📦 Create checksums
+        run: |
+          cd dist
+          sha256sum * > checksums.txt
+
+      - name: 📋 Generate changelog
+        id: changelog
+        run: |
+          # Generate changelog from commits since last tag
+          if git describe --tags --abbrev=0 HEAD~1 >/dev/null 2>&1; then
+            PREVIOUS_TAG=$(git describe --tags --abbrev=0 HEAD~1)
+            CHANGELOG=$(git log --pretty=format:"- %s" $PREVIOUS_TAG..HEAD)
+          else
+            CHANGELOG="Initial release"
+          fi
+          echo "changelog<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGELOG" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: 🚀 Create GitHub Release
+        id: create_release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref_name }}
+          release_name: Release ${{ github.ref_name }}
+          body: |
+            ## Changes
+            ${{ steps.changelog.outputs.changelog }}
+            
+            ## Docker Images
+            - Models MCP Server: `${{ env.REGISTRY }}/${{ github.repository }}/models-mcp-server:${{ github.ref_name }}`
+            - GitHub MCP Server: `${{ env.REGISTRY }}/${{ github.repository }}/github-mcp-server:${{ github.ref_name }}`
+            
+            ## Installation
+            Download the appropriate binary for your platform and architecture from the assets below.
+          draft: false
+          prerelease: false
+
+      - name: 📤 Upload release assets
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./dist/
+          asset_name: binaries
+          asset_content_type: application/zip
