@@ -182,14 +182,14 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
 
       - name: 🔍 Lint models-mcp-server
-        uses: golangci/golangci-lint-action@v6
+        uses: golangci/golangci-lint-action@v8
         with:
           version: latest
           working-directory: models-mcp-server
           args: --timeout=5m
 
       - name: 🔍 Lint github-mcp-server
-        uses: golangci/golangci-lint-action@v6
+        uses: golangci/golangci-lint-action@v8
         with:
           version: latest
           working-directory: github-mcp-server
