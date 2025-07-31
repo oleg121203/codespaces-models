@@ -55,7 +55,7 @@ const PropertyPanel = ({
       <div className="space-y-4">
         {/* Basic Properties */}
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">
+          <label className="block text-xs font-medium text-dark-200 mb-1">
             Label
           </label>
           <input
@@ -67,7 +67,7 @@ const PropertyPanel = ({
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">
+          <label className="block text-xs font-medium text-dark-200 mb-1">
             Description
           </label>
           <textarea
@@ -105,7 +105,7 @@ const PropertyPanel = ({
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Model Provider
               </label>
               <select
@@ -120,7 +120,7 @@ const PropertyPanel = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Model Name
               </label>
               <select
@@ -136,7 +136,7 @@ const PropertyPanel = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Temperature
               </label>
               <input
@@ -151,7 +151,7 @@ const PropertyPanel = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Max Tokens
               </label>
               <input
@@ -170,7 +170,7 @@ const PropertyPanel = ({
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Prompt Template
               </label>
               <textarea
@@ -183,7 +183,7 @@ const PropertyPanel = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Variables
               </label>
               <input
@@ -201,7 +201,7 @@ const PropertyPanel = ({
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Function Code
               </label>
               <textarea
@@ -214,7 +214,7 @@ const PropertyPanel = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Language
               </label>
               <select
@@ -234,7 +234,7 @@ const PropertyPanel = ({
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 URL
               </label>
               <input
@@ -247,7 +247,7 @@ const PropertyPanel = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Method
               </label>
               <select
@@ -264,7 +264,7 @@ const PropertyPanel = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Headers (JSON)
               </label>
               <textarea
@@ -280,7 +280,7 @@ const PropertyPanel = ({
 
       default:
         return (
-          <div className="text-sm text-gray-500">
+          <div className="text-sm text-dark-300">
             No specific configuration available for this node type.
           </div>
         )
@@ -295,7 +295,7 @@ const PropertyPanel = ({
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Node ID
               </label>
               <input
@@ -306,7 +306,7 @@ const PropertyPanel = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Node Type
               </label>
               <input
@@ -317,7 +317,7 @@ const PropertyPanel = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Position
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -349,7 +349,7 @@ const PropertyPanel = ({
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Input Schema
               </label>
               <textarea
@@ -370,7 +370,7 @@ const PropertyPanel = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 Output Schema
               </label>
               <textarea
@@ -396,7 +396,7 @@ const PropertyPanel = ({
         return (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 On Success
               </label>
               <textarea
@@ -417,7 +417,7 @@ const PropertyPanel = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">
+              <label className="block text-xs font-medium text-dark-200 mb-1">
                 On Error
               </label>
               <textarea

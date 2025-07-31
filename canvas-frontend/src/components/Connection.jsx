@@ -51,15 +51,27 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete }) => {
       <path
         d={path}
         fill="none"
-        stroke={isSelected ? '#3B82F6' : '#6B7280'}
+        stroke={isSelected ? '#F59E0B' : '#4B5563'}
         strokeWidth={isSelected ? '3' : '2'}
         strokeDasharray={connection.style?.dashed ? '5,5' : 'none'}
-        className="cursor-pointer hover:stroke-blue-500"
+        className="cursor-pointer hover:stroke-accent-primary transition-all"
         onClick={onClick}
+        filter={isSelected ? "url(#connectionGlow)" : "none"}
       />
 
-      {/* Arrow Head */}
+      {/* Gradient and Glow Effects */}
       <defs>
+        <linearGradient id="connectionGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+        <filter id="connectionGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+          <feMerge> 
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
         <marker
           id={`arrowhead-${connection.id}`}
           markerWidth="10"
@@ -70,7 +82,7 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete }) => {
         >
           <polygon
             points="0 0, 10 3.5, 0 7"
-            fill={isSelected ? '#3B82F6' : '#6B7280'}
+            fill={isSelected ? '#F59E0B' : '#4B5563'}
           />
         </marker>
       </defs>
@@ -92,13 +104,21 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete }) => {
             cx={midX}
             cy={midY}
             r="12"
-            fill="rgba(220,38,38,0.9)"
+            fill="rgba(239,68,68,0.9)"
             className="cursor-pointer"
             onClick={(e) => {
               e.stopPropagation()
               onDelete()
             }}
+            filter="url(#deleteGlow)"
           />
+          <filter id="deleteGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <feMerge> 
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
           <foreignObject
             x={midX - 7}
             y={midY - 7}
@@ -117,7 +137,7 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete }) => {
           x={midX}
           y={midY - 20}
           textAnchor="middle"
-          fill="#6B7280"
+          fill="#D1D5DB"
           fontSize="12"
           className="pointer-events-none select-none"
         >

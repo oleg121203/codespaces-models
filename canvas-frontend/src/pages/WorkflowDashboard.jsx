@@ -23,7 +23,9 @@ const WorkflowDashboard = () => {
       title: 'Agent Builder',
       description: 'Build intelligent multimodal AI agents with visual components',
       icon: Brain,
-      color: 'from-purple-500 to-blue-600',
+      color: 'from-purple-600 to-blue-700',
+      bgColor: 'bg-gradient-to-br from-purple-900/20 to-blue-900/20',
+      borderColor: 'border-purple-600/50',
       features: [
         'AI Model Integration',
         'Custom Prompts & Templates', 
@@ -37,7 +39,9 @@ const WorkflowDashboard = () => {
       title: 'Workflow Builder', 
       description: 'Create complex workflows and programs using built agents',
       icon: Workflow,
-      color: 'from-green-500 to-teal-600',
+      color: 'from-green-600 to-teal-700',
+      bgColor: 'bg-gradient-to-br from-green-900/20 to-teal-900/20',
+      borderColor: 'border-green-600/50',
       features: [
         'Agent Orchestration',
         'API Integrations',
@@ -65,24 +69,24 @@ const WorkflowDashboard = () => {
 
   const getTypeColor = (type) => {
     return type === CanvasTypes.AGENT_BUILDER 
-      ? 'text-purple-600 bg-purple-100' 
-      : 'text-green-600 bg-green-100'
+      ? 'text-purple-400 bg-purple-900/30' 
+      : 'text-green-400 bg-green-900/30'
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-dark">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-dark-800/80 backdrop-blur-md border-b border-dark-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-6">
             <div className="flex items-center">
               <div className="flex items-center">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
-                  <Sparkles className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 bg-gradient-accent rounded-2xl flex items-center justify-center shadow-glow">
+                  <Sparkles className="w-7 h-7 text-white" />
                 </div>
                 <div className="ml-4">
-                  <h1 className="text-2xl font-bold text-gray-900">Canvas MCP</h1>
-                  <p className="text-gray-600">Visual Development Platform</p>
+                  <h1 className="text-3xl font-bold text-white">Canvas MCP</h1>
+                  <p className="text-dark-300">Visual Development Platform</p>
                 </div>
               </div>
             </div>
@@ -94,10 +98,10 @@ const WorkflowDashboard = () => {
         {/* Canvas Type Selection */}
         <div className="mb-12">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+            <h2 className="text-4xl font-bold text-white mb-4">
               Choose Your Canvas Type
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg text-dark-300 max-w-2xl mx-auto">
               Create intelligent agents or build complex workflows with our visual development tools
             </p>
           </div>
@@ -108,11 +112,11 @@ const WorkflowDashboard = () => {
               return (
                 <div
                   key={canvas.type}
-                  className={`relative bg-white rounded-2xl shadow-lg border-2 transition-all duration-300 hover:shadow-xl hover:scale-105 ${
+                  className={`relative bg-dark-800/50 backdrop-blur-sm rounded-2xl shadow-2xl border-2 transition-all duration-300 hover:shadow-glow hover:scale-105 cursor-pointer ${
                     selectedType === canvas.type 
-                      ? 'border-blue-500 ring-4 ring-blue-200' 
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
+                      ? 'border-accent-primary ring-4 ring-accent-primary/30' 
+                      : 'border-dark-600 hover:border-dark-500'
+                  } ${canvas.bgColor}`}
                 >
                   <div className="p-8">
                     {/* Icon and Title */}

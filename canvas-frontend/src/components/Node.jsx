@@ -85,13 +85,36 @@ const Node = ({
         y={node.position.y}
         width="200"
         height="100"
-        rx="8"
-        fill={isSelected ? '#3B82F6' : node.style?.backgroundColor || '#6B7280'}
-        stroke={isSelected ? '#1D4ED8' : node.style?.borderColor || '#4B5563'}
+        rx="12"
+        fill={isSelected ? 'url(#selectedGradient)' : (node.style?.backgroundColor || 'url(#nodeGradient)')}
+        stroke={isSelected ? '#F59E0B' : (node.style?.borderColor || '#374151')}
         strokeWidth={isSelected ? '3' : '2'}
-        className="cursor-move"
+        className="cursor-move drop-shadow-lg"
         onMouseDown={handleMouseDown}
+        filter={isSelected ? "url(#glow)" : "url(#shadow)"}
       />
+      
+      {/* Gradients and Filters */}
+      <defs>
+        <linearGradient id="nodeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#1F2937" />
+          <stop offset="100%" stopColor="#111827" />
+        </linearGradient>
+        <linearGradient id="selectedGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+          <feMerge> 
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="2" dy="4" stdDeviation="3" floodColor="#000000" floodOpacity="0.3"/>
+        </filter>
+      </defs>
 
       {/* Node Content */}
       <text
@@ -125,16 +148,16 @@ const Node = ({
             cy={node.position.y + 25 + (index * 20)}
             r="6"
             fill="#10B981"
-            stroke="white"
+            stroke="#065F46"
             strokeWidth="2"
-            className="cursor-pointer hover:r-8"
+            className="cursor-pointer hover:r-8 transition-all"
             onMouseDown={(e) => handlePortMouseDown(e, 'input', port.id)}
             onMouseUp={(e) => handlePortMouseUp(e, 'input', port.id)}
           />
           <text
             x={node.position.x + 10}
             y={node.position.y + 30 + (index * 20)}
-            fill="white"
+            fill="#E5E7EB"
             fontSize="10"
             className="pointer-events-none select-none"
           >
@@ -151,9 +174,9 @@ const Node = ({
             cy={node.position.y + 25 + (index * 20)}
             r="6"
             fill="#EF4444"
-            stroke="white"
+            stroke="#991B1B"
             strokeWidth="2"
-            className="cursor-pointer hover:r-8"
+            className="cursor-pointer hover:r-8 transition-all"
             onMouseDown={(e) => handlePortMouseDown(e, 'output', port.id)}
             onMouseUp={(e) => handlePortMouseUp(e, 'output', port.id)}
           />
