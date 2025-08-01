@@ -8,8 +8,106 @@ const Node = ({
   onDragStart,
   onConnectionStart,
   onConnectionEnd,
-  _canvasType 
+  onNodeEdit,
+  onNodeCopy,
+  onNodeDelete,
+  _canvasType,
+  isConnecting,
+  connectionStart,
+  tempConnection,
+  connections = []
 }) => {
+  // Get color scheme based on node type
+  const getNodeColors = () => {
+    const colors = {
+      input: {
+        bg: 'from-emerald-600 to-emerald-700',
+        border: 'border-emerald-800',
+        text: 'text-white'
+      },
+      output: {
+        bg: 'from-red-600 to-red-700', 
+        border: 'border-red-800',
+        text: 'text-white'
+      },
+      model: {
+        bg: 'from-purple-600 to-purple-700',
+        border: 'border-purple-800',
+        text: 'text-white'
+      },
+      function: {
+        bg: 'from-orange-600 to-orange-700',
+        border: 'border-orange-800',
+        text: 'text-white'
+      },
+      memory: {
+        bg: 'from-cyan-600 to-cyan-700',
+        border: 'border-cyan-800',
+        text: 'text-white'
+      },
+      loop: {
+        bg: 'from-yellow-600 to-yellow-700',
+        border: 'border-yellow-800',
+        text: 'text-white'
+      },
+      condition: {
+        bg: 'from-lime-600 to-lime-700',
+        border: 'border-lime-800',
+        text: 'text-white'
+      },
+      tool: {
+        bg: 'from-violet-600 to-violet-700',
+        border: 'border-violet-800',
+        text: 'text-white'
+      },
+      prompt: {
+        bg: 'from-pink-600 to-pink-700',
+        border: 'border-pink-800',
+        text: 'text-white'
+      },
+      default: {
+        bg: 'from-gray-600 to-gray-700',
+        border: 'border-gray-800',
+        text: 'text-white'
+      }
+    }
+    return colors[node.type] || colors.default
+  }
+
+  // Get port state for visual feedback
+  const getPortState = (portType, portId) => {
+    // Debug log to check connections
+    console.log(`🔌 Checking port state for ${node.id}:${portType}:${portId}`, {
+      connections: connections || [],
+      nodeId: node.id,
+      portType,
+      portId
+    })
+    
+    if (isConnecting && connectionStart) {
+      if (connectionStart.nodeId === node.id && connectionStart.portType === portType && connectionStart.portId === portId) {
+        return 'connecting' // Currently connecting from this port
+      }
+      if (portType === 'input' && connectionStart.portType === 'output') {
+        return 'compatible' // Compatible target port
+      }
+      if (portType === 'output' && connectionStart.portType === 'input') {
+        return 'compatible' // Compatible target port
+      }
+      return 'inactive' // Incompatible port
+    }
+    
+    // Check if port has connections - using the connections prop
+    const hasConnection = connections?.some(conn => 
+      (portType === 'input' && conn.targetId === node.id && conn.targetPort === portId) ||
+      (portType === 'output' && conn.sourceId === node.id && conn.sourcePort === portId)
+    )
+    
+    console.log(`🎯 Port state result for ${node.id}:${portType}:${portId} = ${hasConnection ? 'connected' : 'default'}`)
+    
+    return hasConnection ? 'connected' : 'default'
+  }
+
   const getNodePorts = () => {
     const ports = {
       inputs: [],
@@ -54,6 +152,7 @@ const Node = ({
   }
 
   const ports = getNodePorts()
+  const colors = getNodeColors()
 
   const handleMouseDown = useCallback((e) => {
     e.stopPropagation()
@@ -72,192 +171,161 @@ const Node = ({
     onConnectionEnd(node.id, portType, portId)
   }, [node.id, onConnectionEnd])
 
+  const getPortColor = (portState, portType) => {
+    // Зелений для з'єднаних портів, червоний для розз'єднаних
+    switch (portState) {
+      case 'connecting': return 'bg-amber-500 border-amber-600'
+      case 'compatible': return 'bg-blue-500 border-blue-600 animate-pulse'
+      case 'connected': return 'bg-green-500 border-green-600' // Зелений для з'єднаних
+      case 'inactive': return 'bg-gray-500 border-gray-600'
+      default: return 'bg-red-500 border-red-600' // Червоний для розз'єднаних
+    }
+  }
+
   return (
-    <g>
-      {/* Node Background */}
-      <rect
-        x={node.position.x}
-        y={node.position.y}
-        width="200"
-        height="100"
-        rx="12"
-        fill={isSelected ? 'url(#selectedGradient)' : (node.style?.backgroundColor || 'url(#nodeGradient)')}
-        stroke={isSelected ? '#F59E0B' : (node.style?.borderColor || '#374151')}
-        strokeWidth={isSelected ? '3' : '2'}
-        className="cursor-move drop-shadow-lg"
-        onMouseDown={handleMouseDown}
-        filter={isSelected ? "url(#glow)" : "url(#shadow)"}
-      />
-      
-      {/* Gradients and Filters */}
-      <defs>
-        <linearGradient id="nodeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1F2937" />
-          <stop offset="100%" stopColor="#111827" />
-        </linearGradient>
-        <linearGradient id="selectedGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#D97706" />
-        </linearGradient>
-        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-          <feMerge> 
-            <feMergeNode in="coloredBlur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
-        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="2" dy="4" stdDeviation="3" floodColor="#000000" floodOpacity="0.3"/>
-        </filter>
-      </defs>
-
+    <div 
+      className={`
+        relative w-48 h-24 rounded-xl shadow-lg transition-all duration-200 cursor-pointer opacity-75
+        bg-gradient-to-br ${colors.bg} ${colors.border} border-2
+        ${isSelected ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-transparent opacity-85' : ''}
+        hover:shadow-xl transform hover:scale-105 hover:opacity-85
+      `}
+      onMouseDown={handleMouseDown}
+    >
       {/* Node Content */}
-      <text
-        x={node.position.x + 100}
-        y={node.position.y + 30}
-        textAnchor="middle"
-        fill="white"
-        fontSize="14"
-        fontWeight="600"
-        className="pointer-events-none select-none"
-      >
-        {node.data.label}
-      </text>
-
-      <text
-        x={node.position.x + 100}
-        y={node.position.y + 50}
-        textAnchor="middle"
-        fill="rgba(255,255,255,0.8)"
-        fontSize="12"
-        className="pointer-events-none select-none"
-      >
-        {node.type}
-      </text>
+      <div className={`p-3 h-full flex flex-col justify-center ${colors.text}`}>
+        <div className="font-semibold text-sm truncate">
+          {node.data.label}
+        </div>
+        <div className="text-xs opacity-80">
+          {node.type}
+        </div>
+      </div>
 
       {/* Input Ports */}
-      {ports.inputs.map((port, index) => (
-        <g key={`input-${port.id}`}>
-          <circle
-            cx={node.position.x - 8}
-            cy={node.position.y + 25 + (index * 20)}
-            r="6"
-            fill="#10B981"
-            stroke="#065F46"
-            strokeWidth="2"
-            className="cursor-pointer hover:r-8 transition-all"
-            onMouseDown={(e) => handlePortMouseDown(e, 'input', port.id)}
-            onMouseUp={(e) => handlePortMouseUp(e, 'input', port.id)}
-          />
-          <text
-            x={node.position.x + 10}
-            y={node.position.y + 30 + (index * 20)}
-            fill="#E5E7EB"
-            fontSize="10"
-            className="pointer-events-none select-none"
-          >
-            {port.label}
-          </text>
-        </g>
-      ))}
+      <div className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-1/2">
+        {ports.inputs.map((port, index) => {
+          const portState = getPortState('input', port.id)
+          const portY = -16 + (index * 16) // Distribute ports vertically
+          
+          return (
+            <div 
+              key={`input-${port.id}`}
+              className="relative group"
+              style={{ top: `${portY}px` }}
+            >
+              <div
+                className={`
+                  w-4 h-4 rounded-full border-2 cursor-pointer transition-all duration-200
+                  ${getPortColor(portState, 'input')}
+                  ${portState === 'compatible' ? 'scale-125' : ''}
+                  hover:scale-110
+                `}
+                onMouseDown={(e) => handlePortMouseDown(e, 'input', port.id)}
+                onMouseUp={(e) => handlePortMouseUp(e, 'input', port.id)}
+              >
+                {/* Connection indicator */}
+                {portState === 'connected' && (
+                  <div className="absolute inset-1 bg-white rounded-full" />
+                )}
+              </div>
+              
+              {/* Port Label */}
+              <div className="absolute left-5 top-1/2 transform -translate-y-1/2 text-xs text-gray-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                {port.label}
+              </div>
+            </div>
+          )
+        })}
+      </div>
 
       {/* Output Ports */}
-      {ports.outputs.map((port, index) => (
-        <g key={`output-${port.id}`}>
-          <circle
-            cx={node.position.x + 208}
-            cy={node.position.y + 25 + (index * 20)}
-            r="6"
-            fill="#EF4444"
-            stroke="#991B1B"
-            strokeWidth="2"
-            className="cursor-pointer hover:r-8 transition-all"
-            onMouseDown={(e) => handlePortMouseDown(e, 'output', port.id)}
-            onMouseUp={(e) => handlePortMouseUp(e, 'output', port.id)}
-          />
-          <text
-            x={node.position.x + 190}
-            y={node.position.y + 30 + (index * 20)}
-            textAnchor="end"
-            fill="white"
-            fontSize="10"
-            className="pointer-events-none select-none"
-          >
-            {port.label}
-          </text>
-        </g>
-      ))}
+      <div className="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-1/2">
+        {ports.outputs.map((port, index) => {
+          const portState = getPortState('output', port.id)
+          const portY = -16 + (index * 16) // Distribute ports vertically
+          
+          return (
+            <div 
+              key={`output-${port.id}`}
+              className="relative group"
+              style={{ top: `${portY}px` }}
+            >
+              <div
+                className={`
+                  w-4 h-4 rounded-full border-2 cursor-pointer transition-all duration-200
+                  ${getPortColor(portState, 'output')}
+                  ${portState === 'compatible' ? 'scale-125' : ''}
+                  hover:scale-110
+                `}
+                onMouseDown={(e) => handlePortMouseDown(e, 'output', port.id)}
+                onMouseUp={(e) => handlePortMouseUp(e, 'output', port.id)}
+              >
+                {/* Connection indicator */}
+                {portState === 'connected' && (
+                  <div className="absolute inset-1 bg-white rounded-full" />
+                )}
+              </div>
+              
+              {/* Port Label */}
+              <div className="absolute right-5 top-1/2 transform -translate-y-1/2 text-xs text-gray-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                {port.label}
+              </div>
+            </div>
+          )
+        })}
+      </div>
 
       {/* Node Actions (shown when selected) */}
       {isSelected && (
-        <g>
+        <div className="absolute top-2 right-2 flex space-x-1">
           {/* Edit Button */}
-          <circle
-            cx={node.position.x + 175}
-            cy={node.position.y + 15}
-            r="12"
-            fill="rgba(0,0,0,0.7)"
-            className="cursor-pointer"
-          />
-          <foreignObject
-            x={node.position.x + 168}
-            y={node.position.y + 8}
-            width="14"
-            height="14"
+          <button
+            className="w-6 h-6 rounded-full bg-black/70 hover:bg-black/90 flex items-center justify-center transition-colors"
+            onClick={(e) => {
+              e.stopPropagation()
+              onNodeEdit?.(node)
+            }}
           >
-            <Edit3 className="w-3.5 h-3.5 text-white" />
-          </foreignObject>
+            <Edit3 className="w-3 h-3 text-white" />
+          </button>
 
           {/* Copy Button */}
-          <circle
-            cx={node.position.x + 150}
-            cy={node.position.y + 15}
-            r="12"
-            fill="rgba(0,0,0,0.7)"
-            className="cursor-pointer"
-          />
-          <foreignObject
-            x={node.position.x + 143}
-            y={node.position.y + 8}
-            width="14"
-            height="14"
+          <button
+            className="w-6 h-6 rounded-full bg-black/70 hover:bg-black/90 flex items-center justify-center transition-colors"
+            onClick={(e) => {
+              e.stopPropagation()
+              onNodeCopy?.(node)
+            }}
           >
-            <Copy className="w-3.5 h-3.5 text-white" />
-          </foreignObject>
+            <Copy className="w-3 h-3 text-white" />
+          </button>
 
           {/* Delete Button */}
-          <circle
-            cx={node.position.x + 125}
-            cy={node.position.y + 15}
-            r="12"
-            fill="rgba(220,38,38,0.9)"
-            className="cursor-pointer"
-          />
-          <foreignObject
-            x={node.position.x + 118}
-            y={node.position.y + 8}
-            width="14"
-            height="14"
+          <button
+            className="w-6 h-6 rounded-full bg-red-600/90 hover:bg-red-700 flex items-center justify-center transition-colors"
+            onClick={(e) => {
+              e.stopPropagation()
+              onNodeDelete?.(node)
+            }}
           >
-            <Trash2 className="w-3.5 h-3.5 text-white" />
-          </foreignObject>
-        </g>
+            <Trash2 className="w-3 h-3 text-white" />
+          </button>
+        </div>
       )}
 
       {/* Status Indicator */}
       {node.data.status && (
-        <circle
-          cx={node.position.x + 20}
-          cy={node.position.y + 15}
-          r="6"
-          fill={
-            node.data.status === 'running' ? '#F59E0B' :
-            node.data.status === 'success' ? '#10B981' :
-            node.data.status === 'error' ? '#EF4444' : '#6B7280'
-          }
-        />
+        <div className="absolute top-2 left-2">
+          <div className={`
+            w-3 h-3 rounded-full
+            ${node.data.status === 'running' ? 'bg-amber-500' :
+              node.data.status === 'success' ? 'bg-green-500' :
+              node.data.status === 'error' ? 'bg-red-500' : 'bg-gray-500'}
+          `} />
+        </div>
       )}
-    </g>
+    </div>
   )
 }
 

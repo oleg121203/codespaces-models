@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useWorkflow } from '../contexts/WorkflowContext'
 import Node from './Node'
 import Connection from './Connection'
+import TemporaryConnection from './TemporaryConnection'
 import NodePalette from './NodePalette'
 import PropertyPanel from './PropertyPanel'
 import ViewportControls from './ViewportControls'
@@ -45,10 +46,29 @@ export default function WorkflowCanvas() {
   const [lastPanPoint, setLastPanPoint] = useState({ x: 0, y: 0 })
   const [isConnecting, setIsConnecting] = useState(false)
   const [connectionStart, setConnectionStart] = useState(null)
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
   const [tempConnection, setTempConnection] = useState(null)
+  const [isDraggingNode, setIsDraggingNode] = useState(false)
+  const [draggedNode, setDraggedNode] = useState(null)
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 })
+  
+  // Execution logs state
+  const [executionLogs, setExecutionLogs] = useState([
+    { timestamp: new Date().toLocaleTimeString(), level: 'info', message: 'Workflow canvas initialized' },
+    { timestamp: new Date().toLocaleTimeString(), level: 'success', message: 'Ready for node operations' }
+  ])
 
   const canvasRef = useRef(null)
   const containerRef = useRef(null)
+
+  // Add log function
+  const addLog = useCallback((level, message) => {
+    setExecutionLogs(prev => [...prev, {
+      timestamp: new Date().toLocaleTimeString(),
+      level,
+      message
+    }])
+  }, [])
 
   // Load workflow on mount
   useEffect(() => {
@@ -60,6 +80,12 @@ export default function WorkflowCanvas() {
     }
   }, [id, workflows, setCurrentWorkflow])
 
+  // Debug: Expose state to global for debugging
+  useEffect(() => {
+    window.__DEBUG_nodes = currentWorkflow?.nodes || []
+    window.__DEBUG_connections = currentWorkflow?.connections || []
+  }, [currentWorkflow])
+
   // Canvas event handlers
   const handleCanvasMouseDown = useCallback((e) => {
     if (e.target === canvasRef.current || e.target === containerRef.current) {
@@ -70,7 +96,19 @@ export default function WorkflowCanvas() {
   }, [clearSelection])
 
   const handleCanvasMouseMove = useCallback((e) => {
-    if (isPanning && !isConnecting) {
+    if (isDraggingNode && draggedNode) {
+      // Update node position
+      const canvasRect = canvasRef.current?.getBoundingClientRect()
+      if (!canvasRect) return
+
+      const newX = (e.clientX - canvasRect.left - viewport.x) / viewport.zoom - dragOffset.x
+      const newY = (e.clientY - canvasRect.top - viewport.y) / viewport.zoom - dragOffset.y
+
+      updateNode(draggedNode.id, {
+        ...draggedNode,
+        position: { x: newX, y: newY }
+      })
+    } else if (isPanning && !isConnecting) {
       const deltaX = e.clientX - lastPanPoint.x
       const deltaY = e.clientY - lastPanPoint.y
       
@@ -82,10 +120,14 @@ export default function WorkflowCanvas() {
       
       setLastPanPoint({ x: e.clientX, y: e.clientY })
     }
-  }, [isPanning, isConnecting, lastPanPoint])
+  }, [isPanning, isConnecting, lastPanPoint, isDraggingNode, draggedNode, dragOffset, viewport, updateNode])
 
   const handleCanvasMouseUp = useCallback(() => {
     setIsPanning(false)
+    setIsDraggingNode(false)
+    setDraggedNode(null)
+    setDragOffset({ x: 0, y: 0 })
+    
     if (isConnecting) {
       setIsConnecting(false)
       setConnectionStart(null)
@@ -151,24 +193,110 @@ export default function WorkflowCanvas() {
   }
 
   // Node handlers
-  const handleNodeDrop = useCallback((nodeType, position) => {
-    const canvasRect = canvasRef.current?.getBoundingClientRect()
-    if (!canvasRect) return
+  const findAvailablePosition = useCallback((baseX, baseY) => {
+    if (!currentWorkflow?.nodes) return { x: baseX, y: baseY }
+    
+    const nodeWidth = 200
+    const nodeHeight = 100
+    const padding = 20
+    
+    const isPositionOccupied = (x, y) => {
+      return currentWorkflow.nodes.some(node => {
+        const nodeRight = node.position.x + nodeWidth
+        const nodeBottom = node.position.y + nodeHeight
+        const checkRight = x + nodeWidth
+        const checkBottom = y + nodeHeight
+        
+        // Check if rectangles overlap
+        return !(x >= nodeRight + padding || 
+                checkRight <= node.position.x - padding ||
+                y >= nodeBottom + padding || 
+                checkBottom <= node.position.y - padding)
+      })
+    }
+    
+    // Start from the base position and try to find a free spot
+    let currentX = baseX
+    let currentY = baseY
+    const gridSize = nodeWidth + padding
+    
+    // Try positions in a spiral pattern
+    for (let radius = 0; radius < 10; radius++) {
+      for (let angle = 0; angle < 360; angle += 45) {
+        const radians = (angle * Math.PI) / 180
+        const testX = baseX + radius * gridSize * Math.cos(radians)
+        const testY = baseY + radius * gridSize * Math.sin(radians)
+        
+        if (!isPositionOccupied(testX, testY)) {
+          return { x: Math.max(50, testX), y: Math.max(50, testY) }
+        }
+      }
+    }
+    
+    // Fallback to a simple offset if spiral fails
+    return { x: baseX + (currentWorkflow.nodes.length * 50), y: baseY + (currentWorkflow.nodes.length * 30) }
+  }, [currentWorkflow?.nodes])
 
-    const canvasX = (position.x - canvasRect.left - viewport.x) / viewport.zoom
-    const canvasY = (position.y - canvasRect.top - viewport.y) / viewport.zoom
+  const handleNodeDrop = useCallback((nodeType, position) => {
+    console.log('🚀 HANDLE NODE DROP CALLED!', { nodeType, position })
+    
+    const containerRect = containerRef.current?.getBoundingClientRect()
+    if (!containerRect) {
+      console.error('❌ Container ref not found!')
+      return
+    }
+
+    // Calculate proper canvas coordinates accounting for viewport transform
+    const baseCanvasX = (position.x - containerRect.left - viewport.x) / viewport.zoom
+    const baseCanvasY = (position.y - containerRect.top - viewport.y) / viewport.zoom
+    
+    // Find available position without overlapping
+    const availablePosition = findAvailablePosition(baseCanvasX, baseCanvasY)
+
+    console.log('📍 Calculated canvas position:', { 
+      baseCanvasX, 
+      baseCanvasY, 
+      availablePosition, 
+      viewport, 
+      containerRect 
+    })
 
     const newNode = {
       id: `node_${Date.now()}`,
       type: nodeType,
-      position: { x: canvasX, y: canvasY },
-      data: {},
+      position: availablePosition,
+      data: {
+        label: nodeType.charAt(0).toUpperCase() + nodeType.slice(1),
+        description: `${nodeType} component`
+      },
       inputs: [],
       outputs: []
     }
 
+    console.log('🎨 Creating new node:', newNode)
     addNode(newNode)
-  }, [addNode, viewport])
+    addLog('success', `Added ${nodeType} node with ID: ${newNode.id}`)
+    console.log('✅ addNode called!')
+  }, [addNode, viewport, findAvailablePosition, addLog])
+
+  // Canvas drag and drop handlers
+  const handleCanvasDragOver = useCallback((e) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'copy'
+  }, [])
+
+  const handleCanvasDragEnter = useCallback((e) => {
+    e.preventDefault()
+  }, [])
+
+  const handleCanvasDrop = useCallback((e) => {
+    e.preventDefault()
+    const nodeType = e.dataTransfer.getData('node-type')
+    console.log('🎯 DROP EVENT TRIGGERED!', { nodeType, clientX: e.clientX, clientY: e.clientY })
+    if (nodeType) {
+      handleNodeDrop(nodeType, { x: e.clientX, y: e.clientY })
+    }
+  }, [handleNodeDrop])
 
   const handleNodeClick = useCallback((nodeId, e) => {
     e.stopPropagation()
@@ -188,31 +316,95 @@ export default function WorkflowCanvas() {
     }
   }, [selectedNodes, selectNode, clearSelection])
 
-  const handleConnectionStart = useCallback((nodeId, outputIndex) => {
+  const handleNodeDragStart = useCallback((nodeId, e) => {
+    e.stopPropagation()
+    const node = currentWorkflow?.nodes?.find(n => n.id === nodeId)
+    if (!node) return
+
+    const canvasRect = canvasRef.current?.getBoundingClientRect()
+    if (!canvasRect) return
+
+    const mouseX = (e.clientX - canvasRect.left - viewport.x) / viewport.zoom
+    const mouseY = (e.clientY - canvasRect.top - viewport.y) / viewport.zoom
+
+    setIsDraggingNode(true)
+    setDraggedNode(node)
+    setDragOffset({
+      x: mouseX - node.position.x,
+      y: mouseY - node.position.y
+    })
+  }, [currentWorkflow?.nodes, viewport])
+
+  const handleConnectionStart = useCallback((nodeId, portType, portId) => {
+    console.log('🔗 Connection start:', { nodeId, portType, portId })
     setIsConnecting(true)
-    setConnectionStart({ nodeId, outputIndex })
+    setConnectionStart({ nodeId, portType, portId })
   }, [])
 
-  const handleConnectionEnd = useCallback((nodeId, inputIndex) => {
+  const handleConnectionEnd = useCallback((nodeId, portType, portId) => {
+    console.log('🔗 Connection end:', { nodeId, portType, portId, connectionStart })
+    
     if (connectionStart && connectionStart.nodeId !== nodeId) {
-      const newConnection = {
-        id: `connection_${Date.now()}`,
-        from: {
-          nodeId: connectionStart.nodeId,
-          outputIndex: connectionStart.outputIndex
-        },
-        to: {
-          nodeId,
-          inputIndex
+      // Ensure we're connecting output to input or input to output
+      const isValidConnection = 
+        (connectionStart.portType === 'output' && portType === 'input') ||
+        (connectionStart.portType === 'input' && portType === 'output')
+      
+      if (isValidConnection) {
+        const newConnection = {
+          id: `connection_${Date.now()}`,
+          sourceId: connectionStart.portType === 'output' ? connectionStart.nodeId : nodeId,
+          targetId: connectionStart.portType === 'output' ? nodeId : connectionStart.nodeId,
+          sourcePort: connectionStart.portType === 'output' ? connectionStart.portId : portId,
+          targetPort: connectionStart.portType === 'output' ? portId : connectionStart.portId
         }
+        
+        console.log('✅ Creating connection:', newConnection)
+        addConnection(newConnection)
+      } else {
+        console.log('❌ Invalid connection type')
       }
-      addConnection(newConnection)
     }
     
     setIsConnecting(false)
     setConnectionStart(null)
-    setTempConnection(null)
+    setMousePosition({ x: 0, y: 0 })
   }, [connectionStart, addConnection])
+
+  // Node action handlers
+  const handleNodeEdit = useCallback((node) => {
+    addLog('info', `Editing node: ${node.data.label}`)
+    // TODO: Open edit modal or navigate to edit view
+  }, [addLog])
+
+  const handleNodeCopy = useCallback((node) => {
+    const copiedNode = {
+      ...node,
+      id: `node_${Date.now()}`,
+      position: {
+        x: node.position.x + 50,
+        y: node.position.y + 50
+      }
+    }
+    addNode(copiedNode)
+    addLog('success', `Copied node: ${node.data.label}`)
+  }, [addNode, addLog])
+
+  const handleNodeDelete = useCallback((node) => {
+    deleteNode(node.id)
+    addLog('warning', `Deleted node: ${node.data.label}`)
+  }, [deleteNode, addLog])
+
+  // Handle mouse move for temporary connection
+  const handleMouseMove = (e) => {
+    if (isConnecting && connectionStart) {
+      const rect = e.currentTarget.getBoundingClientRect()
+      const mouseX = e.clientX - rect.left
+      const mouseY = e.clientY - rect.top
+      
+      setMousePosition({ x: mouseX, y: mouseY })
+    }
+  }
 
   const handleConnectionClick = useCallback((connectionId, e) => {
     e.stopPropagation()
@@ -302,6 +494,9 @@ export default function WorkflowCanvas() {
             onMouseMove={handleCanvasMouseMove}
             onMouseUp={handleCanvasMouseUp}
             onWheel={handleWheel}
+            onDragOver={handleCanvasDragOver}
+            onDragEnter={handleCanvasDragEnter}
+            onDrop={handleCanvasDrop}
             style={{ 
               backgroundImage: showGrid ? `
                 radial-gradient(circle, rgba(148, 163, 184, 0.1) 1px, transparent 1px)
@@ -315,6 +510,7 @@ export default function WorkflowCanvas() {
               width="100%"
               height="100%"
               className="absolute inset-0"
+              onMouseMove={handleMouseMove}
               style={{
                 transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
                 transformOrigin: '0 0'
@@ -332,28 +528,54 @@ export default function WorkflowCanvas() {
               ))}
               
               {/* Render Temporary Connection */}
-              {tempConnection && (
-                <Connection
-                  connection={tempConnection}
+              {isConnecting && connectionStart && (
+                <TemporaryConnection
+                  startNode={currentWorkflow.nodes.find(n => n.id === connectionStart.nodeId)}
+                  startPortId={connectionStart.portId}
+                  startPortType={connectionStart.portType}
+                  mousePosition={mousePosition}
                   nodes={currentWorkflow.nodes}
-                  isTemporary={true}
                 />
               )}
             </svg>
 
-            {/* Render Nodes */}
-            {currentWorkflow.nodes.map(node => (
-              <Node
-                key={node.id}
-                node={node}
-                isSelected={selectedNodes.includes(node.id)}
-                onClick={(e) => handleNodeClick(node.id, e)}
-                onConnectionStart={handleConnectionStart}
-                onConnectionEnd={handleConnectionEnd}
-                canvasType={canvasType}
-                viewport={viewport}
-              />
-            ))}
+            {/* Render Nodes as HTML elements with proper positioning */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
+                transformOrigin: '0 0'
+              }}
+            >
+              {currentWorkflow.nodes.map(node => (
+                <div
+                  key={node.id}
+                  className="absolute pointer-events-auto"
+                  style={{
+                    left: node.position.x,
+                    top: node.position.y,
+                  }}
+                >
+                  <Node
+                    node={node}
+                    isSelected={selectedNodes.includes(node.id)}
+                    onClick={(e) => handleNodeClick(node.id, e)}
+                    onDragStart={(e) => handleNodeDragStart(node.id, e)}
+                    onConnectionStart={handleConnectionStart}
+                    onConnectionEnd={handleConnectionEnd}
+                    onNodeEdit={handleNodeEdit}
+                    onNodeCopy={handleNodeCopy}
+                    onNodeDelete={handleNodeDelete}
+                    canvasType={canvasType}
+                    viewport={viewport}
+                    isConnecting={isConnecting}
+                    connectionStart={connectionStart}
+                    tempConnection={tempConnection}
+                    connections={currentWorkflow?.connections || []}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Viewport Controls - Fixed Position */}
@@ -382,8 +604,27 @@ export default function WorkflowCanvas() {
                     <X className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="bg-dark-900 rounded-lg p-3 h-48 overflow-y-auto font-mono text-sm text-green-400">
-                  <div className="text-dark-400">No execution logs yet...</div>
+                <div className="bg-dark-900 rounded-lg p-3 h-48 overflow-y-auto font-mono text-sm">
+                  {executionLogs.length === 0 ? (
+                    <div className="text-dark-400">No execution logs yet...</div>
+                  ) : (
+                    <div className="space-y-1">
+                      {executionLogs.map((log, index) => (
+                        <div key={index} className="flex space-x-2">
+                          <span className="text-dark-400 text-xs">{log.timestamp}</span>
+                          <span className={`text-xs font-semibold ${
+                            log.level === 'error' ? 'text-red-400' :
+                            log.level === 'warning' ? 'text-yellow-400' :
+                            log.level === 'success' ? 'text-green-400' :
+                            'text-blue-400'
+                          }`}>
+                            [{log.level.toUpperCase()}]
+                          </span>
+                          <span className="text-gray-300 text-xs">{log.message}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}

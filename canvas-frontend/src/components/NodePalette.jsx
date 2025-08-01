@@ -20,11 +20,11 @@ import {
   MousePointer
 } from 'lucide-react'
 
-const NodePalette = ({ type }) => {
+const NodePalette = ({ canvasType, onNodeDrop }) => {
   const { NodeTypes, CanvasTypes } = useWorkflow()
 
   const getNodesForType = () => {
-    if (type === CanvasTypes.AGENT_BUILDER) {
+    if (canvasType === CanvasTypes.AGENT_BUILDER) {
       return [
         {
           type: NodeTypes.INPUT,
@@ -90,7 +90,7 @@ const NodePalette = ({ type }) => {
           category: 'Integration'
         }
       ]
-    } else if (type === CanvasTypes.WORKFLOW_BUILDER) {
+    } else if (canvasType === CanvasTypes.WORKFLOW_BUILDER) {
       return [
         {
           type: NodeTypes.START,
@@ -179,7 +179,7 @@ const NodePalette = ({ type }) => {
     <div className="h-full bg-dark-800/50 backdrop-blur-sm flex flex-col">
       <div className="p-4 border-b border-dark-600">
         <h3 className="text-lg font-semibold text-white mb-2">
-          {type === CanvasTypes.AGENT_BUILDER ? 'Agent Components' : 'Workflow Components'}
+          {canvasType === CanvasTypes.AGENT_BUILDER ? 'Agent Components' : 'Workflow Components'}
         </h3>
         <p className="text-sm text-dark-300">
           Drag components to the canvas

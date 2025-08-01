@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react'
 
-const Connection = ({ connection, nodes, isSelected, onClick, onDelete }) => {
+const Connection = ({ connection, nodes, isSelected, onClick, onDelete, isTemporary = false }) => {
   // Find source and target nodes
   const sourceNode = nodes.find(n => n.id === connection.sourceId)
   const targetNode = nodes.find(n => n.id === connection.targetId)
@@ -9,26 +9,75 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete }) => {
     return null
   }
 
-  // Calculate port positions
-  const getPortPosition = (node, portType, _portId) => {
+  // Calculate port positions based on node structure
+  const getPortPosition = (node, portType, portId) => {
     const baseX = node.position.x
     const baseY = node.position.y
-
+    
+    // Get ports configuration
+    const ports = getNodePorts(node.type)
+    
     if (portType === 'output') {
+      const portIndex = ports.outputs.findIndex(p => p.id === portId)
       return {
         x: baseX + 208, // Right side of node
-        y: baseY + 30   // Approximate port position
+        y: baseY + 25 + (portIndex * 20)
       }
     } else {
+      const portIndex = ports.inputs.findIndex(p => p.id === portId)
       return {
-        x: baseX - 8,   // Left side of node
-        y: baseY + 30   // Approximate port position
+        x: baseX - 8,   // Left side of node  
+        y: baseY + 25 + (portIndex * 20)
       }
     }
   }
 
-  const sourcePos = getPortPosition(sourceNode, 'output', connection.sourcePort)
-  const targetPos = getPortPosition(targetNode, 'input', connection.targetPort)
+  // Helper function to get node ports (same as in Node.jsx)
+  const getNodePorts = (nodeType) => {
+    const ports = {
+      inputs: [],
+      outputs: []
+    }
+
+    switch (nodeType) {
+      case 'input':
+        ports.outputs = [{ id: 'output', label: 'Output' }]
+        break
+      case 'output':
+        ports.inputs = [{ id: 'input', label: 'Input' }]
+        break
+      case 'model':
+        ports.inputs = [
+          { id: 'prompt', label: 'Prompt' },
+          { id: 'context', label: 'Context' }
+        ]
+        ports.outputs = [
+          { id: 'response', label: 'Response' },
+          { id: 'tokens', label: 'Tokens' }
+        ]
+        break
+      case 'function':
+        ports.inputs = [{ id: 'input', label: 'Input' }]
+        ports.outputs = [{ id: 'output', label: 'Output' }]
+        break
+      case 'memory':
+        ports.inputs = [{ id: 'input', label: 'Input' }]
+        ports.outputs = [{ id: 'output', label: 'Output' }]
+        break
+      case 'loop':
+        ports.inputs = [{ id: 'input', label: 'Input' }]
+        ports.outputs = [{ id: 'output', label: 'Output' }]
+        break
+      default:
+        ports.inputs = [{ id: 'input', label: 'Input' }]
+        ports.outputs = [{ id: 'output', label: 'Output' }]
+    }
+
+    return ports
+  }
+
+  const sourcePos = getPortPosition(sourceNode, 'output', connection.sourcePortId || connection.sourcePort)
+  const targetPos = getPortPosition(targetNode, 'input', connection.targetPortId || connection.targetPort)
 
   // Calculate curve path
   const dx = targetPos.x - sourcePos.x
@@ -49,12 +98,12 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete }) => {
       <path
         d={path}
         fill="none"
-        stroke={isSelected ? '#F59E0B' : '#4B5563'}
-        strokeWidth={isSelected ? '3' : '2'}
-        strokeDasharray={connection.style?.dashed ? '5,5' : 'none'}
-        className="cursor-pointer hover:stroke-accent-primary transition-all"
-        onClick={onClick}
-        filter={isSelected ? "url(#connectionGlow)" : "none"}
+        stroke={isTemporary ? "#94a3b8" : (isSelected ? '#F59E0B' : '#4B5563')}
+        strokeWidth={isTemporary ? "2" : (isSelected ? '3' : '2')}
+        strokeDasharray={isTemporary ? "5,5" : (connection.style?.dashed ? '5,5' : 'none')}
+        className={`${!isTemporary ? 'cursor-pointer hover:stroke-accent-primary' : ''} transition-all`}
+        onClick={!isTemporary ? onClick : undefined}
+        filter={isSelected && !isTemporary ? "url(#connectionGlow)" : "none"}
       />
 
       {/* Gradient and Glow Effects */}

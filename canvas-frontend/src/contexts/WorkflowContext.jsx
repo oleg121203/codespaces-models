@@ -28,6 +28,11 @@ const NodeTypes = {
   ACTION: 'action'
 }
 
+const CanvasTypes = {
+  AGENT_BUILDER: 'agent_builder',
+  WORKFLOW_BUILDER: 'workflow_builder'
+}
+
 // Workflow reducer
 const workflowReducer = (state, action) => {
   switch (action.type) {
@@ -326,6 +331,7 @@ export const WorkflowProvider = ({ children }) => {
     selectedNodes,
     selectedConnections,
     isLoading,
+    canvasType: currentWorkflow?.type || CanvasTypes.AGENT_BUILDER,
     
     // Workflow operations
     createWorkflow,
@@ -347,7 +353,8 @@ export const WorkflowProvider = ({ children }) => {
     clearSelection,
     
     // Constants
-    NodeTypes
+    NodeTypes,
+    CanvasTypes
   }
 
   return (
