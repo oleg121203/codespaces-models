@@ -1,4 +1,3 @@
-import React from 'react'
 import { Trash2 } from 'lucide-react'
 
 const Connection = ({ connection, nodes, isSelected, onClick, onDelete }) => {
@@ -11,7 +10,7 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete }) => {
   }
 
   // Calculate port positions
-  const getPortPosition = (node, portType, portId) => {
+  const getPortPosition = (node, portType, _portId) => {
     const baseX = node.position.x
     const baseY = node.position.y
 
@@ -33,7 +32,6 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete }) => {
 
   // Calculate curve path
   const dx = targetPos.x - sourcePos.x
-  const dy = targetPos.y - sourcePos.y
   const controlPointOffset = Math.abs(dx) * 0.5
 
   const path = `M ${sourcePos.x} ${sourcePos.y} 

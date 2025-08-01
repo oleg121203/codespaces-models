@@ -1,9 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
-
-const CanvasTypes = {
-  AGENT_BUILDER: 'agent_builder',    // Для розробки мультимодальних систем
-  WORKFLOW_BUILDER: 'workflow_builder' // Для створення програм/воркфлоу
-}
+import { createContext, useContext, useState, useReducer, useCallback } from 'react'
+import { useLocalStorage } from '../hooks/useStorage'
+import { string } from '../utils'
+import toast from 'react-hot-toast'
 
 const NodeTypes = {
   // Agent Builder Node Types
@@ -30,6 +28,74 @@ const NodeTypes = {
   ACTION: 'action'
 }
 
+// Workflow reducer
+const workflowReducer = (state, action) => {
+  switch (action.type) {
+    case 'ADD_NODE':
+      return {
+        ...state,
+        nodes: [...state.nodes, action.payload],
+        metadata: {
+          ...state.metadata,
+          updatedAt: new Date().toISOString()
+        }
+      }
+
+    case 'UPDATE_NODE':
+      return {
+        ...state,
+        nodes: state.nodes.map(node => 
+          node.id === action.payload.id 
+            ? { ...node, ...action.payload.updates }
+            : node
+        ),
+        metadata: {
+          ...state.metadata,
+          updatedAt: new Date().toISOString()
+        }
+      }
+
+    case 'DELETE_NODE':
+      return {
+        ...state,
+        nodes: state.nodes.filter(node => node.id !== action.payload),
+        connections: state.connections.filter(conn => 
+          conn.sourceId !== action.payload && conn.targetId !== action.payload
+        ),
+        metadata: {
+          ...state.metadata,
+          updatedAt: new Date().toISOString()
+        }
+      }
+
+    case 'ADD_CONNECTION':
+      return {
+        ...state,
+        connections: [...state.connections, action.payload],
+        metadata: {
+          ...state.metadata,
+          updatedAt: new Date().toISOString()
+        }
+      }
+
+    case 'DELETE_CONNECTION':
+      return {
+        ...state,
+        connections: state.connections.filter(conn => conn.id !== action.payload),
+        metadata: {
+          ...state.metadata,
+          updatedAt: new Date().toISOString()
+        }
+      }
+
+    case 'SET_WORKFLOW':
+      return action.payload
+
+    default:
+      return state
+  }
+}
+
 const WorkflowContext = createContext()
 
 export const useWorkflow = () => {
@@ -41,20 +107,22 @@ export const useWorkflow = () => {
 }
 
 export const WorkflowProvider = ({ children }) => {
-  const [workflows, setWorkflows] = useState([])
-  const [currentWorkflow, setCurrentWorkflow] = useState(null)
+  // Persistent storage for workflows
+  const [workflows, setWorkflows] = useLocalStorage('workflows', [])
+  
+  // Current workflow state with reducer
+  const [currentWorkflow, dispatch] = useReducer(workflowReducer, null)
+  
+  // UI state
   const [selectedNodes, setSelectedNodes] = useState([])
   const [selectedConnections, setSelectedConnections] = useState([])
-  const [clipboard, setClipboard] = useState([])
-  const [history, setHistory] = useState([])
-  const [historyIndex, setHistoryIndex] = useState(-1)
-  const [viewport, setViewport] = useState({ x: 0, y: 0, zoom: 1 })
+  const [isLoading, setIsLoading] = useState(false)
 
-  // Workflow management
-  const createWorkflow = (type, name) => {
+  // Create new workflow
+  const createWorkflow = useCallback((type, name) => {
     const newWorkflow = {
-      id: Date.now().toString(),
-      name,
+      id: string.generateId('workflow'),
+      name: name || `Untitled Workflow`,
       type,
       nodes: [],
       connections: [],
@@ -62,161 +130,166 @@ export const WorkflowProvider = ({ children }) => {
         gridSize: 20,
         snapToGrid: true,
         showGrid: true,
-        autoSave: true
+        autoSave: true,
+        canvasType: type
       },
       metadata: {
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        version: '1.0.0'
+        version: '1.0.0',
+        author: 'User'
       }
     }
 
     setWorkflows(prev => [...prev, newWorkflow])
-    setCurrentWorkflow(newWorkflow)
-    addToHistory(newWorkflow)
+    dispatch({ type: 'SET_WORKFLOW', payload: newWorkflow })
+    toast.success(`Created workflow "${name}"`)
+    
     return newWorkflow
-  }
+  }, [setWorkflows])
 
-  const loadWorkflow = (workflowId) => {
-    const workflow = workflows.find(w => w.id === workflowId)
-    if (workflow) {
-      setCurrentWorkflow(workflow)
-      setSelectedNodes([])
-      setSelectedConnections([])
-    }
-  }
-
-  const updateWorkflow = (updates) => {
-    if (!currentWorkflow) return
-
-    const updatedWorkflow = {
-      ...currentWorkflow,
-      ...updates,
-      metadata: {
-        ...currentWorkflow.metadata,
-        updatedAt: new Date().toISOString()
+  // Load workflow
+  const loadWorkflow = useCallback((workflowId) => {
+    setIsLoading(true)
+    try {
+      const workflow = workflows.find(w => w.id === workflowId)
+      if (workflow) {
+        dispatch({ type: 'SET_WORKFLOW', payload: workflow })
+        setSelectedNodes([])
+        setSelectedConnections([])
+        toast.success(`Loaded workflow "${workflow.name}"`)
+      } else {
+        toast.error('Workflow not found')
       }
+    } catch (error) {
+      toast.error('Failed to load workflow')
+      console.error('Error loading workflow:', error)
+    } finally {
+      setIsLoading(false)
     }
+  }, [workflows])
 
-    setCurrentWorkflow(updatedWorkflow)
-    setWorkflows(prev => prev.map(w => 
-      w.id === currentWorkflow.id ? updatedWorkflow : w
-    ))
-    addToHistory(updatedWorkflow)
-  }
-
-  // Node management
-  const addNode = (nodeData) => {
+  // Node operations
+  const addNode = useCallback((nodeData) => {
     if (!currentWorkflow) return
 
     const newNode = {
-      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+      id: string.generateId('node'),
       type: nodeData.type,
       position: nodeData.position || { x: 100, y: 100 },
-      data: {
-        label: nodeData.label || getDefaultLabel(nodeData.type),
-        config: nodeData.config || {},
-        inputs: nodeData.inputs || [],
-        outputs: nodeData.outputs || []
-      },
-      style: nodeData.style || getDefaultStyle(nodeData.type)
-    }
-
-    updateWorkflow({
-      nodes: [...currentWorkflow.nodes, newNode]
-    })
-
-    return newNode
-  }
-
-  const updateNode = (nodeId, updates) => {
-    if (!currentWorkflow) return
-
-    updateWorkflow({
-      nodes: currentWorkflow.nodes.map(node =>
-        node.id === nodeId 
-          ? { ...node, ...updates, data: { ...node.data, ...updates.data } }
-          : node
-      )
-    })
-  }
-
-  const deleteNode = (nodeId) => {
-    if (!currentWorkflow) return
-
-    updateWorkflow({
-      nodes: currentWorkflow.nodes.filter(node => node.id !== nodeId),
-      connections: currentWorkflow.connections.filter(
-        conn => conn.sourceId !== nodeId && conn.targetId !== nodeId
-      )
-    })
-    setSelectedNodes(prev => prev.filter(id => id !== nodeId))
-  }
-
-  const duplicateNode = (nodeId) => {
-    if (!currentWorkflow) return
-
-    const node = currentWorkflow.nodes.find(n => n.id === nodeId)
-    if (!node) return
-
-    const duplicatedNode = {
-      ...node,
-      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-      position: {
-        x: node.position.x + 50,
-        y: node.position.y + 50
+      data: nodeData.data || {},
+      inputs: nodeData.inputs || [],
+      outputs: nodeData.outputs || [],
+      config: nodeData.config || {},
+      metadata: {
+        createdAt: new Date().toISOString()
       }
     }
 
-    updateWorkflow({
-      nodes: [...currentWorkflow.nodes, duplicatedNode]
-    })
+    dispatch({ type: 'ADD_NODE', payload: newNode })
+    
+    const updatedWorkflow = {
+      ...currentWorkflow,
+      nodes: [...currentWorkflow.nodes, newNode]
+    }
+    
+    setWorkflows(prev => 
+      prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
+    )
+    
+    toast.success(`Added ${nodeData.type} node`)
+    return newNode
+  }, [currentWorkflow, setWorkflows])
 
-    return duplicatedNode
-  }
-
-  // Connection management
-  const addConnection = (sourceId, targetId, sourcePort = 'output', targetPort = 'input') => {
+  const updateNode = useCallback((nodeId, updates) => {
     if (!currentWorkflow) return
 
-    // Check if connection already exists
-    const exists = currentWorkflow.connections.some(
-      conn => conn.sourceId === sourceId && 
-              conn.targetId === targetId &&
-              conn.sourcePort === sourcePort &&
-              conn.targetPort === targetPort
+    dispatch({ type: 'UPDATE_NODE', payload: { id: nodeId, updates } })
+    
+    const updatedWorkflow = {
+      ...currentWorkflow,
+      nodes: currentWorkflow.nodes.map(node => 
+        node.id === nodeId ? { ...node, ...updates } : node
+      )
+    }
+    
+    setWorkflows(prev => 
+      prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
     )
+  }, [currentWorkflow, setWorkflows])
 
-    if (exists) return
+  const deleteNode = useCallback((nodeId) => {
+    if (!currentWorkflow) return
+
+    dispatch({ type: 'DELETE_NODE', payload: nodeId })
+    
+    const updatedWorkflow = {
+      ...currentWorkflow,
+      nodes: currentWorkflow.nodes.filter(node => node.id !== nodeId),
+      connections: currentWorkflow.connections.filter(conn => 
+        conn.sourceId !== nodeId && conn.targetId !== nodeId
+      )
+    }
+    
+    setWorkflows(prev => 
+      prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
+    )
+    
+    setSelectedNodes(prev => prev.filter(id => id !== nodeId))
+    toast.success('Node deleted')
+  }, [currentWorkflow, setWorkflows])
+
+  // Connection operations
+  const addConnection = useCallback((connectionData) => {
+    if (!currentWorkflow) return
 
     const newConnection = {
-      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-      sourceId,
-      targetId,
-      sourcePort,
-      targetPort,
-      style: {}
+      id: string.generateId('connection'),
+      sourceId: connectionData.sourceId,
+      targetId: connectionData.targetId,
+      sourcePort: connectionData.sourcePort || 'output',
+      targetPort: connectionData.targetPort || 'input',
+      metadata: {
+        createdAt: new Date().toISOString()
+      }
     }
 
-    updateWorkflow({
+    dispatch({ type: 'ADD_CONNECTION', payload: newConnection })
+    
+    const updatedWorkflow = {
+      ...currentWorkflow,
       connections: [...currentWorkflow.connections, newConnection]
-    })
-
+    }
+    
+    setWorkflows(prev => 
+      prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
+    )
+    
+    toast.success('Connection created')
     return newConnection
-  }
+  }, [currentWorkflow, setWorkflows])
 
-  const deleteConnection = (connectionId) => {
+  const deleteConnection = useCallback((connectionId) => {
     if (!currentWorkflow) return
 
-    updateWorkflow({
+    dispatch({ type: 'DELETE_CONNECTION', payload: connectionId })
+    
+    const updatedWorkflow = {
+      ...currentWorkflow,
       connections: currentWorkflow.connections.filter(conn => conn.id !== connectionId)
-    })
+    }
+    
+    setWorkflows(prev => 
+      prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
+    )
+    
     setSelectedConnections(prev => prev.filter(id => id !== connectionId))
-  }
+    toast.success('Connection deleted')
+  }, [currentWorkflow, setWorkflows])
 
-  // Selection management
-  const selectNode = (nodeId, multi = false) => {
-    if (multi) {
+  // Selection operations
+  const selectNode = useCallback((nodeId, multiSelect = false) => {
+    if (multiSelect) {
       setSelectedNodes(prev => 
         prev.includes(nodeId) 
           ? prev.filter(id => id !== nodeId)
@@ -226,10 +299,10 @@ export const WorkflowProvider = ({ children }) => {
       setSelectedNodes([nodeId])
     }
     setSelectedConnections([])
-  }
+  }, [])
 
-  const selectConnection = (connectionId, multi = false) => {
-    if (multi) {
+  const selectConnection = useCallback((connectionId, multiSelect = false) => {
+    if (multiSelect) {
       setSelectedConnections(prev => 
         prev.includes(connectionId) 
           ? prev.filter(id => id !== connectionId)
@@ -239,135 +312,12 @@ export const WorkflowProvider = ({ children }) => {
       setSelectedConnections([connectionId])
     }
     setSelectedNodes([])
-  }
+  }, [])
 
-  const clearSelection = () => {
+  const clearSelection = useCallback(() => {
     setSelectedNodes([])
     setSelectedConnections([])
-  }
-
-  // Clipboard operations
-  const copySelected = () => {
-    const nodesToCopy = currentWorkflow.nodes.filter(node => 
-      selectedNodes.includes(node.id)
-    )
-    const connectionsToCopy = currentWorkflow.connections.filter(conn =>
-      selectedNodes.includes(conn.sourceId) && selectedNodes.includes(conn.targetId)
-    )
-
-    setClipboard({
-      nodes: nodesToCopy,
-      connections: connectionsToCopy
-    })
-  }
-
-  const pasteClipboard = (position = { x: 100, y: 100 }) => {
-    if (!clipboard.nodes || clipboard.nodes.length === 0) return
-
-    const idMapping = {}
-    const newNodes = clipboard.nodes.map(node => {
-      const newId = Date.now().toString() + Math.random().toString(36).substr(2, 9)
-      idMapping[node.id] = newId
-      
-      return {
-        ...node,
-        id: newId,
-        position: {
-          x: node.position.x + position.x,
-          y: node.position.y + position.y
-        }
-      }
-    })
-
-    const newConnections = clipboard.connections.map(conn => ({
-      ...conn,
-      id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-      sourceId: idMapping[conn.sourceId],
-      targetId: idMapping[conn.targetId]
-    }))
-
-    updateWorkflow({
-      nodes: [...currentWorkflow.nodes, ...newNodes],
-      connections: [...currentWorkflow.connections, ...newConnections]
-    })
-
-    setSelectedNodes(newNodes.map(n => n.id))
-  }
-
-  // History management
-  const addToHistory = (workflow) => {
-    const newHistory = history.slice(0, historyIndex + 1)
-    newHistory.push(JSON.parse(JSON.stringify(workflow)))
-    setHistory(newHistory)
-    setHistoryIndex(newHistory.length - 1)
-  }
-
-  const undo = () => {
-    if (historyIndex > 0) {
-      const previousWorkflow = history[historyIndex - 1]
-      setCurrentWorkflow(previousWorkflow)
-      setHistoryIndex(historyIndex - 1)
-    }
-  }
-
-  const redo = () => {
-    if (historyIndex < history.length - 1) {
-      const nextWorkflow = history[historyIndex + 1]
-      setCurrentWorkflow(nextWorkflow)
-      setHistoryIndex(historyIndex + 1)
-    }
-  }
-
-  // Helper functions
-  const getDefaultLabel = (nodeType) => {
-    const labels = {
-      [NodeTypes.INPUT]: 'Input',
-      [NodeTypes.OUTPUT]: 'Output',
-      [NodeTypes.MODEL]: 'AI Model',
-      [NodeTypes.PROMPT]: 'Prompt',
-      [NodeTypes.FUNCTION]: 'Function',
-      [NodeTypes.CONDITION]: 'Condition',
-      [NodeTypes.LOOP]: 'Loop',
-      [NodeTypes.MEMORY]: 'Memory',
-      [NodeTypes.TOOL]: 'Tool',
-      [NodeTypes.START]: 'Start',
-      [NodeTypes.END]: 'End',
-      [NodeTypes.AGENT]: 'Agent',
-      [NodeTypes.API_CALL]: 'API Call',
-      [NodeTypes.DATA_TRANSFORM]: 'Transform',
-      [NodeTypes.DECISION]: 'Decision',
-      [NodeTypes.PARALLEL]: 'Parallel',
-      [NodeTypes.MERGE]: 'Merge',
-      [NodeTypes.TRIGGER]: 'Trigger',
-      [NodeTypes.ACTION]: 'Action'
-    }
-    return labels[nodeType] || 'Node'
-  }
-
-  const getDefaultStyle = (nodeType) => {
-    const styles = {
-      [NodeTypes.INPUT]: { backgroundColor: '#10B981', borderColor: '#059669' },
-      [NodeTypes.OUTPUT]: { backgroundColor: '#EF4444', borderColor: '#DC2626' },
-      [NodeTypes.MODEL]: { backgroundColor: '#8B5CF6', borderColor: '#7C3AED' },
-      [NodeTypes.PROMPT]: { backgroundColor: '#F59E0B', borderColor: '#D97706' },
-      [NodeTypes.FUNCTION]: { backgroundColor: '#3B82F6', borderColor: '#2563EB' },
-      [NodeTypes.CONDITION]: { backgroundColor: '#F97316', borderColor: '#EA580C' },
-      [NodeTypes.LOOP]: { backgroundColor: '#06B6D4', borderColor: '#0891B2' },
-      [NodeTypes.MEMORY]: { backgroundColor: '#84CC16', borderColor: '#65A30D' },
-      [NodeTypes.TOOL]: { backgroundColor: '#6366F1', borderColor: '#4F46E5' },
-      [NodeTypes.START]: { backgroundColor: '#10B981', borderColor: '#059669' },
-      [NodeTypes.END]: { backgroundColor: '#EF4444', borderColor: '#DC2626' },
-      [NodeTypes.AGENT]: { backgroundColor: '#8B5CF6', borderColor: '#7C3AED' },
-      [NodeTypes.API_CALL]: { backgroundColor: '#F59E0B', borderColor: '#D97706' },
-      [NodeTypes.DATA_TRANSFORM]: { backgroundColor: '#3B82F6', borderColor: '#2563EB' },
-      [NodeTypes.DECISION]: { backgroundColor: '#F97316', borderColor: '#EA580C' },
-      [NodeTypes.PARALLEL]: { backgroundColor: '#06B6D4', borderColor: '#0891B2' },
-      [NodeTypes.MERGE]: { backgroundColor: '#84CC16', borderColor: '#65A30D' },
-      [NodeTypes.TRIGGER]: { backgroundColor: '#6366F1', borderColor: '#4F46E5' },
-      [NodeTypes.ACTION]: { backgroundColor: '#EC4899', borderColor: '#DB2777' }
-    }
-    return styles[nodeType] || { backgroundColor: '#6B7280', borderColor: '#4B5563' }
-  }
+  }, [])
 
   const value = {
     // State
@@ -375,21 +325,17 @@ export const WorkflowProvider = ({ children }) => {
     currentWorkflow,
     selectedNodes,
     selectedConnections,
-    clipboard,
-    history,
-    historyIndex,
-    viewport,
+    isLoading,
     
     // Workflow operations
     createWorkflow,
     loadWorkflow,
-    updateWorkflow,
+    setCurrentWorkflow: (workflow) => dispatch({ type: 'SET_WORKFLOW', payload: workflow }),
     
     // Node operations
     addNode,
     updateNode,
     deleteNode,
-    duplicateNode,
     
     // Connection operations
     addConnection,
@@ -400,19 +346,7 @@ export const WorkflowProvider = ({ children }) => {
     selectConnection,
     clearSelection,
     
-    // Clipboard operations
-    copySelected,
-    pasteClipboard,
-    
-    // History operations
-    undo,
-    redo,
-    
-    // Viewport operations
-    setViewport,
-    
     // Constants
-    CanvasTypes,
     NodeTypes
   }
 
@@ -422,3 +356,5 @@ export const WorkflowProvider = ({ children }) => {
     </WorkflowContext.Provider>
   )
 }
+
+export { NodeTypes }

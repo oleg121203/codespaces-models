@@ -1,4 +1,4 @@
-import React from 'react'
+// React import removed - using JSX transform
 import { ZoomIn, ZoomOut, Maximize2, RotateCcw } from 'lucide-react'
 
 const ViewportControls = ({ 

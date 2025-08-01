@@ -1,4 +1,4 @@
-import React from 'react'
+// React import removed - using JSX transform
 import { useWorkflow } from '../contexts/WorkflowContext'
 import { 
   Brain,

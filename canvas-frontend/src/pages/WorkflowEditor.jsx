@@ -1,4 +1,4 @@
-import React from 'react'
+// React import removed - using JSX transform
 import { useParams } from 'react-router-dom'
 import { useWorkflow } from '../contexts/WorkflowContext'
 import WorkflowCanvas from '../components/WorkflowCanvas'

@@ -1,4 +1,4 @@
-import React from 'react'
+// React import removed - using JSX transform
 import { useCanvas } from '../contexts/CanvasContext'
 import { useProject } from '../contexts/ProjectContext'
 import { 

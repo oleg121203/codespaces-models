@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import { useCallback } from 'react'
 import { Trash2, Copy, Edit3 } from 'lucide-react'
 
 const Node = ({ 
@@ -8,13 +8,8 @@ const Node = ({
   onDragStart,
   onConnectionStart,
   onConnectionEnd,
-  canvasType 
+  _canvasType 
 }) => {
-  const getNodeIcon = () => {
-    // Return appropriate icon based on node type
-    return '⚡'
-  }
-
   const getNodePorts = () => {
     const ports = {
       inputs: [],

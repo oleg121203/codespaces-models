@@ -1,4 +1,4 @@
-import React from 'react'
+// React import removed - using JSX transform
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { 
   Home, 
