@@ -1,0 +1,145 @@
+{
+  "id": "workflow_zoj90o9g8",
+  "name": "New Workflow",
+  "type": "workflow_builder",
+  "nodes": [
+    {
+      "id": "node_dbabsdo1l",
+      "type": "start",
+      "position": {
+        "x": 449,
+        "y": 457
+      },
+      "data": {
+        "label": "Start",
+        "description": "start component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T21:48:19.303Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T21:48:20.129Z"
+    }
+  ],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "workflow_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-02T21:48:02.699Z",
+    "updatedAt": "2025-08-02T21:48:02.699Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-02T21:48:58.216Z",
+  "version": 6,
+  "elements": [
+    {
+      "id": "node_dbabsdo1l",
+      "type": "start",
+      "position": {
+        "x": 449,
+        "y": 457
+      },
+      "data": {
+        "label": "Start",
+        "description": "start component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T21:48:19.303Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T21:48:20.129Z"
+    },
+    {
+      "id": "node_xufz8rvgt",
+      "type": "data_transform",
+      "position": {
+        "x": 669,
+        "y": 457
+      },
+      "data": {
+        "label": "Data_transform",
+        "description": "data_transform component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T21:48:29.251Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T21:48:30.059Z"
+    },
+    {
+      "id": "node_iun3f5h0u",
+      "type": "decision",
+      "position": {
+        "x": 604.5634918610405,
+        "y": 612.5634918610405
+      },
+      "data": {
+        "label": "Decision",
+        "description": "decision component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T21:48:38.767Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T21:48:39.666Z"
+    },
+    {
+      "id": "node_7r8gf04yh",
+      "type": "agent",
+      "position": {
+        "x": 293.43650813895954,
+        "y": 612.5634918610405
+      },
+      "data": {
+        "label": "Agent",
+        "description": "agent component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T21:48:47.751Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T21:48:48.543Z"
+    },
+    {
+      "id": "node_c3znohpky",
+      "type": "end",
+      "position": {
+        "x": 229,
+        "y": 457
+      },
+      "data": {
+        "label": "End",
+        "description": "end component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T21:48:57.434Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T21:48:58.216Z"
+    }
+  ]
+}

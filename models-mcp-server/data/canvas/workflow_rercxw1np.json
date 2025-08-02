@@ -1,0 +1,105 @@
+{
+  "id": "workflow_rercxw1np",
+  "name": "New Agent",
+  "type": "agent_builder",
+  "nodes": [
+    {
+      "id": "node_i475d7puv",
+      "type": "input",
+      "position": {
+        "x": 449,
+        "y": 457
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T20:44:04.238Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T20:44:05.048Z"
+    }
+  ],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "agent_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-02T20:43:21.418Z",
+    "updatedAt": "2025-08-02T20:43:21.418Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-02T20:44:40.970Z",
+  "version": 4,
+  "elements": [
+    {
+      "id": "node_i475d7puv",
+      "type": "input",
+      "position": {
+        "x": 449,
+        "y": 457
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T20:44:04.238Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T20:44:05.048Z"
+    },
+    {
+      "id": "node_771wflx2o",
+      "type": "github_model",
+      "position": {
+        "x": 669,
+        "y": 457
+      },
+      "data": {
+        "label": "Github_model",
+        "description": "github_model component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T20:44:22.670Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T20:44:23.490Z"
+    },
+    {
+      "id": "node_56h53fvqo",
+      "type": "output",
+      "position": {
+        "x": 604.5634918610405,
+        "y": 612.5634918610405
+      },
+      "data": {
+        "label": "Output",
+        "description": "output component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T20:44:39.571Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T20:44:40.970Z"
+    }
+  ]
+}

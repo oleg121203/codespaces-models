@@ -1029,21 +1029,86 @@ app.post("/api/v1/models/inference", async (req, res) => {
       });
     }
 
-    if (!mcpClient.isInitialized) {
-      const initialized = await mcpClient.initialize();
-      if (!initialized) {
-        throw new Error("Не вдалося ініціалізувати MCP клієнт");
-      }
+    // GitHub Models API integration
+    const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
+    if (!GITHUB_TOKEN) {
+      console.log(
+        "⚠️ GITHUB_TOKEN не налаштований, використовуємо мок відповідь"
+      );
+
+      // Mock response for testing
+      const mockResponse = {
+        id: `mock_${Date.now()}`,
+        model: model,
+        choices: [
+          {
+            message: {
+              role: "assistant",
+              content: `Привіт! Я ${model} модель. Ваше повідомлення: "${
+                messages[messages.length - 1]?.content
+              }"\n\nЦе тестова відповідь, оскільки GitHub API ключ не налаштований. Для реальної роботи потрібно додати GITHUB_TOKEN до змінних середовища.`,
+            },
+          },
+        ],
+        usage: {
+          prompt_tokens: 50,
+          completion_tokens: 100,
+          total_tokens: 150,
+        },
+      };
+
+      return res.json({
+        success: true,
+        data: {
+          response: mockResponse.choices[0].message.content,
+          model: model,
+          usage: mockResponse.usage,
+          timestamp: new Date().toISOString(),
+        },
+        mock: true,
+      });
     }
 
-    const result = await mcpClient.modelInference(model, messages, parameters);
+    // Real GitHub Models API call
+    const githubApiUrl = `https://models.inference.ai.azure.com/chat/completions`;
+
+    const requestPayload = {
+      model: model,
+      messages: messages,
+      max_tokens: parameters.max_tokens || 500,
+      temperature: parameters.temperature || 0.7,
+      top_p: parameters.top_p || 1,
+      stream: false,
+    };
+
+    console.log(`📡 Викликаємо GitHub Models API для ${model}`);
+
+    const response = await fetch(githubApiUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${GITHUB_TOKEN}`,
+      },
+      body: JSON.stringify(requestPayload),
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        `GitHub API error: ${response.status} ${response.statusText}`
+      );
+    }
+
+    const data = await response.json();
 
     console.log(`✅ Inference успішний для ${model}`);
     res.json({
       success: true,
-      data: result,
-      model: model,
-      timestamp: new Date().toISOString(),
+      data: {
+        response: data.choices[0]?.message?.content || "No content received",
+        model: model,
+        usage: data.usage,
+        timestamp: new Date().toISOString(),
+      },
     });
   } catch (error) {
     console.error("❌ Помилка inference:", error);

@@ -1,26 +1,208 @@
 import { useState, useEffect } from 'react'
-import { X, Terminal, MessageCircle, Send, Bot, Clock, CheckCircle, AlertCircle, XCircle } from 'lucide-react'
+import {
+  X,
+  Terminal,
+  MessageCircle,
+  Send,
+  Bot,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  XCircle,
+} from 'lucide-react'
+import ApiClient from '../services/api'
 
-const BottomPanel = ({ 
-  isOpen, 
-  onClose, 
-  executionLogs, 
-  currentWorkflow
-}) => {
+const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
   const [activeTab, setActiveTab] = useState('logs')
   const [isAgentConnected, setIsAgentConnected] = useState(false)
+  const [chatMessages, setChatMessages] = useState([])
+  const [currentMessage, setCurrentMessage] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const [selectedModel, setSelectedModel] = useState('gpt-4o-mini')
+  const [availableModels, setAvailableModels] = useState([])
 
   // Детекція агентів у workflow
   useEffect(() => {
     const agentNodeTypes = [
-      'agent', 'openai_model', 'anthropic_model', 'huggingface_model', 
-      'github_model', 'custom_model', 'model', 'prompt'
+      'agent',
+      'openai_model',
+      'anthropic_model',
+      'huggingface_model',
+      'github_model',
+      'custom_model',
+      'model',
+      'prompt',
     ]
-    const hasAgentNodes = currentWorkflow?.nodes?.some(node => 
-      agentNodeTypes.includes(node.type)
-    )
+    const hasAgentNodes = currentWorkflow?.nodes?.some(node => agentNodeTypes.includes(node.type))
     setIsAgentConnected(hasAgentNodes)
   }, [currentWorkflow?.nodes])
+
+  // Завантаження доступних моделей
+  useEffect(() => {
+    const loadModels = async () => {
+      try {
+        const apiClient = new ApiClient()
+        const response = await apiClient.request('/api/v1/models')
+        if (response.success) {
+          setAvailableModels(response.data.models)
+        }
+      } catch (error) {
+        console.error('Error loading models:', error)
+      }
+    }
+
+    if (isAgentConnected) {
+      loadModels()
+    }
+  }, [isAgentConnected])
+
+  // Функція виконання workflow
+  const executeWorkflow = async (userInput, isFullWorkflow = false) => {
+    if (!currentWorkflow?.nodes || currentWorkflow.nodes.length === 0) {
+      throw new Error('No workflow nodes found')
+    }
+
+    const apiClient = new ApiClient()
+
+    // Знайдемо Input node
+    const _inputNode = currentWorkflow.nodes.find(node => node.type === 'input')
+
+    // Знайдемо AI Model node
+    const modelNode = currentWorkflow.nodes.find(node =>
+      ['openai_model', 'anthropic_model', 'github_model', 'model', 'huggingface_model'].includes(
+        node.type
+      )
+    )
+
+    // Знайдемо Prompt node
+    const promptNode = currentWorkflow.nodes.find(node => node.type === 'prompt')
+
+    if (!modelNode) {
+      throw new Error('No AI model node found in workflow')
+    }
+
+    // Використовуємо модель з workflow або вибрану модель
+    const workflowModel = modelNode.data?.model || selectedModel
+
+    // Створимо prompt з workflow або використаємо user input
+    let finalPrompt = userInput
+    if (promptNode?.data?.template) {
+      finalPrompt = promptNode.data.template.replace('{{input}}', userInput)
+    }
+
+    // Якщо це повний workflow - симулюємо виконання всіх nodes
+    if (isFullWorkflow) {
+      // Логування початку виконання
+      const _executionId = Date.now()
+      console.log(`🚀 Executing workflow: ${currentWorkflow.id || 'unnamed'}`)
+
+      // Симулюємо проходження через кожен node
+      for (const node of currentWorkflow.nodes) {
+        console.log(`📍 Processing node: ${node.type} (${node.id})`)
+
+        // Додаємо лог для кожного node
+        if (window.addExecutionLog) {
+          window.addExecutionLog({
+            level: 'info',
+            message: `Processing ${node.type} node: ${node.data?.label || node.id}`,
+            timestamp: new Date().toLocaleTimeString(),
+          })
+        }
+      }
+    }
+
+    // Викликаємо API для inference
+    const response = await apiClient.request('/api/v1/models/inference', 'POST', {
+      model: workflowModel,
+      messages: [{ role: 'user', content: finalPrompt }],
+      parameters: {
+        max_tokens: modelNode.data?.max_tokens || 500,
+        temperature: modelNode.data?.temperature || 0.7,
+        ...modelNode.data?.parameters,
+      },
+    })
+
+    return {
+      response: response,
+      model: workflowModel,
+      prompt: finalPrompt,
+      executionId: isFullWorkflow ? Date.now() : null,
+    }
+  }
+
+  // Функція відправки повідомлення
+  const sendMessage = async () => {
+    if (!currentMessage.trim() || isLoading) return
+
+    const userMessage = {
+      id: Date.now(),
+      role: 'user',
+      content: currentMessage,
+      timestamp: new Date().toISOString(),
+    }
+
+    setChatMessages(prev => [...prev, userMessage])
+    const originalMessage = currentMessage
+    setCurrentMessage('')
+    setIsLoading(true)
+
+    try {
+      // Використовуємо workflow для виконання
+      const result = await executeWorkflow(originalMessage, true)
+
+      if (result.response.success && result.response.data) {
+        const assistantMessage = {
+          id: Date.now() + 1,
+          role: 'assistant',
+          content:
+            result.response.data.response || result.response.data.content || 'No response received',
+          model: result.model,
+          prompt: result.prompt !== originalMessage ? result.prompt : undefined,
+          timestamp: new Date().toISOString(),
+        }
+        setChatMessages(prev => [...prev, assistantMessage])
+
+        // Логування успішного виконання
+        if (window.addExecutionLog) {
+          window.addExecutionLog({
+            level: 'success',
+            message: `Workflow executed successfully with ${result.model}`,
+            timestamp: new Date().toLocaleTimeString(),
+          })
+        }
+      } else {
+        throw new Error(result.response.error || 'Failed to get response')
+      }
+    } catch (error) {
+      console.error('Chat error:', error)
+      const errorMessage = {
+        id: Date.now() + 1,
+        role: 'error',
+        content: `Error: ${error.message || 'Failed to execute workflow'}`,
+        timestamp: new Date().toISOString(),
+      }
+      setChatMessages(prev => [...prev, errorMessage])
+
+      // Логування помилки
+      if (window.addExecutionLog) {
+        window.addExecutionLog({
+          level: 'error',
+          message: `Workflow execution failed: ${error.message}`,
+          timestamp: new Date().toLocaleTimeString(),
+        })
+      }
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  // Обробка натискання Enter
+  const handleKeyPress = e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      sendMessage()
+    }
+  }
 
   const clearLogs = () => {
     // This would trigger a callback to clear logs in parent component
@@ -31,40 +213,38 @@ const BottomPanel = ({
   if (!isOpen) return null
 
   return (
-    <div className="h-full border-t border-dark-600 bg-dark-800/80 backdrop-blur-sm relative">
-      <div className="h-full flex flex-col">
+    <div className="relative h-full border-t border-dark-600 bg-dark-800/80 backdrop-blur-sm">
+      <div className="flex h-full flex-col">
         {/* Header with tabs */}
-        <div className="flex items-center justify-between p-3 border-b border-dark-600">
+        <div className="flex items-center justify-between border-b border-dark-600 p-3">
           <div className="flex space-x-4">
             <button
               onClick={() => setActiveTab('logs')}
-              className={`flex items-center space-x-2 px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+              className={`flex items-center space-x-2 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
                 activeTab === 'logs'
                   ? 'bg-blue-600 text-white'
-                  : 'text-dark-300 hover:text-white hover:bg-dark-700'
+                  : 'text-dark-300 hover:bg-dark-700 hover:text-white'
               }`}
             >
-              <Terminal className="w-4 h-4" />
+              <Terminal className="h-4 w-4" />
               <span>Execution Logs</span>
               {executionLogs && executionLogs.length > 0 && (
-                <span className="bg-blue-500 text-white text-xs px-1.5 py-0.5 rounded-full">
+                <span className="rounded-full bg-blue-500 px-1.5 py-0.5 text-xs text-white">
                   {executionLogs.length}
                 </span>
               )}
             </button>
             <button
               onClick={() => setActiveTab('chat')}
-              className={`flex items-center space-x-2 px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+              className={`flex items-center space-x-2 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
                 activeTab === 'chat'
                   ? 'bg-green-600 text-white'
-                  : 'text-dark-300 hover:text-white hover:bg-dark-700'
+                  : 'text-dark-300 hover:bg-dark-700 hover:text-white'
               }`}
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="h-4 w-4" />
               <span>Agent Chat</span>
-              {isAgentConnected && (
-                <span className="w-2 h-2 bg-green-400 rounded-full"></span>
-              )}
+              {isAgentConnected && <span className="h-2 w-2 rounded-full bg-green-400"></span>}
             </button>
           </div>
 
@@ -72,24 +252,24 @@ const BottomPanel = ({
             {activeTab === 'logs' && (
               <button
                 onClick={clearLogs}
-                className="px-2 py-1 text-xs text-dark-400 hover:text-white hover:bg-dark-700 rounded"
+                className="rounded px-2 py-1 text-xs text-dark-400 hover:bg-dark-700 hover:text-white"
               >
                 Clear
               </button>
             )}
             {activeTab === 'chat' && (
               <button
-                onClick={() => console.log('Clear chat requested')}
-                className="px-2 py-1 text-xs text-dark-400 hover:text-white hover:bg-dark-700 rounded"
+                onClick={() => setChatMessages([])}
+                className="rounded px-2 py-1 text-xs text-dark-400 hover:bg-dark-700 hover:text-white"
               >
                 Clear
               </button>
             )}
             <button
               onClick={onClose}
-              className="p-1 text-dark-300 hover:text-white hover:bg-dark-700 rounded"
+              className="rounded p-1 text-dark-300 hover:bg-dark-700 hover:text-white"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -98,31 +278,39 @@ const BottomPanel = ({
         <div className="flex-1 overflow-hidden">
           {activeTab === 'logs' && (
             <div className="h-full p-3">
-              <div className="bg-dark-900 rounded-lg p-3 h-full overflow-y-auto font-mono text-sm">
+              <div className="h-full overflow-y-auto rounded-lg bg-dark-900 p-3 font-mono text-sm">
                 {!executionLogs || executionLogs.length === 0 ? (
-                  <div className="text-dark-400 text-center py-8">
-                    <Terminal className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                  <div className="py-8 text-center text-dark-400">
+                    <Terminal className="mx-auto mb-2 h-8 w-8 opacity-50" />
                     <p>No execution logs yet...</p>
-                    <p className="text-xs mt-1">Logs will appear when you run your workflow</p>
+                    <p className="mt-1 text-xs">Logs will appear when you run your workflow</p>
                   </div>
                 ) : (
                   <div className="space-y-1">
                     {executionLogs.map((log, index) => (
-                      <div key={index} className="flex space-x-2 hover:bg-dark-800/50 px-2 py-1 rounded">
-                        <span className="text-dark-400 text-xs min-w-[60px]">{log.timestamp}</span>
-                        <span className={`text-xs font-semibold min-w-[60px] flex items-center space-x-1 ${
-                          log.level === 'error' ? 'text-red-400' :
-                          log.level === 'warning' ? 'text-yellow-400' :
-                          log.level === 'success' ? 'text-green-400' :
-                          'text-blue-400'
-                        }`}>
-                          {log.level === 'error' && <XCircle className="w-3 h-3" />}
-                          {log.level === 'warning' && <AlertCircle className="w-3 h-3" />}
-                          {log.level === 'success' && <CheckCircle className="w-3 h-3" />}
-                          {log.level === 'info' && <Clock className="w-3 h-3" />}
+                      <div
+                        key={index}
+                        className="flex space-x-2 rounded px-2 py-1 hover:bg-dark-800/50"
+                      >
+                        <span className="min-w-[60px] text-xs text-dark-400">{log.timestamp}</span>
+                        <span
+                          className={`flex min-w-[60px] items-center space-x-1 text-xs font-semibold ${
+                            log.level === 'error'
+                              ? 'text-red-400'
+                              : log.level === 'warning'
+                                ? 'text-yellow-400'
+                                : log.level === 'success'
+                                  ? 'text-green-400'
+                                  : 'text-blue-400'
+                          }`}
+                        >
+                          {log.level === 'error' && <XCircle className="h-3 w-3" />}
+                          {log.level === 'warning' && <AlertCircle className="h-3 w-3" />}
+                          {log.level === 'success' && <CheckCircle className="h-3 w-3" />}
+                          {log.level === 'info' && <Clock className="h-3 w-3" />}
                           <span>[{log.level.toUpperCase()}]</span>
                         </span>
-                        <span className="text-gray-300 text-xs flex-1">{log.message}</span>
+                        <span className="flex-1 text-xs text-gray-300">{log.message}</span>
                       </div>
                     ))}
                   </div>
@@ -132,49 +320,173 @@ const BottomPanel = ({
           )}
 
           {activeTab === 'chat' && (
-            <div className="h-full flex flex-col">
+            <div className="flex h-full flex-col">
+              {/* Model Selection */}
+              {isAgentConnected && availableModels.length > 0 && (
+                <div className="border-b border-dark-600 p-3">
+                  <div className="mb-2 flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <span className="text-sm text-dark-300">Model:</span>
+                      <select
+                        value={selectedModel}
+                        onChange={e => setSelectedModel(e.target.value)}
+                        className="rounded border border-dark-600 bg-dark-700 px-2 py-1 text-sm text-white"
+                      >
+                        {availableModels.map(model => (
+                          <option key={model.name} value={model.name}>
+                            {model.displayName || model.name} ({model.provider})
+                          </option>
+                        ))}
+                      </select>
+                      <span className="text-xs text-dark-500">
+                        {availableModels.length} models available
+                      </span>
+                    </div>
+
+                    {/* Workflow Info */}
+                    {currentWorkflow && (
+                      <div className="text-xs text-dark-400">
+                        Workflow: {currentWorkflow.nodes?.length || 0} nodes
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Workflow Nodes Summary */}
+                  {currentWorkflow?.nodes && currentWorkflow.nodes.length > 0 && (
+                    <div className="text-xs text-dark-500">
+                      <span>Active nodes: </span>
+                      {currentWorkflow.nodes.map(node => node.type).join(', ')}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Chat Messages */}
-              <div className="flex-1 overflow-y-auto p-3">
+              <div className="flex-1 space-y-3 overflow-y-auto p-3">
                 {!isAgentConnected ? (
-                  <div className="text-center py-8">
-                    <Bot className="w-8 h-8 mx-auto mb-2 text-dark-400" />
+                  <div className="py-8 text-center">
+                    <Bot className="mx-auto mb-2 h-8 w-8 text-dark-400" />
                     <p className="text-dark-400">No agent nodes detected</p>
-                    <p className="text-xs text-dark-500 mt-1">
+                    <p className="mt-1 text-xs text-dark-500">
                       Add an Agent, OpenAI Model, or Anthropic Model node to start chatting
                     </p>
                   </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <MessageCircle className="w-8 h-8 mx-auto mb-2 text-green-400" />
-                    <p className="text-dark-300">Agent chat functionality</p>
-                    <p className="text-xs text-dark-400 mt-1">
-                      Chat interface will be implemented here
+                ) : chatMessages.length === 0 ? (
+                  <div className="py-8 text-center">
+                    <MessageCircle className="mx-auto mb-2 h-8 w-8 text-green-400" />
+                    <p className="text-dark-300">Ready to chat with AI models</p>
+                    <p className="mt-1 text-xs text-dark-400">
+                      Type a message below to start conversation
                     </p>
                   </div>
+                ) : (
+                  <>
+                    {chatMessages.map(message => (
+                      <div
+                        key={message.id}
+                        className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                      >
+                        <div
+                          className={`max-w-[80%] rounded-lg p-3 ${
+                            message.role === 'user'
+                              ? 'bg-blue-600 text-white'
+                              : message.role === 'error'
+                                ? 'border border-red-600/30 bg-red-600/20 text-red-300'
+                                : 'border border-dark-600 bg-dark-700 text-dark-100'
+                          }`}
+                        >
+                          <div className="whitespace-pre-wrap text-sm">{message.content}</div>
+                          {message.prompt && message.prompt !== message.content && (
+                            <div className="mt-2 rounded border border-dark-600 bg-dark-800/50 p-2 text-xs">
+                              <span className="text-dark-400">Processed prompt: </span>
+                              <span className="text-dark-200">{message.prompt}</span>
+                            </div>
+                          )}
+                          <div
+                            className={`mt-1 text-xs ${
+                              message.role === 'user' ? 'text-blue-200' : 'text-dark-400'
+                            }`}
+                          >
+                            {message.role === 'assistant' && message.model && (
+                              <span>{message.model} • </span>
+                            )}
+                            {new Date(message.timestamp).toLocaleTimeString()}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                    {isLoading && (
+                      <div className="flex justify-start">
+                        <div className="rounded-lg border border-dark-600 bg-dark-700 p-3">
+                          <div className="flex items-center space-x-2">
+                            <div className="h-2 w-2 animate-pulse rounded-full bg-blue-400"></div>
+                            <div
+                              className="h-2 w-2 animate-pulse rounded-full bg-blue-400"
+                              style={{ animationDelay: '0.2s' }}
+                            ></div>
+                            <div
+                              className="h-2 w-2 animate-pulse rounded-full bg-blue-400"
+                              style={{ animationDelay: '0.4s' }}
+                            ></div>
+                            <span className="ml-2 text-sm text-dark-300">AI is thinking...</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
 
-              {/* Chat Input Placeholder */}
+              {/* Chat Input */}
               {isAgentConnected && (
                 <div className="border-t border-dark-600 p-3">
+                  {/* Quick Actions */}
+                  {currentWorkflow?.nodes && currentWorkflow.nodes.length > 0 && (
+                    <div className="mb-3 flex flex-wrap gap-2">
+                      <button
+                        onClick={() => setCurrentMessage('Hello! Can you tell me about yourself?')}
+                        className="rounded border border-dark-600 bg-dark-700 px-2 py-1 text-xs text-dark-300 hover:bg-dark-600"
+                      >
+                        Test Agent
+                      </button>
+                      <button
+                        onClick={() => setCurrentMessage('What can you help me with?')}
+                        className="rounded border border-dark-600 bg-dark-700 px-2 py-1 text-xs text-dark-300 hover:bg-dark-600"
+                      >
+                        Capabilities
+                      </button>
+                      <button
+                        onClick={() => setCurrentMessage('Execute a simple task for me')}
+                        className="rounded border border-dark-600 bg-dark-700 px-2 py-1 text-xs text-dark-300 hover:bg-dark-600"
+                      >
+                        Execute Task
+                      </button>
+                    </div>
+                  )}
+
                   <div className="flex space-x-2">
-                    <div className="flex-1 relative">
+                    <div className="relative flex-1">
                       <input
                         type="text"
-                        placeholder="Chat interface to be implemented..."
-                        disabled
-                        className="w-full bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-dark-400 placeholder-dark-500 cursor-not-allowed"
+                        value={currentMessage}
+                        onChange={e => setCurrentMessage(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                        placeholder="Type your message here..."
+                        disabled={isLoading}
+                        className="w-full rounded-lg border border-dark-600 bg-dark-700 px-3 py-2 text-sm text-white placeholder-dark-400 focus:border-blue-500 focus:outline-none disabled:opacity-50"
                       />
                     </div>
                     <button
-                      disabled
-                      className="bg-dark-600 cursor-not-allowed text-dark-400 p-2 rounded-lg"
+                      onClick={sendMessage}
+                      disabled={isLoading || !currentMessage.trim()}
+                      className="rounded-lg bg-blue-600 p-2 text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-dark-600"
                     >
-                      <Send className="w-4 h-4" />
+                      <Send className="h-4 w-4" />
                     </button>
                   </div>
                   <div className="mt-2 text-xs text-dark-500">
-                    Chat functionality will be available soon
+                    Press Enter to send • {selectedModel} selected
+                    {currentWorkflow?.nodes && ` • ${currentWorkflow.nodes.length} workflow nodes`}
                   </div>
                 </div>
               )}
