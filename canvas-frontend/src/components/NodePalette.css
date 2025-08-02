@@ -5,14 +5,17 @@
   scrollbar-color: rgba(75, 85, 99, 0.8) rgba(31, 41, 55, 0.5);
 
   /* Забезпечуємо переповнення та скролінг */
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
 
   /* Плавне прокручування */
   scroll-behavior: smooth;
 
-  /* Мінімальна висота для активації скролінгу */
-  max-height: 100%;
+  /* Мінімальна висота для активації скролінгу - адаптивна */
+  max-height: calc(100vh - 200px) !important;
+  min-height: 0 !important;
+  height: auto !important;
+  flex: 1 1 auto !important;
 }
 
 /* Для Webkit браузерів (Chrome, Safari, Edge) */
@@ -43,4 +46,57 @@
 /* Забезпечуємо відступи для контенту */
 .node-palette-scroll {
   padding-right: 4px;
+}
+
+/* Компактна Tips секція */
+.node-palette-tips {
+  padding: 8px 16px !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+.node-palette-tips h4 {
+  font-size: 12px !important;
+  margin: 0 0 4px 0 !important;
+  padding: 0 !important;
+}
+
+.node-palette-tips ul {
+  margin: 4px 0 !important;
+  padding: 0 0 0 12px !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+}
+
+.node-palette-tips li {
+  margin: 1px 0 !important;
+  padding: 0 !important;
+}
+
+/* Адаптивність для різних розмірів екранів */
+@media (max-height: 768px) {
+  .node-palette-scroll {
+    max-height: calc(100vh - 160px) !important;
+  }
+}
+
+@media (max-height: 600px) {
+  .node-palette-scroll {
+    max-height: calc(100vh - 120px) !important;
+  }
+  
+  .node-palette-tips {
+    padding: 4px 12px !important;
+  }
+}
+
+/* Забезпечуємо що скролінг завжди працює */
+.node-palette-container {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.node-palette-header {
+  flex-shrink: 0 !important;
 }

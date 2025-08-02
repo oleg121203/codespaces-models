@@ -347,8 +347,8 @@ const NodePalette = ({ canvasType, onNodeDrop: _onNodeDrop }) => {
   }
 
   return (
-    <div className="h-full bg-dark-800/50 backdrop-blur-sm flex flex-col">
-      <div className="p-4 border-b border-dark-600 flex-shrink-0">
+    <div className="node-palette-container h-full bg-dark-800/50 backdrop-blur-sm flex flex-col">
+      <div className="node-palette-header p-4 border-b border-dark-600 flex-shrink-0">
         <h3 className="text-lg font-semibold text-white mb-2">
           {canvasType === CanvasTypes.AGENT_BUILDER ? 'Agent Components' : 'Workflow Components'}
         </h3>
@@ -358,7 +358,7 @@ const NodePalette = ({ canvasType, onNodeDrop: _onNodeDrop }) => {
       </div>
 
       <div
-        className="flex-1 overflow-y-auto p-2 min-h-0 node-palette-scroll"
+        className="node-palette-scroll flex-1 p-2"
       >
         {categories.map(category => (
           <div key={category} className="mb-6">
@@ -407,7 +407,7 @@ const NodePalette = ({ canvasType, onNodeDrop: _onNodeDrop }) => {
       </div>
 
       {/* Tips */}
-      <div className="p-4 border-t border-dark-600 bg-dark-800/80 flex-shrink-0">
+      <div className="node-palette-tips border-t border-dark-600 bg-dark-800/80 flex-shrink-0">
         <h4 className="text-xs font-medium text-dark-200 mb-2">Tips</h4>
         <ul className="text-xs text-dark-400 space-y-1">
           <li>• Drag nodes to canvas</li>
