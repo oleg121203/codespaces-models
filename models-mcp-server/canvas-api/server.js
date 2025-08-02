@@ -150,7 +150,7 @@ app.get('/api/v1/canvas/templates', async (req, res) => {
   try {
     const templateFiles = await fs.readdir(TEMPLATES_STORAGE);
     const templates = [];
-    
+
     for (const file of templateFiles) {
       if (file.endsWith('.json')) {
         const templatePath = path.join(TEMPLATES_STORAGE, file);
@@ -158,7 +158,7 @@ app.get('/api/v1/canvas/templates', async (req, res) => {
         templates.push(template);
       }
     }
-    
+
     res.json({
       success: true,
       data: templates,
@@ -177,18 +177,114 @@ app.get('/api/v1/canvas/:id/state', async (req, res) => {
   try {
     const { id } = req.params;
     const canvasPath = path.join(CANVAS_STORAGE, `${id}.json`);
-    
+
     if (!await fs.pathExists(canvasPath)) {
       return res.status(404).json({
         success: false,
         error: 'Canvas not found'
       });
     }
-    
+
     const canvas = await fs.readJson(canvasPath);
     res.json({
       success: true,
       data: canvas
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+// Get available node types for canvas type
+app.get('/api/v1/canvas/node-types/:canvasType', async (req, res) => {
+  try {
+    const { canvasType } = req.params;
+
+    const nodeTypes = {
+      agent_builder: {
+        categories: [
+          {
+            name: 'Agent Core',
+            nodes: ['input', 'output', 'model', 'prompt']
+          },
+          {
+            name: 'AI Models',
+            nodes: ['openai_model', 'anthropic_model', 'huggingface_model', 'github_model', 'custom_model']
+          },
+          {
+            name: 'Agent Logic',
+            nodes: ['function', 'condition', 'loop', 'memory']
+          },
+          {
+            name: 'Tools',
+            nodes: ['tool']
+          },
+          {
+            name: 'Analytics Tools',
+            nodes: ['data_source', 'data_processor', 'visualizer', 'aggregator', 'filter', 'insight_generator', 'report_builder']
+          }
+        ]
+      },
+      workflow_builder: {
+        categories: [
+          {
+            name: 'Flow',
+            nodes: ['start', 'end', 'parallel', 'merge']
+          },
+          {
+            name: 'Execution',
+            nodes: ['agent', 'action']
+          },
+          {
+            name: 'Integration',
+            nodes: ['api_call']
+          },
+          {
+            name: 'Data',
+            nodes: ['data_transform']
+          },
+          {
+            name: 'Logic',
+            nodes: ['decision']
+          },
+          {
+            name: 'Events',
+            nodes: ['trigger']
+          },
+          {
+            name: 'Advanced',
+            nodes: ['scheduler', 'webhook']
+          },
+          {
+            name: 'Communication',
+            nodes: ['email_send', 'notification']
+          },
+          {
+            name: 'Storage',
+            nodes: ['file_storage', 'database_query']
+          },
+          {
+            name: 'Infrastructure',
+            nodes: ['queue', 'cache']
+          }
+        ]
+      }
+    };
+
+    const result = nodeTypes[canvasType];
+    if (!result) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid canvas type'
+      });
+    }
+
+    res.json({
+      success: true,
+      data: result
     });
   } catch (error) {
     res.status(500).json({
@@ -203,17 +299,17 @@ app.put('/api/v1/canvas/:id/state', async (req, res) => {
   try {
     const { id } = req.params;
     const canvasData = req.body;
-    
+
     const canvas = {
       id,
       ...canvasData,
       updatedAt: new Date().toISOString(),
       version: (canvasData.version || 0) + 1
     };
-    
+
     const canvasPath = path.join(CANVAS_STORAGE, `${id}.json`);
     await fs.writeJson(canvasPath, canvas, { spaces: 2 });
-    
+
     res.json({
       success: true,
       data: canvas
@@ -231,10 +327,10 @@ app.post('/api/v1/canvas/:id/operations', async (req, res) => {
   try {
     const { id } = req.params;
     const operations = req.body.operations || [];
-    
+
     const canvasPath = path.join(CANVAS_STORAGE, `${id}.json`);
     let canvas = {};
-    
+
     if (await fs.pathExists(canvasPath)) {
       canvas = await fs.readJson(canvasPath);
     } else {
@@ -246,7 +342,7 @@ app.post('/api/v1/canvas/:id/operations', async (req, res) => {
         createdAt: new Date().toISOString()
       };
     }
-    
+
     // Apply operations
     for (const operation of operations) {
       switch (operation.type) {
@@ -282,12 +378,12 @@ app.post('/api/v1/canvas/:id/operations', async (req, res) => {
           break;
       }
     }
-    
+
     canvas.updatedAt = new Date().toISOString();
     canvas.version = (canvas.version || 0) + 1;
-    
+
     await fs.writeJson(canvasPath, canvas, { spaces: 2 });
-    
+
     res.json({
       success: true,
       data: canvas,
@@ -306,7 +402,7 @@ app.post('/api/v1/canvas/:id/generate', async (req, res) => {
   try {
     const { id } = req.params;
     const { target = 'javascript', framework = 'react' } = req.body;
-    
+
     const canvasPath = path.join(CANVAS_STORAGE, `${id}.json`);
     if (!await fs.pathExists(canvasPath)) {
       return res.status(404).json({
@@ -314,12 +410,12 @@ app.post('/api/v1/canvas/:id/generate', async (req, res) => {
         error: 'Canvas not found'
       });
     }
-    
+
     const canvas = await fs.readJson(canvasPath);
-    
+
     // Simple code generation based on canvas elements
     let generatedCode = '';
-    
+
     if (target === 'javascript' && framework === 'react') {
       generatedCode = generateReactCode(canvas);
     } else if (target === 'python' && framework === 'fastapi') {
@@ -327,7 +423,7 @@ app.post('/api/v1/canvas/:id/generate', async (req, res) => {
     } else {
       generatedCode = generateGenericCode(canvas, target);
     }
-    
+
     res.json({
       success: true,
       data: {
@@ -351,7 +447,7 @@ app.get('/api/v1/projects', async (req, res) => {
   try {
     const projectFiles = await fs.readdir(PROJECTS_STORAGE);
     const projects = [];
-    
+
     for (const file of projectFiles) {
       if (file.endsWith('.json')) {
         const projectPath = path.join(PROJECTS_STORAGE, file);
@@ -359,7 +455,7 @@ app.get('/api/v1/projects', async (req, res) => {
         projects.push(project);
       }
     }
-    
+
     res.json({
       success: true,
       data: projects,
@@ -377,7 +473,7 @@ app.post('/api/v1/projects', async (req, res) => {
   try {
     const projectData = req.body;
     const projectId = projectData.id || uuidv4();
-    
+
     const project = {
       id: projectId,
       ...projectData,
@@ -385,10 +481,10 @@ app.post('/api/v1/projects', async (req, res) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    
+
     const projectPath = path.join(PROJECTS_STORAGE, `${projectId}.json`);
     await fs.writeJson(projectPath, project, { spaces: 2 });
-    
+
     // Create associated canvas
     const canvasPath = path.join(CANVAS_STORAGE, `${project.canvasId}.json`);
     if (!await fs.pathExists(canvasPath)) {
@@ -405,7 +501,7 @@ app.post('/api/v1/projects', async (req, res) => {
       };
       await fs.writeJson(canvasPath, canvas, { spaces: 2 });
     }
-    
+
     res.status(201).json({
       success: true,
       data: project
@@ -422,24 +518,24 @@ app.get('/api/v1/projects/:id/canvas', async (req, res) => {
   try {
     const { id } = req.params;
     const projectPath = path.join(PROJECTS_STORAGE, `${id}.json`);
-    
+
     if (!await fs.pathExists(projectPath)) {
       return res.status(404).json({
         success: false,
         error: 'Project not found'
       });
     }
-    
+
     const project = await fs.readJson(projectPath);
     const canvasPath = path.join(CANVAS_STORAGE, `${project.canvasId}.json`);
-    
+
     if (!await fs.pathExists(canvasPath)) {
       return res.status(404).json({
         success: false,
         error: 'Canvas not found'
       });
     }
-    
+
     const canvas = await fs.readJson(canvasPath);
     res.json({
       success: true,
@@ -457,10 +553,10 @@ app.get('/api/v1/projects/:id/canvas', async (req, res) => {
 function generateReactCode(canvas) {
   const elements = canvas.elements || [];
   const componentName = canvas.metadata?.title?.replace(/\s+/g, '') || 'GeneratedComponent';
-  
+
   let imports = "import React from 'react';\n\n";
   let componentBody = '';
-  
+
   elements.forEach(element => {
     if (element.type === 'component') {
       componentBody += `      <div className="${element.className || 'element'}">\n`;
@@ -471,7 +567,7 @@ function generateReactCode(canvas) {
       componentBody += `      </div>\n`;
     }
   });
-  
+
   return `${imports}const ${componentName} = () => {
   return (
     <div className="${componentName.toLowerCase()}">
@@ -486,7 +582,7 @@ export default ${componentName};`;
 function generateFastAPICode(canvas) {
   const elements = canvas.elements || [];
   const apiName = canvas.metadata?.title?.toLowerCase().replace(/\s+/g, '_') || 'generated_api';
-  
+
   let code = `from fastapi import APIRouter, HTTPException
 from typing import List, Dict, Any
 
@@ -498,7 +594,7 @@ router = APIRouter()
     if (element.type === 'endpoint') {
       const method = element.method || 'GET';
       const path = element.path || '/example';
-      
+
       code += `@router.${method.toLowerCase()}("${path}")
 async def ${element.name || 'example_endpoint'}():
     """${element.description || 'Generated endpoint'}"""
@@ -511,13 +607,13 @@ async def ${element.name || 'example_endpoint'}():
 `;
     }
   });
-  
+
   return code;
 }
 
 function generateGenericCode(canvas, target) {
   const elements = canvas.elements || [];
-  
+
   if (target === 'python') {
     return `# Generated Python code from canvas
 # Canvas: ${canvas.metadata?.title || 'Untitled'}
@@ -530,7 +626,7 @@ def main():
 if __name__ == "__main__":
     main()`;
   }
-  
+
   return `// Generated ${target} code from canvas
 // Canvas: ${canvas.metadata?.title || 'Untitled'}
 
@@ -544,7 +640,7 @@ main();`;
 // Start server
 const startServer = async () => {
   await initTemplates();
-  
+
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`🎨 Canvas API Server running on http://0.0.0.0:${PORT}`);
     console.log(`📁 Canvas storage: ${CANVAS_STORAGE}`);

@@ -2,18 +2,39 @@ import { createContext, useContext, useState, useReducer, useCallback } from 're
 import { useLocalStorage } from '../hooks/useStorage'
 import { string } from '../utils'
 import toast from 'react-hot-toast'
+import { apiClient } from '../services/api'
 
 const NodeTypes = {
-  // Agent Builder Node Types
+  // Agent Builder Node Types - Core
   INPUT: 'input',
   OUTPUT: 'output',
   MODEL: 'model',
   PROMPT: 'prompt',
+
+  // Agent Builder Node Types - AI Models
+  OPENAI_MODEL: 'openai_model',
+  ANTHROPIC_MODEL: 'anthropic_model',
+  HUGGINGFACE_MODEL: 'huggingface_model',
+  GITHUB_MODEL: 'github_model',
+  CUSTOM_MODEL: 'custom_model',
+
+  // Agent Builder Node Types - Logic
   FUNCTION: 'function',
   CONDITION: 'condition',
   LOOP: 'loop',
   MEMORY: 'memory',
+
+  // Agent Builder Node Types - Tools
   TOOL: 'tool',
+
+  // Agent Builder Node Types - Analytics Tools
+  DATA_SOURCE: 'data_source',
+  DATA_PROCESSOR: 'data_processor',
+  VISUALIZER: 'visualizer',
+  AGGREGATOR: 'aggregator',
+  FILTER: 'filter',
+  INSIGHT_GENERATOR: 'insight_generator',
+  REPORT_BUILDER: 'report_builder',
 
   // Workflow Builder Node Types
   START: 'start',
@@ -25,7 +46,17 @@ const NodeTypes = {
   PARALLEL: 'parallel',
   MERGE: 'merge',
   TRIGGER: 'trigger',
-  ACTION: 'action'
+  ACTION: 'action',
+
+  // Workflow Builder - Advanced
+  SCHEDULER: 'scheduler',
+  WEBHOOK: 'webhook',
+  EMAIL_SEND: 'email_send',
+  NOTIFICATION: 'notification',
+  FILE_STORAGE: 'file_storage',
+  DATABASE_QUERY: 'database_query',
+  QUEUE: 'queue',
+  CACHE: 'cache'
 }
 
 const CanvasTypes = {
@@ -124,40 +155,73 @@ export const WorkflowProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(false)
 
   // Create new workflow
-  const createWorkflow = useCallback((type, name) => {
-    const newWorkflow = {
-      id: string.generateId('workflow'),
-      name: name || `Untitled Workflow`,
-      type,
-      nodes: [],
-      connections: [],
-      settings: {
-        gridSize: 20,
-        snapToGrid: true,
-        showGrid: true,
-        autoSave: true,
-        canvasType: type
-      },
-      metadata: {
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        version: '1.0.0',
-        author: 'User'
+  const createWorkflow = useCallback(async (type, name) => {
+    setIsLoading(true)
+    try {
+      const newWorkflow = {
+        id: string.generateId('workflow'),
+        name: name || `Untitled Workflow`,
+        type,
+        nodes: [],
+        connections: [],
+        settings: {
+          gridSize: 20,
+          snapToGrid: true,
+          showGrid: true,
+          autoSave: true,
+          canvasType: type
+        },
+        metadata: {
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          version: '1.0.0',
+          author: 'User'
+        }
       }
+
+      // Save to local storage first for offline support
+      setWorkflows(prev => [...prev, newWorkflow])
+      dispatch({ type: 'SET_WORKFLOW', payload: newWorkflow })
+
+      // Sync with API server
+      try {
+        await apiClient.updateCanvasState(newWorkflow.id, newWorkflow)
+      } catch (apiError) {
+        console.warn('Failed to sync with API server:', apiError)
+        // Continue working offline
+      }
+
+      toast.success(`Created workflow "${name}"`)
+      return newWorkflow
+    } catch (error) {
+      toast.error('Failed to create workflow')
+      console.error('Error creating workflow:', error)
+    } finally {
+      setIsLoading(false)
     }
-
-    setWorkflows(prev => [...prev, newWorkflow])
-    dispatch({ type: 'SET_WORKFLOW', payload: newWorkflow })
-    toast.success(`Created workflow "${name}"`)
-
-    return newWorkflow
   }, [setWorkflows])
 
   // Load workflow
-  const loadWorkflow = useCallback((workflowId) => {
+  const loadWorkflow = useCallback(async (workflowId) => {
     setIsLoading(true)
     try {
-      const workflow = workflows.find(w => w.id === workflowId)
+      // Try to load from API first
+      let workflow = null
+      try {
+        const apiResponse = await apiClient.getCanvasState(workflowId)
+        if (apiResponse.success) {
+          workflow = apiResponse.data
+        }
+      } catch (apiError) {
+        console.warn('Failed to load from API server:', apiError)
+        // Fall back to local storage
+      }
+
+      // If not found in API, try local storage
+      if (!workflow) {
+        workflow = workflows.find(w => w.id === workflowId)
+      }
+
       if (workflow) {
         dispatch({ type: 'SET_WORKFLOW', payload: workflow })
         setSelectedNodes([])
@@ -175,7 +239,7 @@ export const WorkflowProvider = ({ children }) => {
   }, [workflows])
 
   // Node operations
-  const addNode = useCallback((nodeData) => {
+  const addNode = useCallback(async (nodeData) => {
     if (!currentWorkflow) return
 
     const newNode = {
@@ -195,12 +259,27 @@ export const WorkflowProvider = ({ children }) => {
 
     const updatedWorkflow = {
       ...currentWorkflow,
-      nodes: [...currentWorkflow.nodes, newNode]
+      nodes: [...currentWorkflow.nodes, newNode],
+      metadata: {
+        ...currentWorkflow.metadata,
+        updatedAt: new Date().toISOString()
+      }
     }
 
+    // Update local storage
     setWorkflows(prev =>
       prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
     )
+
+    // Sync with API
+    try {
+      await apiClient.addElement(currentWorkflow.id, {
+        ...newNode,
+        elementType: 'node'
+      })
+    } catch (apiError) {
+      console.warn('Failed to sync node addition with API:', apiError)
+    }
 
     toast.success(`Added ${nodeData.type} node`)
     return newNode

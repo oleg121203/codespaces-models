@@ -17,17 +17,17 @@ class ApiClient {
 
     try {
       const response = await fetch(url, config)
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
-      
+
       const data = await response.json()
-      
+
       if (!data.success && data.error) {
         throw new Error(data.error)
       }
-      
+
       return data
     } catch (error) {
       console.error('API Request failed:', error)
@@ -44,6 +44,11 @@ class ApiClient {
   // Canvas Templates
   async getTemplates() {
     return this.request('/canvas/templates')
+  }
+
+  // Node Types
+  async getNodeTypes(canvasType) {
+    return this.request(`/canvas/node-types/${canvasType}`)
   }
 
   // Canvas State Management

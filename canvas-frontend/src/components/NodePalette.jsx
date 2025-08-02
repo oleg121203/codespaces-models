@@ -4,7 +4,6 @@ import './NodePalette.css'
 import {
   Brain,
   MessageSquare,
-  Settings,
   Code,
   GitBranch,
   Repeat,
@@ -18,7 +17,27 @@ import {
   Shuffle,
   Merge,
   Zap,
-  MousePointer
+  MousePointer,
+  // Покращені іконки для Analytics Tools
+  BarChart3,
+  PieChart,
+  FileText,
+  Filter,
+  Lightbulb,
+  ArrowUpDown,
+  // Іконки для AI моделей
+  Cpu,
+  Network,
+  Sparkles,
+  Github,
+  // Іконки для Workflow Builder
+  Clock,
+  Mail,
+  Bell,
+  HardDrive,
+  Search,
+  Layers,
+  Gauge
 } from 'lucide-react'
 
 const NodePalette = ({ canvasType, onNodeDrop: _onNodeDrop }) => {
@@ -55,6 +74,43 @@ const NodePalette = ({ canvasType, onNodeDrop: _onNodeDrop }) => {
           icon: MessageSquare,
           description: 'Prompt template and formatting',
           category: 'Agent Core'
+        },
+
+        // AI Models (Спеціалізовані моделі)
+        {
+          type: NodeTypes.OPENAI_MODEL,
+          label: 'OpenAI Model',
+          icon: Sparkles,
+          description: 'OpenAI GPT models (GPT-4, GPT-3.5, etc.)',
+          category: 'AI Models'
+        },
+        {
+          type: NodeTypes.ANTHROPIC_MODEL,
+          label: 'Anthropic Model',
+          icon: Brain,
+          description: 'Anthropic Claude models',
+          category: 'AI Models'
+        },
+        {
+          type: NodeTypes.HUGGINGFACE_MODEL,
+          label: 'HuggingFace Model',
+          icon: Network,
+          description: 'Open source models from HuggingFace',
+          category: 'AI Models'
+        },
+        {
+          type: NodeTypes.GITHUB_MODEL,
+          label: 'GitHub Model',
+          icon: Github,
+          description: 'GitHub Copilot and AI models',
+          category: 'AI Models'
+        },
+        {
+          type: NodeTypes.CUSTOM_MODEL,
+          label: 'Custom Model',
+          icon: Cpu,
+          description: 'Your own fine-tuned or custom model',
+          category: 'AI Models'
         },
 
         // Логіка агента
@@ -98,51 +154,51 @@ const NodePalette = ({ canvasType, onNodeDrop: _onNodeDrop }) => {
 
         // Аналітичні інструменти
         {
-          type: 'data_source',
+          type: NodeTypes.DATA_SOURCE,
           label: 'Data Source',
           icon: Database,
           description: 'Connect to external data sources',
           category: 'Analytics Tools'
         },
         {
-          type: 'data_processor',
+          type: NodeTypes.DATA_PROCESSOR,
           label: 'Data Processor',
-          icon: Settings,
+          icon: ArrowUpDown,
           description: 'Process and transform data',
           category: 'Analytics Tools'
         },
         {
-          type: 'visualizer',
+          type: NodeTypes.VISUALIZER,
           label: 'Visualizer',
-          icon: Globe,
+          icon: BarChart3,
           description: 'Create charts and visualizations',
           category: 'Analytics Tools'
         },
         {
-          type: 'aggregator',
+          type: NodeTypes.AGGREGATOR,
           label: 'Aggregator',
-          icon: Merge,
+          icon: PieChart,
           description: 'Aggregate and summarize data',
           category: 'Analytics Tools'
         },
         {
-          type: 'filter',
+          type: NodeTypes.FILTER,
           label: 'Filter',
-          icon: Shuffle,
+          icon: Filter,
           description: 'Filter data by conditions',
           category: 'Analytics Tools'
         },
         {
-          type: 'insight_generator',
+          type: NodeTypes.INSIGHT_GENERATOR,
           label: 'Insight Generator',
-          icon: Zap,
+          icon: Lightbulb,
           description: 'Generate insights from data',
           category: 'Analytics Tools'
         },
         {
-          type: 'report_builder',
+          type: NodeTypes.REPORT_BUILDER,
           label: 'Report Builder',
-          icon: Bot,
+          icon: FileText,
           description: 'Build comprehensive reports',
           category: 'Analytics Tools'
         }
@@ -218,6 +274,64 @@ const NodePalette = ({ canvasType, onNodeDrop: _onNodeDrop }) => {
           icon: MousePointer,
           description: 'Perform an action or operation',
           category: 'Execution'
+        },
+
+        // Advanced Integration
+        {
+          type: NodeTypes.SCHEDULER,
+          label: 'Scheduler',
+          icon: Clock,
+          description: 'Schedule workflow execution',
+          category: 'Advanced'
+        },
+        {
+          type: NodeTypes.WEBHOOK,
+          label: 'Webhook',
+          icon: Globe,
+          description: 'Receive HTTP webhooks',
+          category: 'Advanced'
+        },
+        {
+          type: NodeTypes.EMAIL_SEND,
+          label: 'Email Send',
+          icon: Mail,
+          description: 'Send email notifications',
+          category: 'Communication'
+        },
+        {
+          type: NodeTypes.NOTIFICATION,
+          label: 'Notification',
+          icon: Bell,
+          description: 'Send push notifications',
+          category: 'Communication'
+        },
+        {
+          type: NodeTypes.FILE_STORAGE,
+          label: 'File Storage',
+          icon: HardDrive,
+          description: 'Store and retrieve files',
+          category: 'Storage'
+        },
+        {
+          type: NodeTypes.DATABASE_QUERY,
+          label: 'Database Query',
+          icon: Search,
+          description: 'Query databases (SQL/NoSQL)',
+          category: 'Storage'
+        },
+        {
+          type: NodeTypes.QUEUE,
+          label: 'Queue',
+          icon: Layers,
+          description: 'Message queue processing',
+          category: 'Infrastructure'
+        },
+        {
+          type: NodeTypes.CACHE,
+          label: 'Cache',
+          icon: Gauge,
+          description: 'Cache data for performance',
+          category: 'Infrastructure'
         }
       ]
     }
@@ -262,10 +376,17 @@ const NodePalette = ({ canvasType, onNodeDrop: _onNodeDrop }) => {
                       key={node.type}
                       draggable
                       onDragStart={(e) => handleDragStart(e, node.type)}
-                      className="flex items-center p-3 rounded-lg border border-dark-600 bg-dark-700/50 hover:bg-dark-600/70 hover:border-dark-500 cursor-grab active:cursor-grabbing transition-all group hover:shadow-lg"
+                      className="flex items-center p-3 rounded-lg border border-dark-600 bg-dark-700/50 hover:bg-dark-600/70 hover:border-dark-500 cursor-grab active:cursor-grabbing transition-all group hover:shadow-lg hover:shadow-accent-primary/20"
                       title={node.description}
                     >
-                      <div className="w-8 h-8 rounded-lg bg-gradient-accent flex items-center justify-center mr-3 group-hover:shadow-glow transition-all flex-shrink-0">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center mr-3 group-hover:shadow-glow transition-all flex-shrink-0 ${
+                        category === 'AI Models' ? 'bg-gradient-to-r from-purple-600 to-pink-600' :
+                        category === 'Agent Core' ? 'bg-gradient-to-r from-blue-600 to-cyan-600' :
+                        category === 'Agent Logic' ? 'bg-gradient-to-r from-green-600 to-emerald-600' :
+                        category === 'Analytics Tools' ? 'bg-gradient-to-r from-orange-600 to-red-600' :
+                        category === 'Tools' ? 'bg-gradient-to-r from-yellow-600 to-amber-600' :
+                        'bg-gradient-accent'
+                      }`}>
                         <IconComponent className="w-4 h-4 text-white" />
                       </div>
 
