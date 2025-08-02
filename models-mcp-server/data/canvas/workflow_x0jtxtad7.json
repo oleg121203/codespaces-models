@@ -1,0 +1,22 @@
+{
+  "id": "workflow_x0jtxtad7",
+  "name": "New Workflow",
+  "type": "workflow_builder",
+  "nodes": [],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "workflow_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-02T12:46:21.979Z",
+    "updatedAt": "2025-08-02T12:46:21.979Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-02T12:46:22.520Z",
+  "version": 1
+}

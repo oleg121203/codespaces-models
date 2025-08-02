@@ -1,3 +1,30 @@
+// Initialize Sentry first - must be before any other imports
+const Sentry = require('@sentry/node');
+
+// Configure Sentry
+Sentry.init({
+  dsn: 'https://7be29962d9d25c51fa2233553c92bf8c@o4508162421817344.ingest.de.sentry.io/4509774386167888',
+  environment: process.env.NODE_ENV || 'development',
+  release: 'canvas-api@1.0.0',
+  
+  // Performance monitoring
+  tracesSampleRate: 1.0,
+  
+  // Additional context
+  beforeSend(event) {
+    // Add custom context
+    if (event.request) {
+      event.tags = {
+        ...event.tags,
+        endpoint: event.request.url,
+        method: event.request.method
+      };
+    }
+    console.log('🚨 Sending error to Sentry:', event.exception?.values?.[0]?.value || event.message);
+    return event;
+  }
+});
+
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
@@ -5,8 +32,14 @@ const { v4: uuidv4 } = require('uuid');
 const fs = require('fs-extra');
 const path = require('path');
 
+// Import MCP Sentry Integration
+const mcpSentryIntegration = require('./sentry-mcp-integration');
+
 const app = express();
 const PORT = 3000;
+
+// Initialize MCP Sentry Integration
+mcpSentryIntegration.initialize(app);
 
 // Middleware
 app.use(cors({
@@ -18,6 +51,47 @@ app.use(cors({
 
 app.use(bodyParser.json({ limit: '50mb' }));
 app.use(bodyParser.urlencoded({ extended: true }));
+
+// Request logging middleware
+app.use((req, res, next) => {
+  const startTime = Date.now();
+  
+  // Generate request ID
+  const requestId = uuidv4();
+  res.setHeader('x-request-id', requestId);
+  
+  // Log request start
+  console.log(`📥 ${req.method} ${req.url} - Request ID: ${requestId}`);
+  
+  // Add Sentry context
+  Sentry.setContext('request', {
+    id: requestId,
+    method: req.method,
+    url: req.url,
+    userAgent: req.get('User-Agent'),
+    ip: req.ip
+  });
+  
+  // Capture response time
+  res.on('finish', () => {
+    const duration = Date.now() - startTime;
+    console.log(`📤 ${req.method} ${req.url} - ${res.statusCode} (${duration}ms) - Request ID: ${requestId}`);
+    
+    // Send timing to Sentry
+    Sentry.addBreadcrumb({
+      message: `${req.method} ${req.url}`,
+      category: 'http',
+      level: res.statusCode >= 400 ? 'error' : 'info',
+      data: {
+        statusCode: res.statusCode,
+        duration,
+        requestId
+      }
+    });
+  });
+  
+  next();
+});
 
 // Storage paths
 const CANVAS_STORAGE = path.join(__dirname, '../data/canvas');
@@ -143,6 +217,291 @@ app.get('/health', (req, res) => {
     version: '1.0.0',
     service: 'Canvas API Server'
   });
+});
+
+// Test error endpoint for Sentry monitoring
+app.get('/api/v1/test/error', (req, res) => {
+  console.log('🔥 Test error endpoint called - generating intentional error for Sentry monitoring');
+  
+  // Generate different types of errors for testing
+  const errorType = req.query.type || 'generic';
+  
+  // Add Sentry context
+  Sentry.setContext('errorTest', {
+    type: errorType,
+    timestamp: new Date().toISOString(),
+    userAgent: req.get('User-Agent')
+  });
+  
+  switch (errorType) {
+    case 'database':
+      const dbError = new Error('Database connection failed');
+      dbError.code = 'DB_CONNECTION_ERROR';
+      dbError.details = { host: 'localhost', port: 5432, database: 'canvas_db' };
+      Sentry.setTag('errorCategory', 'database');
+      throw dbError;
+      
+    case 'validation':
+      const validationError = new Error('Invalid request payload');
+      validationError.code = 'VALIDATION_ERROR';
+      validationError.field = 'canvas_id';
+      validationError.value = 'invalid-uuid';
+      Sentry.setTag('errorCategory', 'validation');
+      throw validationError;
+      
+    case 'permission':
+      const permError = new Error('Insufficient permissions');
+      permError.code = 'PERMISSION_DENIED';
+      permError.userId = req.query.userId || 'anonymous';
+      permError.action = 'canvas.modify';
+      Sentry.setTag('errorCategory', 'permission');
+      throw permError;
+      
+    default:
+      Sentry.setTag('errorCategory', 'generic');
+      throw new Error('Test error for Sentry monitoring - Canvas API');
+  }
+});
+
+// Sentry test endpoint
+app.get('/api/v1/test/sentry', (req, res) => {
+  console.log('🎯 Sentry test endpoint called');
+  
+  // Add custom context
+  Sentry.setContext('sentryTest', {
+    action: 'manual_test',
+    timestamp: new Date().toISOString(),
+    requestId: res.getHeader('x-request-id')
+  });
+  
+  // Add breadcrumb
+  Sentry.addBreadcrumb({
+    message: 'Sentry test endpoint accessed',
+    category: 'test',
+    level: 'info'
+  });
+  
+  // Send a custom event
+  Sentry.captureMessage('Canvas API Sentry integration test', 'info');
+  
+  res.json({
+    success: true,
+    message: 'Sentry test successful',
+    timestamp: new Date().toISOString(),
+    sentryEnabled: true,
+    requestId: res.getHeader('x-request-id')
+  });
+});
+
+// MCP Sentry Integration Endpoints
+app.get('/api/v1/mcp/sentry/stats', (req, res) => {
+  console.log('📊 MCP Sentry stats endpoint called');
+  
+  try {
+    const stats = mcpSentryIntegration.getErrorStats();
+    
+    res.json({
+      success: true,
+      data: {
+        ...stats,
+        integrationStatus: 'active',
+        autoFixEnabled: mcpSentryIntegration.autoFixEnabled,
+        lastUpdate: new Date().toISOString()
+      }
+    });
+  } catch (error) {
+    console.error('❌ Error getting MCP Sentry stats:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+app.post('/api/v1/mcp/sentry/analyze/:errorId', async (req, res) => {
+  console.log('🔍 Manual error analysis requested');
+  
+  try {
+    const { errorId } = req.params;
+    
+    // Trigger immediate analysis
+    await mcpSentryIntegration.analyzeErrorImmediate(errorId);
+    
+    res.json({
+      success: true,
+      message: 'Analysis initiated',
+      errorId,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('❌ Error analyzing:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+app.post('/api/v1/mcp/sentry/toggle-autofix', (req, res) => {
+  console.log('🔧 Toggle auto-fix requested');
+  
+  try {
+    mcpSentryIntegration.autoFixEnabled = !mcpSentryIntegration.autoFixEnabled;
+    
+    res.json({
+      success: true,
+      autoFixEnabled: mcpSentryIntegration.autoFixEnabled,
+      message: `Auto-fix ${mcpSentryIntegration.autoFixEnabled ? 'enabled' : 'disabled'}`,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('❌ Error toggling auto-fix:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+app.post('/api/v1/mcp/sentry/cleanup', (req, res) => {
+  console.log('🧹 Error cleanup requested');
+  
+  try {
+    mcpSentryIntegration.cleanup();
+    
+    res.json({
+      success: true,
+      message: 'Error cleanup completed',
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('❌ Error during cleanup:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+// MCP Sentry Integration - Advanced Endpoints
+app.get('/api/v1/mcp/sentry/error/:errorId', (req, res) => {
+  console.log('🔍 MCP Sentry error details requested');
+  
+  try {
+    const { errorId } = req.params;
+    const errorDetails = mcpSentryIntegration.getErrorDetails(errorId);
+    
+    if (!errorDetails) {
+      return res.status(404).json({
+        success: false,
+        error: 'Error not found'
+      });
+    }
+    
+    res.json({
+      success: true,
+      data: errorDetails
+    });
+  } catch (error) {
+    console.error('❌ Error getting error details:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+app.post('/api/v1/mcp/sentry/apply-fix/:errorId', async (req, res) => {
+  console.log('🛠️ MCP Sentry fix application requested');
+  
+  try {
+    const { errorId } = req.params;
+    const fixData = req.body;
+    
+    // Валідація вхідних даних
+    if (!fixData.description || !fixData.type) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fix data (description, type)'
+      });
+    }
+    
+    const result = await mcpSentryIntegration.applyMcpFix(errorId, fixData);
+    
+    res.json({
+      success: true,
+      data: result,
+      message: 'MCP fix processed successfully'
+    });
+  } catch (error) {
+    console.error('❌ Error applying MCP fix:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+app.get('/api/v1/mcp/sentry/analysis-report', (req, res) => {
+  console.log('📊 MCP Sentry analysis report requested');
+  
+  try {
+    const report = mcpSentryIntegration.generateMcpAnalysisReport();
+    
+    res.json({
+      success: true,
+      data: report,
+      generatedAt: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('❌ Error generating analysis report:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+// Webhook endpoint для отримання виправлень від MCP Sentry AI
+app.post('/api/v1/mcp/sentry/webhook/ai-fix', async (req, res) => {
+  console.log('🤖 MCP Sentry AI fix webhook received');
+  
+  try {
+    const { errorId, aiAnalysis, recommendedFix, confidence } = req.body;
+    
+    // Валідація webhook даних
+    if (!errorId || !recommendedFix) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required webhook data'
+      });
+    }
+    
+    // Застосовуємо AI виправлення
+    const fixData = {
+      type: 'ai_generated',
+      description: `AI Recommended Fix: ${recommendedFix.description}`,
+      code: recommendedFix.code,
+      priority: recommendedFix.priority || 'medium',
+      confidence: confidence || 0.8,
+      autoApply: confidence > 0.9, // Автоматично застосовуємо тільки високоточні виправлення
+      aiAnalysis: aiAnalysis
+    };
+    
+    const result = await mcpSentryIntegration.applyMcpFix(errorId, fixData);
+    
+    res.json({
+      success: true,
+      data: result,
+      message: 'AI fix processed via webhook'
+    });
+  } catch (error) {
+    console.error('❌ Error processing AI fix webhook:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
 });
 
 // Canvas API endpoints
@@ -637,27 +996,94 @@ function main() {
 main();`;
 }
 
+// Custom error handler
+app.use((err, req, res, next) => {
+  console.error('🚨 Error caught by error handler:', {
+    message: err.message,
+    stack: err.stack,
+    url: req.url,
+    method: req.method,
+    timestamp: new Date().toISOString()
+  });
+  
+  // Send to Sentry manually
+  Sentry.captureException(err);
+  
+  // Send error response
+  res.status(err.status || 500).json({
+    success: false,
+    error: process.env.NODE_ENV === 'production' ? 'Internal Server Error' : err.message,
+    timestamp: new Date().toISOString(),
+    requestId: res.getHeader('x-request-id') || 'unknown'
+  });
+});
+
 // Start server
 const startServer = async () => {
-  await initTemplates();
+  try {
+    await initTemplates();
+    
+    // Log server startup to Sentry
+    Sentry.addBreadcrumb({
+      message: 'Canvas API Server starting',
+      category: 'startup',
+      level: 'info'
+    });
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🎨 Canvas API Server running on http://0.0.0.0:${PORT}`);
-    console.log(`📁 Canvas storage: ${CANVAS_STORAGE}`);
-    console.log(`📋 Projects storage: ${PROJECTS_STORAGE}`);
-    console.log(`🔧 Templates storage: ${TEMPLATES_STORAGE}`);
-    console.log('');
-    console.log('Available endpoints:');
-    console.log('  GET  /health - Health check');
-    console.log('  GET  /api/v1/canvas/templates - Get canvas templates');
-    console.log('  GET  /api/v1/canvas/:id/state - Get canvas state');
-    console.log('  PUT  /api/v1/canvas/:id/state - Update canvas state');
-    console.log('  POST /api/v1/canvas/:id/operations - Apply canvas operations');
-    console.log('  POST /api/v1/canvas/:id/generate - Generate code from canvas');
-    console.log('  GET  /api/v1/projects - Get all projects');
-    console.log('  POST /api/v1/projects - Create new project');
-    console.log('  GET  /api/v1/projects/:id/canvas - Get project canvas');
-  });
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`🎨 Canvas API Server running on http://0.0.0.0:${PORT}`);
+      console.log(`📁 Canvas storage: ${CANVAS_STORAGE}`);
+      console.log(`📋 Projects storage: ${PROJECTS_STORAGE}`);
+      console.log(`🔧 Templates storage: ${TEMPLATES_STORAGE}`);
+      console.log(`🔍 Sentry monitoring: ENABLED`);
+      console.log('');
+      console.log('Available endpoints:');
+      console.log('  GET  /health - Health check');
+      console.log('  GET  /api/v1/test/error - Test error endpoint');
+      console.log('  GET  /api/v1/test/sentry - Test Sentry integration');
+      console.log('');
+      console.log('  🔗 MCP Sentry Integration:');
+      console.log('  GET  /api/v1/mcp/sentry/stats - MCP Sentry statistics');
+      console.log('  GET  /api/v1/mcp/sentry/error/:errorId - Get error details');
+      console.log('  GET  /api/v1/mcp/sentry/analysis-report - Generate analysis report');
+      console.log('  POST /api/v1/mcp/sentry/analyze/:errorId - Manual error analysis');
+      console.log('  POST /api/v1/mcp/sentry/apply-fix/:errorId - Apply MCP fix');
+      console.log('  POST /api/v1/mcp/sentry/toggle-autofix - Toggle auto-fix');
+      console.log('  POST /api/v1/mcp/sentry/cleanup - Cleanup old errors');
+      console.log('  POST /api/v1/mcp/sentry/webhook/ai-fix - AI fix webhook');
+      console.log('');
+      console.log('  📋 Canvas API:');
+      console.log('  GET  /api/v1/canvas/templates - Get canvas templates');
+      console.log('  GET  /api/v1/canvas/:id/state - Get canvas state');
+      console.log('  PUT  /api/v1/canvas/:id/state - Update canvas state');
+      console.log('  POST /api/v1/canvas/:id/operations - Apply canvas operations');
+      console.log('  POST /api/v1/canvas/:id/generate - Generate code from canvas');
+      console.log('  GET  /api/v1/projects - Get all projects');
+      console.log('  POST /api/v1/projects - Create new project');
+      console.log('  GET  /api/v1/projects/:id/canvas - Get project canvas');
+      
+      // Notify Sentry of successful startup
+      Sentry.captureMessage('Canvas API Server started successfully', {
+        level: 'info',
+        tags: {
+          environment: process.env.NODE_ENV || 'development',
+          port: PORT,
+          version: '1.0.0'
+        },
+        extra: {
+          storage: {
+            canvas: CANVAS_STORAGE,
+            projects: PROJECTS_STORAGE,
+            templates: TEMPLATES_STORAGE
+          }
+        }
+      });
+    });
+  } catch (error) {
+    console.error('❌ Failed to start server:', error);
+    Sentry.captureException(error);
+    process.exit(1);
+  }
 };
 
 startServer().catch(console.error);

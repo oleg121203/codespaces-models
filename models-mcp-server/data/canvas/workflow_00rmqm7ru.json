@@ -1,0 +1,30 @@
+{
+  "id": "workflow_00rmqm7ru",
+  "elements": [
+    {
+      "id": "node_sroax6nwd",
+      "type": "agent",
+      "position": {
+        "x": 417,
+        "y": 437
+      },
+      "data": {
+        "label": "Agent",
+        "description": "agent component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T12:53:16.076Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T12:53:16.635Z"
+    }
+  ],
+  "connections": [],
+  "metadata": {},
+  "createdAt": "2025-08-02T12:53:16.634Z",
+  "updatedAt": "2025-08-02T12:53:16.635Z",
+  "version": 1
+}

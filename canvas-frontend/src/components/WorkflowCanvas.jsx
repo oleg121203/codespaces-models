@@ -6,13 +6,14 @@ import Connection from './Connection'
 import TemporaryConnection from './TemporaryConnection'
 import NodePalette from './NodePalette'
 import PropertyPanel from './PropertyPanel'
+import BottomPanel from './BottomPanel'
 import ViewportControls from './ViewportControls'
 import StatusBar from './StatusBar'
+import ResizableHandle from './ResizableHandle'
 import { 
   Menu,
   Settings,
-  Terminal,
-  X
+  Terminal
 } from 'lucide-react'
 
 export default function WorkflowCanvas() {
@@ -38,6 +39,17 @@ export default function WorkflowCanvas() {
   const [leftPanelOpen, setLeftPanelOpen] = useState(false)
   const [rightPanelOpen, setRightPanelOpen] = useState(false)
   const [bottomPanelOpen, setBottomPanelOpen] = useState(false)
+
+  // Panel sizes (in pixels)
+  const [leftPanelWidth, setLeftPanelWidth] = useState(320)
+  const [rightPanelWidth, setRightPanelWidth] = useState(320)
+  const [bottomPanelHeight, setBottomPanelHeight] = useState(256)
+
+  // Panel size constraints
+  const MIN_PANEL_WIDTH = 240
+  const MAX_PANEL_WIDTH = 600
+  const MIN_PANEL_HEIGHT = 200
+  const MAX_PANEL_HEIGHT = 500
 
   // Canvas states
   const [viewport, setViewport] = useState({ x: 0, y: 0, zoom: 1 })
@@ -69,6 +81,28 @@ export default function WorkflowCanvas() {
       message
     }])
   }, [])
+
+  // Panel resize handlers
+  const handleLeftPanelResize = useCallback((delta) => {
+    setLeftPanelWidth(prev => {
+      const newWidth = prev + delta
+      return Math.max(MIN_PANEL_WIDTH, Math.min(MAX_PANEL_WIDTH, newWidth))
+    })
+  }, [MIN_PANEL_WIDTH, MAX_PANEL_WIDTH])
+
+  const handleRightPanelResize = useCallback((delta) => {
+    setRightPanelWidth(prev => {
+      const newWidth = prev - delta // Subtract because right panel grows to the left
+      return Math.max(MIN_PANEL_WIDTH, Math.min(MAX_PANEL_WIDTH, newWidth))
+    })
+  }, [MIN_PANEL_WIDTH, MAX_PANEL_WIDTH])
+
+  const handleBottomPanelResize = useCallback((delta) => {
+    setBottomPanelHeight(prev => {
+      const newHeight = prev - delta // Subtract because bottom panel grows upward
+      return Math.max(MIN_PANEL_HEIGHT, Math.min(MAX_PANEL_HEIGHT, newHeight))
+    })
+  }, [MIN_PANEL_HEIGHT, MAX_PANEL_HEIGHT])
 
   // Load workflow on mount
   useEffect(() => {
@@ -471,14 +505,27 @@ export default function WorkflowCanvas() {
         </button>
 
         {/* Left Panel - Node Palette */}
-        <div className={`transition-all duration-300 ${
-          leftPanelOpen ? 'w-80' : 'w-0'
-        } overflow-hidden bg-dark-800/50 backdrop-blur-sm border-r border-dark-600 relative z-30`}>
+        <div 
+          className={`transition-all duration-300 ${
+            leftPanelOpen ? '' : 'w-0'
+          } overflow-hidden bg-dark-800/50 backdrop-blur-sm border-r border-dark-600 relative z-30`}
+          style={{
+            width: leftPanelOpen ? `${leftPanelWidth}px` : '0px'
+          }}
+        >
           {leftPanelOpen && (
-            <div className="w-80 h-full animate-fade-in">
+            <div className="h-full animate-fade-in" style={{ width: `${leftPanelWidth}px` }}>
               <NodePalette
                 onNodeDrop={handleNodeDrop}
                 canvasType={canvasType}
+              />
+              
+              {/* Resize Handle for Left Panel */}
+              <ResizableHandle
+                direction="horizontal"
+                position="end"
+                onResize={handleLeftPanelResize}
+                className="bg-transparent hover:bg-blue-400/20"
               />
             </div>
           )}
@@ -589,54 +636,55 @@ export default function WorkflowCanvas() {
             />
           </div>
 
-          {/* Bottom Panel - Output/Logs */}
-          <div className={`transition-all duration-300 ${
-            bottomPanelOpen ? 'h-64' : 'h-0'
-          } overflow-hidden bg-dark-800/80 backdrop-blur-sm border-t border-dark-600 relative`}>
+          {/* Bottom Panel - Enhanced with Chat */}
+          <div 
+            className={`transition-all duration-300 ${
+              bottomPanelOpen ? '' : 'h-0'
+            } overflow-hidden relative`}
+            style={{
+              height: bottomPanelOpen ? `${bottomPanelHeight}px` : '0px'
+            }}
+          >
             {bottomPanelOpen && (
-              <div className="h-64 p-4 animate-fade-in">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-medium text-white">Execution Output</h3>
-                  <button
-                    onClick={() => setBottomPanelOpen(false)}
-                    className="p-1 text-dark-300 hover:text-white hover:bg-dark-700 rounded"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <div className="bg-dark-900 rounded-lg p-3 h-48 overflow-y-auto font-mono text-sm">
-                  {executionLogs.length === 0 ? (
-                    <div className="text-dark-400">No execution logs yet...</div>
-                  ) : (
-                    <div className="space-y-1">
-                      {executionLogs.map((log, index) => (
-                        <div key={index} className="flex space-x-2">
-                          <span className="text-dark-400 text-xs">{log.timestamp}</span>
-                          <span className={`text-xs font-semibold ${
-                            log.level === 'error' ? 'text-red-400' :
-                            log.level === 'warning' ? 'text-yellow-400' :
-                            log.level === 'success' ? 'text-green-400' :
-                            'text-blue-400'
-                          }`}>
-                            [{log.level.toUpperCase()}]
-                          </span>
-                          <span className="text-gray-300 text-xs">{log.message}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
+              <>
+                {/* Resize Handle for Bottom Panel */}
+                <ResizableHandle
+                  direction="vertical"
+                  position="start"
+                  onResize={handleBottomPanelResize}
+                  className="bg-transparent hover:bg-blue-400/20"
+                />
+                
+                <BottomPanel
+                  isOpen={bottomPanelOpen}
+                  onClose={() => setBottomPanelOpen(false)}
+                  executionLogs={executionLogs}
+                  currentWorkflow={currentWorkflow}
+                />
+              </>
             )}
           </div>
         </div>
 
         {/* Right Panel - Properties */}
-        <div className={`transition-all duration-300 ${
-          rightPanelOpen ? 'w-80' : 'w-0'
-        } overflow-hidden bg-dark-800/50 backdrop-blur-sm border-l border-dark-600 relative z-30`}>
+        <div 
+          className={`transition-all duration-300 ${
+            rightPanelOpen ? '' : 'w-0'
+          } overflow-hidden bg-dark-800/50 backdrop-blur-sm border-l border-dark-600 relative z-30`}
+          style={{
+            width: rightPanelOpen ? `${rightPanelWidth}px` : '0px'
+          }}
+        >
           {rightPanelOpen && (
-            <div className="w-80 h-full animate-fade-in">
+            <div className="h-full animate-fade-in" style={{ width: `${rightPanelWidth}px` }}>
+              {/* Resize Handle for Right Panel */}
+              <ResizableHandle
+                direction="horizontal"
+                position="start"
+                onResize={handleRightPanelResize}
+                className="bg-transparent hover:bg-blue-400/20"
+              />
+              
               <PropertyPanel 
                 selectedNodes={selectedNodes.map(id => 
                   currentWorkflow.nodes.find(n => n.id === id)

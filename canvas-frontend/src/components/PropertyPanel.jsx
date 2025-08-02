@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { X, Settings, Code, Database, Zap, FileTemplate } from 'lucide-react'
+import { X, Settings, Code, Database, Zap, FileText } from 'lucide-react'
 
 const PropertyPanel = ({
   selectedNodes,
@@ -31,7 +31,7 @@ const PropertyPanel = ({
     { id: 'properties', label: 'Properties', icon: Settings },
     { id: 'config', label: 'Config', icon: Code },
     { id: 'data', label: 'Data', icon: Database },
-    { id: 'templates', label: 'Templates', icon: FileTemplate },
+    { id: 'templates', label: 'Templates', icon: FileText },
     { id: 'events', label: 'Events', icon: Zap }
   ]
 
