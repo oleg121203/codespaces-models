@@ -43,7 +43,7 @@ const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
   useEffect(() => {
     const loadModels = async () => {
       try {
-        const response = await apiClient.request('/api/v1/models')
+        const response = await apiClient.request('/models')
         if (response.success) {
           setAvailableModels(response.data.models)
         }
@@ -111,14 +111,17 @@ const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
     }
 
     // Викликаємо API для inference
-    const response = await apiClient.request('/api/v1/models/inference', 'POST', {
-      model: workflowModel,
-      messages: [{ role: 'user', content: finalPrompt }],
-      parameters: {
-        max_tokens: modelNode.data?.max_tokens || 500,
-        temperature: modelNode.data?.temperature || 0.7,
-        ...modelNode.data?.parameters,
-      },
+    const response = await apiClient.request('/models/inference', {
+      method: 'POST',
+      body: JSON.stringify({
+        model: workflowModel,
+        messages: [{ role: 'user', content: finalPrompt }],
+        parameters: {
+          max_tokens: modelNode.data?.max_tokens || 500,
+          temperature: modelNode.data?.temperature || 0.7,
+          ...modelNode.data?.parameters,
+        },
+      }),
     })
 
     return {

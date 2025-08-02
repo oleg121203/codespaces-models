@@ -638,7 +638,7 @@ export const WorkflowProvider = ({ children }) => {
 
           temp.add(nodeId)
 
-          // Visit dependencies first
+          // Visit dependencies first (input connections)
           const inputConnections = currentWorkflow.connections.filter(
             conn => conn.targetId === nodeId
           )
@@ -658,6 +658,22 @@ export const WorkflowProvider = ({ children }) => {
           visited.add(nodeId)
           order.push(nodeId)
           console.log(`✅ Added ${nodeId} to execution order`)
+
+          // After adding this node, visit all nodes that depend on it (output connections)
+          const outputConnections = currentWorkflow.connections.filter(
+            conn => conn.sourceId === nodeId
+          )
+          console.log(
+            `🔍 Debug - Node ${nodeId} output connections:`,
+            outputConnections.map(c => ({
+              from: c.sourceId,
+              to: c.targetId,
+              sourcePort: c.sourcePort,
+              targetPort: c.targetPort,
+            }))
+          )
+
+          outputConnections.forEach(conn => visit(conn.targetId))
         }
 
         // Start from input nodes or specified start node
@@ -673,6 +689,15 @@ export const WorkflowProvider = ({ children }) => {
 
         console.log('🔍 Debug - Start nodes:', startNodes)
         startNodes.forEach(nodeId => visit(nodeId))
+
+        // Also ensure all nodes are included even if not connected
+        currentWorkflow.nodes.forEach(node => {
+          if (!visited.has(node.id)) {
+            console.log(`🔍 Debug - Adding unconnected node: ${node.id}`)
+            visit(node.id)
+          }
+        })
+
         return order
       }
 

@@ -1,0 +1,125 @@
+{
+  "id": "workflow_57csdeqr1",
+  "name": "New Agent",
+  "type": "agent_builder",
+  "nodes": [
+    {
+      "id": "node_uqx09oz04",
+      "type": "input",
+      "position": {
+        "x": 404,
+        "y": 216
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:41:02.495Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:41:02.594Z"
+    }
+  ],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "agent_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-02T23:40:56.801Z",
+    "updatedAt": "2025-08-02T23:40:56.802Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-02T23:41:13.093Z",
+  "version": 5,
+  "elements": [
+    {
+      "id": "node_uqx09oz04",
+      "type": "input",
+      "position": {
+        "x": 404,
+        "y": 216
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:41:02.495Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:41:02.594Z"
+    },
+    {
+      "id": "node_3zhs1c8ew",
+      "type": "model",
+      "position": {
+        "x": 501,
+        "y": 438
+      },
+      "data": {
+        "label": "Model",
+        "description": "model component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:41:04.429Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:41:04.416Z"
+    },
+    {
+      "id": "node_vw1ncxu9q",
+      "type": "prompt",
+      "position": {
+        "x": 661,
+        "y": 649
+      },
+      "data": {
+        "label": "Prompt",
+        "description": "prompt component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:41:07.513Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:41:07.514Z"
+    },
+    {
+      "id": "node_06sex9f4y",
+      "type": "output",
+      "position": {
+        "x": 820,
+        "y": 824
+      },
+      "data": {
+        "label": "Output",
+        "description": "output component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:41:12.962Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:41:13.093Z"
+    }
+  ]
+}
