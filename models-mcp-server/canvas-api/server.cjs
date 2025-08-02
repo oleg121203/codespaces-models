@@ -858,6 +858,16 @@ app.post("/api/v1/canvas/:id/operations", async (req, res) => {
 
     if (await fs.pathExists(canvasPath)) {
       canvas = await fs.readJson(canvasPath);
+      // Ensure elements/nodes compatibility
+      if (!canvas.elements && canvas.nodes) {
+        canvas.elements = canvas.nodes;
+      }
+      if (!canvas.elements) {
+        canvas.elements = [];
+      }
+      if (!canvas.connections) {
+        canvas.connections = [];
+      }
     } else {
       canvas = {
         id,
