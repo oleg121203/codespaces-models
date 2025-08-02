@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:3000/api/v1'
+const API_BASE_URL = 'http://localhost:3001/api/v1'
 
 class ApiClient {
   constructor() {
@@ -97,39 +97,49 @@ class ApiClient {
 
   // Canvas Operations Helpers
   async addElement(canvasId, elementData) {
-    return this.applyCanvasOperations(canvasId, [{
-      type: 'add_element',
-      data: elementData,
-    }])
+    return this.applyCanvasOperations(canvasId, [
+      {
+        type: 'add_element',
+        data: elementData,
+      },
+    ])
   }
 
   async updateElement(canvasId, elementId, elementData) {
-    return this.applyCanvasOperations(canvasId, [{
-      type: 'update_element',
-      elementId,
-      data: elementData,
-    }])
+    return this.applyCanvasOperations(canvasId, [
+      {
+        type: 'update_element',
+        elementId,
+        data: elementData,
+      },
+    ])
   }
 
   async removeElement(canvasId, elementId) {
-    return this.applyCanvasOperations(canvasId, [{
-      type: 'remove_element',
-      elementId,
-    }])
+    return this.applyCanvasOperations(canvasId, [
+      {
+        type: 'remove_element',
+        elementId,
+      },
+    ])
   }
 
   async addConnection(canvasId, connectionData) {
-    return this.applyCanvasOperations(canvasId, [{
-      type: 'add_connection',
-      data: connectionData,
-    }])
+    return this.applyCanvasOperations(canvasId, [
+      {
+        type: 'add_connection',
+        data: connectionData,
+      },
+    ])
   }
 
   async removeConnection(canvasId, connectionId) {
-    return this.applyCanvasOperations(canvasId, [{
-      type: 'remove_connection',
-      connectionId,
-    }])
+    return this.applyCanvasOperations(canvasId, [
+      {
+        type: 'remove_connection',
+        connectionId,
+      },
+    ])
   }
 }
 

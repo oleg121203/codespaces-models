@@ -9,8 +9,10 @@ import {
   CheckCircle,
   AlertCircle,
   XCircle,
+  Play,
 } from 'lucide-react'
 import ApiClient from '../services/api'
+import WorkflowExecutor from './WorkflowExecutor'
 
 const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
   const [activeTab, setActiveTab] = useState('logs')
@@ -245,6 +247,20 @@ const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
               <MessageCircle className="h-4 w-4" />
               <span>Agent Chat</span>
               {isAgentConnected && <span className="h-2 w-2 rounded-full bg-green-400"></span>}
+            </button>
+            <button
+              onClick={() => setActiveTab('execute')}
+              className={`flex items-center space-x-2 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                activeTab === 'execute'
+                  ? 'bg-purple-600 text-white'
+                  : 'text-dark-300 hover:bg-dark-700 hover:text-white'
+              }`}
+            >
+              <Play className="h-4 w-4" />
+              <span>Workflow Executor</span>
+              {currentWorkflow?.nodes?.length > 0 && (
+                <span className="h-2 w-2 rounded-full bg-purple-400"></span>
+              )}
             </button>
           </div>
 
@@ -490,6 +506,12 @@ const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {activeTab === 'execute' && (
+            <div className="h-full p-3">
+              <WorkflowExecutor className="h-full" />
             </div>
           )}
         </div>

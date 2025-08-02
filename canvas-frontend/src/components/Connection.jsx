@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Trash2, AlertCircle, Zap } from 'lucide-react'
 
 const Connection = ({ connection, nodes, isSelected, onClick, onDelete, isTemporary = false }) => {
   // Find source and target nodes
@@ -9,34 +9,66 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete, isTempor
     return null
   }
 
+  // Determine connection state and styling
+  const hasValue = connection.value !== null && connection.value !== undefined
+  const hasError = connection.metadata?.error
+  const dataType = connection.dataType || 'any'
+
+  // Get connection color based on data type and state
+  const getConnectionColor = () => {
+    if (hasError) return '#EF4444' // Red for errors
+    if (isTemporary) return '#94A3B8' // Gray for temporary
+    if (isSelected) return '#F59E0B' // Amber for selected
+    if (hasValue) return '#10B981' // Green for active with data
+
+    // Color by data type
+    switch (dataType) {
+      case 'string':
+        return '#8B5CF6' // Purple
+      case 'number':
+        return '#3B82F6' // Blue
+      case 'boolean':
+        return '#F59E0B' // Amber
+      case 'object':
+        return '#06B6D4' // Cyan
+      case 'array':
+        return '#84CC16' // Lime
+      default:
+        return '#6B7280' // Gray
+    }
+  }
+
+  const connectionColor = getConnectionColor()
+  const strokeWidth = isTemporary ? '2' : isSelected ? '3' : hasValue ? '3' : '2'
+
   // Calculate port positions based on node structure
   const getPortPosition = (node, portType, portId) => {
     const baseX = node.position.x
     const baseY = node.position.y
-    
+
     // Get ports configuration
     const ports = getNodePorts(node.type)
-    
+
     if (portType === 'output') {
       const portIndex = ports.outputs.findIndex(p => p.id === portId)
       return {
         x: baseX + 208, // Right side of node
-        y: baseY + 25 + (portIndex * 20)
+        y: baseY + 25 + portIndex * 20,
       }
     } else {
       const portIndex = ports.inputs.findIndex(p => p.id === portId)
       return {
-        x: baseX - 8,   // Left side of node  
-        y: baseY + 25 + (portIndex * 20)
+        x: baseX - 8, // Left side of node
+        y: baseY + 25 + portIndex * 20,
       }
     }
   }
 
   // Helper function to get node ports (same as in Node.jsx)
-  const getNodePorts = (nodeType) => {
+  const getNodePorts = nodeType => {
     const ports = {
       inputs: [],
-      outputs: []
+      outputs: [],
     }
 
     switch (nodeType) {
@@ -49,11 +81,11 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete, isTempor
       case 'model':
         ports.inputs = [
           { id: 'prompt', label: 'Prompt' },
-          { id: 'context', label: 'Context' }
+          { id: 'context', label: 'Context' },
         ]
         ports.outputs = [
           { id: 'response', label: 'Response' },
-          { id: 'tokens', label: 'Tokens' }
+          { id: 'tokens', label: 'Tokens' },
         ]
         break
       case 'function':
@@ -76,8 +108,16 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete, isTempor
     return ports
   }
 
-  const sourcePos = getPortPosition(sourceNode, 'output', connection.sourcePortId || connection.sourcePort)
-  const targetPos = getPortPosition(targetNode, 'input', connection.targetPortId || connection.targetPort)
+  const sourcePos = getPortPosition(
+    sourceNode,
+    'output',
+    connection.sourcePortId || connection.sourcePort
+  )
+  const targetPos = getPortPosition(
+    targetNode,
+    'input',
+    connection.targetPortId || connection.targetPort
+  )
 
   // Calculate curve path
   const dx = targetPos.x - sourcePos.x
@@ -98,13 +138,20 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete, isTempor
       <path
         d={path}
         fill="none"
-        stroke={isTemporary ? "#94a3b8" : (isSelected ? '#F59E0B' : '#4B5563')}
-        strokeWidth={isTemporary ? "2" : (isSelected ? '3' : '2')}
-        strokeDasharray={isTemporary ? "5,5" : (connection.style?.dashed ? '5,5' : 'none')}
-        className={`${!isTemporary ? 'cursor-pointer hover:stroke-accent-primary' : ''} transition-all`}
+        stroke={connectionColor}
+        strokeWidth={strokeWidth}
+        strokeDasharray={isTemporary ? '5,5' : connection.style?.dashed ? '5,5' : 'none'}
+        className={`${!isTemporary ? 'hover:stroke-opacity-80 cursor-pointer' : ''} transition-all`}
         onClick={!isTemporary ? onClick : undefined}
-        filter={isSelected && !isTemporary ? "url(#connectionGlow)" : "none"}
+        filter={isSelected && !isTemporary ? 'url(#connectionGlow)' : 'none'}
       />
+
+      {/* Data flow animation for active connections */}
+      {hasValue && !isTemporary && (
+        <circle r="3" fill={connectionColor} className="opacity-75">
+          <animateMotion dur="2s" repeatCount="indefinite" path={path} />
+        </circle>
+      )}
 
       {/* Gradient and Glow Effects */}
       <defs>
@@ -113,10 +160,10 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete, isTempor
           <stop offset="100%" stopColor="#D97706" />
         </linearGradient>
         <filter id="connectionGlow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
-          <feMerge> 
-            <feMergeNode in="coloredBlur"/>
-            <feMergeNode in="SourceGraphic"/>
+          <feGaussianBlur stdDeviation="2" result="coloredBlur" />
+          <feMerge>
+            <feMergeNode in="coloredBlur" />
+            <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
         <marker
@@ -127,10 +174,7 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete, isTempor
           refY="3.5"
           orient="auto"
         >
-          <polygon
-            points="0 0, 10 3.5, 0 7"
-            fill={isSelected ? '#F59E0B' : '#4B5563'}
-          />
+          <polygon points="0 0, 10 3.5, 0 7" fill={connectionColor} />
         </marker>
       </defs>
 
@@ -153,17 +197,17 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete, isTempor
             r="12"
             fill="rgba(239,68,68,0.9)"
             className="cursor-pointer"
-            onClick={(e) => {
+            onClick={e => {
               e.stopPropagation()
               onDelete()
             }}
             filter="url(#deleteGlow)"
           />
           <filter id="deleteGlow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
-            <feMerge> 
-              <feMergeNode in="coloredBlur"/>
-              <feMergeNode in="SourceGraphic"/>
+            <feGaussianBlur stdDeviation="2" result="coloredBlur" />
+            <feMerge>
+              <feMergeNode in="coloredBlur" />
+              <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
           <foreignObject
@@ -173,23 +217,87 @@ const Connection = ({ connection, nodes, isSelected, onClick, onDelete, isTempor
             height="14"
             className="pointer-events-none"
           >
-            <Trash2 className="w-3.5 h-3.5 text-white" />
+            <Trash2 className="h-3.5 w-3.5 text-white" />
           </foreignObject>
         </g>
       )}
 
-      {/* Connection Label */}
-      {connection.label && (
-        <text
-          x={midX}
-          y={midY - 20}
-          textAnchor="middle"
-          fill="#D1D5DB"
-          fontSize="12"
-          className="pointer-events-none select-none"
-        >
-          {connection.label}
-        </text>
+      {/* Connection Label and Value */}
+      {(connection.label || hasValue) && (
+        <g>
+          {connection.label && (
+            <text
+              x={midX}
+              y={midY - 20}
+              textAnchor="middle"
+              fill="#D1D5DB"
+              fontSize="10"
+              className="pointer-events-none select-none font-medium"
+            >
+              {connection.label}
+            </text>
+          )}
+
+          {hasValue && (
+            <g>
+              {/* Value background */}
+              <rect
+                x={midX - 40}
+                y={midY + 8}
+                width="80"
+                height="16"
+                fill="rgba(0, 0, 0, 0.8)"
+                stroke={connectionColor}
+                strokeWidth="1"
+                rx="8"
+                className="pointer-events-none"
+              />
+
+              {/* Value text */}
+              <text
+                x={midX}
+                y={midY + 18}
+                textAnchor="middle"
+                fill="#FFFFFF"
+                fontSize="9"
+                className="pointer-events-none select-none font-mono"
+              >
+                {typeof connection.value === 'string' && connection.value.length > 10
+                  ? connection.value.substring(0, 10) + '...'
+                  : String(connection.value)}
+              </text>
+
+              {/* Data type indicator */}
+              <text
+                x={midX}
+                y={midY + 32}
+                textAnchor="middle"
+                fill={connectionColor}
+                fontSize="8"
+                className="pointer-events-none select-none"
+              >
+                {dataType}
+              </text>
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* Error indicator */}
+      {hasError && (
+        <g>
+          <circle cx={midX + 30} cy={midY} r="8" fill="#EF4444" className="pointer-events-none" />
+          <text
+            x={midX + 30}
+            y={midY + 2}
+            textAnchor="middle"
+            fill="white"
+            fontSize="10"
+            className="pointer-events-none select-none"
+          >
+            !
+          </text>
+        </g>
       )}
     </g>
   )

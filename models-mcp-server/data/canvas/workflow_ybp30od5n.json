@@ -1,0 +1,145 @@
+{
+  "id": "workflow_ybp30od5n",
+  "name": "New Agent",
+  "type": "agent_builder",
+  "nodes": [
+    {
+      "id": "node_4wdzeh58d",
+      "type": "input",
+      "position": {
+        "x": 180,
+        "y": 283
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T22:26:58.290Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T22:26:58.531Z"
+    }
+  ],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "agent_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-02T22:03:13.663Z",
+    "updatedAt": "2025-08-02T22:03:13.663Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-02T22:48:52.484Z",
+  "version": 6,
+  "elements": [
+    {
+      "id": "node_4wdzeh58d",
+      "type": "input",
+      "position": {
+        "x": 180,
+        "y": 283
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T22:26:58.290Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T22:26:58.531Z"
+    },
+    {
+      "id": "node_cp9t3nkyj",
+      "type": "model",
+      "position": {
+        "x": 550,
+        "y": 283
+      },
+      "data": {
+        "label": "Model",
+        "description": "model component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T22:27:13.678Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T22:27:13.947Z"
+    },
+    {
+      "id": "node_1czkw9at0",
+      "type": "output",
+      "position": {
+        "x": 635.5634918610405,
+        "y": 438.56349186104046
+      },
+      "data": {
+        "label": "Output",
+        "description": "output component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T22:27:29.348Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T22:27:29.619Z"
+    },
+    {
+      "id": "node_b3f1tlvuu",
+      "type": "output",
+      "position": {
+        "x": 685.5634918610405,
+        "y": 488.56349186104046
+      },
+      "data": {
+        "label": "Output",
+        "description": "output component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T22:48:04.445Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T22:48:04.716Z"
+    },
+    {
+      "id": "node_wjfqxrc71",
+      "type": "model",
+      "position": {
+        "x": 387,
+        "y": 511
+      },
+      "data": {
+        "label": "Model",
+        "description": "model component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T22:48:52.160Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T22:48:52.484Z"
+    }
+  ]
+}

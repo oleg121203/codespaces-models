@@ -41,7 +41,7 @@ const mcpSentryIntegration = require("./sentry-mcp-integration");
 const MCPClient = require("./mcp-client.cjs");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Configure middleware
 app.use(

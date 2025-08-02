@@ -340,14 +340,44 @@ export const WorkflowProvider = ({ children }) => {
     connectionData => {
       if (!currentWorkflow) return
 
+      // Check for existing connection on target port to prevent multiple inputs
+      const existingConnection = currentWorkflow.connections.find(
+        conn =>
+          conn.targetId === connectionData.targetId && conn.targetPort === connectionData.targetPort
+      )
+
+      if (existingConnection) {
+        toast.error('Target port already has a connection')
+        return null
+      }
+
+      // Validate connection compatibility
+      const sourceNode = currentWorkflow.nodes.find(n => n.id === connectionData.sourceId)
+      const targetNode = currentWorkflow.nodes.find(n => n.id === connectionData.targetId)
+
+      if (!sourceNode || !targetNode) {
+        toast.error('Invalid connection: source or target node not found')
+        return null
+      }
+
+      // Prevent self-connections
+      if (connectionData.sourceId === connectionData.targetId) {
+        toast.error('Cannot connect node to itself')
+        return null
+      }
+
       const newConnection = {
         id: string.generateId('connection'),
         sourceId: connectionData.sourceId,
         targetId: connectionData.targetId,
         sourcePort: connectionData.sourcePort || 'output',
         targetPort: connectionData.targetPort || 'input',
+        dataType: connectionData.dataType || 'any', // Type of data flowing through connection
+        value: null, // Current value being passed
         metadata: {
           createdAt: new Date().toISOString(),
+          sourceNodeType: sourceNode.type,
+          targetNodeType: targetNode.type,
         },
       }
 
@@ -360,7 +390,9 @@ export const WorkflowProvider = ({ children }) => {
 
       setWorkflows(prev => prev.map(w => (w.id === currentWorkflow.id ? updatedWorkflow : w)))
 
-      toast.success('Connection created')
+      toast.success(
+        `Connected ${sourceNode.data?.name || sourceNode.type} → ${targetNode.data?.name || targetNode.type}`
+      )
       return newConnection
     },
     [currentWorkflow, setWorkflows]
@@ -369,6 +401,8 @@ export const WorkflowProvider = ({ children }) => {
   const deleteConnection = useCallback(
     connectionId => {
       if (!currentWorkflow) return
+
+      const connectionToDelete = currentWorkflow.connections.find(c => c.id === connectionId)
 
       dispatch({ type: 'DELETE_CONNECTION', payload: connectionId })
 
@@ -380,10 +414,275 @@ export const WorkflowProvider = ({ children }) => {
       setWorkflows(prev => prev.map(w => (w.id === currentWorkflow.id ? updatedWorkflow : w)))
 
       setSelectedConnections(prev => prev.filter(id => id !== connectionId))
-      toast.success('Connection deleted')
+
+      if (connectionToDelete) {
+        const sourceNode = currentWorkflow.nodes.find(n => n.id === connectionToDelete.sourceId)
+        const targetNode = currentWorkflow.nodes.find(n => n.id === connectionToDelete.targetId)
+        toast.success(
+          `Disconnected ${sourceNode?.data?.name || sourceNode?.type} → ${targetNode?.data?.name || targetNode?.type}`
+        )
+      } else {
+        toast.success('Connection deleted')
+      }
     },
     [currentWorkflow, setWorkflows]
   )
+
+  // Update connection properties
+  const updateConnection = useCallback(
+    (connectionId, updates) => {
+      if (!currentWorkflow) return
+
+      const updatedConnections = currentWorkflow.connections.map(conn =>
+        conn.id === connectionId
+          ? {
+              ...conn,
+              ...updates,
+              metadata: {
+                ...conn.metadata,
+                lastUpdated: new Date().toISOString(),
+              },
+            }
+          : conn
+      )
+
+      const updatedWorkflow = {
+        ...currentWorkflow,
+        connections: updatedConnections,
+      }
+
+      dispatch({ type: 'SET_WORKFLOW', payload: updatedWorkflow })
+      setWorkflows(prev => prev.map(w => (w.id === currentWorkflow.id ? updatedWorkflow : w)))
+
+      toast.success('Connection updated')
+    },
+    [currentWorkflow, setWorkflows]
+  )
+
+  // Update connection value (for data flow)
+  const updateConnectionValue = useCallback(
+    (connectionId, value, dataType = 'any') => {
+      if (!currentWorkflow) return
+
+      const updatedConnections = currentWorkflow.connections.map(conn =>
+        conn.id === connectionId
+          ? {
+              ...conn,
+              value,
+              dataType,
+              metadata: { ...conn.metadata, lastUpdated: new Date().toISOString() },
+            }
+          : conn
+      )
+
+      const updatedWorkflow = {
+        ...currentWorkflow,
+        connections: updatedConnections,
+      }
+
+      dispatch({ type: 'SET_WORKFLOW', payload: updatedWorkflow })
+      setWorkflows(prev => prev.map(w => (w.id === currentWorkflow.id ? updatedWorkflow : w)))
+    },
+    [currentWorkflow, setWorkflows]
+  )
+
+  // Get input values for a node
+  const getNodeInputs = useCallback(
+    nodeId => {
+      if (!currentWorkflow) return {}
+
+      const inputConnections = currentWorkflow.connections.filter(conn => conn.targetId === nodeId)
+      const inputs = {}
+
+      inputConnections.forEach(conn => {
+        inputs[conn.targetPort] = {
+          value: conn.value,
+          dataType: conn.dataType,
+          sourceNodeId: conn.sourceId,
+          sourcePort: conn.sourcePort,
+          connectionId: conn.id,
+        }
+      })
+
+      return inputs
+    },
+    [currentWorkflow]
+  )
+
+  // Execute workflow and calculate node outputs
+  const executeWorkflow = useCallback(
+    async (startNodeId = null) => {
+      if (!currentWorkflow) return
+
+      console.log('🚀 Executing workflow:', currentWorkflow.id)
+
+      // Get execution order using topological sort
+      const getExecutionOrder = () => {
+        const visited = new Set()
+        const temp = new Set()
+        const order = []
+
+        const visit = nodeId => {
+          if (temp.has(nodeId)) {
+            throw new Error('Circular dependency detected')
+          }
+          if (visited.has(nodeId)) return
+
+          temp.add(nodeId)
+
+          // Visit dependencies first
+          const inputConnections = currentWorkflow.connections.filter(
+            conn => conn.targetId === nodeId
+          )
+          inputConnections.forEach(conn => visit(conn.sourceId))
+
+          temp.delete(nodeId)
+          visited.add(nodeId)
+          order.push(nodeId)
+        }
+
+        // Start from input nodes or specified start node
+        const startNodes = startNodeId
+          ? [startNodeId]
+          : currentWorkflow.nodes
+              .filter(
+                node =>
+                  node.type === 'input' ||
+                  !currentWorkflow.connections.some(conn => conn.targetId === node.id)
+              )
+              .map(node => node.id)
+
+        startNodes.forEach(nodeId => visit(nodeId))
+        return order
+      }
+
+      try {
+        const executionOrder = getExecutionOrder()
+        console.log('📋 Execution order:', executionOrder)
+
+        // Execute nodes in order
+        for (const nodeId of executionOrder) {
+          const node = currentWorkflow.nodes.find(n => n.id === nodeId)
+          if (!node) continue
+
+          console.log('📍 Processing node:', node.type, nodeId)
+
+          const inputs = getNodeInputs(nodeId)
+          const outputs = await executeNode(node, inputs)
+
+          // Update output connections with new values
+          const outputConnections = currentWorkflow.connections.filter(
+            conn => conn.sourceId === nodeId
+          )
+          for (const conn of outputConnections) {
+            const outputValue = outputs[conn.sourcePort]
+            if (outputValue !== undefined) {
+              updateConnectionValue(conn.id, outputValue, typeof outputValue)
+            }
+          }
+        }
+
+        toast.success('Workflow executed successfully')
+      } catch (error) {
+        console.error('❌ Workflow execution failed:', error)
+        toast.error(`Execution failed: ${error.message}`)
+      }
+    },
+    [currentWorkflow, getNodeInputs, updateConnectionValue, executeNode]
+  )
+
+  // Execute individual node
+  const executeNode = useCallback(async (node, inputs) => {
+    console.log(`🎯 Executing ${node.type} node:`, node.id, 'with inputs:', inputs)
+
+    const outputs = {}
+
+    switch (node.type) {
+      case 'input':
+        // Input node outputs its configured value
+        outputs.output = node.data?.value || node.data?.defaultValue || 'Hello, World!'
+        break
+
+      case 'model':
+        // AI Model node - make API call
+        try {
+          const prompt = inputs.prompt?.value || inputs.input?.value || 'Hello'
+          const context = inputs.context?.value || ''
+
+          const modelId = node.data?.selectedModel || 'gpt-4o-mini'
+
+          const response = await apiClient.request('/api/v1/models/inference', {
+            method: 'POST',
+            body: {
+              model: modelId,
+              messages: [
+                ...(context ? [{ role: 'system', content: context }] : []),
+                { role: 'user', content: prompt },
+              ],
+              parameters: node.data?.parameters || {},
+            },
+          })
+
+          if (response.success && response.data?.choices?.[0]?.message?.content) {
+            outputs.response = response.data.choices[0].message.content
+            outputs.tokens = response.data.usage?.total_tokens || 0
+          } else {
+            outputs.response = 'Error: No response from model'
+            outputs.tokens = 0
+          }
+        } catch (error) {
+          console.error('Model execution error:', error)
+          outputs.response = `Error: ${error.message}`
+          outputs.tokens = 0
+        }
+        break
+
+      case 'function':
+        // Custom function node
+        try {
+          const inputValue = inputs.input?.value
+          const functionCode = node.data?.code || 'return input'
+
+          // Simple function execution (in real app, use sandboxed environment)
+          const func = new Function('input', 'inputs', functionCode)
+          outputs.output = func(inputValue, inputs)
+        } catch (error) {
+          outputs.output = `Function error: ${error.message}`
+        }
+        break
+
+      case 'condition': {
+        // Conditional node
+        const condition = inputs.input?.value
+        const conditionCode = node.data?.condition || 'return input === true'
+
+        try {
+          const func = new Function('input', 'inputs', conditionCode)
+          const result = func(condition, inputs)
+          outputs.true = result ? condition : null
+          outputs.false = result ? null : condition
+        } catch (error) {
+          outputs.false = condition
+          outputs.true = null
+        }
+        break
+      }
+
+      case 'output':
+        // Output node just passes through the input
+        outputs.result = inputs.input?.value
+        console.log('📤 Output node result:', outputs.result)
+        break
+
+      default:
+        // Default behavior: pass input to output
+        outputs.output = inputs.input?.value || inputs.data?.value
+        break
+    }
+
+    console.log(`✅ Node ${node.id} outputs:`, outputs)
+    return outputs
+  }, [])
 
   // Selection operations
   const selectNode = useCallback((nodeId, multiSelect = false) => {
@@ -439,6 +738,12 @@ export const WorkflowProvider = ({ children }) => {
     // Connection operations
     addConnection,
     deleteConnection,
+    updateConnection,
+    updateConnectionValue,
+    getNodeInputs,
+
+    // Workflow execution
+    executeWorkflow,
 
     // Selection operations
     selectNode,

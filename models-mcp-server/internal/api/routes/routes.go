@@ -9,6 +9,8 @@ import (
 func SetupModelsRoutes(group *gin.RouterGroup, handler *handlers.ModelsHandler) {
 	group.GET("", handler.List)
 	group.GET("/:id", handler.Get)
+	group.POST("/inference", handler.Inference)
+	group.POST("/test", handler.TestConnection)
 }
 
 // SetupRatingsRoutes configures rating-related routes

@@ -1,0 +1,210 @@
+{
+  "id": "workflow_084dea0xz",
+  "name": "New Workflow",
+  "type": "workflow_builder",
+  "nodes": [
+    {
+      "id": "start_node",
+      "type": "start",
+      "position": {
+        "x": 100,
+        "y": 200
+      },
+      "data": {
+        "label": "Start",
+        "title": "Start Reasoning System"
+      },
+      "createdAt": "2025-08-02T22:00:02.841Z"
+    },
+    {
+      "id": "data_node",
+      "type": "data_transform",
+      "position": {
+        "x": 300,
+        "y": 200
+      },
+      "data": {
+        "label": "Analyze",
+        "title": "Data Analysis Step"
+      },
+      "createdAt": "2025-08-02T22:00:02.841Z"
+    },
+    {
+      "id": "decision_node",
+      "type": "decision",
+      "position": {
+        "x": 500,
+        "y": 200
+      },
+      "data": {
+        "label": "Decision",
+        "title": "Reasoning Decision Point"
+      },
+      "createdAt": "2025-08-02T22:00:02.841Z"
+    },
+    {
+      "id": "agent_node",
+      "type": "agent",
+      "position": {
+        "x": 700,
+        "y": 200
+      },
+      "data": {
+        "label": "AI Agent",
+        "title": "AI Reasoning Agent",
+        "model": "gpt-4o-mini"
+      },
+      "createdAt": "2025-08-02T22:00:02.841Z"
+    },
+    {
+      "id": "end_node",
+      "type": "end",
+      "position": {
+        "x": 900,
+        "y": 200
+      },
+      "data": {
+        "label": "End",
+        "title": "Complete Reasoning"
+      },
+      "createdAt": "2025-08-02T22:00:02.841Z"
+    }
+  ],
+  "connections": [
+    {
+      "id": "conn_1",
+      "source": "start_node",
+      "target": "data_node",
+      "sourcePort": "output",
+      "targetPort": "input",
+      "createdAt": "2025-08-02T22:00:22.732Z"
+    },
+    {
+      "id": "conn_2",
+      "source": "data_node",
+      "target": "decision_node",
+      "sourcePort": "output",
+      "targetPort": "input",
+      "createdAt": "2025-08-02T22:00:22.732Z"
+    },
+    {
+      "id": "conn_3",
+      "source": "decision_node",
+      "target": "agent_node",
+      "sourcePort": "true",
+      "targetPort": "input",
+      "createdAt": "2025-08-02T22:00:22.732Z"
+    },
+    {
+      "id": "conn_4",
+      "source": "agent_node",
+      "target": "end_node",
+      "sourcePort": "output",
+      "targetPort": "input",
+      "createdAt": "2025-08-02T22:00:22.732Z"
+    }
+  ],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "workflow_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-02T21:59:41.900Z",
+    "updatedAt": "2025-08-02T21:59:41.900Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-02T22:01:45.931Z",
+  "version": 4,
+  "elements": [
+    {
+      "id": "start_node",
+      "type": "start",
+      "position": {
+        "x": 100,
+        "y": 200
+      },
+      "data": {
+        "label": "Start",
+        "title": "Start Reasoning System"
+      },
+      "createdAt": "2025-08-02T22:00:02.841Z"
+    },
+    {
+      "id": "data_node",
+      "type": "data_transform",
+      "position": {
+        "x": 300,
+        "y": 200
+      },
+      "data": {
+        "label": "Analyze",
+        "title": "Data Analysis Step"
+      },
+      "createdAt": "2025-08-02T22:00:02.841Z"
+    },
+    {
+      "id": "decision_node",
+      "type": "decision",
+      "position": {
+        "x": 500,
+        "y": 200
+      },
+      "data": {
+        "label": "Decision",
+        "title": "Reasoning Decision Point"
+      },
+      "createdAt": "2025-08-02T22:00:02.841Z"
+    },
+    {
+      "id": "agent_node",
+      "type": "agent",
+      "position": {
+        "x": 700,
+        "y": 200
+      },
+      "data": {
+        "label": "AI Agent",
+        "title": "AI Reasoning Agent",
+        "model": "gpt-4o-mini"
+      },
+      "createdAt": "2025-08-02T22:00:02.841Z"
+    },
+    {
+      "id": "end_node",
+      "type": "end",
+      "position": {
+        "x": 900,
+        "y": 200
+      },
+      "data": {
+        "label": "End",
+        "title": "Complete Reasoning"
+      },
+      "createdAt": "2025-08-02T22:00:02.841Z"
+    },
+    {
+      "id": "node_mqmo8wazl",
+      "type": "agent",
+      "position": {
+        "x": 574,
+        "y": 329
+      },
+      "data": {
+        "label": "Agent",
+        "description": "agent component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T22:01:45.515Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T22:01:45.931Z"
+    }
+  ]
+}

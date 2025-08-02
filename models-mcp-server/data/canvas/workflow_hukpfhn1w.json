@@ -1,0 +1,145 @@
+{
+  "id": "workflow_hukpfhn1w",
+  "name": "New Workflow",
+  "type": "workflow_builder",
+  "nodes": [
+    {
+      "id": "start_node",
+      "type": "start",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "title": "Reasoning Start",
+      "description": "Start of reasoning workflow",
+      "createdAt": "2025-08-02T21:54:40.866Z"
+    },
+    {
+      "id": "data_transform_node",
+      "type": "data_transform",
+      "position": {
+        "x": 300,
+        "y": 100
+      },
+      "title": "Analyze Input",
+      "description": "Analyze and prepare input data",
+      "createdAt": "2025-08-02T21:54:40.866Z"
+    },
+    {
+      "id": "decision_node",
+      "type": "decision",
+      "position": {
+        "x": 500,
+        "y": 100
+      },
+      "title": "Decision Point",
+      "description": "Make reasoning decision",
+      "createdAt": "2025-08-02T21:54:40.866Z"
+    },
+    {
+      "id": "agent_node",
+      "type": "agent",
+      "position": {
+        "x": 700,
+        "y": 100
+      },
+      "title": "AI Reasoning Agent",
+      "description": "AI agent for complex reasoning",
+      "modelConfig": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "temperature": 0.7
+      },
+      "createdAt": "2025-08-02T21:54:40.866Z"
+    },
+    {
+      "id": "end_node",
+      "type": "end",
+      "position": {
+        "x": 900,
+        "y": 100
+      },
+      "title": "Reasoning Complete",
+      "description": "End of reasoning workflow",
+      "createdAt": "2025-08-02T21:54:40.866Z"
+    }
+  ],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "workflow_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-02T21:53:45.522Z",
+    "updatedAt": "2025-08-02T21:53:45.522Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-02T21:54:40.866Z",
+  "version": 2,
+  "elements": [
+    {
+      "id": "start_node",
+      "type": "start",
+      "position": {
+        "x": 100,
+        "y": 100
+      },
+      "title": "Reasoning Start",
+      "description": "Start of reasoning workflow",
+      "createdAt": "2025-08-02T21:54:40.866Z"
+    },
+    {
+      "id": "data_transform_node",
+      "type": "data_transform",
+      "position": {
+        "x": 300,
+        "y": 100
+      },
+      "title": "Analyze Input",
+      "description": "Analyze and prepare input data",
+      "createdAt": "2025-08-02T21:54:40.866Z"
+    },
+    {
+      "id": "decision_node",
+      "type": "decision",
+      "position": {
+        "x": 500,
+        "y": 100
+      },
+      "title": "Decision Point",
+      "description": "Make reasoning decision",
+      "createdAt": "2025-08-02T21:54:40.866Z"
+    },
+    {
+      "id": "agent_node",
+      "type": "agent",
+      "position": {
+        "x": 700,
+        "y": 100
+      },
+      "title": "AI Reasoning Agent",
+      "description": "AI agent for complex reasoning",
+      "modelConfig": {
+        "provider": "openai",
+        "model": "gpt-4o-mini",
+        "temperature": 0.7
+      },
+      "createdAt": "2025-08-02T21:54:40.866Z"
+    },
+    {
+      "id": "end_node",
+      "type": "end",
+      "position": {
+        "x": 900,
+        "y": 100
+      },
+      "title": "Reasoning Complete",
+      "description": "End of reasoning workflow",
+      "createdAt": "2025-08-02T21:54:40.866Z"
+    }
+  ]
+}

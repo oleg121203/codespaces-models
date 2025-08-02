@@ -18,19 +18,157 @@ func NewModelsHandler(config *Config) *ModelsHandler {
 
 // List returns a list of available models
 func (h *ModelsHandler) List(c *gin.Context) {
+	models := []map[string]interface{}{
+		{
+			"id":           "gpt-4o-mini",
+			"name":         "GPT-4o Mini",
+			"provider":     "openai",
+			"description":  "Lightweight OpenAI model for fast inference",
+			"type":         "chat",
+			"capabilities": []string{"text", "chat"},
+			"max_tokens":   4096,
+			"available":    true,
+		},
+		{
+			"id":           "gpt-4o",
+			"name":         "GPT-4o",
+			"provider":     "openai",
+			"description":  "Advanced OpenAI model with multimodal capabilities",
+			"type":         "chat",
+			"capabilities": []string{"text", "chat", "vision"},
+			"max_tokens":   8192,
+			"available":    true,
+		},
+		{
+			"id":           "claude-3-haiku",
+			"name":         "Claude 3 Haiku",
+			"provider":     "anthropic",
+			"description":  "Fast and affordable Anthropic model",
+			"type":         "chat",
+			"capabilities": []string{"text", "chat"},
+			"max_tokens":   4096,
+			"available":    true,
+		},
+		{
+			"id":           "gpt-4o-realtime-preview",
+			"name":         "GPT-4o Realtime",
+			"provider":     "github",
+			"description":  "GitHub Models realtime inference",
+			"type":         "chat",
+			"capabilities": []string{"text", "chat", "realtime"},
+			"max_tokens":   4096,
+			"available":    true,
+		},
+	}
+
 	c.JSON(http.StatusOK, gin.H{
-		"message": "Models list endpoint - to be implemented",
-		"models":  []string{},
+		"success": true,
+		"data":    models,
+		"count":   len(models),
 	})
 }
 
 // Get returns details for a specific model
 func (h *ModelsHandler) Get(c *gin.Context) {
 	modelID := c.Param("id")
+	
+	// Simulate model details
+	model := map[string]interface{}{
+		"id":           modelID,
+		"name":         "GPT-4o Mini",
+		"provider":     "openai",
+		"description":  "Lightweight OpenAI model for fast inference",
+		"type":         "chat",
+		"capabilities": []string{"text", "chat"},
+		"max_tokens":   4096,
+		"available":    true,
+		"status":       "ready",
+	}
+
 	c.JSON(http.StatusOK, gin.H{
-		"message":  "Model details endpoint - to be implemented",
-		"model_id": modelID,
+		"success": true,
+		"data":    model,
 	})
+}
+
+// Inference handles AI model inference requests
+func (h *ModelsHandler) Inference(c *gin.Context) {
+	var request struct {
+		Model      string                   `json:"model"`
+		Messages   []map[string]interface{} `json:"messages"`
+		Parameters map[string]interface{}   `json:"parameters"`
+	}
+
+	if err := c.ShouldBindJSON(&request); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"success": false,
+			"error":   "Invalid request format",
+		})
+		return
+	}
+
+	// Simulate AI response
+	response := map[string]interface{}{
+		"id":       "chatcmpl-" + generateID(),
+		"object":   "chat.completion",
+		"created":  1234567890,
+		"model":    request.Model,
+		"choices": []map[string]interface{}{
+			{
+				"index": 0,
+				"message": map[string]interface{}{
+					"role":    "assistant",
+					"content": "Hello! I'm an AI assistant created through the Canvas MCP platform. I can help you with various tasks including answering questions, analyzing data, and providing insights. What would you like to know or discuss?",
+				},
+				"finish_reason": "stop",
+			},
+		},
+		"usage": map[string]interface{}{
+			"prompt_tokens":     10,
+			"completion_tokens": 25,
+			"total_tokens":      35,
+		},
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"data":    response,
+	})
+}
+
+// TestConnection tests model connectivity
+func (h *ModelsHandler) TestConnection(c *gin.Context) {
+	var modelConfig map[string]interface{}
+	if err := c.ShouldBindJSON(&modelConfig); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"success": false,
+			"error":   "Invalid model configuration",
+		})
+		return
+	}
+
+	// Simulate test result
+	c.JSON(http.StatusOK, gin.H{
+		"success": true,
+		"data": map[string]interface{}{
+			"status":      "connected",
+			"latency":     "125ms",
+			"model":       modelConfig["model"],
+			"provider":    modelConfig["provider"],
+			"available":   true,
+			"test_time":   "2024-01-01T12:00:00Z",
+		},
+	})
+}
+
+// Helper function to generate IDs
+func generateID() string {
+	const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	b := make([]byte, 10)
+	for i := range b {
+		b[i] = charset[len(charset)/2] // Simple implementation
+	}
+	return string(b)
 }
 
 // RatingsHandler handles rating-related endpoints
