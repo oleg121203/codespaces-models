@@ -104,11 +104,11 @@ export default function WorkflowCanvas() {
 
   const handleBottomPanelResize = useCallback((delta) => {
     setBottomPanelHeight(prev => {
-      // ResizableHandle with position="start" inverts delta for vertical
-      // But for bottom panel, we want: drag up = expand, drag down = shrink
-      // Since position="start" already inverts: drag up gives positive delta
-      // We need to subtract to get correct behavior
-      const newHeight = prev - delta // Subtract to reverse the inversion
+      // ResizableHandle with position="start" gives:
+      // - Positive delta when dragging up (expanding the bottom panel)
+      // - Negative delta when dragging down (shrinking the bottom panel)
+      // This is exactly what we want for bottom panel: drag up = expand
+      const newHeight = prev + delta // Add delta: drag up (positive) = expand
       return Math.max(MIN_PANEL_HEIGHT, Math.min(MAX_PANEL_HEIGHT, newHeight))
     })
   }, [MIN_PANEL_HEIGHT, MAX_PANEL_HEIGHT])

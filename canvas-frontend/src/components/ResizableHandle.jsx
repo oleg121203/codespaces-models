@@ -8,7 +8,7 @@ const ResizableHandle = ({
   position = 'end' // 'start' | 'end'
 }) => {
   const [isDragging, setIsDragging] = useState(false)
-  const [startPos, setStartPos] = useState(0)
+  const [lastPos, setLastPos] = useState(0)
   const accumulatedDelta = useRef(0)
   const rafId = useRef(null)
 
@@ -16,7 +16,8 @@ const ResizableHandle = ({
     e.preventDefault()
     e.stopPropagation() // Prevent canvas events
     setIsDragging(true)
-    setStartPos(direction === 'horizontal' ? e.clientX : e.clientY)
+    const startPos = direction === 'horizontal' ? e.clientX : e.clientY
+    setLastPos(startPos)
     accumulatedDelta.current = 0
   }, [direction])
 
@@ -25,22 +26,29 @@ const ResizableHandle = ({
 
     e.preventDefault()
     const currentPos = direction === 'horizontal' ? e.clientX : e.clientY
-    const delta = currentPos - startPos
+    const incrementalDelta = currentPos - lastPos
 
     // Adjust delta based on position
-    const adjustedDelta = position === 'start' ? -delta : delta
+    const adjustedDelta = position === 'start' ? -incrementalDelta : incrementalDelta
 
-    // Accumulate delta for smooth performance
-    accumulatedDelta.current = adjustedDelta
+    // Accumulate incremental delta
+    accumulatedDelta.current += adjustedDelta
+
+    // Update last position for next calculation
+    setLastPos(currentPos)
 
     // Use requestAnimationFrame to throttle updates
     if (!rafId.current) {
       rafId.current = requestAnimationFrame(() => {
-        onResize?.(accumulatedDelta.current)
+        if (accumulatedDelta.current !== 0) {
+          console.log('ResizableHandle: calling onResize with delta:', accumulatedDelta.current, 'position:', position, 'direction:', direction)
+          onResize?.(accumulatedDelta.current)
+          accumulatedDelta.current = 0 // Reset after sending
+        }
         rafId.current = null
       })
     }
-  }, [isDragging, startPos, direction, position, onResize])
+  }, [isDragging, lastPos, direction, position, onResize])
 
   const handleMouseUp = useCallback(() => {
     setIsDragging(false)
