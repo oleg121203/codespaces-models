@@ -1,0 +1,50 @@
+{
+  "id": "workflow_xk2xxdxzp",
+  "elements": [
+    {
+      "id": "node_y0wmxbxwv",
+      "type": "model",
+      "position": {
+        "x": 347,
+        "y": 210
+      },
+      "data": {
+        "label": "Model",
+        "description": "model component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T20:07:00.663Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T20:07:01.444Z"
+    },
+    {
+      "id": "node_9shtxuwba",
+      "type": "input",
+      "position": {
+        "x": 50,
+        "y": 80.00000000000003
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T20:09:00.473Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T20:09:01.239Z"
+    }
+  ],
+  "connections": [],
+  "metadata": {},
+  "createdAt": "2025-08-02T20:07:01.444Z",
+  "updatedAt": "2025-08-02T20:09:01.239Z",
+  "version": 2
+}

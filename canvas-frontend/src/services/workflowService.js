@@ -1,20 +1,20 @@
 import axios from 'axios'
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000'
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
 class WorkflowService {
   constructor() {
     this.api = axios.create({
       baseURL: API_BASE_URL,
       headers: {
-        'Content-Type': 'application/json'
-      }
+        'Content-Type': 'application/json',
+      },
     })
 
     // Add response interceptor for error handling
     this.api.interceptors.response.use(
-      (response) => response,
-      (error) => {
+      response => response,
+      error => {
         console.error('API Error:', error)
         throw error
       }
@@ -71,7 +71,7 @@ class WorkflowService {
   async executeWorkflow(workflowId, inputs = {}) {
     try {
       const response = await this.api.post(`/api/workflows/${workflowId}/execute`, {
-        inputs
+        inputs,
       })
       return response.data
     } catch (error) {
@@ -146,7 +146,7 @@ class WorkflowService {
   // Model Management
   async getAvailableModels() {
     try {
-      const response = await this.api.get('/api/models')
+      const response = await this.api.get('/api/v1/models')
       return response.data
     } catch (error) {
       throw new Error(`Failed to get available models: ${error.message}`)
@@ -155,7 +155,7 @@ class WorkflowService {
 
   async testModelConnection(modelConfig) {
     try {
-      const response = await this.api.post('/api/models/test', modelConfig)
+      const response = await this.api.post('/api/v1/models/test', modelConfig)
       return response.data
     } catch (error) {
       throw new Error(`Failed to test model connection: ${error.message}`)
@@ -194,7 +194,7 @@ class WorkflowService {
   async getWorkflowTemplates(type) {
     try {
       const response = await this.api.get('/api/templates', {
-        params: { type }
+        params: { type },
       })
       return response.data
     } catch (error) {
@@ -213,7 +213,10 @@ class WorkflowService {
 
   async saveAsTemplate(workflowId, templateData) {
     try {
-      const response = await this.api.post(`/api/workflows/${workflowId}/save-template`, templateData)
+      const response = await this.api.post(
+        `/api/workflows/${workflowId}/save-template`,
+        templateData
+      )
       return response.data
     } catch (error) {
       throw new Error(`Failed to save as template: ${error.message}`)
@@ -224,19 +227,19 @@ class WorkflowService {
   createWebSocketConnection(workflowId) {
     const wsUrl = API_BASE_URL.replace('http', 'ws') + `/ws/workflow/${workflowId}`
     const ws = new WebSocket(wsUrl)
-    
+
     ws.onopen = () => {
       console.log('WebSocket connected for workflow:', workflowId)
     }
-    
-    ws.onerror = (error) => {
+
+    ws.onerror = error => {
       console.error('WebSocket error:', error)
     }
-    
+
     ws.onclose = () => {
       console.log('WebSocket disconnected for workflow:', workflowId)
     }
-    
+
     return ws
   }
 
@@ -245,7 +248,7 @@ class WorkflowService {
     try {
       const response = await this.api.get(`/api/workflows/${workflowId}/export`, {
         params: { format },
-        responseType: 'blob'
+        responseType: 'blob',
       })
       return response.data
     } catch (error) {
@@ -263,8 +266,8 @@ class WorkflowService {
 
       const response = await this.api.post('/api/workflows/import', formData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+          'Content-Type': 'multipart/form-data',
+        },
       })
       return response.data
     } catch (error) {

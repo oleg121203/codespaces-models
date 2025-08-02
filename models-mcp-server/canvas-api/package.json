@@ -2,10 +2,10 @@
   "name": "canvas-api-server",
   "version": "1.0.0",
   "description": "Canvas API Server for Models MCP",
-  "main": "server.js",
+  "main": "server.cjs",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
+    "start": "node server.cjs",
+    "dev": "node server.cjs",
     "test": "curl -s http://localhost:3000/health || echo 'Server not running'",
     "health": "curl -s http://localhost:3000/health | jq . || curl -s http://localhost:3000/health"
   },

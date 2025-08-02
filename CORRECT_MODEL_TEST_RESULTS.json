@@ -1,0 +1,73 @@
+{
+  "timestamp": "2025-08-02T18:41:56.671Z",
+  "working": [
+    {
+      "model": "Meta-Llama-3.1-405B-Instruct",
+      "response": "{\"id\":\"d6fdcffd-287c-4f73-b84e-bd46a33c765b\",\"model\":\"Meta-Llama-3-405B-Instruct\",\"content\":\"I'm an AI model developed by Meta AI, but I don't have a ..."
+    },
+    {
+      "model": "Meta-Llama-3.1-8B-Instruct",
+      "response": "{\"id\":\"956c381d-eb73-47df-ac53-78bd22f52857\",\"model\":\"Meta-Llama-3.1-8B-Instruct\",\"content\":\"I'm an AI model based on the transformer architecture, sp..."
+    },
+    {
+      "model": "Phi-3-medium-128k-instruct",
+      "response": "{\"id\":\"cmpl-4d6e765185b04ac08a34165584ab541f\",\"model\":\"phi3-medium-128k\",\"content\":\" I am Phi, Microsoft's language model.\",\"usage\":{\"input_tokens\":16..."
+    },
+    {
+      "model": "Phi-3-medium-4k-instruct",
+      "response": "{\"id\":\"chat-0eb302c27b4d439ab330f8d938e38f8e\",\"model\":\"phi3-medium-4k\",\"content\":\" I am Phi, Phi's a Microsoft model.\",\"usage\":{\"input_tokens\":16,\"out..."
+    },
+    {
+      "model": "Phi-3-mini-128k-instruct",
+      "response": "{\"id\":\"cmpl-c2d9eade8ad8431aa0edb0375a4d6afa\",\"model\":\"phi3-mini-128k\",\"content\":\" I am Phi, a large language model developed by Microsoft.\",\"usage\":{..."
+    },
+    {
+      "model": "Phi-3-mini-4k-instruct",
+      "response": "{\"id\":\"cmpl-6782eda5e24943e9ba3ae976778fb74f\",\"model\":\"phi3-mini-4k\",\"content\":\" I am Phi, developed by Microsoft.\",\"usage\":{\"input_tokens\":16,\"output..."
+    },
+    {
+      "model": "Phi-3-small-128k-instruct",
+      "response": "{\"id\":\"chat-434d25ca07564e8ca49ee873e80648dd\",\"model\":\"phi3-small-128k\",\"content\":\"I am Phi, an advanced AI developed by Microsoft.\",\"usage\":{\"input_t..."
+    },
+    {
+      "model": "Phi-3-small-8k-instruct",
+      "response": "{\"id\":\"chat-e3b631b92a2f4230a0a127db7dcbc9ec\",\"model\":\"phi3-small-8k\",\"content\":\"I am Phi, Microsoft's language model.\",\"usage\":{\"input_tokens\":20,\"ou..."
+    },
+    {
+      "model": "Phi-3.5-mini-instruct",
+      "response": "{\"id\":\"chatcmpl-f00e113f-d051-43a0-8bf6-19694d979615\",\"model\":\"phi35-mini-instruct\",\"content\":\" I am Phi, an AI language model created by Microsoft.\",..."
+    },
+    {
+      "model": "Mistral-Nemo",
+      "response": "{\"id\":\"9c5efb877fb343dbaab28f8a9e1dd810\",\"model\":\"mistral-nemo\",\"content\":\"I'm a text-davinci-003 model.\",\"usage\":{\"input_tokens\":16,\"output_tokens\":1..."
+    }
+  ],
+  "failed": [],
+  "total": 22,
+  "successRate": 45,
+  "testedModels": [
+    "gpt-4o",
+    "gpt-4o-mini",
+    "Meta-Llama-3-70B-Instruct",
+    "Meta-Llama-3-8B-Instruct",
+    "Meta-Llama-3.1-405B-Instruct",
+    "Meta-Llama-3.1-70B-Instruct",
+    "Meta-Llama-3.1-8B-Instruct",
+    "Phi-3-medium-128k-instruct",
+    "Phi-3-medium-4k-instruct",
+    "Phi-3-mini-128k-instruct",
+    "Phi-3-mini-4k-instruct",
+    "Phi-3-small-128k-instruct",
+    "Phi-3-small-8k-instruct",
+    "Phi-3.5-mini-instruct",
+    "Mistral-large-2407",
+    "Mistral-Nemo",
+    "Mistral-small",
+    "Cohere-embed-v3-english",
+    "Cohere-embed-v3-multilingual",
+    "AI21-Jamba-Instruct",
+    "text-embedding-3-large",
+    "text-embedding-3-small"
+  ],
+  "notes": "Тест з правильними назвами моделей GitHub API"
+}

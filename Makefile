@@ -1,7 +1,7 @@
 # Canvas MCP Makefile
 # Запуск повного Canvas MCP стеку
 
-.PHONY: help install dev dev-api dev-frontend dev-bg stop clean status logs kill-ports check-ports restart force-restart
+.PHONY: help install dev dev-api dev-frontend dev-mcp dev-bg stop clean status logs kill-ports check-ports restart force-restart
 
 # Кольори для виводу
 GREEN := \033[0;32m
@@ -16,6 +16,8 @@ FRONTEND_PORT := 5173
 # Директорії
 API_DIR := models-mcp-server/canvas-api
 FRONTEND_DIR := canvas-frontend
+MCP_DIR := models-mcp-server
+MCP_BINARY := $(MCP_DIR)/models-mcp-server
 
 help: ## Показати цю довідку
 	@echo "$(GREEN)Canvas MCP - Команди для розробки$(NC)"
@@ -26,6 +28,7 @@ help: ## Показати цю довідку
 	@echo "$(YELLOW)Порти:$(NC)"
 	@echo "  Canvas API: http://localhost:$(API_PORT)"
 	@echo "  Frontend:   http://localhost:$(FRONTEND_PORT)"
+	@echo "  MCP Server: stdio protocol (інтегровано в API)"
 
 install: ## Встановити всі залежності
 	@echo "$(GREEN)Встановлення залежностей Canvas API...$(NC)"
@@ -54,13 +57,32 @@ dev: kill-ports ## Запустити Canvas API + Frontend одночасно (
 	@echo ""
 	@$(MAKE) --no-print-directory -j2 dev-api dev-frontend
 
-dev-api: ## Запустити тільки Canvas API сервер
-	@echo "$(GREEN)🎨 Запуск Canvas API сервера...$(NC)"
-	cd $(API_DIR) && npm start || node server.js
+dev-api: ## Запустити тільки Canvas API сервер (з MCP інтеграцією)
+	@echo "$(GREEN)🎨 Запуск Canvas API сервера з MCP інтеграцією...$(NC)"
+	@# Перевіряємо наявність MCP бінарного файлу
+	@if [ ! -f "$(MCP_BINARY)" ]; then \
+		echo "$(RED)❌ MCP бінарний файл не знайдено: $(MCP_BINARY)$(NC)"; \
+		echo "$(YELLOW)💡 Спробуйте збудувати його: cd $(MCP_DIR) && go build -o models-mcp-server$(NC)"; \
+		exit 1; \
+	fi
+	@# Перевіряємо наявність GITHUB_TOKEN
+	@if [ -z "$$GITHUB_TOKEN" ]; then \
+		echo "$(YELLOW)⚠️  GITHUB_TOKEN не встановлено. Деякі моделі можуть бути недоступні.$(NC)"; \
+	fi
+	cd $(API_DIR) && npm start || node server.cjs
 
 dev-frontend: ## Запустити тільки React фронтенд
 	@echo "$(GREEN)⚡ Запуск React фронтенду...$(NC)"
 	cd $(FRONTEND_DIR) && npm run dev
+
+dev-mcp: ## Тестувати MCP сервер безпосередньо
+	@echo "$(GREEN)🤖 Тестування MCP сервера...$(NC)"
+	@if [ ! -f "$(MCP_BINARY)" ]; then \
+		echo "$(RED)❌ MCP бінарний файл не знайдено: $(MCP_BINARY)$(NC)"; \
+		exit 1; \
+	fi
+	@echo "$(YELLOW)Запуск MCP сервера в тестовому режимі...$(NC)"
+	cd $(MCP_DIR) && echo '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | ./models-mcp-server
 
 dev-bg: ## Запустити обидва сервери у фоновому режимі
 	@echo "$(GREEN)🚀 Запуск Canvas MCP у фоновому режимі...$(NC)"
@@ -133,6 +155,18 @@ test-api: ## Протестувати Canvas API
 	@echo "Templates:"
 	@curl -s http://localhost:$(API_PORT)/api/v1/canvas/templates | jq '.data | length' || echo "API недоступний"
 
+test-mcp: ## Протестувати MCP інтеграцію через API
+	@echo "$(GREEN)🤖 Тестування MCP інтеграції...$(NC)"
+	@echo "MCP статус:"
+	@curl -s http://localhost:$(API_PORT)/api/v1/mcp/status | jq . || curl -s http://localhost:$(API_PORT)/api/v1/mcp/status
+	@echo ""
+	@echo "Доступні моделі:"
+	@curl -s http://localhost:$(API_PORT)/api/v1/models | jq '.data | length' || echo "MCP недоступний"
+
+test-models: ## Протестувати доступність всіх моделей
+	@echo "$(GREEN)🔍 Тестування всіх доступних моделей...$(NC)"
+	@curl -s http://localhost:$(API_PORT)/api/v1/models | jq '.data[] | .name' || echo "Помилка отримання моделей"
+
 open: ## Відкрити Canvas MCP у браузері
 	@echo "$(GREEN)🌐 Відкриття Canvas MCP у браузері...$(NC)"
 	@if command -v xdg-open > /dev/null; then \
@@ -183,6 +217,7 @@ info: ## Показати інформацію про проект
 	@echo "$(YELLOW)Структура проекту:$(NC)"
 	@echo "  📁 $(API_DIR)/ - Canvas API Server (Node.js + Express)"
 	@echo "  📁 $(FRONTEND_DIR)/ - React Frontend (Vite + TailwindCSS)"
+	@echo "  🤖 $(MCP_DIR)/ - MCP Server (Go) + API Integration"
 	@echo ""
 	@echo "$(YELLOW)Основні можливості:$(NC)"
 	@echo "  🎨 Візуальний редактор Canvas"
@@ -190,3 +225,5 @@ info: ## Показати інформацію про проект
 	@echo "  🎯 Шаблони для швидкого старту"
 	@echo "  🔗 REST API для Canvas операцій"
 	@echo "  💾 Генерація коду з Canvas дизайнів"
+	@echo "  🤖 22 AI моделі через GitHub Models API"
+	@echo "  🔌 MCP (Model Context Protocol) інтеграція"

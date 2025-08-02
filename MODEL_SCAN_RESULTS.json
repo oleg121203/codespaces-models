@@ -87,13 +87,9 @@
     {
       "model": "mistral-large",
       "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: mistral-larg..."
-    },
-    {
-      "model": "mistral-7b",
-      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: mistral-7b\",..."
     }
   ],
   "failed": [],
   "total": 38,
-  "successRate": 61
+  "successRate": 58
 }

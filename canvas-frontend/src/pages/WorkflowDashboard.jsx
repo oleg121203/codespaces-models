@@ -1,15 +1,15 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useWorkflow } from '../contexts/WorkflowContext'
-import { 
-  Brain, 
-  Workflow, 
-  Plus, 
-  FolderOpen, 
+import {
+  Brain,
+  Workflow,
+  Plus,
+  FolderOpen,
   Bot,
   Settings,
   ArrowRight,
-  Sparkles
+  Sparkles,
 } from 'lucide-react'
 
 const WorkflowDashboard = () => {
@@ -28,15 +28,15 @@ const WorkflowDashboard = () => {
       borderColor: 'border-purple-600/50',
       features: [
         'AI Model Integration',
-        'Custom Prompts & Templates', 
+        'Custom Prompts & Templates',
         'Memory & Context Management',
         'Tool & Function Calling',
-        'Conditional Logic & Loops'
-      ]
+        'Conditional Logic & Loops',
+      ],
     },
     {
       type: CanvasTypes.WORKFLOW_BUILDER,
-      title: 'Workflow Builder', 
+      title: 'Workflow Builder',
       description: 'Create complex workflows and programs using built agents',
       icon: Workflow,
       color: 'from-green-600 to-teal-700',
@@ -47,42 +47,58 @@ const WorkflowDashboard = () => {
         'API Integrations',
         'Data Transformations',
         'Parallel Processing',
-        'Event-Driven Triggers'
-      ]
-    }
+        'Event-Driven Triggers',
+      ],
+    },
   ]
 
-  const handleCreateWorkflow = (type) => {
+  const handleCreateWorkflow = async type => {
     const name = `New ${type === CanvasTypes.AGENT_BUILDER ? 'Agent' : 'Workflow'}`
-    const workflow = createWorkflow(type, name)
-    navigate(`/workflow/${workflow.id}`)
+    console.log('📋 Dashboard: Creating workflow', { type, name })
+
+    try {
+      const workflow = await createWorkflow(type, name)
+      console.log('📋 Dashboard: Workflow created, navigating to:', workflow?.id)
+
+      if (workflow?.id) {
+        navigate(`/workflow/${workflow.id}`)
+      } else {
+        console.error('❌ Dashboard: No workflow ID returned')
+      }
+    } catch (error) {
+      console.error('❌ Dashboard: Error creating workflow:', error)
+    }
   }
 
-  const handleOpenWorkflow = (workflowId) => {
-    loadWorkflow(workflowId)
-    navigate(`/workflow/${workflowId}`)
+  const handleOpenWorkflow = async workflowId => {
+    try {
+      await loadWorkflow(workflowId)
+      navigate(`/workflow/${workflowId}`)
+    } catch (error) {
+      console.error('❌ Dashboard: Error loading workflow:', error)
+    }
   }
 
-  const getTypeIcon = (type) => {
+  const getTypeIcon = type => {
     return type === CanvasTypes.AGENT_BUILDER ? Brain : Workflow
   }
 
-  const getTypeColor = (type) => {
-    return type === CanvasTypes.AGENT_BUILDER 
-      ? 'text-purple-400 bg-purple-900/30' 
+  const getTypeColor = type => {
+    return type === CanvasTypes.AGENT_BUILDER
+      ? 'text-purple-400 bg-purple-900/30'
       : 'text-green-400 bg-green-900/30'
   }
 
   return (
     <div className="min-h-screen bg-gradient-dark">
       {/* Header */}
-      <div className="bg-dark-800/80 backdrop-blur-md border-b border-dark-600">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="border-b border-dark-600 bg-dark-800/80 backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="py-6">
             <div className="flex items-center">
               <div className="flex items-center">
-                <div className="w-12 h-12 bg-gradient-accent rounded-2xl flex items-center justify-center shadow-glow">
-                  <Sparkles className="w-7 h-7 text-white" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-accent shadow-glow">
+                  <Sparkles className="h-7 w-7 text-white" />
                 </div>
                 <div className="ml-4">
                   <h1 className="text-3xl font-bold text-white">Canvas MCP</h1>
@@ -94,35 +110,35 @@ const WorkflowDashboard = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Canvas Type Selection */}
         <div className="mb-12">
-          <div className="text-center mb-8">
-            <h2 className="text-4xl font-bold text-white mb-4">
-              Choose Your Canvas Type
-            </h2>
-            <p className="text-lg text-dark-300 max-w-2xl mx-auto">
+          <div className="mb-8 text-center">
+            <h2 className="mb-4 text-4xl font-bold text-white">Choose Your Canvas Type</h2>
+            <p className="mx-auto max-w-2xl text-lg text-dark-300">
               Create intelligent agents or build complex workflows with our visual development tools
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {canvasTypes.map((canvas) => {
+          <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2">
+            {canvasTypes.map(canvas => {
               const IconComponent = canvas.icon
               return (
                 <div
                   key={canvas.type}
-                  className={`relative bg-dark-800/50 backdrop-blur-sm rounded-2xl shadow-2xl border-2 transition-all duration-300 hover:shadow-glow hover:scale-105 cursor-pointer ${
-                    selectedType === canvas.type 
-                      ? 'border-accent-primary ring-4 ring-accent-primary/30' 
+                  className={`relative cursor-pointer rounded-2xl border-2 bg-dark-800/50 shadow-2xl backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-glow ${
+                    selectedType === canvas.type
+                      ? 'border-accent-primary ring-4 ring-accent-primary/30'
                       : 'border-dark-600 hover:border-dark-500'
                   } ${canvas.bgColor}`}
                 >
                   <div className="p-8">
                     {/* Icon and Title */}
-                    <div className="flex items-center mb-6">
-                      <div className={`w-16 h-16 bg-gradient-to-br ${canvas.color} rounded-2xl flex items-center justify-center shadow-glow`}>
-                        <IconComponent className="w-8 h-8 text-white" />
+                    <div className="mb-6 flex items-center">
+                      <div
+                        className={`h-16 w-16 bg-gradient-to-br ${canvas.color} flex items-center justify-center rounded-2xl shadow-glow`}
+                      >
+                        <IconComponent className="h-8 w-8 text-white" />
                       </div>
                       <div className="ml-4">
                         <h3 className="text-xl font-bold text-white">{canvas.title}</h3>
@@ -132,11 +148,11 @@ const WorkflowDashboard = () => {
 
                     {/* Features */}
                     <div className="mb-6">
-                      <h4 className="text-sm font-medium text-dark-200 mb-3">Key Features:</h4>
+                      <h4 className="mb-3 text-sm font-medium text-dark-200">Key Features:</h4>
                       <ul className="space-y-2">
                         {canvas.features.map((feature, index) => (
                           <li key={index} className="flex items-center text-sm text-dark-300">
-                            <div className="w-1.5 h-1.5 bg-accent-primary rounded-full mr-3" />
+                            <div className="mr-3 h-1.5 w-1.5 rounded-full bg-accent-primary" />
                             {feature}
                           </li>
                         ))}
@@ -146,11 +162,11 @@ const WorkflowDashboard = () => {
                     {/* Action Button */}
                     <button
                       onClick={() => handleCreateWorkflow(canvas.type)}
-                      className={`w-full bg-gradient-to-r ${canvas.color} text-white py-3 px-6 rounded-xl font-medium hover:shadow-glow transition-all duration-300 flex items-center justify-center group`}
+                      className={`w-full bg-gradient-to-r ${canvas.color} group flex items-center justify-center rounded-xl px-6 py-3 font-medium text-white transition-all duration-300 hover:shadow-glow`}
                     >
-                      <Plus className="w-5 h-5 mr-2" />
+                      <Plus className="mr-2 h-5 w-5" />
                       Create New {canvas.title}
-                      <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                     </button>
                   </div>
                 </div>
@@ -162,30 +178,32 @@ const WorkflowDashboard = () => {
         {/* Recent Workflows */}
         {workflows.length > 0 && (
           <div>
-            <div className="flex items-center justify-between mb-6">
+            <div className="mb-6 flex items-center justify-between">
               <h2 className="text-3xl font-bold text-white">Recent Workflows</h2>
-              <button className="flex items-center text-accent-primary hover:text-accent-secondary font-medium transition-colors">
-                <FolderOpen className="w-5 h-5 mr-2" />
+              <button className="flex items-center font-medium text-accent-primary transition-colors hover:text-accent-secondary">
+                <FolderOpen className="mr-2 h-5 w-5" />
                 View All
               </button>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {workflows.slice(0, 6).map((workflow) => {
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {workflows.slice(0, 6).map(workflow => {
                 const TypeIcon = getTypeIcon(workflow.type)
                 return (
                   <div
                     key={workflow.id}
                     onClick={() => handleOpenWorkflow(workflow.id)}
-                    className="bg-dark-800/50 backdrop-blur-sm rounded-xl border border-dark-600 p-6 hover:shadow-glow hover:border-dark-500 transition-all cursor-pointer group"
+                    className="group cursor-pointer rounded-xl border border-dark-600 bg-dark-800/50 p-6 backdrop-blur-sm transition-all hover:border-dark-500 hover:shadow-glow"
                   >
-                    <div className="flex items-start justify-between mb-4">
+                    <div className="mb-4 flex items-start justify-between">
                       <div className="flex items-center">
-                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${getTypeColor(workflow.type)}`}>
-                          <TypeIcon className="w-5 h-5" />
+                        <div
+                          className={`flex h-10 w-10 items-center justify-center rounded-lg ${getTypeColor(workflow.type)}`}
+                        >
+                          <TypeIcon className="h-5 w-5" />
                         </div>
                         <div className="ml-3">
-                          <h3 className="font-medium text-white group-hover:text-accent-primary transition-colors">
+                          <h3 className="font-medium text-white transition-colors group-hover:text-accent-primary">
                             {workflow.name}
                           </h3>
                           <p className="text-sm text-dark-300">
@@ -195,7 +213,7 @@ const WorkflowDashboard = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-sm text-dark-400 mb-4">
+                    <div className="mb-4 flex items-center justify-between text-sm text-dark-400">
                       <span>{workflow.nodes?.length || 0} nodes</span>
                       <span>{workflow.connections?.length || 0} connections</span>
                     </div>
@@ -212,27 +230,27 @@ const WorkflowDashboard = () => {
 
         {/* Getting Started */}
         {workflows.length === 0 && (
-          <div className="text-center py-12">
-            <div className="max-w-md mx-auto">
-              <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                <Bot className="w-10 h-10 text-gray-400" />
+          <div className="py-12 text-center">
+            <div className="mx-auto max-w-md">
+              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200">
+                <Bot className="h-10 w-10 text-gray-400" />
               </div>
-              <h3 className="text-xl font-medium text-gray-900 mb-2">
+              <h3 className="mb-2 text-xl font-medium text-gray-900">
                 Get Started with Canvas MCP
               </h3>
-              <p className="text-gray-600 mb-6">
+              <p className="mb-6 text-gray-600">
                 Create your first agent or workflow to begin building intelligent applications.
               </p>
               <div className="flex justify-center gap-4">
                 <button
                   onClick={() => handleCreateWorkflow(CanvasTypes.AGENT_BUILDER)}
-                  className="bg-purple-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-purple-700 transition-colors"
+                  className="rounded-lg bg-purple-600 px-6 py-3 font-medium text-white transition-colors hover:bg-purple-700"
                 >
                   Build an Agent
                 </button>
                 <button
                   onClick={() => handleCreateWorkflow(CanvasTypes.WORKFLOW_BUILDER)}
-                  className="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors"
+                  className="rounded-lg bg-green-600 px-6 py-3 font-medium text-white transition-colors hover:bg-green-700"
                 >
                   Create Workflow
                 </button>

@@ -56,12 +56,12 @@ const NodeTypes = {
   FILE_STORAGE: 'file_storage',
   DATABASE_QUERY: 'database_query',
   QUEUE: 'queue',
-  CACHE: 'cache'
+  CACHE: 'cache',
 }
 
 const CanvasTypes = {
   AGENT_BUILDER: 'agent_builder',
-  WORKFLOW_BUILDER: 'workflow_builder'
+  WORKFLOW_BUILDER: 'workflow_builder',
 }
 
 // Workflow reducer
@@ -73,35 +73,33 @@ const workflowReducer = (state, action) => {
         nodes: [...state.nodes, action.payload],
         metadata: {
           ...state.metadata,
-          updatedAt: new Date().toISOString()
-        }
+          updatedAt: new Date().toISOString(),
+        },
       }
 
     case 'UPDATE_NODE':
       return {
         ...state,
         nodes: state.nodes.map(node =>
-          node.id === action.payload.id
-            ? { ...node, ...action.payload.updates }
-            : node
+          node.id === action.payload.id ? { ...node, ...action.payload.updates } : node
         ),
         metadata: {
           ...state.metadata,
-          updatedAt: new Date().toISOString()
-        }
+          updatedAt: new Date().toISOString(),
+        },
       }
 
     case 'DELETE_NODE':
       return {
         ...state,
         nodes: state.nodes.filter(node => node.id !== action.payload),
-        connections: state.connections.filter(conn =>
-          conn.sourceId !== action.payload && conn.targetId !== action.payload
+        connections: state.connections.filter(
+          conn => conn.sourceId !== action.payload && conn.targetId !== action.payload
         ),
         metadata: {
           ...state.metadata,
-          updatedAt: new Date().toISOString()
-        }
+          updatedAt: new Date().toISOString(),
+        },
       }
 
     case 'ADD_CONNECTION':
@@ -110,8 +108,8 @@ const workflowReducer = (state, action) => {
         connections: [...state.connections, action.payload],
         metadata: {
           ...state.metadata,
-          updatedAt: new Date().toISOString()
-        }
+          updatedAt: new Date().toISOString(),
+        },
       }
 
     case 'DELETE_CONNECTION':
@@ -120,8 +118,8 @@ const workflowReducer = (state, action) => {
         connections: state.connections.filter(conn => conn.id !== action.payload),
         metadata: {
           ...state.metadata,
-          updatedAt: new Date().toISOString()
-        }
+          updatedAt: new Date().toISOString(),
+        },
       }
 
     case 'SET_WORKFLOW':
@@ -155,229 +153,243 @@ export const WorkflowProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(false)
 
   // Create new workflow
-  const createWorkflow = useCallback(async (type, name) => {
-    setIsLoading(true)
-    try {
-      const newWorkflow = {
-        id: string.generateId('workflow'),
-        name: name || `Untitled Workflow`,
-        type,
-        nodes: [],
-        connections: [],
-        settings: {
-          gridSize: 20,
-          snapToGrid: true,
-          showGrid: true,
-          autoSave: true,
-          canvasType: type
-        },
-        metadata: {
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          version: '1.0.0',
-          author: 'User'
-        }
-      }
-
-      // Save to local storage first for offline support
-      setWorkflows(prev => [...prev, newWorkflow])
-      dispatch({ type: 'SET_WORKFLOW', payload: newWorkflow })
-
-      // Sync with API server
+  const createWorkflow = useCallback(
+    async (type, name) => {
+      setIsLoading(true)
       try {
-        await apiClient.updateCanvasState(newWorkflow.id, newWorkflow)
-      } catch (apiError) {
-        console.warn('Failed to sync with API server:', apiError)
-        // Continue working offline
-      }
+        const newWorkflow = {
+          id: string.generateId('workflow'),
+          name: name || `Untitled Workflow`,
+          type,
+          nodes: [],
+          connections: [],
+          settings: {
+            gridSize: 20,
+            snapToGrid: true,
+            showGrid: true,
+            autoSave: true,
+            canvasType: type,
+          },
+          metadata: {
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            version: '1.0.0',
+            author: 'User',
+          },
+        }
 
-      toast.success(`Created workflow "${name}"`)
-      return newWorkflow
-    } catch (error) {
-      toast.error('Failed to create workflow')
-      console.error('Error creating workflow:', error)
-    } finally {
-      setIsLoading(false)
-    }
-  }, [setWorkflows])
+        console.log('🆕 Creating new workflow:', { id: newWorkflow.id, type, name })
+
+        // Save to local storage first for offline support
+        setWorkflows(prev => [...prev, newWorkflow])
+        dispatch({ type: 'SET_WORKFLOW', payload: newWorkflow })
+
+        // Sync with API server
+        try {
+          await apiClient.updateCanvasState(newWorkflow.id, newWorkflow)
+          console.log('✅ Workflow synced with API server')
+        } catch (apiError) {
+          console.warn('Failed to sync with API server:', apiError)
+          // Continue working offline
+        }
+
+        toast.success(`Created workflow "${name}"`)
+        console.log('🎉 Workflow created successfully, returning ID:', newWorkflow.id)
+        return newWorkflow
+      } catch (error) {
+        toast.error('Failed to create workflow')
+        console.error('Error creating workflow:', error)
+        throw error // Re-throw the error so the caller can handle it
+      } finally {
+        setIsLoading(false)
+      }
+    },
+    [setWorkflows]
+  )
 
   // Load workflow
-  const loadWorkflow = useCallback(async (workflowId) => {
-    setIsLoading(true)
-    try {
-      // Try to load from API first
-      let workflow = null
+  const loadWorkflow = useCallback(
+    async workflowId => {
+      setIsLoading(true)
       try {
-        const apiResponse = await apiClient.getCanvasState(workflowId)
-        if (apiResponse.success) {
-          workflow = apiResponse.data
+        // Try to load from API first
+        let workflow = null
+        try {
+          const apiResponse = await apiClient.getCanvasState(workflowId)
+          if (apiResponse.success) {
+            workflow = apiResponse.data
+          }
+        } catch (apiError) {
+          console.warn('Failed to load from API server:', apiError)
+          // Fall back to local storage
         }
-      } catch (apiError) {
-        console.warn('Failed to load from API server:', apiError)
-        // Fall back to local storage
-      }
 
-      // If not found in API, try local storage
-      if (!workflow) {
-        workflow = workflows.find(w => w.id === workflowId)
-      }
+        // If not found in API, try local storage
+        if (!workflow) {
+          workflow = workflows.find(w => w.id === workflowId)
+        }
 
-      if (workflow) {
-        dispatch({ type: 'SET_WORKFLOW', payload: workflow })
-        setSelectedNodes([])
-        setSelectedConnections([])
-        toast.success(`Loaded workflow "${workflow.name}"`)
-      } else {
-        toast.error('Workflow not found')
+        if (workflow) {
+          dispatch({ type: 'SET_WORKFLOW', payload: workflow })
+          setSelectedNodes([])
+          setSelectedConnections([])
+          toast.success(`Loaded workflow "${workflow.name}"`)
+        } else {
+          toast.error('Workflow not found')
+        }
+      } catch (error) {
+        toast.error('Failed to load workflow')
+        console.error('Error loading workflow:', error)
+      } finally {
+        setIsLoading(false)
       }
-    } catch (error) {
-      toast.error('Failed to load workflow')
-      console.error('Error loading workflow:', error)
-    } finally {
-      setIsLoading(false)
-    }
-  }, [workflows])
+    },
+    [workflows]
+  )
 
   // Node operations
-  const addNode = useCallback(async (nodeData) => {
-    if (!currentWorkflow) return
+  const addNode = useCallback(
+    async nodeData => {
+      if (!currentWorkflow) return
 
-    const newNode = {
-      id: string.generateId('node'),
-      type: nodeData.type,
-      position: nodeData.position || { x: 100, y: 100 },
-      data: nodeData.data || {},
-      inputs: nodeData.inputs || [],
-      outputs: nodeData.outputs || [],
-      config: nodeData.config || {},
-      metadata: {
-        createdAt: new Date().toISOString()
+      const newNode = {
+        id: string.generateId('node'),
+        type: nodeData.type,
+        position: nodeData.position || { x: 100, y: 100 },
+        data: nodeData.data || {},
+        inputs: nodeData.inputs || [],
+        outputs: nodeData.outputs || [],
+        config: nodeData.config || {},
+        metadata: {
+          createdAt: new Date().toISOString(),
+        },
       }
-    }
 
-    dispatch({ type: 'ADD_NODE', payload: newNode })
+      dispatch({ type: 'ADD_NODE', payload: newNode })
 
-    const updatedWorkflow = {
-      ...currentWorkflow,
-      nodes: [...currentWorkflow.nodes, newNode],
-      metadata: {
-        ...currentWorkflow.metadata,
-        updatedAt: new Date().toISOString()
+      const updatedWorkflow = {
+        ...currentWorkflow,
+        nodes: [...currentWorkflow.nodes, newNode],
+        metadata: {
+          ...currentWorkflow.metadata,
+          updatedAt: new Date().toISOString(),
+        },
       }
-    }
 
-    // Update local storage
-    setWorkflows(prev =>
-      prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
-    )
+      // Update local storage
+      setWorkflows(prev => prev.map(w => (w.id === currentWorkflow.id ? updatedWorkflow : w)))
 
-    // Sync with API
-    try {
-      await apiClient.addElement(currentWorkflow.id, {
-        ...newNode,
-        elementType: 'node'
-      })
-    } catch (apiError) {
-      console.warn('Failed to sync node addition with API:', apiError)
-    }
+      // Sync with API
+      try {
+        await apiClient.addElement(currentWorkflow.id, {
+          ...newNode,
+          elementType: 'node',
+        })
+      } catch (apiError) {
+        console.warn('Failed to sync node addition with API:', apiError)
+      }
 
-    toast.success(`Added ${nodeData.type} node`)
-    return newNode
-  }, [currentWorkflow, setWorkflows])
+      toast.success(`Added ${nodeData.type} node`)
+      return newNode
+    },
+    [currentWorkflow, setWorkflows]
+  )
 
-  const updateNode = useCallback((nodeId, updates) => {
-    if (!currentWorkflow) return
+  const updateNode = useCallback(
+    (nodeId, updates) => {
+      if (!currentWorkflow) return
 
-    dispatch({ type: 'UPDATE_NODE', payload: { id: nodeId, updates } })
+      dispatch({ type: 'UPDATE_NODE', payload: { id: nodeId, updates } })
 
-    const updatedWorkflow = {
-      ...currentWorkflow,
-      nodes: currentWorkflow.nodes.map(node =>
-        node.id === nodeId ? { ...node, ...updates } : node
-      )
-    }
+      const updatedWorkflow = {
+        ...currentWorkflow,
+        nodes: currentWorkflow.nodes.map(node =>
+          node.id === nodeId ? { ...node, ...updates } : node
+        ),
+      }
 
-    setWorkflows(prev =>
-      prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
-    )
-  }, [currentWorkflow, setWorkflows])
+      setWorkflows(prev => prev.map(w => (w.id === currentWorkflow.id ? updatedWorkflow : w)))
+    },
+    [currentWorkflow, setWorkflows]
+  )
 
-  const deleteNode = useCallback((nodeId) => {
-    if (!currentWorkflow) return
+  const deleteNode = useCallback(
+    nodeId => {
+      if (!currentWorkflow) return
 
-    dispatch({ type: 'DELETE_NODE', payload: nodeId })
+      dispatch({ type: 'DELETE_NODE', payload: nodeId })
 
-    const updatedWorkflow = {
-      ...currentWorkflow,
-      nodes: currentWorkflow.nodes.filter(node => node.id !== nodeId),
-      connections: currentWorkflow.connections.filter(conn =>
-        conn.sourceId !== nodeId && conn.targetId !== nodeId
-      )
-    }
+      const updatedWorkflow = {
+        ...currentWorkflow,
+        nodes: currentWorkflow.nodes.filter(node => node.id !== nodeId),
+        connections: currentWorkflow.connections.filter(
+          conn => conn.sourceId !== nodeId && conn.targetId !== nodeId
+        ),
+      }
 
-    setWorkflows(prev =>
-      prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
-    )
+      setWorkflows(prev => prev.map(w => (w.id === currentWorkflow.id ? updatedWorkflow : w)))
 
-    setSelectedNodes(prev => prev.filter(id => id !== nodeId))
-    toast.success('Node deleted')
-  }, [currentWorkflow, setWorkflows])
+      setSelectedNodes(prev => prev.filter(id => id !== nodeId))
+      toast.success('Node deleted')
+    },
+    [currentWorkflow, setWorkflows]
+  )
 
   // Connection operations
-  const addConnection = useCallback((connectionData) => {
-    if (!currentWorkflow) return
+  const addConnection = useCallback(
+    connectionData => {
+      if (!currentWorkflow) return
 
-    const newConnection = {
-      id: string.generateId('connection'),
-      sourceId: connectionData.sourceId,
-      targetId: connectionData.targetId,
-      sourcePort: connectionData.sourcePort || 'output',
-      targetPort: connectionData.targetPort || 'input',
-      metadata: {
-        createdAt: new Date().toISOString()
+      const newConnection = {
+        id: string.generateId('connection'),
+        sourceId: connectionData.sourceId,
+        targetId: connectionData.targetId,
+        sourcePort: connectionData.sourcePort || 'output',
+        targetPort: connectionData.targetPort || 'input',
+        metadata: {
+          createdAt: new Date().toISOString(),
+        },
       }
-    }
 
-    dispatch({ type: 'ADD_CONNECTION', payload: newConnection })
+      dispatch({ type: 'ADD_CONNECTION', payload: newConnection })
 
-    const updatedWorkflow = {
-      ...currentWorkflow,
-      connections: [...currentWorkflow.connections, newConnection]
-    }
+      const updatedWorkflow = {
+        ...currentWorkflow,
+        connections: [...currentWorkflow.connections, newConnection],
+      }
 
-    setWorkflows(prev =>
-      prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
-    )
+      setWorkflows(prev => prev.map(w => (w.id === currentWorkflow.id ? updatedWorkflow : w)))
 
-    toast.success('Connection created')
-    return newConnection
-  }, [currentWorkflow, setWorkflows])
+      toast.success('Connection created')
+      return newConnection
+    },
+    [currentWorkflow, setWorkflows]
+  )
 
-  const deleteConnection = useCallback((connectionId) => {
-    if (!currentWorkflow) return
+  const deleteConnection = useCallback(
+    connectionId => {
+      if (!currentWorkflow) return
 
-    dispatch({ type: 'DELETE_CONNECTION', payload: connectionId })
+      dispatch({ type: 'DELETE_CONNECTION', payload: connectionId })
 
-    const updatedWorkflow = {
-      ...currentWorkflow,
-      connections: currentWorkflow.connections.filter(conn => conn.id !== connectionId)
-    }
+      const updatedWorkflow = {
+        ...currentWorkflow,
+        connections: currentWorkflow.connections.filter(conn => conn.id !== connectionId),
+      }
 
-    setWorkflows(prev =>
-      prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
-    )
+      setWorkflows(prev => prev.map(w => (w.id === currentWorkflow.id ? updatedWorkflow : w)))
 
-    setSelectedConnections(prev => prev.filter(id => id !== connectionId))
-    toast.success('Connection deleted')
-  }, [currentWorkflow, setWorkflows])
+      setSelectedConnections(prev => prev.filter(id => id !== connectionId))
+      toast.success('Connection deleted')
+    },
+    [currentWorkflow, setWorkflows]
+  )
 
   // Selection operations
   const selectNode = useCallback((nodeId, multiSelect = false) => {
     if (multiSelect) {
       setSelectedNodes(prev =>
-        prev.includes(nodeId)
-          ? prev.filter(id => id !== nodeId)
-          : [...prev, nodeId]
+        prev.includes(nodeId) ? prev.filter(id => id !== nodeId) : [...prev, nodeId]
       )
     } else {
       setSelectedNodes([nodeId])
@@ -417,7 +429,7 @@ export const WorkflowProvider = ({ children }) => {
     // Workflow operations
     createWorkflow,
     loadWorkflow,
-    setCurrentWorkflow: (workflow) => dispatch({ type: 'SET_WORKFLOW', payload: workflow }),
+    setCurrentWorkflow: workflow => dispatch({ type: 'SET_WORKFLOW', payload: workflow }),
 
     // Node operations
     addNode,
@@ -435,14 +447,10 @@ export const WorkflowProvider = ({ children }) => {
 
     // Constants
     NodeTypes,
-    CanvasTypes
+    CanvasTypes,
   }
 
-  return (
-    <WorkflowContext.Provider value={value}>
-      {children}
-    </WorkflowContext.Provider>
-  )
+  return <WorkflowContext.Provider value={value}>{children}</WorkflowContext.Provider>
 }
 
 export { NodeTypes }
