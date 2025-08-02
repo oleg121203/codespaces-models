@@ -6,7 +6,7 @@ import toast from 'react-hot-toast'
 const NodeTypes = {
   // Agent Builder Node Types
   INPUT: 'input',
-  OUTPUT: 'output', 
+  OUTPUT: 'output',
   MODEL: 'model',
   PROMPT: 'prompt',
   FUNCTION: 'function',
@@ -14,7 +14,7 @@ const NodeTypes = {
   LOOP: 'loop',
   MEMORY: 'memory',
   TOOL: 'tool',
-  
+
   // Workflow Builder Node Types
   START: 'start',
   END: 'end',
@@ -49,8 +49,8 @@ const workflowReducer = (state, action) => {
     case 'UPDATE_NODE':
       return {
         ...state,
-        nodes: state.nodes.map(node => 
-          node.id === action.payload.id 
+        nodes: state.nodes.map(node =>
+          node.id === action.payload.id
             ? { ...node, ...action.payload.updates }
             : node
         ),
@@ -64,7 +64,7 @@ const workflowReducer = (state, action) => {
       return {
         ...state,
         nodes: state.nodes.filter(node => node.id !== action.payload),
-        connections: state.connections.filter(conn => 
+        connections: state.connections.filter(conn =>
           conn.sourceId !== action.payload && conn.targetId !== action.payload
         ),
         metadata: {
@@ -114,10 +114,10 @@ export const useWorkflow = () => {
 export const WorkflowProvider = ({ children }) => {
   // Persistent storage for workflows
   const [workflows, setWorkflows] = useLocalStorage('workflows', [])
-  
+
   // Current workflow state with reducer
   const [currentWorkflow, dispatch] = useReducer(workflowReducer, null)
-  
+
   // UI state
   const [selectedNodes, setSelectedNodes] = useState([])
   const [selectedConnections, setSelectedConnections] = useState([])
@@ -149,7 +149,7 @@ export const WorkflowProvider = ({ children }) => {
     setWorkflows(prev => [...prev, newWorkflow])
     dispatch({ type: 'SET_WORKFLOW', payload: newWorkflow })
     toast.success(`Created workflow "${name}"`)
-    
+
     return newWorkflow
   }, [setWorkflows])
 
@@ -192,16 +192,16 @@ export const WorkflowProvider = ({ children }) => {
     }
 
     dispatch({ type: 'ADD_NODE', payload: newNode })
-    
+
     const updatedWorkflow = {
       ...currentWorkflow,
       nodes: [...currentWorkflow.nodes, newNode]
     }
-    
-    setWorkflows(prev => 
+
+    setWorkflows(prev =>
       prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
     )
-    
+
     toast.success(`Added ${nodeData.type} node`)
     return newNode
   }, [currentWorkflow, setWorkflows])
@@ -210,15 +210,15 @@ export const WorkflowProvider = ({ children }) => {
     if (!currentWorkflow) return
 
     dispatch({ type: 'UPDATE_NODE', payload: { id: nodeId, updates } })
-    
+
     const updatedWorkflow = {
       ...currentWorkflow,
-      nodes: currentWorkflow.nodes.map(node => 
+      nodes: currentWorkflow.nodes.map(node =>
         node.id === nodeId ? { ...node, ...updates } : node
       )
     }
-    
-    setWorkflows(prev => 
+
+    setWorkflows(prev =>
       prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
     )
   }, [currentWorkflow, setWorkflows])
@@ -227,19 +227,19 @@ export const WorkflowProvider = ({ children }) => {
     if (!currentWorkflow) return
 
     dispatch({ type: 'DELETE_NODE', payload: nodeId })
-    
+
     const updatedWorkflow = {
       ...currentWorkflow,
       nodes: currentWorkflow.nodes.filter(node => node.id !== nodeId),
-      connections: currentWorkflow.connections.filter(conn => 
+      connections: currentWorkflow.connections.filter(conn =>
         conn.sourceId !== nodeId && conn.targetId !== nodeId
       )
     }
-    
-    setWorkflows(prev => 
+
+    setWorkflows(prev =>
       prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
     )
-    
+
     setSelectedNodes(prev => prev.filter(id => id !== nodeId))
     toast.success('Node deleted')
   }, [currentWorkflow, setWorkflows])
@@ -260,16 +260,16 @@ export const WorkflowProvider = ({ children }) => {
     }
 
     dispatch({ type: 'ADD_CONNECTION', payload: newConnection })
-    
+
     const updatedWorkflow = {
       ...currentWorkflow,
       connections: [...currentWorkflow.connections, newConnection]
     }
-    
-    setWorkflows(prev => 
+
+    setWorkflows(prev =>
       prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
     )
-    
+
     toast.success('Connection created')
     return newConnection
   }, [currentWorkflow, setWorkflows])
@@ -278,16 +278,16 @@ export const WorkflowProvider = ({ children }) => {
     if (!currentWorkflow) return
 
     dispatch({ type: 'DELETE_CONNECTION', payload: connectionId })
-    
+
     const updatedWorkflow = {
       ...currentWorkflow,
       connections: currentWorkflow.connections.filter(conn => conn.id !== connectionId)
     }
-    
-    setWorkflows(prev => 
+
+    setWorkflows(prev =>
       prev.map(w => w.id === currentWorkflow.id ? updatedWorkflow : w)
     )
-    
+
     setSelectedConnections(prev => prev.filter(id => id !== connectionId))
     toast.success('Connection deleted')
   }, [currentWorkflow, setWorkflows])
@@ -295,8 +295,8 @@ export const WorkflowProvider = ({ children }) => {
   // Selection operations
   const selectNode = useCallback((nodeId, multiSelect = false) => {
     if (multiSelect) {
-      setSelectedNodes(prev => 
-        prev.includes(nodeId) 
+      setSelectedNodes(prev =>
+        prev.includes(nodeId)
           ? prev.filter(id => id !== nodeId)
           : [...prev, nodeId]
       )
@@ -308,8 +308,8 @@ export const WorkflowProvider = ({ children }) => {
 
   const selectConnection = useCallback((connectionId, multiSelect = false) => {
     if (multiSelect) {
-      setSelectedConnections(prev => 
-        prev.includes(connectionId) 
+      setSelectedConnections(prev =>
+        prev.includes(connectionId)
           ? prev.filter(id => id !== connectionId)
           : [...prev, connectionId]
       )
@@ -328,30 +328,32 @@ export const WorkflowProvider = ({ children }) => {
     // State
     workflows,
     currentWorkflow,
+    nodes: currentWorkflow?.nodes || [],
+    connections: currentWorkflow?.connections || [],
     selectedNodes,
     selectedConnections,
     isLoading,
     canvasType: currentWorkflow?.type || CanvasTypes.AGENT_BUILDER,
-    
+
     // Workflow operations
     createWorkflow,
     loadWorkflow,
     setCurrentWorkflow: (workflow) => dispatch({ type: 'SET_WORKFLOW', payload: workflow }),
-    
+
     // Node operations
     addNode,
     updateNode,
     deleteNode,
-    
+
     // Connection operations
     addConnection,
     deleteConnection,
-    
+
     // Selection operations
     selectNode,
     selectConnection,
     clearSelection,
-    
+
     // Constants
     NodeTypes,
     CanvasTypes

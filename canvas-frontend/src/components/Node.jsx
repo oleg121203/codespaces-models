@@ -1,10 +1,10 @@
 import { useCallback } from 'react'
 import { Trash2, Copy, Edit3 } from 'lucide-react'
 
-const Node = ({ 
-  node, 
-  isSelected, 
-  onClick, 
+const Node = ({
+  node,
+  isSelected,
+  onClick,
   onDragStart,
   onConnectionStart,
   onConnectionEnd,
@@ -26,7 +26,7 @@ const Node = ({
         text: 'text-white'
       },
       output: {
-        bg: 'from-red-600 to-red-700', 
+        bg: 'from-red-600 to-red-700',
         border: 'border-red-800',
         text: 'text-white'
       },
@@ -65,6 +65,41 @@ const Node = ({
         border: 'border-pink-800',
         text: 'text-white'
       },
+      data_source: {
+        bg: 'from-blue-600 to-blue-700',
+        border: 'border-blue-800',
+        text: 'text-white'
+      },
+      data_processor: {
+        bg: 'from-indigo-600 to-indigo-700',
+        border: 'border-indigo-800',
+        text: 'text-white'
+      },
+      visualizer: {
+        bg: 'from-teal-600 to-teal-700',
+        border: 'border-teal-800',
+        text: 'text-white'
+      },
+      aggregator: {
+        bg: 'from-sky-600 to-sky-700',
+        border: 'border-sky-800',
+        text: 'text-white'
+      },
+      filter: {
+        bg: 'from-amber-600 to-amber-700',
+        border: 'border-amber-800',
+        text: 'text-white'
+      },
+      insight_generator: {
+        bg: 'from-fuchsia-600 to-fuchsia-700',
+        border: 'border-fuchsia-800',
+        text: 'text-white'
+      },
+      report_builder: {
+        bg: 'from-rose-600 to-rose-700',
+        border: 'border-rose-800',
+        text: 'text-white'
+      },
       default: {
         bg: 'from-gray-600 to-gray-700',
         border: 'border-gray-800',
@@ -83,7 +118,7 @@ const Node = ({
       portType,
       portId
     })
-    
+
     if (isConnecting && connectionStart) {
       if (connectionStart.nodeId === node.id && connectionStart.portType === portType && connectionStart.portId === portId) {
         return 'connecting' // Currently connecting from this port
@@ -96,15 +131,15 @@ const Node = ({
       }
       return 'inactive' // Incompatible port
     }
-    
+
     // Check if port has connections - using the connections prop
-    const hasConnection = connections?.some(conn => 
+    const hasConnection = connections?.some(conn =>
       (portType === 'input' && conn.targetId === node.id && conn.targetPort === portId) ||
       (portType === 'output' && conn.sourceId === node.id && conn.sourcePort === portId)
     )
-    
+
     console.log(`🎯 Port state result for ${node.id}:${portType}:${portId} = ${hasConnection ? 'connected' : 'default'}`)
-    
+
     return hasConnection ? 'connected' : 'default'
   }
 
@@ -142,6 +177,45 @@ const Node = ({
           { id: 'true', label: 'True' },
           { id: 'false', label: 'False' }
         ]
+        break
+      case 'data_source':
+        ports.outputs = [
+          { id: 'data', label: 'Data' },
+          { id: 'metadata', label: 'Metadata' }
+        ]
+        break
+      case 'data_processor':
+        ports.inputs = [{ id: 'data', label: 'Data' }]
+        ports.outputs = [{ id: 'processed', label: 'Processed' }]
+        break
+      case 'visualizer':
+        ports.inputs = [{ id: 'data', label: 'Data' }]
+        ports.outputs = [{ id: 'chart', label: 'Chart' }]
+        break
+      case 'aggregator':
+        ports.inputs = [{ id: 'data', label: 'Data' }]
+        ports.outputs = [{ id: 'aggregated', label: 'Aggregated' }]
+        break
+      case 'filter':
+        ports.inputs = [
+          { id: 'data', label: 'Data' },
+          { id: 'criteria', label: 'Criteria' }
+        ]
+        ports.outputs = [{ id: 'filtered', label: 'Filtered' }]
+        break
+      case 'insight_generator':
+        ports.inputs = [{ id: 'data', label: 'Data' }]
+        ports.outputs = [
+          { id: 'insights', label: 'Insights' },
+          { id: 'summary', label: 'Summary' }
+        ]
+        break
+      case 'report_builder':
+        ports.inputs = [
+          { id: 'data', label: 'Data' },
+          { id: 'template', label: 'Template' }
+        ]
+        ports.outputs = [{ id: 'report', label: 'Report' }]
         break
       default:
         ports.inputs = [{ id: 'input', label: 'Input' }]
@@ -183,7 +257,7 @@ const Node = ({
   }
 
   return (
-    <div 
+    <div
       className={`
         relative w-48 h-24 rounded-xl shadow-lg transition-all duration-200 cursor-pointer opacity-75
         bg-gradient-to-br ${colors.bg} ${colors.border} border-2
@@ -207,9 +281,9 @@ const Node = ({
         {ports.inputs.map((port, index) => {
           const portState = getPortState('input', port.id)
           const portY = -16 + (index * 16) // Distribute ports vertically
-          
+
           return (
-            <div 
+            <div
               key={`input-${port.id}`}
               className="relative group"
               style={{ top: `${portY}px` }}
@@ -229,7 +303,7 @@ const Node = ({
                   <div className="absolute inset-1 bg-white rounded-full" />
                 )}
               </div>
-              
+
               {/* Port Label */}
               <div className="absolute left-5 top-1/2 transform -translate-y-1/2 text-xs text-gray-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
                 {port.label}
@@ -244,9 +318,9 @@ const Node = ({
         {ports.outputs.map((port, index) => {
           const portState = getPortState('output', port.id)
           const portY = -16 + (index * 16) // Distribute ports vertically
-          
+
           return (
-            <div 
+            <div
               key={`output-${port.id}`}
               className="relative group"
               style={{ top: `${portY}px` }}
@@ -266,7 +340,7 @@ const Node = ({
                   <div className="absolute inset-1 bg-white rounded-full" />
                 )}
               </div>
-              
+
               {/* Port Label */}
               <div className="absolute right-5 top-1/2 transform -translate-y-1/2 text-xs text-gray-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
                 {port.label}

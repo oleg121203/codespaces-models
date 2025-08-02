@@ -1,6 +1,7 @@
 // React import removed - using JSX transform
 import { useWorkflow } from '../contexts/WorkflowContext'
-import { 
+import './NodePalette.css'
+import {
   Brain,
   MessageSquare,
   Settings,
@@ -20,74 +21,130 @@ import {
   MousePointer
 } from 'lucide-react'
 
-const NodePalette = ({ canvasType, onNodeDrop }) => {
+const NodePalette = ({ canvasType, onNodeDrop: _onNodeDrop }) => {
   const { NodeTypes, CanvasTypes } = useWorkflow()
 
   const getNodesForType = () => {
     if (canvasType === CanvasTypes.AGENT_BUILDER) {
       return [
+        // Основні компоненти агента
         {
           type: NodeTypes.INPUT,
           label: 'Input',
           icon: MessageSquare,
           description: 'Receives input data or messages',
-          category: 'IO'
+          category: 'Agent Core'
         },
         {
           type: NodeTypes.OUTPUT,
           label: 'Output',
           icon: MessageSquare,
           description: 'Sends output data or responses',
-          category: 'IO'
+          category: 'Agent Core'
         },
         {
           type: NodeTypes.MODEL,
           label: 'AI Model',
           icon: Brain,
           description: 'Large Language Model for processing',
-          category: 'AI'
+          category: 'Agent Core'
         },
         {
           type: NodeTypes.PROMPT,
           label: 'Prompt',
           icon: MessageSquare,
           description: 'Prompt template and formatting',
-          category: 'AI'
+          category: 'Agent Core'
         },
+
+        // Логіка агента
         {
           type: NodeTypes.FUNCTION,
           label: 'Function',
           icon: Code,
           description: 'Custom function or code execution',
-          category: 'Logic'
+          category: 'Agent Logic'
         },
         {
           type: NodeTypes.CONDITION,
           label: 'Condition',
           icon: GitBranch,
           description: 'Conditional branching logic',
-          category: 'Logic'
+          category: 'Agent Logic'
         },
         {
           type: NodeTypes.LOOP,
           label: 'Loop',
           icon: Repeat,
           description: 'Iterative processing loop',
-          category: 'Logic'
+          category: 'Agent Logic'
         },
         {
           type: NodeTypes.MEMORY,
           label: 'Memory',
           icon: Database,
           description: 'Store and retrieve context',
-          category: 'Data'
+          category: 'Agent Logic'
         },
+
+        // Інструменти та інтеграції
         {
           type: NodeTypes.TOOL,
           label: 'Tool',
           icon: Wrench,
           description: 'External tool or API integration',
-          category: 'Integration'
+          category: 'Tools'
+        },
+
+        // Аналітичні інструменти
+        {
+          type: 'data_source',
+          label: 'Data Source',
+          icon: Database,
+          description: 'Connect to external data sources',
+          category: 'Analytics Tools'
+        },
+        {
+          type: 'data_processor',
+          label: 'Data Processor',
+          icon: Settings,
+          description: 'Process and transform data',
+          category: 'Analytics Tools'
+        },
+        {
+          type: 'visualizer',
+          label: 'Visualizer',
+          icon: Globe,
+          description: 'Create charts and visualizations',
+          category: 'Analytics Tools'
+        },
+        {
+          type: 'aggregator',
+          label: 'Aggregator',
+          icon: Merge,
+          description: 'Aggregate and summarize data',
+          category: 'Analytics Tools'
+        },
+        {
+          type: 'filter',
+          label: 'Filter',
+          icon: Shuffle,
+          description: 'Filter data by conditions',
+          category: 'Analytics Tools'
+        },
+        {
+          type: 'insight_generator',
+          label: 'Insight Generator',
+          icon: Zap,
+          description: 'Generate insights from data',
+          category: 'Analytics Tools'
+        },
+        {
+          type: 'report_builder',
+          label: 'Report Builder',
+          icon: Bot,
+          description: 'Build comprehensive reports',
+          category: 'Analytics Tools'
         }
       ]
     } else if (canvasType === CanvasTypes.WORKFLOW_BUILDER) {
@@ -177,7 +234,7 @@ const NodePalette = ({ canvasType, onNodeDrop }) => {
 
   return (
     <div className="h-full bg-dark-800/50 backdrop-blur-sm flex flex-col">
-      <div className="p-4 border-b border-dark-600">
+      <div className="p-4 border-b border-dark-600 flex-shrink-0">
         <h3 className="text-lg font-semibold text-white mb-2">
           {canvasType === CanvasTypes.AGENT_BUILDER ? 'Agent Components' : 'Workflow Components'}
         </h3>
@@ -186,14 +243,16 @@ const NodePalette = ({ canvasType, onNodeDrop }) => {
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2">
+      <div
+        className="flex-1 overflow-y-auto p-2 min-h-0 node-palette-scroll"
+      >
         {categories.map(category => (
-          <div key={category} className="mb-4">
-            <h4 className="text-xs font-medium text-dark-200 uppercase tracking-wider mb-2 px-2">
+          <div key={category} className="mb-6">
+            <h4 className="text-xs font-medium text-dark-200 uppercase tracking-wider mb-3 px-2 sticky top-0 bg-dark-800/90 backdrop-blur-sm py-1">
               {category}
             </h4>
-            
-            <div className="space-y-1">
+
+            <div className="space-y-2">
               {nodes
                 .filter(node => node.category === category)
                 .map(node => {
@@ -203,18 +262,18 @@ const NodePalette = ({ canvasType, onNodeDrop }) => {
                       key={node.type}
                       draggable
                       onDragStart={(e) => handleDragStart(e, node.type)}
-                      className="flex items-center p-2 rounded-lg border border-dark-600 bg-dark-700/50 hover:bg-dark-600/70 hover:border-dark-500 cursor-grab active:cursor-grabbing transition-all group hover:shadow-lg"
+                      className="flex items-center p-3 rounded-lg border border-dark-600 bg-dark-700/50 hover:bg-dark-600/70 hover:border-dark-500 cursor-grab active:cursor-grabbing transition-all group hover:shadow-lg"
                       title={node.description}
                     >
-                      <div className="w-8 h-8 rounded-lg bg-gradient-accent flex items-center justify-center mr-3 group-hover:shadow-glow transition-all">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-accent flex items-center justify-center mr-3 group-hover:shadow-glow transition-all flex-shrink-0">
                         <IconComponent className="w-4 h-4 text-white" />
                       </div>
-                      
+
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-white group-hover:text-accent-primary transition-colors truncate">
                           {node.label}
                         </p>
-                        <p className="text-xs text-dark-300 group-hover:text-dark-200 transition-colors truncate">
+                        <p className="text-xs text-dark-300 group-hover:text-dark-200 transition-colors line-clamp-2 leading-relaxed">
                           {node.description}
                         </p>
                       </div>
@@ -227,7 +286,7 @@ const NodePalette = ({ canvasType, onNodeDrop }) => {
       </div>
 
       {/* Tips */}
-      <div className="p-4 border-t border-dark-600 bg-dark-800/80">
+      <div className="p-4 border-t border-dark-600 bg-dark-800/80 flex-shrink-0">
         <h4 className="text-xs font-medium text-dark-200 mb-2">Tips</h4>
         <ul className="text-xs text-dark-400 space-y-1">
           <li>• Drag nodes to canvas</li>

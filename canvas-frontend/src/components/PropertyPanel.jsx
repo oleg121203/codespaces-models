@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 import { X, Settings, Code, Database, Zap } from 'lucide-react'
 
-const PropertyPanel = ({ 
-  selectedNodes, 
-  selectedConnections, 
-  onUpdateNode, 
-  canvasType 
+const PropertyPanel = ({
+  selectedNodes,
+  selectedConnections,
+  onUpdateNode,
+  canvasType
 }) => {
   const [activeTab, setActiveTab] = useState('properties')
 
@@ -273,6 +273,188 @@ const PropertyPanel = ({
                 rows={3}
                 placeholder='{"Content-Type": "application/json"}'
                 className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary font-mono"
+              />
+            </div>
+          </div>
+        )
+
+      case 'data_source':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                Source Type
+              </label>
+              <select
+                value={node.data.config?.sourceType || 'csv'}
+                onChange={(e) => updateNodeConfig('sourceType', e.target.value)}
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+              >
+                <option value="csv">CSV File</option>
+                <option value="json">JSON File</option>
+                <option value="api">REST API</option>
+                <option value="database">Database</option>
+                <option value="excel">Excel File</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                Connection String / URL
+              </label>
+              <input
+                type="text"
+                value={node.data.config?.connection || ''}
+                onChange={(e) => updateNodeConfig('connection', e.target.value)}
+                placeholder="https://api.example.com/data or file path"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                Refresh Interval (seconds)
+              </label>
+              <input
+                type="number"
+                value={node.data.config?.refreshInterval || 60}
+                onChange={(e) => updateNodeConfig('refreshInterval', parseInt(e.target.value))}
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+              />
+            </div>
+          </div>
+        )
+
+      case 'data_processor':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                Processing Type
+              </label>
+              <select
+                value={node.data.config?.processingType || 'clean'}
+                onChange={(e) => updateNodeConfig('processingType', e.target.value)}
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+              >
+                <option value="clean">Data Cleaning</option>
+                <option value="transform">Data Transformation</option>
+                <option value="normalize">Data Normalization</option>
+                <option value="validate">Data Validation</option>
+                <option value="enrich">Data Enrichment</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                Processing Rules (JSON)
+              </label>
+              <textarea
+                value={node.data.config?.rules || '{}'}
+                onChange={(e) => updateNodeConfig('rules', e.target.value)}
+                rows={5}
+                placeholder='{"removeNulls": true, "trimWhitespace": true}'
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary font-mono"
+              />
+            </div>
+          </div>
+        )
+
+      case 'visualizer':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                Chart Type
+              </label>
+              <select
+                value={node.data.config?.chartType || 'bar'}
+                onChange={(e) => updateNodeConfig('chartType', e.target.value)}
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+              >
+                <option value="bar">Bar Chart</option>
+                <option value="line">Line Chart</option>
+                <option value="pie">Pie Chart</option>
+                <option value="scatter">Scatter Plot</option>
+                <option value="heatmap">Heatmap</option>
+                <option value="table">Data Table</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                X-Axis Field
+              </label>
+              <input
+                type="text"
+                value={node.data.config?.xAxis || ''}
+                onChange={(e) => updateNodeConfig('xAxis', e.target.value)}
+                placeholder="Field name for X-axis"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                Y-Axis Field
+              </label>
+              <input
+                type="text"
+                value={node.data.config?.yAxis || ''}
+                onChange={(e) => updateNodeConfig('yAxis', e.target.value)}
+                placeholder="Field name for Y-axis"
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+              />
+            </div>
+          </div>
+        )
+
+      case 'insight_generator':
+        return (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                Analysis Type
+              </label>
+              <select
+                value={node.data.config?.analysisType || 'statistical'}
+                onChange={(e) => updateNodeConfig('analysisType', e.target.value)}
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+              >
+                <option value="statistical">Statistical Analysis</option>
+                <option value="trend">Trend Analysis</option>
+                <option value="anomaly">Anomaly Detection</option>
+                <option value="correlation">Correlation Analysis</option>
+                <option value="predictive">Predictive Analysis</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                AI Model for Insights
+              </label>
+              <select
+                value={node.data.config?.aiModel || 'gpt-4o-mini'}
+                onChange={(e) => updateNodeConfig('aiModel', e.target.value)}
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+              >
+                <option value="gpt-4o-mini">GPT-4o Mini</option>
+                <option value="gpt-4o">GPT-4o</option>
+                <option value="claude-3-sonnet">Claude 3 Sonnet</option>
+                <option value="claude-3-haiku">Claude 3 Haiku</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-1">
+                Analysis Prompt
+              </label>
+              <textarea
+                value={node.data.config?.prompt || ''}
+                onChange={(e) => updateNodeConfig('prompt', e.target.value)}
+                rows={4}
+                placeholder="Analyze this data and provide key insights..."
+                className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
               />
             </div>
           </div>

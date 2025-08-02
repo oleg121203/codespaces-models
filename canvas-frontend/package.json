@@ -27,6 +27,7 @@
     "react-hot-toast": "^2.4.0",
     "react-resizable-panels": "^0.0.55",
     "react-router-dom": "^6.8.1",
+    "tailwind-scrollbar": "^4.0.2",
     "uuid": "^9.0.0"
   },
   "devDependencies": {

@@ -1,0 +1,46 @@
+/* Custom scrollbar styles for NodePalette */
+.node-palette-scroll {
+  /* Для Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(75, 85, 99, 0.8) rgba(31, 41, 55, 0.5);
+
+  /* Забезпечуємо переповнення та скролінг */
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  /* Плавне прокручування */
+  scroll-behavior: smooth;
+
+  /* Мінімальна висота для активації скролінгу */
+  max-height: 100%;
+}
+
+/* Для Webkit браузерів (Chrome, Safari, Edge) */
+.node-palette-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.node-palette-scroll::-webkit-scrollbar-track {
+  background: rgba(31, 41, 55, 0.5);
+  border-radius: 4px;
+  margin: 4px 0;
+}
+
+.node-palette-scroll::-webkit-scrollbar-thumb {
+  background: rgba(75, 85, 99, 0.8);
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+
+.node-palette-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 114, 128, 0.9);
+}
+
+.node-palette-scroll::-webkit-scrollbar-thumb:active {
+  background: rgba(156, 163, 175, 1);
+}
+
+/* Забезпечуємо відступи для контенту */
+.node-palette-scroll {
+  padding-right: 4px;
+}
