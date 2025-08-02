@@ -11,7 +11,7 @@ import {
   XCircle,
   Play,
 } from 'lucide-react'
-import ApiClient from '../services/api'
+import { apiClient } from '../services/api'
 import WorkflowExecutor from './WorkflowExecutor'
 
 const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
@@ -43,7 +43,6 @@ const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
   useEffect(() => {
     const loadModels = async () => {
       try {
-        const apiClient = new ApiClient()
         const response = await apiClient.request('/api/v1/models')
         if (response.success) {
           setAvailableModels(response.data.models)
@@ -63,8 +62,6 @@ const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
     if (!currentWorkflow?.nodes || currentWorkflow.nodes.length === 0) {
       throw new Error('No workflow nodes found')
     }
-
-    const apiClient = new ApiClient()
 
     // Знайдемо Input node
     const _inputNode = currentWorkflow.nodes.find(node => node.type === 'input')

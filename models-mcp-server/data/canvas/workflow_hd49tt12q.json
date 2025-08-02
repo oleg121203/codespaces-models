@@ -1,0 +1,22 @@
+{
+  "id": "workflow_hd49tt12q",
+  "name": "New Agent",
+  "type": "agent_builder",
+  "nodes": [],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "agent_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-02T23:29:45.141Z",
+    "updatedAt": "2025-08-02T23:29:45.142Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-02T23:29:45.486Z",
+  "version": 1
+}

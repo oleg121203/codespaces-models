@@ -1,0 +1,9 @@
+{
+  "id": "test_workflow",
+  "name": "Test Workflow",
+  "type": "agent_builder",
+  "nodes": [],
+  "connections": [],
+  "updatedAt": "2025-08-02T23:29:51.650Z",
+  "version": 1
+}

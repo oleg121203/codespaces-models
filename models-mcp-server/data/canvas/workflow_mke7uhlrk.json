@@ -1,0 +1,105 @@
+{
+  "id": "workflow_mke7uhlrk",
+  "name": "New Agent",
+  "type": "agent_builder",
+  "nodes": [
+    {
+      "id": "node_i7z1ghhy5",
+      "type": "input",
+      "position": {
+        "x": 273,
+        "y": 175
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:32:17.839Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:32:17.943Z"
+    }
+  ],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "agent_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-02T23:32:11.979Z",
+    "updatedAt": "2025-08-02T23:32:11.979Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-02T23:32:49.983Z",
+  "version": 4,
+  "elements": [
+    {
+      "id": "node_i7z1ghhy5",
+      "type": "input",
+      "position": {
+        "x": 273,
+        "y": 175
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:32:17.839Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:32:17.943Z"
+    },
+    {
+      "id": "node_ffh7bh8su",
+      "type": "model",
+      "position": {
+        "x": 410,
+        "y": 368
+      },
+      "data": {
+        "label": "Model",
+        "description": "model component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:32:24.272Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:32:24.418Z"
+    },
+    {
+      "id": "node_3hbekjblt",
+      "type": "output",
+      "position": {
+        "x": 557,
+        "y": 614
+      },
+      "data": {
+        "label": "Output",
+        "description": "output component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:32:49.830Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:32:49.983Z"
+    }
+  ]
+}

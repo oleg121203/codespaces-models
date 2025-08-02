@@ -509,88 +509,6 @@ export const WorkflowProvider = ({ children }) => {
     [currentWorkflow]
   )
 
-  // Execute workflow and calculate node outputs
-  const executeWorkflow = useCallback(
-    async (startNodeId = null) => {
-      if (!currentWorkflow) return
-
-      console.log('🚀 Executing workflow:', currentWorkflow.id)
-
-      // Get execution order using topological sort
-      const getExecutionOrder = () => {
-        const visited = new Set()
-        const temp = new Set()
-        const order = []
-
-        const visit = nodeId => {
-          if (temp.has(nodeId)) {
-            throw new Error('Circular dependency detected')
-          }
-          if (visited.has(nodeId)) return
-
-          temp.add(nodeId)
-
-          // Visit dependencies first
-          const inputConnections = currentWorkflow.connections.filter(
-            conn => conn.targetId === nodeId
-          )
-          inputConnections.forEach(conn => visit(conn.sourceId))
-
-          temp.delete(nodeId)
-          visited.add(nodeId)
-          order.push(nodeId)
-        }
-
-        // Start from input nodes or specified start node
-        const startNodes = startNodeId
-          ? [startNodeId]
-          : currentWorkflow.nodes
-              .filter(
-                node =>
-                  node.type === 'input' ||
-                  !currentWorkflow.connections.some(conn => conn.targetId === node.id)
-              )
-              .map(node => node.id)
-
-        startNodes.forEach(nodeId => visit(nodeId))
-        return order
-      }
-
-      try {
-        const executionOrder = getExecutionOrder()
-        console.log('📋 Execution order:', executionOrder)
-
-        // Execute nodes in order
-        for (const nodeId of executionOrder) {
-          const node = currentWorkflow.nodes.find(n => n.id === nodeId)
-          if (!node) continue
-
-          console.log('📍 Processing node:', node.type, nodeId)
-
-          const inputs = getNodeInputs(nodeId)
-          const outputs = await executeNode(node, inputs)
-
-          // Update output connections with new values
-          const outputConnections = currentWorkflow.connections.filter(
-            conn => conn.sourceId === nodeId
-          )
-          for (const conn of outputConnections) {
-            const outputValue = outputs[conn.sourcePort]
-            if (outputValue !== undefined) {
-              updateConnectionValue(conn.id, outputValue, typeof outputValue)
-            }
-          }
-        }
-
-        toast.success('Workflow executed successfully')
-      } catch (error) {
-        console.error('❌ Workflow execution failed:', error)
-        toast.error(`Execution failed: ${error.message}`)
-      }
-    },
-    [currentWorkflow, getNodeInputs, updateConnectionValue, executeNode]
-  )
-
   // Execute individual node
   const executeNode = useCallback(async (node, inputs) => {
     console.log(`🎯 Executing ${node.type} node:`, node.id, 'with inputs:', inputs)
@@ -683,6 +601,115 @@ export const WorkflowProvider = ({ children }) => {
     console.log(`✅ Node ${node.id} outputs:`, outputs)
     return outputs
   }, [])
+
+  // Execute workflow and calculate node outputs
+  const executeWorkflow = useCallback(
+    async (startNodeId = null) => {
+      if (!currentWorkflow) return
+
+      console.log('🚀 Executing workflow:', currentWorkflow.id)
+
+      // Get execution order using topological sort
+      const getExecutionOrder = () => {
+        const visited = new Set()
+        const temp = new Set()
+        const order = []
+
+        console.log(
+          '🔍 Debug - All nodes:',
+          currentWorkflow.nodes.map(n => ({ id: n.id, type: n.type }))
+        )
+        console.log(
+          '🔍 Debug - All connections:',
+          currentWorkflow.connections.map(c => ({
+            id: c.id,
+            source: c.sourceId,
+            target: c.targetId,
+            sourcePort: c.sourcePort,
+            targetPort: c.targetPort,
+          }))
+        )
+
+        const visit = nodeId => {
+          if (temp.has(nodeId)) {
+            throw new Error('Circular dependency detected')
+          }
+          if (visited.has(nodeId)) return
+
+          temp.add(nodeId)
+
+          // Visit dependencies first
+          const inputConnections = currentWorkflow.connections.filter(
+            conn => conn.targetId === nodeId
+          )
+          console.log(
+            `🔍 Debug - Node ${nodeId} input connections:`,
+            inputConnections.map(c => ({
+              from: c.sourceId,
+              to: c.targetId,
+              sourcePort: c.sourcePort,
+              targetPort: c.targetPort,
+            }))
+          )
+
+          inputConnections.forEach(conn => visit(conn.sourceId))
+
+          temp.delete(nodeId)
+          visited.add(nodeId)
+          order.push(nodeId)
+          console.log(`✅ Added ${nodeId} to execution order`)
+        }
+
+        // Start from input nodes or specified start node
+        const startNodes = startNodeId
+          ? [startNodeId]
+          : currentWorkflow.nodes
+              .filter(
+                node =>
+                  node.type === 'input' ||
+                  !currentWorkflow.connections.some(conn => conn.targetId === node.id)
+              )
+              .map(node => node.id)
+
+        console.log('🔍 Debug - Start nodes:', startNodes)
+        startNodes.forEach(nodeId => visit(nodeId))
+        return order
+      }
+
+      try {
+        const executionOrder = getExecutionOrder()
+        console.log('📋 Execution order:', executionOrder)
+
+        // Execute nodes in order
+        for (const nodeId of executionOrder) {
+          const node = currentWorkflow.nodes.find(n => n.id === nodeId)
+          if (!node) continue
+
+          console.log('📍 Processing node:', node.type, nodeId)
+
+          const inputs = getNodeInputs(nodeId)
+          const outputs = await executeNode(node, inputs)
+
+          // Update output connections with new values
+          const outputConnections = currentWorkflow.connections.filter(
+            conn => conn.sourceId === nodeId
+          )
+          for (const conn of outputConnections) {
+            const outputValue = outputs[conn.sourcePort]
+            if (outputValue !== undefined) {
+              updateConnectionValue(conn.id, outputValue, typeof outputValue)
+            }
+          }
+        }
+
+        toast.success('Workflow executed successfully')
+      } catch (error) {
+        console.error('❌ Workflow execution failed:', error)
+        toast.error(`Execution failed: ${error.message}`)
+      }
+    },
+    [currentWorkflow, getNodeInputs, updateConnectionValue, executeNode]
+  )
 
   // Selection operations
   const selectNode = useCallback((nodeId, multiSelect = false) => {
