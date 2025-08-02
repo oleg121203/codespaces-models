@@ -1,7 +1,7 @@
 # Canvas MCP Makefile
 # Запуск повного Canvas MCP стеку
 
-.PHONY: help install dev dev-api dev-frontend stop clean status logs
+.PHONY: help install dev dev-api dev-frontend dev-bg stop clean status logs kill-ports check-ports restart force-restart
 
 # Кольори для виводу
 GREEN := \033[0;32m
@@ -34,7 +34,20 @@ install: ## Встановити всі залежності
 	cd $(FRONTEND_DIR) && npm install
 	@echo "$(GREEN)✅ Всі залежності встановлено!$(NC)"
 
-dev: ## Запустити Canvas API + Frontend одночасно
+kill-ports: ## Вбити всі процеси на Canvas портах
+	@echo "$(YELLOW)🔪 Вбивання процесів на портах $(API_PORT) та $(FRONTEND_PORT)...$(NC)"
+	@# Знаходимо та вбиваємо процеси на API порту
+	@-lsof -ti:$(API_PORT) 2>/dev/null | xargs -r kill -9 2>/dev/null || true
+	@# Знаходимо та вбиваємо процеси на Frontend порту
+	@-lsof -ti:$(FRONTEND_PORT) 2>/dev/null | xargs -r kill -9 2>/dev/null || true
+	@# Додатково вбиваємо по імені процесу
+	@-pkill -f "node.*server.js" 2>/dev/null || true
+	@-pkill -f "vite" 2>/dev/null || true
+	@-pkill -f "canvas-api" 2>/dev/null || true
+	@sleep 1
+	@echo "$(GREEN)✅ Порти очищено$(NC)"
+
+dev: kill-ports ## Запустити Canvas API + Frontend одночасно (з очищенням портів)
 	@echo "$(GREEN)🚀 Запуск Canvas MCP стеку...$(NC)"
 	@echo "$(YELLOW)Canvas API буде доступний на: http://localhost:$(API_PORT)$(NC)"
 	@echo "$(YELLOW)Frontend буде доступний на: http://localhost:$(FRONTEND_PORT)$(NC)"
@@ -57,7 +70,7 @@ dev-bg: ## Запустити обидва сервери у фоновому р
 	@echo "$(GREEN)✅ Сервери запущено у фоновому режимі$(NC)"
 	@$(MAKE) status
 
-stop: ## Зупинити всі фонові процеси
+stop: ## Зупинити всі фонові процеси та очистити порти
 	@echo "$(YELLOW)🛑 Зупинка сервісів...$(NC)"
 	@if [ -f /tmp/canvas-api.pid ]; then \
 		kill `cat /tmp/canvas-api.pid` 2>/dev/null || true; \
@@ -69,9 +82,23 @@ stop: ## Зупинити всі фонові процеси
 		rm -f /tmp/canvas-frontend.pid; \
 		echo "  Frontend зупинено"; \
 	fi
-	@pkill -f "node.*server.js" 2>/dev/null || true
-	@pkill -f "vite" 2>/dev/null || true
-	@echo "$(GREEN)✅ Всі сервіси зупинено$(NC)"
+	@# Вбиваємо процеси на портах
+	@-lsof -ti:$(API_PORT) 2>/dev/null | xargs -r kill -9 2>/dev/null || true
+	@-lsof -ti:$(FRONTEND_PORT) 2>/dev/null | xargs -r kill -9 2>/dev/null || true
+	@# Вбиваємо по імені процесу
+	@-pkill -f "node.*server.js" 2>/dev/null || true
+	@-pkill -f "vite" 2>/dev/null || true
+	@-pkill -f "canvas-api" 2>/dev/null || true
+	@echo "$(GREEN)✅ Всі сервіси зупинено та порти очищено$(NC)"
+
+check-ports: ## Перевірити, які процеси використовують Canvas порти
+	@echo "$(GREEN)🔍 Перевірка портів Canvas MCP:$(NC)"
+	@echo ""
+	@echo "$(YELLOW)Порт $(API_PORT) (Canvas API):$(NC)"
+	@lsof -i:$(API_PORT) || echo "  Вільний"
+	@echo ""
+	@echo "$(YELLOW)Порт $(FRONTEND_PORT) (Frontend):$(NC)"
+	@lsof -i:$(FRONTEND_PORT) || echo "  Вільний"
 
 status: ## Перевірити статус сервісів
 	@echo "$(GREEN)📊 Статус Canvas MCP сервісів:$(NC)"
@@ -121,7 +148,9 @@ clean: ## Очистити логи та тимчасові файли
 	@rm -f /tmp/canvas-*.log /tmp/canvas-*.pid
 	@echo "$(GREEN)✅ Очищено$(NC)"
 
-restart: stop dev ## Перезапустити всі сервіси
+restart: stop dev ## Перезапустити всі сервіси з очищенням портів
+
+force-restart: kill-ports dev ## Примусовий перезапуск з вбиванням всіх процесів на портах
 
 # Docker команди (опціонально)
 docker-build: ## Збудувати Docker образи
