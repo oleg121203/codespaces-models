@@ -1,0 +1,185 @@
+{
+  "id": "workflow_zv851zg4t",
+  "name": "New Agent",
+  "type": "agent_builder",
+  "nodes": [
+    {
+      "id": "node_ilysz84p6",
+      "type": "input",
+      "position": {
+        "x": 289,
+        "y": 443
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:47:26.310Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:47:26.452Z"
+    }
+  ],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "agent_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-02T23:46:58.407Z",
+    "updatedAt": "2025-08-02T23:46:58.407Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-02T23:49:11.138Z",
+  "version": 8,
+  "elements": [
+    {
+      "id": "node_ilysz84p6",
+      "type": "input",
+      "position": {
+        "x": 289,
+        "y": 443
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:47:26.310Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:47:26.452Z"
+    },
+    {
+      "id": "node_o1o0s4e8t",
+      "type": "openai_model",
+      "position": {
+        "x": 669,
+        "y": 457
+      },
+      "data": {
+        "label": "Openai_model",
+        "description": "openai_model component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:47:37.777Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:47:37.933Z"
+    },
+    {
+      "id": "node_5nufkl8k9",
+      "type": "anthropic_model",
+      "position": {
+        "x": 604.5634918610405,
+        "y": 612.5634918610405
+      },
+      "data": {
+        "label": "Anthropic_model",
+        "description": "anthropic_model component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:47:49.344Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:47:49.491Z"
+    },
+    {
+      "id": "node_qyl1z8xl7",
+      "type": "data_processor",
+      "position": {
+        "x": 293.43650813895954,
+        "y": 612.5634918610405
+      },
+      "data": {
+        "label": "Data_processor",
+        "description": "data_processor component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:48:00.814Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:48:00.952Z"
+    },
+    {
+      "id": "node_yu0iwjiqh",
+      "type": "insight_generator",
+      "position": {
+        "x": 293.43650813895954,
+        "y": 301.43650813895954
+      },
+      "data": {
+        "label": "Insight_generator",
+        "description": "insight_generator component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:48:56.285Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:48:56.491Z"
+    },
+    {
+      "id": "node_6j8tjliyr",
+      "type": "memory",
+      "position": {
+        "x": 604.5634918610403,
+        "y": 301.43650813895954
+      },
+      "data": {
+        "label": "Memory",
+        "description": "memory component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:49:03.680Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:49:03.813Z"
+    },
+    {
+      "id": "node_h3yti2pxu",
+      "type": "output",
+      "position": {
+        "x": 889,
+        "y": 457
+      },
+      "data": {
+        "label": "Output",
+        "description": "output component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-02T23:49:11.002Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-02T23:49:11.138Z"
+    }
+  ]
+}
