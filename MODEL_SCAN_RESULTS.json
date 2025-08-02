@@ -1,0 +1,99 @@
+{
+  "working": [
+    {
+      "model": "gpt-4o",
+      "response": "GitHub Models API error 404: {\"error\":{\"code\":\"404\",\"message\": \"Resource not found\"}}..."
+    },
+    {
+      "model": "gpt-4o-mini",
+      "response": "GitHub Models API error 404: {\"error\":{\"code\":\"404\",\"message\": \"Resource not found\"}}..."
+    },
+    {
+      "model": "gpt-4-turbo",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: gpt-4-turbo\"..."
+    },
+    {
+      "model": "gpt-4",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: gpt-4\",\"deta..."
+    },
+    {
+      "model": "gpt-3.5-turbo",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: gpt-3.5-turb..."
+    },
+    {
+      "model": "claude-3-5-sonnet",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: claude-3-5-s..."
+    },
+    {
+      "model": "claude-3-sonnet",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: claude-3-son..."
+    },
+    {
+      "model": "claude-3-haiku",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: claude-3-hai..."
+    },
+    {
+      "model": "claude-3-opus",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: claude-3-opu..."
+    },
+    {
+      "model": "llama-3.1-405b",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: llama-3.1-40..."
+    },
+    {
+      "model": "llama-3.1-70b",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: llama-3.1-70..."
+    },
+    {
+      "model": "llama-3.1-8b",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: llama-3.1-8b..."
+    },
+    {
+      "model": "llama-3-70b",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: llama-3-70b\"..."
+    },
+    {
+      "model": "llama-3-8b",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: llama-3-8b\",..."
+    },
+    {
+      "model": "llama-2-70b",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: llama-2-70b\"..."
+    },
+    {
+      "model": "llama-2-13b",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: llama-2-13b\"..."
+    },
+    {
+      "model": "llama-2-7b",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: llama-2-7b\",..."
+    },
+    {
+      "model": "phi-3-5-mini",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: phi-3-5-mini..."
+    },
+    {
+      "model": "phi-3-medium",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: phi-3-medium..."
+    },
+    {
+      "model": "phi-3-mini",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: phi-3-mini\",..."
+    },
+    {
+      "model": "phi-3-small",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: phi-3-small\"..."
+    },
+    {
+      "model": "mistral-large",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: mistral-larg..."
+    },
+    {
+      "model": "mistral-7b",
+      "response": "GitHub Models API error 400: {\"error\":{\"code\":\"unknown_model\",\"message\":\"Unknown model: mistral-7b\",..."
+    }
+  ],
+  "failed": [],
+  "total": 38,
+  "successRate": 61
+}

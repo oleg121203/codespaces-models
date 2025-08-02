@@ -1,0 +1,10 @@
+{
+  "models-mcp.serverPath": "/workspaces/codespaces-models/models-mcp-server/models-mcp-server",
+  "models-mcp.autoStart": false,
+  "models-mcp.logLevel": "debug",
+  "models-mcp.serverArgs": ["stdio", "--toolsets", "models,rating"],
+  "models-mcp.initializationTimeout": 60000,
+  "models-mcp.requestTimeout": 30000,
+  "models-mcp.restartOnFailure": true,
+  "models-mcp.maxRestartAttempts": 3
+}

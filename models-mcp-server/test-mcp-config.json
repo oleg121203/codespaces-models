@@ -1,0 +1,8 @@
+{
+  "models-mcp.serverPath": "/workspaces/codespaces-models/models-mcp-server/unbuffered-mcp-wrapper.sh",
+  "models-mcp.autoStart": true,
+  "models-mcp.logLevel": "debug",
+  "models-mcp.serverArgs": ["stdio", "--toolsets", "models"],
+  "models-mcp.initializationTimeout": 120000,
+  "models-mcp.requestTimeout": 60000
+}

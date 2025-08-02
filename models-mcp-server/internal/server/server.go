@@ -111,10 +111,13 @@ func registerToolset(srv *server.MCPServer, ts *toolsets.ModelsToolset) {
 		srv.AddTool(tool.Tool, tool.Handler)
 	}
 
-	// Register resources
+	// Register resources (temporarily disabled due to capabilities issue)
+	// TODO: Enable resources when mcp-go library supports capabilities properly
+	/*
 	for _, resource := range ts.Resources() {
 		srv.AddResourceTemplate(resource.ResourceTemplate, resource.Handler)
 	}
+	*/
 }
 
 func registerMultimodalToolset(srv *server.MCPServer, ts *toolsets.MultimodalToolset) {
