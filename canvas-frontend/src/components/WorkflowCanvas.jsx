@@ -82,9 +82,11 @@ export default function WorkflowCanvas() {
     }])
   }, [])
 
-  // Panel resize handlers
+  // Panel resize handlers with optimized performance
   const handleLeftPanelResize = useCallback((delta) => {
     setLeftPanelWidth(prev => {
+      // For left panel with position="end", delta is NOT inverted by ResizableHandle
+      // When dragging right (positive delta), panel should grow
       const newWidth = prev + delta
       return Math.max(MIN_PANEL_WIDTH, Math.min(MAX_PANEL_WIDTH, newWidth))
     })
@@ -92,14 +94,21 @@ export default function WorkflowCanvas() {
 
   const handleRightPanelResize = useCallback((delta) => {
     setRightPanelWidth(prev => {
-      const newWidth = prev - delta // Subtract because right panel grows to the left
+      // ResizableHandle with position="start" inverts delta (drag left = positive delta)
+      // When dragging left (positive delta), panel should grow
+      // When dragging right (negative delta), panel should shrink
+      const newWidth = prev + delta // Add because we want: drag left = expand, drag right = shrink
       return Math.max(MIN_PANEL_WIDTH, Math.min(MAX_PANEL_WIDTH, newWidth))
     })
   }, [MIN_PANEL_WIDTH, MAX_PANEL_WIDTH])
 
   const handleBottomPanelResize = useCallback((delta) => {
     setBottomPanelHeight(prev => {
-      const newHeight = prev - delta // Subtract because bottom panel grows upward
+      // ResizableHandle with position="start" inverts delta for vertical
+      // But for bottom panel, we want: drag up = expand, drag down = shrink
+      // Since position="start" already inverts: drag up gives positive delta
+      // We need to subtract to get correct behavior
+      const newHeight = prev - delta // Subtract to reverse the inversion
       return Math.max(MIN_PANEL_HEIGHT, Math.min(MAX_PANEL_HEIGHT, newHeight))
     })
   }, [MIN_PANEL_HEIGHT, MAX_PANEL_HEIGHT])
@@ -315,8 +324,12 @@ export default function WorkflowCanvas() {
 
   // Canvas drag and drop handlers
   const handleCanvasDragOver = useCallback((e) => {
-    e.preventDefault()
-    e.dataTransfer.dropEffect = 'copy'
+    // Only prevent default if there's node-type data being dragged
+    const hasNodeType = e.dataTransfer.types.includes('node-type')
+    if (hasNodeType) {
+      e.preventDefault()
+      e.dataTransfer.dropEffect = 'copy'
+    }
   }, [])
 
   const handleCanvasDragEnter = useCallback((e) => {
@@ -326,10 +339,15 @@ export default function WorkflowCanvas() {
   const handleCanvasDrop = useCallback((e) => {
     e.preventDefault()
     const nodeType = e.dataTransfer.getData('node-type')
-    console.log('🎯 DROP EVENT TRIGGERED!', { nodeType, clientX: e.clientX, clientY: e.clientY })
-    if (nodeType) {
-      handleNodeDrop(nodeType, { x: e.clientX, y: e.clientY })
+    
+    // Only handle drops that have node-type data (from node palette)
+    if (!nodeType) {
+      console.log('🚫 DROP EVENT IGNORED - no node-type data')
+      return
     }
+    
+    console.log('🎯 DROP EVENT TRIGGERED!', { nodeType, clientX: e.clientX, clientY: e.clientY })
+    handleNodeDrop(nodeType, { x: e.clientX, y: e.clientY })
   }, [handleNodeDrop])
 
   const handleNodeClick = useCallback((nodeId, e) => {
@@ -676,26 +694,29 @@ export default function WorkflowCanvas() {
           }}
         >
           {rightPanelOpen && (
-            <div className="h-full animate-fade-in" style={{ width: `${rightPanelWidth}px` }}>
-              {/* Resize Handle for Right Panel */}
+            <>
+              {/* Resize Handle for Right Panel - MOVED TO LEFT EDGE */}
               <ResizableHandle
                 direction="horizontal"
                 position="start"
                 onResize={handleRightPanelResize}
-                className="bg-transparent hover:bg-blue-400/20"
+                className="bg-blue-600 hover:bg-blue-500 active:bg-blue-400 absolute left-0 top-0 z-50 transition-colors duration-200"
+                thickness={6}
               />
               
-              <PropertyPanel 
-                selectedNodes={selectedNodes.map(id => 
-                  currentWorkflow.nodes.find(n => n.id === id)
-                ).filter(Boolean)}
-                selectedConnections={selectedConnections.map(id =>
-                  currentWorkflow.connections.find(c => c.id === id)
-                ).filter(Boolean)}
-                onUpdateNode={updateNode}
-                canvasType={canvasType}
-              />
-            </div>
+              <div className="h-full animate-fade-in pl-1" style={{ width: `${rightPanelWidth}px` }}>
+                <PropertyPanel 
+                  selectedNodes={selectedNodes.map(id => 
+                    currentWorkflow.nodes.find(n => n.id === id)
+                  ).filter(Boolean)}
+                  selectedConnections={selectedConnections.map(id =>
+                    currentWorkflow.connections.find(c => c.id === id)
+                  ).filter(Boolean)}
+                  onUpdateNode={updateNode}
+                  canvasType={canvasType}
+                />
+              </div>
+            </>
           )}
         </div>
       </div>

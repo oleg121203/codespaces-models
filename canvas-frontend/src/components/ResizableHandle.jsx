@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 
 const ResizableHandle = ({ 
   direction = 'horizontal', // 'horizontal' | 'vertical'
@@ -9,11 +9,15 @@ const ResizableHandle = ({
 }) => {
   const [isDragging, setIsDragging] = useState(false)
   const [startPos, setStartPos] = useState(0)
+  const accumulatedDelta = useRef(0)
+  const rafId = useRef(null)
 
   const handleMouseDown = useCallback((e) => {
     e.preventDefault()
+    e.stopPropagation() // Prevent canvas events
     setIsDragging(true)
     setStartPos(direction === 'horizontal' ? e.clientX : e.clientY)
+    accumulatedDelta.current = 0
   }, [direction])
 
   const handleMouseMove = useCallback((e) => {
@@ -26,12 +30,24 @@ const ResizableHandle = ({
     // Adjust delta based on position
     const adjustedDelta = position === 'start' ? -delta : delta
 
-    onResize?.(adjustedDelta)
-    setStartPos(currentPos)
+    // Accumulate delta for smooth performance
+    accumulatedDelta.current = adjustedDelta
+
+    // Use requestAnimationFrame to throttle updates
+    if (!rafId.current) {
+      rafId.current = requestAnimationFrame(() => {
+        onResize?.(accumulatedDelta.current)
+        rafId.current = null
+      })
+    }
   }, [isDragging, startPos, direction, position, onResize])
 
   const handleMouseUp = useCallback(() => {
     setIsDragging(false)
+    if (rafId.current) {
+      cancelAnimationFrame(rafId.current)
+      rafId.current = null
+    }
   }, [])
 
   useEffect(() => {
@@ -46,6 +62,10 @@ const ResizableHandle = ({
         document.removeEventListener('mouseup', handleMouseUp)
         document.body.style.cursor = 'default'
         document.body.style.userSelect = 'auto'
+        if (rafId.current) {
+          cancelAnimationFrame(rafId.current)
+          rafId.current = null
+        }
       }
     }
   }, [isDragging, handleMouseMove, handleMouseUp, direction])
@@ -84,6 +104,9 @@ const ResizableHandle = ({
         ...hoverStyles
       }}
       onMouseDown={handleMouseDown}
+      onDragStart={(e) => e.preventDefault()} // Prevent drag
+      onDrop={(e) => e.stopPropagation()} // Stop drop events
+      onDragOver={(e) => e.stopPropagation()} // Stop dragover events
     >
       {/* Visual indicator on hover */}
       <div 
@@ -92,6 +115,9 @@ const ResizableHandle = ({
             ? 'hover:bg-blue-400/20 active:bg-blue-400/40' 
             : 'hover:bg-blue-400/20 active:bg-blue-400/40'
         } ${isDragging ? 'bg-blue-400/40' : ''}`}
+        onDragStart={(e) => e.preventDefault()}
+        onDrop={(e) => e.stopPropagation()}
+        onDragOver={(e) => e.stopPropagation()}
       />
       
       {/* Drag indicator dots (optional visual enhancement) */}

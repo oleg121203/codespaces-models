@@ -111,14 +111,6 @@ const Node = ({
 
   // Get port state for visual feedback
   const getPortState = (portType, portId) => {
-    // Debug log to check connections
-    console.log(`🔌 Checking port state for ${node.id}:${portType}:${portId}`, {
-      connections: connections || [],
-      nodeId: node.id,
-      portType,
-      portId
-    })
-
     if (isConnecting && connectionStart) {
       if (connectionStart.nodeId === node.id && connectionStart.portType === portType && connectionStart.portId === portId) {
         return 'connecting' // Currently connecting from this port
@@ -137,8 +129,6 @@ const Node = ({
       (portType === 'input' && conn.targetId === node.id && conn.targetPort === portId) ||
       (portType === 'output' && conn.sourceId === node.id && conn.sourcePort === portId)
     )
-
-    console.log(`🎯 Port state result for ${node.id}:${portType}:${portId} = ${hasConnection ? 'connected' : 'default'}`)
 
     return hasConnection ? 'connected' : 'default'
   }

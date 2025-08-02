@@ -622,9 +622,297 @@ const PropertyPanel = ({
             </div>
           </div>
         )
+      case 'templates':
+        return (
+          <div className="space-y-4">
+            {/* Templates Library */}
+            <div>
+              <label className="block text-xs font-medium text-dark-200 mb-2">
+                Node Templates
+              </label>
+              <div className="space-y-2">
+                {/* Common node templates based on type */}
+                {node?.type === 'model' && (
+                  <>
+                    <div className="bg-dark-700/30 border border-dark-600 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-medium text-white">GPT-4 Chat Assistant</h4>
+                        <button 
+                          onClick={() => {
+                            const template = {
+                              provider: 'openai',
+                              model: 'gpt-4o',
+                              temperature: 0.7,
+                              maxTokens: 2048,
+                              systemPrompt: 'You are a helpful AI assistant. Provide clear, accurate, and helpful responses.',
+                              template: 'Answer the following question: {input}'
+                            }
+                            Object.entries(template).forEach(([key, value]) => {
+                              updateNodeConfig(key, value)
+                            })
+                          }}
+                          className="text-xs bg-accent-primary hover:bg-accent-primary/80 text-white px-2 py-1 rounded transition-colors"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <p className="text-xs text-dark-300">General-purpose chat assistant with balanced creativity</p>
+                    </div>
+
+                    <div className="bg-dark-700/30 border border-dark-600 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-medium text-white">Code Assistant</h4>
+                        <button 
+                          onClick={() => {
+                            const template = {
+                              provider: 'openai',
+                              model: 'gpt-4o',
+                              temperature: 0.1,
+                              maxTokens: 4000,
+                              systemPrompt: 'You are an expert programmer. Help with coding tasks, debugging, and code review.',
+                              template: 'Review and improve this code: {input}'
+                            }
+                            Object.entries(template).forEach(([key, value]) => {
+                              updateNodeConfig(key, value)
+                            })
+                          }}
+                          className="text-xs bg-accent-primary hover:bg-accent-primary/80 text-white px-2 py-1 rounded transition-colors"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <p className="text-xs text-dark-300">Specialized for programming and technical tasks</p>
+                    </div>
+
+                    <div className="bg-dark-700/30 border border-dark-600 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-medium text-white">Data Analyst</h4>
+                        <button 
+                          onClick={() => {
+                            const template = {
+                              provider: 'openai',
+                              model: 'gpt-4o',
+                              temperature: 0.3,
+                              maxTokens: 3000,
+                              systemPrompt: 'You are a data analyst. Analyze data patterns, create insights, and provide recommendations.',
+                              template: 'Analyze this data and provide insights: {input}'
+                            }
+                            Object.entries(template).forEach(([key, value]) => {
+                              updateNodeConfig(key, value)
+                            })
+                          }}
+                          className="text-xs bg-accent-primary hover:bg-accent-primary/80 text-white px-2 py-1 rounded transition-colors"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <p className="text-xs text-dark-300">Perfect for data analysis and reporting tasks</p>
+                    </div>
+                  </>
+                )}
+
+                {node?.type === 'prompt' && (
+                  <>
+                    <div className="bg-dark-700/30 border border-dark-600 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-medium text-white">Simple Q&A</h4>
+                        <button 
+                          onClick={() => {
+                            updateNodeConfig('template', 'Question: {input}\nAnswer:')
+                            updateNodeConfig('variables', 'input')
+                          }}
+                          className="text-xs bg-accent-primary hover:bg-accent-primary/80 text-white px-2 py-1 rounded transition-colors"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <p className="text-xs text-dark-300">Basic question and answer format</p>
+                    </div>
+
+                    <div className="bg-dark-700/30 border border-dark-600 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-medium text-white">Summarization</h4>
+                        <button 
+                          onClick={() => {
+                            updateNodeConfig('template', 'Please summarize the following text in {length} sentences:\n\n{text}\n\nSummary:')
+                            updateNodeConfig('variables', 'text, length')
+                          }}
+                          className="text-xs bg-accent-primary hover:bg-accent-primary/80 text-white px-2 py-1 rounded transition-colors"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <p className="text-xs text-dark-300">Text summarization with custom length</p>
+                    </div>
+
+                    <div className="bg-dark-700/30 border border-dark-600 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-medium text-white">Creative Writing</h4>
+                        <button 
+                          onClick={() => {
+                            updateNodeConfig('template', 'Write a {style} story about {topic}. The story should be {length} and include:\n- {requirement1}\n- {requirement2}\n\nStory:')
+                            updateNodeConfig('variables', 'style, topic, length, requirement1, requirement2')
+                          }}
+                          className="text-xs bg-accent-primary hover:bg-accent-primary/80 text-white px-2 py-1 rounded transition-colors"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <p className="text-xs text-dark-300">Creative writing with customizable parameters</p>
+                    </div>
+                  </>
+                )}
+
+                {node?.type === 'function' && (
+                  <>
+                    <div className="bg-dark-700/30 border border-dark-600 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-medium text-white">Data Transformer</h4>
+                        <button 
+                          onClick={() => {
+                            updateNodeConfig('code', `function process(input) {
+  // Transform the input data
+  if (Array.isArray(input)) {
+    return input.map(item => ({
+      ...item,
+      processed: true,
+      timestamp: new Date().toISOString()
+    }));
+  }
+  
+  return {
+    ...input,
+    processed: true,
+    timestamp: new Date().toISOString()
+  };
+}`)
+                            updateNodeConfig('language', 'javascript')
+                          }}
+                          className="text-xs bg-accent-primary hover:bg-accent-primary/80 text-white px-2 py-1 rounded transition-colors"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <p className="text-xs text-dark-300">Transform data objects with timestamps</p>
+                    </div>
+
+                    <div className="bg-dark-700/30 border border-dark-600 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-medium text-white">String Processor</h4>
+                        <button 
+                          onClick={() => {
+                            updateNodeConfig('code', `function process(input) {
+  // Process string input
+  if (typeof input === 'string') {
+    return {
+      original: input,
+      length: input.length,
+      words: input.split(' ').length,
+      uppercase: input.toUpperCase(),
+      lowercase: input.toLowerCase(),
+      reversed: input.split('').reverse().join('')
+    };
+  }
+  
+  return { error: 'Input must be a string' };
+}`)
+                            updateNodeConfig('language', 'javascript')
+                          }}
+                          className="text-xs bg-accent-primary hover:bg-accent-primary/80 text-white px-2 py-1 rounded transition-colors"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <p className="text-xs text-dark-300">Analyze and transform text strings</p>
+                    </div>
+
+                    <div className="bg-dark-700/30 border border-dark-600 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-sm font-medium text-white">API Data Validator</h4>
+                        <button 
+                          onClick={() => {
+                            updateNodeConfig('code', `function process(input) {
+  // Validate API data structure
+  const requiredFields = ['id', 'name', 'email'];
+  const errors = [];
+  
+  requiredFields.forEach(field => {
+    if (!input[field]) {
+      errors.push(\`Missing required field: \${field}\`);
+    }
+  });
+  
+  return {
+    isValid: errors.length === 0,
+    errors: errors,
+    data: input
+  };
+}`)
+                            updateNodeConfig('language', 'javascript')
+                          }}
+                          className="text-xs bg-accent-primary hover:bg-accent-primary/80 text-white px-2 py-1 rounded transition-colors"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      <p className="text-xs text-dark-300">Validate data structure for APIs</p>
+                    </div>
+                  </>
+                )}
+
+                {/* General templates for other node types */}
+                {!['model', 'prompt', 'function'].includes(node?.type) && (
+                  <div className="bg-dark-700/30 border border-dark-600 rounded-lg p-3">
+                    <div className="text-center py-4">
+                      <div className="text-dark-300 text-sm mb-2">No templates available</div>
+                      <p className="text-xs text-dark-400">Templates for {node?.type} nodes will be added soon</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Custom Template Creation */}
+            <div className="border-t border-dark-600 pt-4">
+              <label className="block text-xs font-medium text-dark-200 mb-2">
+                Save Custom Template
+              </label>
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  placeholder="Template name..."
+                  className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+                />
+                <textarea
+                  placeholder="Template description..."
+                  rows={2}
+                  className="w-full px-3 py-2 border border-dark-600 rounded-lg text-sm bg-dark-700/50 text-white placeholder-dark-300 focus:ring-2 focus:ring-accent-primary focus:border-accent-primary"
+                />
+                <button className="w-full bg-dark-600 hover:bg-dark-500 text-white text-sm py-2 px-3 rounded-lg transition-colors">
+                  Save as Template
+                </button>
+              </div>
+            </div>
+          </div>
+        )
       default:
         return null
     }
+  }
+
+  // Define updateNodeConfig function for templates
+  const updateNodeConfig = (key, value) => {
+    if (!node) return
+    onUpdateNode(node.id, {
+      ...node,
+      data: {
+        ...node.data,
+        config: {
+          ...node.data.config,
+          [key]: value
+        }
+      }
+    })
   }
 
   return (
