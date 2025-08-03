@@ -1,0 +1,22 @@
+{
+  "id": "workflow_tdsoiff86",
+  "name": "New Agent",
+  "type": "agent_builder",
+  "nodes": [],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "agent_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-03T04:05:44.911Z",
+    "updatedAt": "2025-08-03T04:05:44.911Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-03T04:05:45.028Z",
+  "version": 1
+}

@@ -1,0 +1,54 @@
+{
+  "timestamp": "2025-08-03T04-06-10-477Z",
+  "fileTree": "[{\"name\":\"src\",\"type\":\"folder\",\"path\":\"/src\",\"children\":[{\"name\":\"components\",\"type\":\"folder\",\"path\":\"/src/components\",\"children\":[]},{\"name\":\"App.jsx\",\"type\":\"file\",\"path\":\"/src/App.jsx\"},{\"name\":\"main.jsx\",\"type\":\"file\",\"path\":\"/src/main.jsx\"}]},{\"name\":\"package.json\",\"type\":\"file\",\"path\":\"/package.json\"},{\"name\":\"README.md\",\"type\":\"file\",\"path\":\"/README.md\"}]",
+  "selectedFiles": [],
+  "projectRoot": "/workspaces/codespaces-models",
+  "currentDirectory": "/workspaces/codespaces-models",
+  "sourceType": "full_project",
+  "configuration": {
+    "models": [
+      {
+        "id": 1,
+        "name": "Architecture Analyst",
+        "model": "llama-3.1-405b"
+      },
+      {
+        "id": 2,
+        "name": "Code Structure Optimizer",
+        "model": "llama-3.1-8b"
+      },
+      {
+        "id": 3,
+        "name": "Performance Engineer",
+        "model": "phi-3.5-mini"
+      },
+      {
+        "id": 4,
+        "name": "Security Guardian",
+        "model": "phi-3-medium"
+      },
+      {
+        "id": 5,
+        "name": "Test Strategist",
+        "model": "phi-3-mini"
+      },
+      {
+        "id": 6,
+        "name": "Documentation Specialist",
+        "model": "phi-3-small"
+      },
+      {
+        "id": 7,
+        "name": "Quality Assurance Monitor",
+        "model": "mistral-nemo"
+      }
+    ],
+    "mcpSettings": {
+      "playwright": false,
+      "sentry": false,
+      "models": false
+    }
+  },
+  "createdAt": "2025-08-03T04:06:10.554Z",
+  "backupId": "b749a9a3-ebdf-4c18-90a0-6a3232d61dd0"
+}
