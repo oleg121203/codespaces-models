@@ -304,12 +304,16 @@ const EnhancedFileSystemSDK = ({
       const modelsResponse = await fetch('http://localhost:3000/api/v1/models')
       const modelsData = await modelsResponse.json()
 
+      console.log('MCP Status:', mcpStatusData)
+      console.log('Models Data:', modelsData)
+
       const connections = {
-        playwright: mcpStatusData.success || false, // Assume playwright works if MCP is connected
-        sentry: mcpStatusData.success || false, // Assume sentry works if MCP is connected
-        models: modelsData.success && modelsData.data?.length > 0,
+        playwright: mcpStatusData.success && mcpStatusData.data?.connected, 
+        sentry: mcpStatusData.success && mcpStatusData.data?.connected,  
+        models: modelsData.success && modelsData.data?.models?.length > 0,
       }
 
+      console.log('Final connections:', connections)
       setMcpConnections(connections)
       return connections
     } catch (error) {
@@ -317,7 +321,7 @@ const EnhancedFileSystemSDK = ({
       setMcpConnections({ playwright: false, sentry: false, models: false })
       return { playwright: false, sentry: false, models: false }
     }
-  }
+  };
 
   const createWorkflowBackup = async () => {
     console.log('💾 Creating workflow backup for entire project...')
