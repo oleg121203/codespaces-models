@@ -1,7 +1,0 @@
-# Disable auto-formatting for chatmode files
-[*.chatmode.md]
-trim_trailing_whitespace = false
-insert_final_newline = false
-# Disable YAML formatting in Markdown files
-indent_style = space
-indent_size = 2

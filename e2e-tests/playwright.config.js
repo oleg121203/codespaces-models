@@ -1,5 +1,6 @@
-// playwright.config.js
+// playwright.config.js - MCP Playwright Integration
 const { defineConfig, devices } = require("@playwright/test");
+const mcpConfig = require("./mcp-playwright.config.js");
 
 module.exports = defineConfig({
   testDir: ".",
@@ -7,21 +8,39 @@ module.exports = defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 1,
   workers: process.env.CI ? 1 : 2,
-  reporter: "html",
+  reporter: ["html", "json"],
+  outputDir: "./test-results",
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: mcpConfig.baseURL,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
-    headless: true, // Використовуємо headless режим для Alpine Linux
+    headless: mcpConfig.headless, // Optimized for Alpine Linux and MCP
+    timeout: mcpConfig.timeout,
   },
 
   projects: [
     {
-      name: "firefox",
+      name: "chromium-mcp",
+      use: {
+        ...devices["Desktop Chrome"],
+        // Chromium optimized for MCP Playwright integration
+        viewport: mcpConfig.viewports.desktop,
+      },
+    },
+    {
+      name: "firefox-fallback",
       use: {
         ...devices["Desktop Firefox"],
-        // Firefox зазвичай краще працює в Alpine Linux
+        // Firefox fallback for Alpine Linux compatibility
+        viewport: mcpConfig.viewports.desktop,
+      },
+    },
+    {
+      name: "mobile-testing",
+      use: {
+        ...devices["iPhone 13"],
+        viewport: mcpConfig.viewports.mobile,
       },
     },
   ],

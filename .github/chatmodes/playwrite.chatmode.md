@@ -1,32 +1,7 @@
 ---
 description: "Claude 4 Agent with MCP Playwright Auto-Testing Mode"
-tools:
-  [
-    "browser_click",
-    "browser_close",
-    "browser_console_messages",
-    "browser_drag",
-    "browser_evaluate",
-    "browser_file_upload",
-    "browser_handle_dialog",
-    "browser_hover",
-    "browser_install",
-    "browser_navigate",
-    "browser_navigate_back",
-    "browser_navigate_forward",
-    "browser_network_requests",
-    "browser_press_key",
-    "browser_resize",
-    "browser_select_option",
-    "browser_snapshot",
-    "browser_tab_close",
-    "browser_tab_list",
-    "browser_tab_new",
-    "browser_tab_select",
-    "browser_take_screenshot",
-    "browser_type",
-    "browser_wait_for",
-  ]
+
+tools: ['changes', 'codebase', 'editFiles', 'extensions', 'fetch', 'findTestFiles', 'githubRepo', 'new', 'openSimpleBrowser', 'problems', 'runCommands', 'runNotebooks', 'runTasks', 'runTests', 'search', 'searchResults', 'terminalLastCommand', 'terminalSelection', 'testFailure', 'usages', 'vscodeAPI', 'playwright', 'sentry']
 ---
 
 This mode configures Claude 4 as an agent that automatically tests every code fix through integrated MCP Playwright browser automation.

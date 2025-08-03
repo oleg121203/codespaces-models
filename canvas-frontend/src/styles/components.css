@@ -1,0 +1,411 @@
+/* Modern Component Styles */
+
+/* Button Components */
+.btn {
+  @apply focus-ring inline-flex items-center justify-center rounded-lg px-4 py-2 font-medium transition-all duration-200 ease-in-out;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+.btn-sm {
+  @apply rounded-md px-3 py-1.5 text-sm;
+}
+
+.btn-lg {
+  @apply rounded-xl px-6 py-3 text-lg;
+}
+
+.btn-primary {
+  @apply bg-primary text-white;
+}
+
+.btn-primary:hover {
+  background-color: rgb(var(--color-primary-600));
+  box-shadow: var(--shadow-colored-primary);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  @apply bg-secondary text-white;
+}
+
+.btn-secondary:hover {
+  background-color: rgb(var(--color-secondary-600));
+  box-shadow: var(--shadow-colored-secondary);
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  @apply border-2 bg-transparent;
+}
+
+.btn-outline.btn-primary {
+  @apply border-primary text-primary;
+}
+
+.btn-outline.btn-primary:hover {
+  @apply bg-primary text-white;
+}
+
+.btn-ghost {
+  @apply bg-transparent;
+}
+
+.btn-ghost:hover {
+  background-color: rgb(var(--color-neutral-100));
+}
+
+/* Card Components */
+.card {
+  @apply bg-surface rounded-xl border border-border p-6 shadow-sm transition-all duration-200;
+}
+
+.card:hover {
+  @apply shadow-lg;
+  transform: translateY(-2px);
+}
+
+.card-compact {
+  @apply p-4;
+}
+
+.card-glass {
+  @apply glass border-border;
+}
+
+.card-bordered {
+  @apply border-2;
+}
+
+/* Input Components */
+.input {
+  @apply focus-ring w-full rounded-lg border border-border px-3 py-2 transition-all duration-200;
+  background-color: rgb(var(--color-surface));
+  color: rgb(var(--color-foreground));
+}
+
+.input:focus {
+  border-color: rgb(var(--color-ring));
+  box-shadow: 0 0 0 3px rgb(var(--color-ring) / 0.1);
+}
+
+.input-sm {
+  @apply rounded-md px-2 py-1 text-sm;
+}
+
+.input-lg {
+  @apply rounded-xl px-4 py-3 text-lg;
+}
+
+.input-error {
+  @apply border-error;
+}
+
+.input-error:focus {
+  border-color: rgb(var(--color-error-500));
+  box-shadow: 0 0 0 3px rgb(var(--color-error-500) / 0.1);
+}
+
+/* Badge Components */
+.badge {
+  @apply inline-flex items-center rounded-full px-2 py-1 text-xs font-medium;
+}
+
+.badge-primary {
+  @apply bg-primary text-white;
+}
+
+.badge-secondary {
+  @apply bg-secondary text-white;
+}
+
+.badge-success {
+  @apply bg-success text-white;
+}
+
+.badge-warning {
+  @apply bg-warning text-white;
+}
+
+.badge-error {
+  @apply bg-error text-white;
+}
+
+.badge-outline {
+  @apply border bg-transparent;
+}
+
+.badge-outline.badge-primary {
+  @apply border-primary text-primary;
+}
+
+/* Alert Components */
+.alert {
+  @apply rounded-lg border-l-4 p-4;
+}
+
+.alert-success {
+  background-color: rgb(var(--color-success-50));
+  border-color: rgb(var(--color-success-500));
+  color: rgb(var(--color-success-800));
+}
+
+.alert-warning {
+  background-color: rgb(var(--color-warning-50));
+  border-color: rgb(var(--color-warning-500));
+  color: rgb(var(--color-warning-800));
+}
+
+.alert-error {
+  background-color: rgb(var(--color-error-50));
+  border-color: rgb(var(--color-error-500));
+  color: rgb(var(--color-error-800));
+}
+
+.alert-info {
+  background-color: rgb(var(--color-info-50));
+  border-color: rgb(var(--color-info-500));
+  color: rgb(var(--color-info-800));
+}
+
+/* Modal Components */
+.modal-overlay {
+  @apply fixed inset-0 z-50 flex items-center justify-center;
+  background-color: rgb(var(--color-surface-overlay));
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  @apply bg-surface mx-4 w-full max-w-md rounded-2xl p-6 shadow-2xl;
+  transform: scale(0.95);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.modal.open {
+  transform: scale(1);
+}
+
+/* Loading Components */
+.spinner {
+  @apply inline-block h-4 w-4 rounded-full border-2 border-current border-t-transparent;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.skeleton {
+  @apply animate-pulse rounded bg-neutral-200;
+}
+
+[data-theme='dark'] .skeleton {
+  background-color: rgb(var(--color-neutral-800));
+}
+
+/* Navigation Components */
+.nav {
+  @apply flex items-center space-x-1;
+}
+
+.nav-item {
+  @apply rounded-lg px-3 py-2 transition-colors duration-200;
+}
+
+.nav-item:hover {
+  background-color: rgb(var(--color-neutral-100));
+}
+
+.nav-item.active {
+  @apply bg-primary text-white;
+}
+
+/* Progress Components */
+.progress {
+  @apply h-2 w-full overflow-hidden rounded-full bg-neutral-200;
+}
+
+.progress-bar {
+  @apply bg-primary h-full transition-all duration-300 ease-out;
+}
+
+/* Tooltip Components */
+.tooltip {
+  @apply relative;
+}
+
+.tooltip::before {
+  content: attr(data-tooltip);
+  @apply pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 transform rounded bg-neutral-900 px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-200;
+  white-space: nowrap;
+}
+
+.tooltip:hover::before {
+  @apply opacity-100;
+}
+
+/* Table Components */
+.table {
+  @apply w-full border-collapse;
+}
+
+.table th,
+.table td {
+  @apply border-b border-border px-4 py-2 text-left;
+}
+
+.table th {
+  @apply font-semibold;
+  background-color: rgb(var(--color-neutral-50));
+}
+
+.table tbody tr:hover {
+  background-color: rgb(var(--color-neutral-50));
+}
+
+/* Dropdown Components */
+.dropdown {
+  @apply relative;
+}
+
+.dropdown-content {
+  @apply bg-surface absolute left-0 top-full z-50 mt-1 min-w-48 rounded-lg border border-border py-1 shadow-lg;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all var(--duration-fast) var(--ease-out);
+  pointer-events: none;
+}
+
+.dropdown.open .dropdown-content {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.dropdown-item {
+  @apply block w-full px-4 py-2 text-left transition-colors duration-150;
+}
+
+.dropdown-item:hover {
+  background-color: rgb(var(--color-neutral-100));
+}
+
+/* Accordion Components */
+.accordion-item {
+  @apply border-b border-border;
+}
+
+.accordion-trigger {
+  @apply w-full px-4 py-3 text-left font-medium transition-colors duration-200;
+}
+
+.accordion-trigger:hover {
+  background-color: rgb(var(--color-neutral-50));
+}
+
+.accordion-content {
+  @apply overflow-hidden px-4 pb-3;
+  max-height: 0;
+  transition: max-height var(--duration-normal) var(--ease-in-out);
+}
+
+.accordion-item.open .accordion-content {
+  max-height: 1000px;
+}
+
+/* Tab Components */
+.tab-list {
+  @apply flex border-b border-border;
+}
+
+.tab {
+  @apply border-b-2 border-transparent px-4 py-2 font-medium text-neutral-600 transition-all duration-200;
+}
+
+.tab:hover {
+  @apply text-neutral-900;
+}
+
+.tab.active {
+  @apply text-primary border-primary;
+}
+
+.tab-panel {
+  @apply pt-4;
+}
+
+/* Switch/Toggle Components */
+.switch {
+  @apply relative inline-block h-6 w-12;
+}
+
+.switch input {
+  @apply h-0 w-0 opacity-0;
+}
+
+.switch-slider {
+  @apply absolute bottom-0 left-0 right-0 top-0 cursor-pointer rounded-full bg-neutral-300 transition-all duration-300;
+}
+
+.switch-slider::before {
+  @apply absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-all duration-300 content-[''];
+}
+
+.switch input:checked + .switch-slider {
+  background-color: rgb(var(--color-primary-500));
+}
+
+.switch input:checked + .switch-slider::before {
+  transform: translateX(24px);
+}
+
+/* Avatar Components */
+.avatar {
+  @apply relative inline-block;
+}
+
+.avatar-image {
+  @apply h-10 w-10 rounded-full object-cover;
+}
+
+.avatar-fallback {
+  @apply flex h-10 w-10 items-center justify-center rounded-full bg-neutral-200 text-sm font-medium;
+}
+
+.avatar-sm .avatar-image,
+.avatar-sm .avatar-fallback {
+  @apply h-8 w-8;
+}
+
+.avatar-lg .avatar-image,
+.avatar-lg .avatar-fallback {
+  @apply h-12 w-12;
+}
+
+/* Dark theme adjustments */
+[data-theme='dark'] .table th {
+  background-color: rgb(var(--color-neutral-900));
+}
+
+[data-theme='dark'] .table tbody tr:hover {
+  background-color: rgb(var(--color-neutral-800));
+}
+
+[data-theme='dark'] .nav-item:hover {
+  background-color: rgb(var(--color-neutral-800));
+}
+
+[data-theme='dark'] .dropdown-item:hover {
+  background-color: rgb(var(--color-neutral-800));
+}
+
+[data-theme='dark'] .accordion-trigger:hover {
+  background-color: rgb(var(--color-neutral-800));
+}
+
+[data-theme='dark'] .btn-ghost:hover {
+  background-color: rgb(var(--color-neutral-800));
+}

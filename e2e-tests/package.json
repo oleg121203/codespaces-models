@@ -1,13 +1,40 @@
 {
-  "name": "canvas-e2e-tests",
+  "name": "canvas-mcp-e2e-tests",
   "version": "1.0.0",
-  "description": "E2E tests for Canvas MCP",
+  "description": "E2E tests for Canvas MCP with GitHub Copilot MCP Playwright integration",
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed",
-    "test:debug": "playwright test --debug"
+    "test:debug": "playwright test --debug",
+    "test:mcp": "node claude4-auto-tests.spec.js",
+    "test:helpers": "node mcp-test-helpers.js",
+    "test:interactive": "echo 'Use GitHub Copilot Chat with MCP Playwright commands - see README-MCP-INTEGRATION.md'",
+    "test:all": "npm run test && npm run test:mcp",
+    "test:mobile": "playwright test --project=mobile-testing",
+    "test:chromium": "playwright test --project=chromium-mcp",
+    "test:firefox": "playwright test --project=firefox-fallback"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.40.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.40.0"
-  }
+    "prettier": "^3.0.0",
+    "eslint": "^8.0.0"
+  },
+  "mcpPlaywright": {
+    "enabled": true,
+    "chatMode": true,
+    "baseURL": "http://localhost:5173",
+    "testDir": "./",
+    "outputDir": "./test-results",
+    "integration": "github-copilot-chat"
+  },
+  "keywords": [
+    "playwright",
+    "e2e-testing",
+    "mcp-playwright",
+    "github-copilot",
+    "canvas-mcp",
+    "alpine-linux"
+  ]
 }

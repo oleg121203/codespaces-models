@@ -1,5 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
+/* Import our custom styles */
+@import './styles/colors.css';
+@import './styles/utilities.css';
+@import './styles/components.css';
+@import './styles/responsive.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -17,18 +23,22 @@
   }
 
   body {
-    @apply bg-canvas-50 text-canvas-900 font-sans antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-canvas-50 font-sans text-canvas-900 antialiased;
+    font-feature-settings:
+      'rlig' 1,
+      'calt' 1;
     line-height: 1.5;
   }
 
-  html, body, #root {
+  html,
+  body,
+  #root {
     height: 100%;
   }
 
   /* Custom scrollbar styles */
   ::-webkit-scrollbar {
-    @apply w-2 h-2;
+    @apply h-2 w-2;
   }
 
   ::-webkit-scrollbar-track {
@@ -36,7 +46,7 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-canvas-300 rounded-full;
+    @apply rounded-full bg-canvas-300;
   }
 
   ::-webkit-scrollbar-thumb:hover {
@@ -47,23 +57,23 @@
 @layer components {
   /* Button Components */
   .btn {
-    @apply inline-flex items-center justify-center rounded-lg text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95;
+    @apply inline-flex items-center justify-center rounded-lg text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 active:scale-95 disabled:pointer-events-none disabled:opacity-50;
   }
 
   .btn-primary {
-    @apply btn bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 shadow-md hover:shadow-lg;
+    @apply btn bg-primary-600 text-white shadow-md hover:bg-primary-700 hover:shadow-lg active:bg-primary-800;
   }
 
   .btn-secondary {
-    @apply btn bg-canvas-200 text-canvas-900 hover:bg-canvas-300 active:bg-canvas-400 border border-canvas-300;
+    @apply btn border border-canvas-300 bg-canvas-200 text-canvas-900 hover:bg-canvas-300 active:bg-canvas-400;
   }
 
   .btn-ghost {
-    @apply btn hover:bg-canvas-100 active:bg-canvas-200 text-canvas-700;
+    @apply btn text-canvas-700 hover:bg-canvas-100 active:bg-canvas-200;
   }
 
   .btn-danger {
-    @apply btn bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-md hover:shadow-lg;
+    @apply btn bg-red-600 text-white shadow-md hover:bg-red-700 hover:shadow-lg active:bg-red-800;
   }
 
   .btn-sm {
@@ -80,7 +90,7 @@
 
   /* Input Components */
   .input {
-    @apply flex h-10 w-full rounded-lg border border-canvas-300 bg-white px-3 py-2 text-sm transition-colors ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-canvas-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 hover:border-canvas-400;
+    @apply flex h-10 w-full rounded-lg border border-canvas-300 bg-white px-3 py-2 text-sm ring-offset-white transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-canvas-500 hover:border-canvas-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input-error {
@@ -101,7 +111,7 @@
   }
 
   .card-header {
-    @apply border-b border-canvas-200 pb-4 mb-4;
+    @apply mb-4 border-b border-canvas-200 pb-4;
   }
 
   .card-title {
@@ -109,16 +119,16 @@
   }
 
   .card-description {
-    @apply text-sm text-canvas-600 mt-1;
+    @apply mt-1 text-sm text-canvas-600;
   }
 
   /* Canvas Elements */
   .canvas-element {
-    @apply absolute rounded-xl border-2 border-canvas-300 bg-white shadow-md cursor-move select-none transition-all duration-200 hover:shadow-lg;
+    @apply absolute cursor-move select-none rounded-xl border-2 border-canvas-300 bg-white shadow-md transition-all duration-200 hover:shadow-lg;
   }
 
   .canvas-element:hover {
-    @apply border-primary-400 shadow-lg transform scale-[1.02];
+    @apply scale-[1.02] transform border-primary-400 shadow-lg;
   }
 
   .canvas-element.selected {
@@ -126,12 +136,12 @@
   }
 
   .canvas-element.dragging {
-    @apply z-50 opacity-90 scale-105 rotate-1;
+    @apply z-50 rotate-1 scale-105 opacity-90;
   }
 
   /* Connection Lines */
   .connection-line {
-    @apply stroke-canvas-400 stroke-2 fill-none transition-all duration-200;
+    @apply fill-none stroke-canvas-400 stroke-2 transition-all duration-200;
   }
 
   .connection-line:hover {
@@ -146,43 +156,44 @@
 
   /* Layout Components */
   .toolbar {
-    @apply flex items-center gap-3 p-4 bg-white border-b border-canvas-200 shadow-sm;
+    @apply flex items-center gap-3 border-b border-canvas-200 bg-white p-4 shadow-sm;
   }
 
   .sidebar {
-    @apply w-80 bg-white border-r border-canvas-200 overflow-y-auto shadow-sm;
+    @apply w-80 overflow-y-auto border-r border-canvas-200 bg-white shadow-sm;
   }
 
   .property-panel {
-    @apply w-80 bg-white border-l border-canvas-200 overflow-y-auto shadow-sm;
+    @apply w-80 overflow-y-auto border-l border-canvas-200 bg-white shadow-sm;
   }
 
   .canvas-workspace {
-    @apply flex-1 relative overflow-hidden bg-canvas-50;
+    @apply relative flex-1 overflow-hidden bg-canvas-50;
   }
 
   .canvas-grid {
-    background-image:
-      radial-gradient(circle, #e2e8f0 1px, transparent 1px);
+    background-image: radial-gradient(circle, #e2e8f0 1px, transparent 1px);
     background-size: 20px 20px;
-    background-position: 0 0, 10px 10px;
+    background-position:
+      0 0,
+      10px 10px;
   }
 
   /* Utility Components */
   .element-icon {
-    @apply w-5 h-5 text-canvas-600 transition-colors;
+    @apply h-5 w-5 text-canvas-600 transition-colors;
   }
 
   .code-editor {
-    @apply w-full h-full border border-canvas-200 rounded-lg overflow-hidden shadow-inner;
+    @apply h-full w-full overflow-hidden rounded-lg border border-canvas-200 shadow-inner;
   }
 
   .loading-spinner {
-    @apply animate-spin rounded-full h-4 w-4 border-2 border-canvas-300 border-t-primary-600;
+    @apply h-4 w-4 animate-spin rounded-full border-2 border-canvas-300 border-t-primary-600;
   }
 
   .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
   }
 
   .badge-primary {
@@ -207,7 +218,7 @@
 
   /* Tooltip */
   .tooltip {
-    @apply absolute z-50 px-2 py-1 text-xs text-white bg-canvas-900 rounded-md shadow-lg opacity-0 pointer-events-none transition-opacity duration-200;
+    @apply pointer-events-none absolute z-50 rounded-md bg-canvas-900 px-2 py-1 text-xs text-white opacity-0 shadow-lg transition-opacity duration-200;
   }
 
   .tooltip.show {
@@ -220,7 +231,7 @@
   }
 
   .modal-content {
-    @apply relative z-50 bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 p-6;
+    @apply relative z-50 mx-4 w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl;
   }
 
   /* Animation Classes */
