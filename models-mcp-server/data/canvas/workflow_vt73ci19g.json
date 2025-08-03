@@ -1,0 +1,145 @@
+{
+  "id": "workflow_vt73ci19g",
+  "name": "New Agent",
+  "type": "agent_builder",
+  "nodes": [
+    {
+      "id": "node_b80xbg8tc",
+      "type": "input",
+      "position": {
+        "x": 449,
+        "y": 457
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-03T00:23:08.227Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-03T00:23:08.350Z"
+    }
+  ],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "agent_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-03T00:22:03.787Z",
+    "updatedAt": "2025-08-03T00:22:03.787Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-03T00:23:39.678Z",
+  "version": 6,
+  "elements": [
+    {
+      "id": "node_b80xbg8tc",
+      "type": "input",
+      "position": {
+        "x": 449,
+        "y": 457
+      },
+      "data": {
+        "label": "Input",
+        "description": "input component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-03T00:23:08.227Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-03T00:23:08.350Z"
+    },
+    {
+      "id": "node_l7jpunsuu",
+      "type": "github_model",
+      "position": {
+        "x": 669,
+        "y": 457
+      },
+      "data": {
+        "label": "Github_model",
+        "description": "github_model component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-03T00:23:15.889Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-03T00:23:15.991Z"
+    },
+    {
+      "id": "node_vtv5sgkei",
+      "type": "github_model",
+      "position": {
+        "x": 604.5634918610405,
+        "y": 612.5634918610405
+      },
+      "data": {
+        "label": "Github_model",
+        "description": "github_model component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-03T00:23:24.189Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-03T00:23:24.437Z"
+    },
+    {
+      "id": "node_pf8zzw965",
+      "type": "data_processor",
+      "position": {
+        "x": 293.43650813895954,
+        "y": 612.5634918610405
+      },
+      "data": {
+        "label": "Data_processor",
+        "description": "data_processor component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-03T00:23:31.856Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-03T00:23:31.981Z"
+    },
+    {
+      "id": "node_3ts7nv8l7",
+      "type": "output",
+      "position": {
+        "x": 229,
+        "y": 457
+      },
+      "data": {
+        "label": "Output",
+        "description": "output component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-03T00:23:39.538Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-03T00:23:39.678Z"
+    }
+  ]
+}

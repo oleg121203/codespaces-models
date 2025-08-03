@@ -20,7 +20,7 @@ const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
   const [chatMessages, setChatMessages] = useState([])
   const [currentMessage, setCurrentMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [selectedModel, setSelectedModel] = useState('gpt-4o-mini')
+  const [selectedModel, setSelectedModel] = useState('')
   const [availableModels, setAvailableModels] = useState([])
 
   // Детекція агентів у workflow
@@ -46,6 +46,10 @@ const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
         const response = await apiClient.request('/models')
         if (response.success) {
           setAvailableModels(response.data.models)
+          // Автоматично встановлюємо першу доступну модель, якщо ще не вибрана
+          if (response.data.models.length > 0 && !selectedModel) {
+            setSelectedModel(response.data.models[0].name)
+          }
         }
       } catch (error) {
         console.error('Error loading models:', error)
@@ -55,7 +59,7 @@ const BottomPanel = ({ isOpen, onClose, executionLogs, currentWorkflow }) => {
     if (isAgentConnected) {
       loadModels()
     }
-  }, [isAgentConnected])
+  }, [isAgentConnected, selectedModel])
 
   // Функція виконання workflow
   const executeWorkflow = async (userInput, isFullWorkflow = false) => {

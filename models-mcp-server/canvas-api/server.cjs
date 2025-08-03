@@ -58,180 +58,63 @@ app.use(bodyParser.urlencoded({ extended: true, limit: "50mb" }));
 
 // Список доступних моделей (з GitHub Models API)
 const AVAILABLE_MODELS = [
-  // OpenAI GPT моделі
-  {
-    name: "gpt-4o",
-    provider: "openai",
-    type: "text",
-    description: "GPT-4o - найновіша модель OpenAI",
-    displayName: "GPT-4o",
-  },
-  {
-    name: "gpt-4o-mini",
-    provider: "openai",
-    type: "text",
-    description: "GPT-4o Mini - швидка версія GPT-4o",
-    displayName: "GPT-4o Mini",
-  },
-  {
-    name: "gpt-4-turbo",
-    provider: "openai",
-    type: "text",
-    description: "GPT-4 Turbo - покращена версія GPT-4",
-    displayName: "GPT-4 Turbo",
-  },
-  {
-    name: "gpt-4",
-    provider: "openai",
-    type: "text",
-    description: "GPT-4 - потужна модель OpenAI",
-    displayName: "GPT-4",
-  },
-  {
-    name: "gpt-3.5-turbo",
-    provider: "openai",
-    type: "text",
-    description: "GPT-3.5 Turbo - швидка та ефективна",
-    displayName: "GPT-3.5 Turbo",
-  },
-
-  // Anthropic Claude моделі
-  {
-    name: "claude-3-5-sonnet",
-    provider: "anthropic",
-    type: "text",
-    description: "Claude 3.5 Sonnet - найновіша модель Anthropic",
-    displayName: "Claude 3.5 Sonnet",
-  },
-  {
-    name: "claude-3-sonnet",
-    provider: "anthropic",
-    type: "text",
-    description: "Claude 3 Sonnet - збалансована модель",
-    displayName: "Claude 3 Sonnet",
-  },
-  {
-    name: "claude-3-haiku",
-    provider: "anthropic",
-    type: "text",
-    description: "Claude 3 Haiku - швидка модель",
-    displayName: "Claude 3 Haiku",
-  },
-  {
-    name: "claude-3-opus",
-    provider: "anthropic",
-    type: "text",
-    description: "Claude 3 Opus - найпотужніша модель Anthropic",
-    displayName: "Claude 3 Opus",
-  },
-
-  // Meta Llama моделі
+  // Meta Llama моделі (підтримуються GitHub Models)
   {
     name: "llama-3.1-405b",
     provider: "meta",
     type: "text",
-    description: "Llama 3.1 405B - найбільша модель Meta",
+    description: "Meta Llama 3.1 405B - найпотужніша модель",
     displayName: "Llama 3.1 405B",
-  },
-  {
-    name: "llama-3.1-70b",
-    provider: "meta",
-    type: "text",
-    description: "Llama 3.1 70B - потужна модель Meta",
-    displayName: "Llama 3.1 70B",
   },
   {
     name: "llama-3.1-8b",
     provider: "meta",
     type: "text",
-    description: "Llama 3.1 8B - швидка модель Meta",
+    description: "Meta Llama 3.1 8B - швидка модель",
     displayName: "Llama 3.1 8B",
   },
 
-  // Microsoft Phi моделі
+  // Microsoft Phi моделі (підтримуються GitHub Models)
   {
-    name: "phi-3-5-mini",
+    name: "phi-3.5-mini",
     provider: "microsoft",
     type: "text",
-    description: "Phi 3.5 Mini - компактна модель Microsoft",
+    description: "Phi 3.5 Mini - нова компактна модель Microsoft",
     displayName: "Phi 3.5 Mini",
   },
   {
     name: "phi-3-medium",
     provider: "microsoft",
     type: "text",
-    description: "Phi 3 Medium - середня модель Microsoft",
+    description: "Phi 3 Medium - збалансована модель Microsoft",
     displayName: "Phi 3 Medium",
   },
   {
     name: "phi-3-mini",
     provider: "microsoft",
     type: "text",
-    description: "Phi 3 Mini - мала модель Microsoft",
+    description: "Phi 3 Mini - компактна модель Microsoft",
     displayName: "Phi 3 Mini",
   },
+  {
+    name: "phi-3-small",
+    provider: "microsoft",
+    type: "text",
+    description: "Phi 3 Small - мала модель Microsoft",
+    displayName: "Phi 3 Small",
+  },
 
-  // Mistral AI моделі
-  {
-    name: "mistral-large",
-    provider: "mistral",
-    type: "text",
-    description: "Mistral Large - велика модель Mistral AI",
-    displayName: "Mistral Large",
-  },
-  {
-    name: "mistral-7b",
-    provider: "mistral",
-    type: "text",
-    description: "Mistral 7B - базова модель Mistral AI",
-    displayName: "Mistral 7B",
-  },
+  // Mistral моделі (підтримуються GitHub Models)
   {
     name: "mistral-nemo",
     provider: "mistral",
     type: "text",
-    description: "Mistral Nemo - нова модель Mistral AI",
+    description: "Mistral Nemo - модель від Mistral AI",
     displayName: "Mistral Nemo",
   },
-  {
-    name: "mixtral-8x7b",
-    provider: "mistral",
-    type: "text",
-    description: "Mixtral 8x7B - mixture of experts модель",
-    displayName: "Mixtral 8x7B",
-  },
 
-  // Cohere моделі
-  {
-    name: "cohere-command-r",
-    provider: "cohere",
-    type: "text",
-    description: "Cohere Command R - командна модель",
-    displayName: "Command R",
-  },
-  {
-    name: "cohere-command-r-plus",
-    provider: "cohere",
-    type: "text",
-    description: "Cohere Command R+ - покращена командна модель",
-    displayName: "Command R+",
-  },
-
-  // Google/DeepMind моделі
-  {
-    name: "gemma-2-27b",
-    provider: "google",
-    type: "text",
-    description: "Gemma 2 27B - велика модель Google",
-    displayName: "Gemma 2 27B",
-  },
-  {
-    name: "gemma-2-9b",
-    provider: "google",
-    type: "text",
-    description: "Gemma 2 9B - середня модель Google",
-    displayName: "Gemma 2 9B",
-  },
+  // ПРИМІТКА: OpenAI та Anthropic моделі наразі НЕ підтримуються GitHub Models API
+  // Користувачі побачать помилку з поясненням при спробі їх використання
 ];
 
 // Create MCP client instance
@@ -1029,6 +912,33 @@ app.post("/api/v1/models/inference", async (req, res) => {
       });
     }
 
+    // Map of internal model names to GitHub Models API names
+    const MODEL_MAPPING = {
+      "llama-3.1-405b": "Meta-Llama-3.1-405B-Instruct",
+      "llama-3.1-8b": "Meta-Llama-3.1-8B-Instruct",
+      "phi-3-medium": "Phi-3-medium-128k-instruct",
+      "phi-3-mini": "Phi-3-mini-128k-instruct",
+      "phi-3-small": "Phi-3-small-128k-instruct",
+      "phi-3.5-mini": "Phi-3.5-mini-instruct",
+      "mistral-nemo": "Mistral-Nemo",
+    };
+
+    // Check if model is supported by GitHub Models
+    const mappedModel = MODEL_MAPPING[model];
+    if (!mappedModel) {
+      console.log(`⚠️ Модель ${model} не підтримується GitHub Models API`);
+
+      // Return a helpful error for unsupported models
+      return res.status(400).json({
+        success: false,
+        error: `Модель ${model} наразі не підтримується.`,
+        details: `Підтримувані моделі: ${Object.keys(MODEL_MAPPING).join(
+          ", "
+        )}`,
+        supportedModels: Object.keys(MODEL_MAPPING),
+      });
+    }
+
     // GitHub Models API integration
     const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
     if (!GITHUB_TOKEN) {
@@ -1073,7 +983,7 @@ app.post("/api/v1/models/inference", async (req, res) => {
     const githubApiUrl = `https://models.inference.ai.azure.com/chat/completions`;
 
     const requestPayload = {
-      model: model,
+      model: mappedModel, // Use mapped model name for GitHub API
       messages: messages,
       max_tokens: parameters.max_tokens || 500,
       temperature: parameters.temperature || 0.7,
@@ -1081,7 +991,9 @@ app.post("/api/v1/models/inference", async (req, res) => {
       stream: false,
     };
 
-    console.log(`📡 Викликаємо GitHub Models API для ${model}`);
+    console.log(
+      `📡 Викликаємо GitHub Models API для ${mappedModel} (mapped from ${model})`
+    );
 
     const response = await fetch(githubApiUrl, {
       method: "POST",
@@ -1100,12 +1012,14 @@ app.post("/api/v1/models/inference", async (req, res) => {
 
     const data = await response.json();
 
-    console.log(`✅ Inference успішний для ${model}`);
+    console.log(
+      `✅ Inference успішний для ${model} (використовуючи ${mappedModel})`
+    );
     res.json({
       success: true,
       data: {
         response: data.choices[0]?.message?.content || "No content received",
-        model: model,
+        model: model, // Return original model name to user
         usage: data.usage,
         timestamp: new Date().toISOString(),
       },
