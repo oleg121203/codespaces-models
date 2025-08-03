@@ -1,0 +1,22 @@
+{
+  "id": "workflow_2xywv7ppa",
+  "name": "New Agent",
+  "type": "agent_builder",
+  "nodes": [],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "agent_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-03T03:27:58.297Z",
+    "updatedAt": "2025-08-03T03:27:58.297Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-03T03:27:58.396Z",
+  "version": 1
+}

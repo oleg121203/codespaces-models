@@ -1,0 +1,22 @@
+{
+  "id": "workflow_yur0v80an",
+  "name": "New Agent",
+  "type": "agent_builder",
+  "nodes": [],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "agent_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-03T03:02:14.494Z",
+    "updatedAt": "2025-08-03T03:02:14.494Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-03T03:02:14.619Z",
+  "version": 1
+}

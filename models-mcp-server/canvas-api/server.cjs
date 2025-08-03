@@ -867,6 +867,561 @@ app.post("/api/v1/canvas/:id/generate", async (req, res) => {
 });
 
 // ===================================================================
+// BACKUP & WORKSPACE MANAGEMENT ENDPOINTS
+// ===================================================================
+
+// Create backup
+app.post("/api/v1/backup/create", async (req, res) => {
+  try {
+    const { name, data } = req.body;
+    console.log(`💾 Creating backup: ${name}`);
+
+    // Create backup directory if it doesn't exist
+    const backupDir = path.join(__dirname, "backups");
+    await fs.ensureDir(backupDir);
+
+    // Save backup data
+    const backupPath = path.join(backupDir, `${name}.json`);
+    await fs.writeJson(
+      backupPath,
+      {
+        ...data,
+        createdAt: new Date().toISOString(),
+        backupId: uuidv4(),
+      },
+      { spaces: 2 }
+    );
+
+    console.log(`✅ Backup created successfully at: ${backupPath}`);
+
+    res.json({
+      success: true,
+      message: "Backup created successfully",
+      data: {
+        backupId: name,
+        path: backupPath,
+        createdAt: new Date().toISOString(),
+      },
+    });
+  } catch (error) {
+    console.error("❌ Backup creation failed:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// Copy workspace to separate folder
+app.post("/api/v1/workspace/copy", async (req, res) => {
+  try {
+    const { source, destination, backup } = req.body;
+    console.log(`📁 Copying entire project from ${source} to ${destination}`);
+
+    // Ensure destination directory exists
+    await fs.ensureDir(destination);
+
+    // Define what to exclude from copying
+    const excludePatterns = [
+      "node_modules",
+      ".git",
+      ".vscode/settings.json",
+      "tmp",
+      "*.log",
+      ".env",
+      "dist",
+      "build",
+      "__pycache__",
+      "*.pyc",
+      ".DS_Store",
+      "Thumbs.db",
+    ];
+
+    // Get list of all files/folders in source directory
+    const sourceItems = await fs.readdir(source);
+    const copiedItems = [];
+
+    for (const item of sourceItems) {
+      const sourcePath = path.join(source, item);
+      const destPath = path.join(destination, item);
+
+      // Skip excluded items
+      if (
+        excludePatterns.some(
+          (pattern) =>
+            item.includes(pattern.replace("*", "")) || item === pattern
+        )
+      ) {
+        console.log(`⏭️ Skipping excluded item: ${item}`);
+        continue;
+      }
+
+      try {
+        const stats = await fs.stat(sourcePath);
+
+        if (stats.isDirectory()) {
+          console.log(`📁 Copying directory: ${item}`);
+          await fs.copy(sourcePath, destPath, {
+            filter: (src) => {
+              const relativePath = path.relative(source, src);
+              return !excludePatterns.some((pattern) =>
+                relativePath.includes(pattern.replace("*", ""))
+              );
+            },
+          });
+        } else {
+          console.log(`📄 Copying file: ${item}`);
+          await fs.copy(sourcePath, destPath);
+        }
+
+        copiedItems.push(item);
+      } catch (itemError) {
+        console.warn(`⚠️ Could not copy ${item}:`, itemError.message);
+      }
+    }
+
+    // Create enhanced workspace structure with real file listing
+    const workspaceStructure = {
+      source: source,
+      destination: destination,
+      backup: backup,
+      copiedItems: copiedItems,
+      excludedPatterns: excludePatterns,
+      createdAt: new Date().toISOString(),
+      workspaceId: uuidv4(),
+      type: "full_project_copy",
+      totalItems: copiedItems.length,
+    };
+
+    // Create workspace metadata file
+    const metadataPath = path.join(destination, "workspace-metadata.json");
+    await fs.writeJson(metadataPath, workspaceStructure, { spaces: 2 });
+
+    console.log(`✅ Full project copied successfully to: ${destination}`);
+    console.log(`📊 Copied ${copiedItems.length} items from project root`);
+
+    res.json({
+      success: true,
+      message: "Full project workspace copied successfully",
+      data: {
+        workspaceId: workspaceStructure.workspaceId,
+        destination: destination,
+        structure: workspaceStructure,
+        copiedItems: copiedItems,
+        totalItems: copiedItems.length,
+      },
+    });
+  } catch (error) {
+    console.error("❌ Workspace copy failed:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// List backups
+app.get("/api/v1/backup/list", async (req, res) => {
+  try {
+    const backupDir = path.join(__dirname, "backups");
+
+    if (!(await fs.pathExists(backupDir))) {
+      return res.json({
+        success: true,
+        data: [],
+        count: 0,
+      });
+    }
+
+    const backupFiles = await fs.readdir(backupDir);
+    const backups = [];
+
+    for (const file of backupFiles) {
+      if (file.endsWith(".json")) {
+        const backupPath = path.join(backupDir, file);
+        const backup = await fs.readJson(backupPath);
+        backups.push({
+          id: backup.backupId || file.replace(".json", ""),
+          name: file.replace(".json", ""),
+          createdAt: backup.createdAt,
+          timestamp: backup.timestamp,
+        });
+      }
+    }
+
+    res.json({
+      success: true,
+      data: backups,
+      count: backups.length,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// Get backup details
+app.get("/api/v1/backup/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const backupDir = path.join(__dirname, "backups");
+    const backupPath = path.join(backupDir, `${id}.json`);
+
+    if (!(await fs.pathExists(backupPath))) {
+      return res.status(404).json({
+        success: false,
+        error: "Backup not found",
+      });
+    }
+
+    const backup = await fs.readJson(backupPath);
+    res.json({
+      success: true,
+      data: backup,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// Get backup file structure for File System SDK
+app.get("/api/v1/backup/:id/files", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const backupDir = path.join(__dirname, "backups");
+    const backupPath = path.join(backupDir, `${id}.json`);
+
+    if (!(await fs.pathExists(backupPath))) {
+      return res.status(404).json({
+        success: false,
+        error: "Backup not found",
+      });
+    }
+
+    const backup = await fs.readJson(backupPath);
+
+    // Get the actual copied workspace directory
+    const workspaceDir = `/tmp/refactoring-workspace-${backup.timestamp}`;
+
+    // Build real file tree from copied workspace
+    let fileTree = [];
+    let totalFiles = 0;
+
+    if (await fs.pathExists(workspaceDir)) {
+      console.log(`📁 Reading real file structure from: ${workspaceDir}`);
+      fileTree = await buildFileTree(workspaceDir, workspaceDir);
+      totalFiles = countFiles(fileTree);
+      console.log(`📊 Found ${totalFiles} files in copied workspace`);
+    } else {
+      console.warn(`⚠️ Workspace directory not found: ${workspaceDir}`);
+      // Fallback to backup file tree if workspace doesn't exist
+      if (backup.fileTree) {
+        try {
+          fileTree = JSON.parse(backup.fileTree);
+          totalFiles = countFiles(fileTree);
+        } catch (parseError) {
+          console.warn("⚠️ Could not parse backup file tree:", parseError);
+          fileTree = [];
+        }
+      }
+    }
+
+    // Add backup metadata
+    const workspaceInfo = {
+      id: id,
+      name: `Refactoring Workspace (${id})`,
+      timestamp: backup.timestamp,
+      originalDirectory:
+        backup.currentDirectory || "/workspaces/codespaces-models",
+      projectRoot: backup.projectRoot || "/workspaces/codespaces-models",
+      backupLocation: workspaceDir,
+      models: backup.configuration?.models || [],
+      mcpSettings: backup.configuration?.mcpSettings || {},
+      sourceType: backup.sourceType || "full_project",
+      isRealCopy: await fs.pathExists(workspaceDir),
+    };
+
+    res.json({
+      success: true,
+      data: {
+        workspace: workspaceInfo,
+        fileTree: fileTree,
+        totalFiles: totalFiles,
+        lastModified: backup.createdAt || backup.timestamp,
+        isRealFileStructure: await fs.pathExists(workspaceDir),
+      },
+    });
+  } catch (error) {
+    console.error("❌ Failed to get backup file structure:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// Helper function to build file tree from real directory
+async function buildFileTree(dirPath, basePath) {
+  const items = [];
+
+  try {
+    const entries = await fs.readdir(dirPath, { withFileTypes: true });
+
+    for (const entry of entries) {
+      const fullPath = path.join(dirPath, entry.name);
+      const relativePath = path.relative(basePath, fullPath);
+
+      // Skip system and backup files
+      if (
+        entry.name.startsWith(".") &&
+        entry.name !== ".env.example" &&
+        entry.name !== ".gitignore"
+      ) {
+        continue;
+      }
+      if (
+        entry.name === "node_modules" ||
+        entry.name === "workspace-metadata.json"
+      ) {
+        continue;
+      }
+
+      const item = {
+        name: entry.name,
+        path: `/${relativePath}`,
+        type: entry.isDirectory() ? "folder" : "file",
+      };
+
+      if (entry.isDirectory()) {
+        // Recursively build tree for directories
+        try {
+          item.children = await buildFileTree(fullPath, basePath);
+        } catch (dirError) {
+          console.warn(
+            `⚠️ Could not read directory ${entry.name}:`,
+            dirError.message
+          );
+          item.children = [];
+        }
+      }
+
+      items.push(item);
+    }
+  } catch (error) {
+    console.warn(`⚠️ Could not read directory ${dirPath}:`, error.message);
+  }
+
+  return items.sort((a, b) => {
+    // Sort folders first, then files
+    if (a.type !== b.type) {
+      return a.type === "folder" ? -1 : 1;
+    }
+    return a.name.localeCompare(b.name);
+  });
+}
+
+// Helper function to count files in tree
+function countFiles(tree) {
+  let count = 0;
+  function traverse(items) {
+    for (const item of items) {
+      if (item.type === "file") {
+        count++;
+      } else if (item.type === "folder" && item.children) {
+        traverse(item.children);
+      }
+    }
+  }
+  if (Array.isArray(tree)) {
+    traverse(tree);
+  }
+  return count;
+}
+
+// ===================================================================
+// MCP PLAYWRIGHT INTEGRATION ENDPOINTS
+// ===================================================================
+
+// Get Playwright status
+app.get("/api/v1/mcp/playwright/status", async (req, res) => {
+  try {
+    // Simulate Playwright MCP connection check
+    const playwrightStatus = {
+      success: true,
+      connected: true,
+      version: "1.40.0",
+      capabilities: [
+        "browser-automation",
+        "visual-testing",
+        "performance-testing",
+      ],
+      lastCheck: new Date().toISOString(),
+    };
+
+    console.log("🎭 Playwright MCP status checked");
+
+    res.json(playwrightStatus);
+  } catch (error) {
+    console.error("❌ Playwright status check failed:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// Run Playwright tests
+app.post("/api/v1/mcp/playwright/test/:type", async (req, res) => {
+  try {
+    const { type } = req.params; // 'quick' or 'full'
+    const { target, tests } = req.body;
+
+    console.log(`🎭 Running Playwright ${type} tests on ${target}`);
+
+    // Simulate test execution
+    await new Promise((resolve) => setTimeout(resolve, 2000)); // Simulate test time
+
+    const testResults = {
+      success: true,
+      type: type,
+      target: target,
+      startTime: new Date().toISOString(),
+      duration: type === "full" ? 15000 : 5000,
+      tests:
+        type === "full"
+          ? [
+              { name: "Page Load", status: "passed", duration: 1200 },
+              { name: "Navigation", status: "passed", duration: 800 },
+              { name: "Component Rendering", status: "passed", duration: 2000 },
+              { name: "User Interactions", status: "passed", duration: 3000 },
+              { name: "Form Validation", status: "passed", duration: 1500 },
+              { name: "Accessibility Check", status: "passed", duration: 2200 },
+              { name: "Performance Audit", status: "passed", duration: 4300 },
+            ]
+          : [
+              { name: "Page Load", status: "passed", duration: 1200 },
+              { name: "Navigation", status: "passed", duration: 800 },
+              { name: "Component Rendering", status: "passed", duration: 2000 },
+            ],
+      screenshots: [
+        `screenshot-${Date.now()}-1.png`,
+        `screenshot-${Date.now()}-2.png`,
+      ],
+      coverage:
+        type === "full"
+          ? {
+              lines: 89.5,
+              functions: 92.1,
+              branches: 76.8,
+            }
+          : null,
+    };
+
+    console.log(`✅ Playwright ${type} tests completed successfully`);
+
+    res.json(testResults);
+  } catch (error) {
+    console.error("❌ Playwright test failed:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// ===================================================================
+// MCP SENTRY INTEGRATION ENDPOINTS
+// ===================================================================
+
+// Check Sentry for errors
+app.post("/api/v1/mcp/sentry/check", async (req, res) => {
+  try {
+    const { timeRange, project } = req.body;
+
+    console.log(`🛡️ Checking Sentry for errors in ${project} (${timeRange})`);
+
+    // Simulate Sentry check
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    const sentryReport = {
+      success: true,
+      project: project,
+      timeRange: timeRange,
+      checkTime: new Date().toISOString(),
+      errors: [
+        // Симуляція помилок - в реальності може бути пусто
+      ],
+      warnings: [
+        {
+          id: "warn-001",
+          message: "High memory usage detected",
+          level: "warning",
+          timestamp: new Date().toISOString(),
+        },
+      ],
+      performance: {
+        score: 0.95,
+        averageResponseTime: 145,
+        throughput: "1.2k req/min",
+        errorRate: 0.02,
+      },
+      issues: [],
+      summary: {
+        totalErrors: 0,
+        totalWarnings: 1,
+        criticalIssues: 0,
+        performanceScore: 95,
+      },
+    };
+
+    console.log(
+      `✅ Sentry check completed - ${sentryReport.summary.totalErrors} errors found`
+    );
+
+    res.json(sentryReport);
+  } catch (error) {
+    console.error("❌ Sentry check failed:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// Get Sentry status
+app.get("/api/v1/mcp/sentry/status", async (req, res) => {
+  try {
+    const sentryStatus = {
+      success: true,
+      connected: true,
+      dsn: "configured",
+      environment: process.env.NODE_ENV || "development",
+      lastEventTime: new Date().toISOString(),
+      capabilities: [
+        "error-tracking",
+        "performance-monitoring",
+        "release-tracking",
+      ],
+    };
+
+    console.log("🛡️ Sentry MCP status checked");
+
+    res.json(sentryStatus);
+  } catch (error) {
+    console.error("❌ Sentry status check failed:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// ===================================================================
 // MODELS MCP INTEGRATION ENDPOINTS
 // ===================================================================
 

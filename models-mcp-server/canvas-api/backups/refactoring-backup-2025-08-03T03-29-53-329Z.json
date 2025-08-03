@@ -1,0 +1,52 @@
+{
+  "timestamp": "2025-08-03T03-29-53-329Z",
+  "fileTree": "[{\"name\":\"src\",\"type\":\"folder\",\"path\":\"/src\",\"children\":[{\"name\":\"components\",\"type\":\"folder\",\"path\":\"/src/components\",\"children\":[]},{\"name\":\"App.jsx\",\"type\":\"file\",\"path\":\"/src/App.jsx\"},{\"name\":\"main.jsx\",\"type\":\"file\",\"path\":\"/src/main.jsx\"}]},{\"name\":\"package.json\",\"type\":\"file\",\"path\":\"/package.json\"},{\"name\":\"README.md\",\"type\":\"file\",\"path\":\"/README.md\"}]",
+  "selectedFiles": [],
+  "currentDirectory": "/workspaces/codespaces-models",
+  "configuration": {
+    "models": [
+      {
+        "id": 1,
+        "name": "Architecture Analyst",
+        "model": "gpt-4o"
+      },
+      {
+        "id": 2,
+        "name": "Code Structure Optimizer",
+        "model": "claude-3.5-sonnet"
+      },
+      {
+        "id": 3,
+        "name": "Performance Engineer",
+        "model": "o1-preview"
+      },
+      {
+        "id": 4,
+        "name": "Security Guardian",
+        "model": "gpt-4o-mini"
+      },
+      {
+        "id": 5,
+        "name": "Test Strategist",
+        "model": "claude-3-haiku"
+      },
+      {
+        "id": 6,
+        "name": "Documentation Specialist",
+        "model": "gemini-1.5-pro"
+      },
+      {
+        "id": 7,
+        "name": "Quality Assurance Monitor",
+        "model": "mistral-large"
+      }
+    ],
+    "mcpSettings": {
+      "playwright": false,
+      "sentry": false,
+      "models": false
+    }
+  },
+  "createdAt": "2025-08-03T03:29:53.483Z",
+  "backupId": "fba7d6b0-ede5-42d9-85cc-53fad3de5e38"
+}

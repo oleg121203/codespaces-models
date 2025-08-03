@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useWorkflow } from '../contexts/WorkflowContext'
 import TopNavigationBar from './TopNavigationBar'
 import WorkflowCanvas from './WorkflowCanvas'
-import EnhancedFileSystemSDKClean from './EnhancedFileSystemSDKClean'
+import EnhancedFileSystemSDK from './EnhancedFileSystemSDK'
 import MCPIntegration from './MCPIntegration'
 import toast from 'react-hot-toast'
 
@@ -129,7 +129,7 @@ export default function IntegratedCanvas() {
     switch (activeTab) {
       case 'file-sdk':
         return (
-          <EnhancedFileSystemSDKClean
+          <EnhancedFileSystemSDK
             workingDirectory="/workspaces/codespaces-models"
             onCreateAgent={handleCreateAgent}
             onCreateWorkflow={handleCreateWorkflow}
