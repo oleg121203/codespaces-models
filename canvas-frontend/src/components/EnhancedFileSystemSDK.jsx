@@ -308,8 +308,8 @@ const EnhancedFileSystemSDK = ({
       console.log('Models Data:', modelsData)
 
       const connections = {
-        playwright: mcpStatusData.success && mcpStatusData.data?.connected, 
-        sentry: mcpStatusData.success && mcpStatusData.data?.connected,  
+        playwright: mcpStatusData.success && mcpStatusData.data?.connected,
+        sentry: mcpStatusData.success && mcpStatusData.data?.connected,
         models: modelsData.success && modelsData.data?.models?.length > 0,
       }
 
@@ -321,7 +321,7 @@ const EnhancedFileSystemSDK = ({
       setMcpConnections({ playwright: false, sentry: false, models: false })
       return { playwright: false, sentry: false, models: false }
     }
-  };
+  }
 
   const createWorkflowBackup = async () => {
     console.log('💾 Creating workflow backup for entire project...')
