@@ -306,7 +306,7 @@ const EnhancedFileSystemSDK = ({
 
       const connections = {
         playwright: mcpStatusData.success || false, // Assume playwright works if MCP is connected
-        sentry: mcpStatusData.success || false, // Assume sentry works if MCP is connected  
+        sentry: mcpStatusData.success || false, // Assume sentry works if MCP is connected
         models: modelsData.success && modelsData.data?.length > 0,
       }
 
