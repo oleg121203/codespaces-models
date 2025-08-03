@@ -1,0 +1,7 @@
+# Disable Prettier formatting for chatmode files specifically
+*.chatmode.md
+# Also disable for all markdown files in this directory
+*.md
+# Disable for any YAML frontmatter
+*.yml
+*.yaml

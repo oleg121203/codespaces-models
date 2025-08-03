@@ -1,0 +1,51 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@modelcontextprotocol/server-playwright"],
+      "env": {
+        "PLAYWRIGHT_HEADLESS": "true",
+        "PLAYWRIGHT_TIMEOUT": "30000",
+        "PLAYWRIGHT_BROWSER": "chromium"
+      }
+    },
+    "models": {
+      "command": "/workspaces/codespaces-models/models-mcp-server/models-mcp-server",
+      "args": ["stdio", "--toolsets", "models,rating,testing"],
+      "env": {
+        "NODE_ENV": "development",
+        "LOG_LEVEL": "debug"
+      }
+    }
+  },
+  "claude4Agent": {
+    "model": "claude-3-5-sonnet-20241022",
+    "autoTesting": true,
+    "testingMode": "playwright",
+    "validateEveryChange": true,
+    "maxRetries": 3,
+    "testTimeout": 60000,
+    "language": "en",
+    "strictMode": true
+  },
+  "testingConfig": {
+    "runAfterCodeChanges": true,
+    "screenshotOnFailure": true,
+    "detailedReporting": true,
+    "autoFix": true,
+    "failFast": false,
+    "retryFailedTests": true,
+    "testTypes": ["functional", "visual", "accessibility", "performance"],
+    "browsers": ["chromium"],
+    "viewports": [
+      { "width": 1920, "height": 1080 },
+      { "width": 1280, "height": 720 }
+    ]
+  },
+  "reporting": {
+    "generateHtmlReport": true,
+    "captureVideo": false,
+    "captureTrace": true,
+    "outputDir": "./test-results"
+  }
+}

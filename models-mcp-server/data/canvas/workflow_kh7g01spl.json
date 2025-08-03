@@ -1,0 +1,22 @@
+{
+  "id": "workflow_kh7g01spl",
+  "name": "New Workflow",
+  "type": "workflow_builder",
+  "nodes": [],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "workflow_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-03T10:48:55.895Z",
+    "updatedAt": "2025-08-03T10:48:55.895Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-03T10:48:55.363Z",
+  "version": 1
+}
