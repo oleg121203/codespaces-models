@@ -1,0 +1,94 @@
+{
+  "cyclicRefactoring": {
+    "enabled": true,
+    "version": "2.5.0",
+    "cycles": 3,
+    "maxDuration": "2.5h",
+    "workflow": {
+      "backup": {
+        "enabled": true,
+        "location": "/tmp/workflow-backup",
+        "timestamp": true
+      },
+      "phases": [
+        {
+          "name": "Initialization & Analysis",
+          "duration": "15min",
+          "models": ["gpt-4o", "claude-3-5-sonnet"],
+          "actions": ["analyze-codebase", "identify-patterns", "create-plan"]
+        },
+        {
+          "name": "Architecture Refactoring",
+          "duration": "45min",
+          "models": ["gpt-4o", "deepseek-coder"],
+          "actions": [
+            "component-optimization",
+            "performance-improvements",
+            "playwright-test"
+          ]
+        },
+        {
+          "name": "Code Quality Enhancement",
+          "duration": "30min",
+          "models": ["claude-3-5-sonnet", "gemini-1.5-pro"],
+          "actions": ["code-quality", "documentation", "sentry-monitoring"]
+        },
+        {
+          "name": "Testing & Validation",
+          "duration": "20min",
+          "models": ["gpt-4o-mini", "mistral-nemo"],
+          "actions": ["playwright-full-test", "error-checking", "validation"]
+        },
+        {
+          "name": "Cycle Review & Planning",
+          "duration": "10min",
+          "models": ["curator-model"],
+          "actions": [
+            "cycle-assessment",
+            "next-cycle-planning",
+            "dynamic-adjustment"
+          ]
+        }
+      ],
+      "integrations": {
+        "mcp": {
+          "models": true,
+          "playwright": true,
+          "sentry": true
+        },
+        "playwright": {
+          "enabled": true,
+          "fullTestsOnCycle": true,
+          "visualRegression": true
+        },
+        "sentry": {
+          "enabled": true,
+          "errorMonitoring": true,
+          "performanceTracking": true
+        }
+      },
+      "adaptiveRules": {
+        "errorThreshold": 0.1,
+        "performanceThreshold": 0.95,
+        "qualityThreshold": 0.9,
+        "maxCycles": 5,
+        "emergencyStop": true
+      }
+    },
+    "targets": {
+      "primary": "/workspaces/codespaces-models/canvas-frontend/src/components/IntegratedCanvas.jsx",
+      "secondary": [
+        "/workspaces/codespaces-models/canvas-frontend/src/components/FileSystemSDK.jsx",
+        "/workspaces/codespaces-models/canvas-frontend/src/components/WorkflowCanvas.jsx",
+        "/workspaces/codespaces-models/canvas-frontend/src/components/TopNavigationBar.jsx"
+      ],
+      "scope": "workflow-integration"
+    },
+    "outputFormat": {
+      "screenshots": true,
+      "logs": true,
+      "metrics": true,
+      "reports": true
+    }
+  }
+}

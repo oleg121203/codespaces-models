@@ -47,7 +47,12 @@ import {
   Zap,
 } from 'lucide-react'
 
-const FileSystemSDK = ({ workingDirectory = '/tmp/sdk_workspace' }) => {
+const FileSystemSDK = ({
+  workingDirectory = '/tmp/sdk_workspace',
+  onCreateAgent,
+  onCreateWorkflow,
+  integrationMode = false,
+}) => {
   // Основні стани файлової системи
   const [fileTree, setFileTree] = useState([])
   const [selectedFile, setSelectedFile] = useState(null)
