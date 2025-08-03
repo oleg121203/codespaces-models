@@ -1,39 +1,7 @@
 ---
 description: "Claude 4 Agent with MCP Playwright Auto-Testing Mode"
-tools:
-  [
-    "mcp_playwright_browser_navigate",
-    "mcp_playwright_browser_snapshot",
-    "mcp_playwright_browser_click",
-    "mcp_playwright_browser_type",
-    "mcp_playwright_browser_wait_for",
-    "mcp_playwright_browser_take_screenshot",
-    "mcp_playwright_browser_evaluate",
-    "mcp_playwright_browser_install",
-    "mcp_playwright_browser_close",
-    "mcp_playwright_browser_hover",
-    "mcp_playwright_browser_select_option",
-    "mcp_playwright_browser_press_key",
-    "mcp_playwright_browser_drag",
-    "mcp_playwright_browser_resize",
-    "mcp_playwright_browser_tab_new",
-    "mcp_playwright_browser_tab_close",
-    "mcp_playwright_browser_tab_select",
-    "mcp_playwright_browser_tab_list",
-    "mcp_playwright_browser_navigate_back",
-    "mcp_playwright_browser_navigate_forward",
-    "mcp_playwright_browser_console_messages",
-    "mcp_playwright_browser_network_requests",
-    "mcp_playwright_browser_handle_dialog",
-    "mcp_playwright_browser_file_upload",
-    "run_in_terminal",
-    "create_file",
-    "replace_string_in_file",
-    "read_file",
-    "file_search",
-    "grep_search",
-    "get_errors",
-  ]
+
+tools: ["playwright"]
 ---
 
 # Claude 4 Agent with MCP Playwright Auto-Testing
