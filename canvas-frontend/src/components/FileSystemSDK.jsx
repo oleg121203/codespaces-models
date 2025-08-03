@@ -1032,15 +1032,25 @@ const FileSystemSDK = ({ workingDirectory = '/tmp/sdk_workspace' }) => {
           </div>
 
           {/* System Resources Monitor */}
-          {systemResources.cpu && typeof systemResources.cpu === 'number' && (
+          {systemResources && Object.keys(systemResources).length > 0 && (
             <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
               <div className="flex items-center">
                 <Cpu size={12} className="mr-1" />
-                <span>{systemResources.cpu.toFixed(1)}%</span>
+                <span>
+                  {systemResources.cpu && typeof systemResources.cpu === 'number'
+                    ? systemResources.cpu.toFixed(1)
+                    : '0.0'}
+                  %
+                </span>
               </div>
               <div className="flex items-center">
                 <HardDrive size={12} className="mr-1" />
-                <span>{systemResources.memory && typeof systemResources.memory === 'number' ? systemResources.memory.toFixed(1) : '0.0'}%</span>
+                <span>
+                  {systemResources.memory && typeof systemResources.memory === 'number'
+                    ? systemResources.memory.toFixed(1)
+                    : '0.0'}
+                  %
+                </span>
               </div>
               <div className="flex items-center">
                 <Network
