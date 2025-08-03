@@ -1,0 +1,424 @@
+/* 🎨 FileSystem SDK Pro - Advanced CSS Animations & Styles */
+
+/* Keyframe Animations */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 5px currentColor);
+  }
+  50% {
+    filter: drop-shadow(0 0 20px currentColor);
+  }
+}
+
+@keyframes matrix {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+@keyframes code-flow {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes cyber-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 5px currentColor,
+      inset 0 0 5px currentColor;
+  }
+  50% {
+    box-shadow:
+      0 0 20px currentColor,
+      inset 0 0 10px currentColor;
+  }
+}
+
+@keyframes neon-border {
+  0%,
+  100% {
+    border-color: currentColor;
+    box-shadow: 0 0 5px currentColor;
+  }
+  25% {
+    border-color: var(--accent-color, #ff00ff);
+    box-shadow: 0 0 15px var(--accent-color, #ff00ff);
+  }
+  50% {
+    border-color: var(--secondary-color, #00ffff);
+    box-shadow: 0 0 20px var(--secondary-color, #00ffff);
+  }
+  75% {
+    border-color: var(--primary-color, #ffff00);
+    box-shadow: 0 0 15px var(--primary-color, #ffff00);
+  }
+}
+
+@keyframes data-stream {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+/* Utility Classes */
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+.animate-matrix {
+  animation: matrix 5s linear infinite;
+}
+
+.animate-code-flow {
+  animation: code-flow 3s linear infinite;
+}
+
+.animate-cyber-pulse {
+  animation: cyber-pulse 1.5s ease-in-out infinite;
+}
+
+.animate-neon-border {
+  animation: neon-border 2s linear infinite;
+}
+
+.animate-data-stream {
+  animation: data-stream 1s ease-in-out infinite;
+}
+
+/* Cyber Theme Backgrounds */
+.cyberpunk-bg {
+  background: linear-gradient(
+    45deg,
+    rgba(0, 255, 136, 0.1),
+    rgba(255, 0, 128, 0.1),
+    rgba(128, 0, 255, 0.1)
+  );
+  background-size: 400% 400%;
+  animation: matrix 10s ease infinite;
+}
+
+.neon-bg {
+  background: linear-gradient(
+    45deg,
+    rgba(0, 255, 255, 0.1),
+    rgba(255, 0, 255, 0.1),
+    rgba(255, 255, 0, 0.1)
+  );
+  background-size: 400% 400%;
+  animation: matrix 8s ease infinite;
+}
+
+.professional-bg {
+  background: linear-gradient(
+    45deg,
+    rgba(0, 122, 204, 0.1),
+    rgba(38, 79, 120, 0.1),
+    rgba(86, 156, 214, 0.1)
+  );
+  background-size: 400% 400%;
+  animation: matrix 12s ease infinite;
+}
+
+/* Glass Morphism Effects */
+.glass-effect {
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.cyber-glass {
+  backdrop-filter: blur(15px) saturate(180%);
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+}
+
+/* Code Editor Enhancements */
+.code-line {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.code-line:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(2px);
+}
+
+.code-line::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: transparent;
+  transition: all 0.2s ease;
+}
+
+.code-line:hover::before {
+  background: currentColor;
+}
+
+/* Syntax Highlighting Colors */
+.syntax-keyword {
+  color: #569cd6;
+  font-weight: bold;
+}
+
+.syntax-string {
+  color: #ce9178;
+}
+
+.syntax-comment {
+  color: #6a9955;
+  font-style: italic;
+}
+
+.syntax-function {
+  color: #dcdcaa;
+}
+
+.syntax-variable {
+  color: #9cdcfe;
+}
+
+.syntax-number {
+  color: #b5cea8;
+}
+
+.syntax-operator {
+  color: #d4d4d4;
+}
+
+/* Terminal Styling */
+.terminal-output {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  background: #000000;
+  color: #00ff00;
+  text-shadow: 0 0 5px #00ff00;
+}
+
+.terminal-cursor {
+  background: #00ff00;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* File Tree Styling */
+.file-tree-item {
+  position: relative;
+  padding: 4px 8px;
+  margin: 1px 0;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.file-tree-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(4px);
+}
+
+.file-tree-item.selected {
+  background: rgba(0, 122, 204, 0.3);
+  border-left: 3px solid #007acc;
+}
+
+.file-tree-item.modified::after {
+  content: '●';
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ff9500;
+}
+
+/* AI Suggestion Styling */
+.ai-suggestion {
+  position: relative;
+  background: linear-gradient(90deg, rgba(128, 0, 255, 0.1), rgba(255, 0, 128, 0.1));
+  border-left: 3px solid #8000ff;
+  padding: 8px 12px;
+  margin: 4px 0;
+  border-radius: 0 6px 6px 0;
+  animation: cyber-pulse 2s ease-in-out infinite;
+}
+
+.ai-suggestion::before {
+  content: '🤖';
+  position: absolute;
+  left: -15px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #8000ff;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+
+/* Performance Indicators */
+.performance-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  animation: data-stream 1s ease-in-out infinite;
+}
+
+.performance-good {
+  background: #00ff88;
+  box-shadow: 0 0 10px #00ff88;
+}
+
+.performance-warning {
+  background: #ffaa00;
+  box-shadow: 0 0 10px #ffaa00;
+}
+
+.performance-error {
+  background: #ff4444;
+  box-shadow: 0 0 10px #ff4444;
+}
+
+/* Responsive Enhancements */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+    max-height: 50vh;
+  }
+
+  .editor-area {
+    flex-direction: column;
+  }
+
+  .control-panel {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .sidebar {
+    display: none;
+  }
+
+  .editor-controls {
+    display: none;
+  }
+
+  .terminal-panel {
+    display: none;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .file-tree-item:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .ai-suggestion {
+    border-width: 2px;
+    background: rgba(128, 0, 255, 0.3);
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom Scrollbars */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Focus Indicators */
+.focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Selection Styling */
+::selection {
+  background: rgba(0, 122, 204, 0.3);
+  color: inherit;
+}
+
+::-moz-selection {
+  background: rgba(0, 122, 204, 0.3);
+  color: inherit;
+}

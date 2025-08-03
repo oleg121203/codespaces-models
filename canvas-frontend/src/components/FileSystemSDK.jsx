@@ -38,6 +38,7 @@ import {
   Unlock,
   Eye,
   EyeOff,
+  Brain,
   Star,
   BookOpen,
   History,
@@ -45,7 +46,12 @@ import {
   HardDrive,
   Network,
   Zap,
+  Shield,
+  Sparkles,
+  Workflow,
+  Palette,
 } from 'lucide-react'
+import './FileSystemSDK.css'
 
 const FileSystemSDK = ({
   workingDirectory = '/tmp/sdk_workspace',
@@ -53,6 +59,52 @@ const FileSystemSDK = ({
   onCreateWorkflow,
   integrationMode = false,
 }) => {
+  // 🎨 Професійна колірна палітра
+  const colorThemes = {
+    cyberpunk: {
+      primary: '#00ff88',
+      secondary: '#ff0080',
+      accent: '#8000ff',
+      background: '#0a0a0f',
+      surface: '#1a1a2e',
+      text: '#ffffff',
+      textSecondary: '#b3b3ff',
+      border: '#333366',
+      success: '#00ff88',
+      warning: '#ffaa00',
+      error: '#ff4444',
+      info: '#00aaff',
+    },
+    neon: {
+      primary: '#00ffff',
+      secondary: '#ff00ff',
+      accent: '#ffff00',
+      background: '#001122',
+      surface: '#112233',
+      text: '#ffffff',
+      textSecondary: '#aaffff',
+      border: '#004466',
+      success: '#00ff00',
+      warning: '#ffaa00',
+      error: '#ff3366',
+      info: '#0099ff',
+    },
+    professional: {
+      primary: '#007acc',
+      secondary: '#264f78',
+      accent: '#569cd6',
+      background: '#1e1e1e',
+      surface: '#252526',
+      text: '#cccccc',
+      textSecondary: '#9cdcfe',
+      border: '#3c3c3c',
+      success: '#4ec9b0',
+      warning: '#dcdcaa',
+      error: '#f44747',
+      info: '#9cdcfe',
+    },
+  }
+
   // Основні стани файлової системи
   const [fileTree, setFileTree] = useState([])
   const [selectedFile, setSelectedFile] = useState(null)
@@ -65,6 +117,31 @@ const FileSystemSDK = ({
   const [expandedFolders, setExpandedFolders] = useState(new Set())
   const [loading, setLoading] = useState(false)
   const [gitStatus, setGitStatus] = useState([])
+
+  // 🚀 Розширені PRO функції
+  const [currentColorTheme, setCurrentColorTheme] = useState('cyberpunk')
+  const [aiAssistantEnabled, setAiAssistantEnabled] = useState(true)
+  const [codeCompletion, setCodeCompletion] = useState(true)
+  const [intellisenseEnabled, setIntellisenseEnabled] = useState(true)
+  const [livePreview, setLivePreview] = useState(false)
+  const [codeLinting, setCodeLinting] = useState(true)
+  const [autoRefactoring, setAutoRefactoring] = useState(false)
+  const [performanceMonitoring, setPerformanceMonitoring] = useState(true)
+  const [securityScanning, setSecurityScanning] = useState(true)
+  const [cloudSync, setCloudSync] = useState(false)
+
+  // 💬 Інтегрований чат-стан
+  const [chatVisible, setChatVisible] = useState(false)
+  const [chatMessages, setChatMessages] = useState([
+    {
+      id: 1,
+      type: 'assistant',
+      content: '👋 Привіт! Я ваш AI помічник в FileSystem SDK Pro. Як можу допомогти з кодом?',
+      timestamp: new Date(),
+    },
+  ])
+  const [currentMessage, setCurrentMessage] = useState('')
+  const [chatLoading, setChatLoading] = useState(false)
 
   // Розширені стани для складної функціональності
   const [terminalOutput, setTerminalOutput] = useState([])
@@ -82,8 +159,8 @@ const FileSystemSDK = ({
   const [aiSuggestions, setAiSuggestions] = useState([])
   const [fileHistory, setFileHistory] = useState({})
   const [bookmarks, setBookmarks] = useState([])
-  const [themes, setThemes] = useState(['dark', 'light', 'monokai', 'solarized'])
-  const [currentTheme, setCurrentTheme] = useState('dark')
+  const [themes, setThemes] = useState(['cyberpunk', 'neon', 'professional'])
+  const [currentTheme, setCurrentTheme] = useState('cyberpunk')
   const [editorSettings, setEditorSettings] = useState({
     fontSize: 14,
     tabSize: 2,
@@ -93,6 +170,8 @@ const FileSystemSDK = ({
     autoSave: true,
     syntaxHighlighting: true,
     autoComplete: true,
+    showLineMetrics: true,
+    enableAnimations: true,
   })
   const [activePlugins, setActivePlugins] = useState([])
   const [systemResources, setSystemResources] = useState({})
@@ -126,6 +205,223 @@ const FileSystemSDK = ({
   const collaborativeEditing = useMemo(() => {
     return liveShare && collaborators.length > 0
   }, [liveShare, collaborators])
+
+  // 🤖 AI Assistant PRO функції
+  const runAICodeAnalysis = useCallback(async () => {
+    if (!selectedFile) return
+
+    setLoading(true)
+    try {
+      const response = await fetch('/api/v1/ai/code-analysis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          filePath: selectedFile,
+          content: fileContent,
+          analysisType: 'comprehensive',
+          includeRefactoring: autoRefactoring,
+          includePerformance: performanceMonitoring,
+          includeSecurity: securityScanning,
+        }),
+      })
+      const data = await response.json()
+
+      if (data.success) {
+        setAiSuggestions(prev => [...prev, ...data.suggestions])
+        setCodeAnalysis(prev => ({ ...prev, [selectedFile]: data.analysis }))
+      }
+    } catch (error) {
+      console.error('🤖 AI Analysis failed:', error)
+    } finally {
+      setLoading(false)
+    }
+  }, [selectedFile, fileContent, autoRefactoring, performanceMonitoring, securityScanning])
+
+  // 🎯 Інтелектуальне автодоповнення
+  const getAICodeCompletion = useCallback(
+    async (cursorPosition, context) => {
+      if (!codeCompletion || !selectedFile) return []
+
+      try {
+        const response = await fetch('/api/v1/ai/code-completion', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filePath: selectedFile,
+            content: fileContent,
+            cursorPosition,
+            context,
+            language: getFileLanguage(selectedFile),
+          }),
+        })
+        const data = await response.json()
+        return data.suggestions || []
+      } catch (error) {
+        console.error('🎯 Code completion failed:', error)
+        return []
+      }
+    },
+    [codeCompletion, selectedFile, fileContent]
+  )
+
+  // 🔍 Розширений пошук з AI
+  const performIntelligentSearch = useCallback(
+    async query => {
+      try {
+        const response = await fetch('/api/v1/ai/intelligent-search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            workingDirectory,
+            query,
+            semanticSearch: true,
+            includeCodeContext: true,
+            maxResults: 50,
+          }),
+        })
+        const data = await response.json()
+
+        if (data.success) {
+          setSearchResults(data.results)
+        }
+      } catch (error) {
+        console.error('🔍 Intelligent search failed:', error)
+      }
+    },
+    [workingDirectory]
+  )
+
+  // ⚡ Performance monitoring
+  const monitorCodePerformance = useCallback(async () => {
+    if (!performanceMonitoring) return
+
+    try {
+      const response = await fetch('/api/v1/performance/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workingDirectory,
+          includeMetrics: true,
+          includeProfiling: true,
+        }),
+      })
+      const data = await response.json()
+
+      if (data.success) {
+        setProjectMetrics(prev => ({ ...prev, performance: data.metrics }))
+      }
+    } catch (error) {
+      console.error('⚡ Performance monitoring failed:', error)
+    }
+  }, [performanceMonitoring, workingDirectory])
+
+  // 🔒 Security scanning
+  const runSecurityScan = useCallback(async () => {
+    if (!securityScanning) return
+
+    try {
+      const response = await fetch('/api/v1/security/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workingDirectory,
+          scanDepth: 'deep',
+          includeVulnerabilities: true,
+          includeDependencies: true,
+        }),
+      })
+      const data = await response.json()
+
+      if (data.success) {
+        setSecurityPermissions(data.permissions)
+        setAiSuggestions(prev => [...prev, ...data.securitySuggestions])
+      }
+    } catch (error) {
+      console.error('🔒 Security scan failed:', error)
+    }
+  }, [securityScanning, workingDirectory])
+
+  // ☁️ Cloud sync
+  const syncToCloud = useCallback(async () => {
+    if (!cloudSync) return
+
+    try {
+      const response = await fetch('/api/v1/cloud/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workingDirectory,
+          includeSettings: true,
+          includeHistory: true,
+        }),
+      })
+      const data = await response.json()
+
+      if (data.success) {
+        console.log('☁️ Successfully synced to cloud')
+      }
+    } catch (error) {
+      console.error('☁️ Cloud sync failed:', error)
+    }
+  }, [cloudSync, workingDirectory])
+
+  // 💬 Інтегрований AI чат
+  const sendChatMessage = useCallback(
+    async message => {
+      if (!message.trim()) return
+
+      const userMessage = {
+        id: Date.now(),
+        type: 'user',
+        content: message,
+        timestamp: new Date(),
+      }
+
+      setChatMessages(prev => [...prev, userMessage])
+      setCurrentMessage('')
+      setChatLoading(true)
+
+      try {
+        const response = await fetch('/api/v1/ai/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message,
+            context: {
+              selectedFile,
+              fileContent: selectedFile ? fileContent : null,
+              projectMetrics,
+              codeAnalysis: selectedFile ? codeAnalysis[selectedFile] : null,
+            },
+          }),
+        })
+        const data = await response.json()
+
+        if (data.success) {
+          const aiMessage = {
+            id: Date.now() + 1,
+            type: 'assistant',
+            content: data.response,
+            timestamp: new Date(),
+            suggestions: data.suggestions || [],
+          }
+          setChatMessages(prev => [...prev, aiMessage])
+        }
+      } catch (error) {
+        console.error('💬 Chat failed:', error)
+        const errorMessage = {
+          id: Date.now() + 1,
+          type: 'assistant',
+          content: '❌ Вибачте, виникла помилка з AI чатом. Спробуйте ще раз.',
+          timestamp: new Date(),
+        }
+        setChatMessages(prev => [...prev, errorMessage])
+      } finally {
+        setChatLoading(false)
+      }
+    },
+    [selectedFile, fileContent, projectMetrics, codeAnalysis]
+  )
 
   // Розширені callback функції
   const handleTerminalCommand = useCallback(
@@ -603,13 +899,25 @@ const FileSystemSDK = ({
       const isBookmarked = bookmarks.some(b => b.path === node.path)
       const hasBreakpoints = breakpoints.has(node.path)
       const gitFileStatus = gitStatus.find(s => s.file === node.path)
+      const theme = colorThemes[currentColorTheme]
 
       return (
         <div key={node.path} style={{ marginLeft: level * 16 }}>
           <div
-            className={`group flex cursor-pointer items-center px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-700 ${
-              selectedFile === node.path ? 'bg-blue-100 dark:bg-blue-900' : ''
+            className={`group flex cursor-pointer items-center px-2 py-1 transition-all duration-200 ${
+              selectedFile === node.path ? `bg-opacity-20` : 'hover:bg-opacity-10'
             } ${debugMode && hasBreakpoints ? 'border-l-4 border-red-500' : ''}`}
+            style={{
+              backgroundColor: selectedFile === node.path ? theme.primary + '40' : 'transparent',
+              color: theme.text,
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.backgroundColor = theme.primary + '20'
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.backgroundColor =
+                selectedFile === node.path ? theme.primary + '40' : 'transparent'
+            }}
             onClick={() => {
               if (node.type === 'file') {
                 if (splitViewMode !== 'single' && selectedFile) {
@@ -637,9 +945,9 @@ const FileSystemSDK = ({
             {node.type === 'directory' && (
               <div className="mr-1">
                 {expandedFolders.has(node.path) ? (
-                  <ChevronDown size={12} />
+                  <ChevronDown size={12} style={{ color: theme.text }} />
                 ) : (
-                  <ChevronRight size={12} />
+                  <ChevronRight size={12} style={{ color: theme.text }} />
                 )}
               </div>
             )}
@@ -648,13 +956,13 @@ const FileSystemSDK = ({
             <div className="flex items-center">
               {node.type === 'directory' ? (
                 expandedFolders.has(node.path) ? (
-                  <FolderOpen size={16} className="mr-2 text-blue-500" />
+                  <FolderOpen size={16} style={{ color: theme.primary }} className="mr-2" />
                 ) : (
-                  <Folder size={16} className="mr-2 text-blue-500" />
+                  <Folder size={16} style={{ color: theme.primary }} className="mr-2" />
                 )
               ) : (
                 <div className="relative mr-2">
-                  <File size={16} className="text-gray-500" />
+                  <File size={16} style={{ color: theme.textSecondary }} />
                   {debugMode && hasBreakpoints && (
                     <div className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-red-500"></div>
                   )}
@@ -665,7 +973,12 @@ const FileSystemSDK = ({
               )}
 
               {/* File name with complexity indicator */}
-              <span className={`text-sm ${nodeMetrics.complexity > 10 ? 'text-orange-500' : ''}`}>
+              <span
+                className={`text-sm ${nodeMetrics.complexity > 10 ? 'font-semibold' : ''}`}
+                style={{
+                  color: nodeMetrics.complexity > 10 ? theme.warning : theme.text,
+                }}
+              >
                 {node.name}
               </span>
 
@@ -929,10 +1242,33 @@ const FileSystemSDK = ({
     )
   }
 
-  // Helper function for syntax highlighting
+  // 🎨 Динамічні стілі на основі теми
+  const getThemeStyles = () => {
+    const theme = colorThemes[currentColorTheme]
+    return {
+      background: { backgroundColor: theme.background },
+      surface: { backgroundColor: theme.surface },
+      primary: { color: theme.primary },
+      secondary: { color: theme.secondary },
+      accent: { color: theme.accent },
+      text: { color: theme.text },
+      textSecondary: { color: theme.textSecondary },
+      border: { borderColor: theme.border },
+      success: { color: theme.success },
+      warning: { color: theme.warning },
+      error: { color: theme.error },
+      info: { color: theme.info },
+    }
+  }
+
+  // Helper function for syntax highlighting with theme support
   const SyntaxHighlightedCode = ({ content, language }) => {
-    // Simplified syntax highlighting - in real implementation, use proper syntax highlighter
-    return <span className="syntax-highlighted">{content}</span>
+    const theme = colorThemes[currentColorTheme]
+    return (
+      <span className="syntax-highlighted font-mono" style={{ color: theme.text }}>
+        {content}
+      </span>
+    )
   }
 
   // Helper function to get file language
@@ -956,190 +1292,335 @@ const FileSystemSDK = ({
     return languageMap[ext] || 'text'
   }
 
+  const themeStyles = getThemeStyles()
+
   return (
-    <div className={`flex h-full ${currentTheme === 'dark' ? 'dark' : ''}`}>
-      {/* Advanced Sidebar с файловим деревом та додатковими панелями */}
-      <div className="flex w-96 flex-col border-r border-gray-200 dark:border-gray-700">
-        {/* Multi-tab sidebar header */}
-        <div className="border-b border-gray-200 dark:border-gray-700">
+    <div
+      className="flex h-full transition-all duration-300 ease-in-out"
+      style={themeStyles.background}
+    >
+      {/* 🎯 PRO Sidebar з розширеними функціями */}
+      <div
+        className="flex w-96 flex-col transition-all duration-300"
+        style={{
+          ...themeStyles.surface,
+          borderRight: `1px solid ${colorThemes[currentColorTheme].border}`,
+        }}
+      >
+        {/* 🌟 Професійний header з табами */}
+        <div
+          className="border-b transition-all duration-200"
+          style={{ borderColor: colorThemes[currentColorTheme].border }}
+        >
           <div className="flex">
-            <button className="flex-1 border-b-2 border-blue-500 bg-blue-50 px-3 py-2 text-xs font-medium dark:bg-blue-900">
-              <Folder size={14} className="mr-1 inline" />
-              Файли
+            <button
+              className="group flex-1 px-3 py-2 text-xs font-medium transition-all duration-200 hover:scale-105"
+              style={{
+                backgroundColor: colorThemes[currentColorTheme].primary + '20',
+                borderBottom: `2px solid ${colorThemes[currentColorTheme].primary}`,
+                color: colorThemes[currentColorTheme].primary,
+              }}
+            >
+              <Folder
+                size={14}
+                className="mr-1 inline transition-transform group-hover:rotate-12"
+              />
+              <span className="bg-gradient-to-r from-current to-transparent bg-clip-text">
+                Файли
+              </span>
             </button>
             <button
-              className="flex-1 px-3 py-2 text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700"
+              className="group flex-1 px-3 py-2 text-xs font-medium transition-all duration-200 hover:scale-105"
+              style={{ color: themeStyles.textSecondary.color }}
               onClick={() => setDebugMode(!debugMode)}
             >
-              <Bug size={14} className={`mr-1 inline ${debugMode ? 'text-red-500' : ''}`} />
+              <Bug
+                size={14}
+                className={`mr-1 inline transition-all duration-200 ${
+                  debugMode ? 'animate-pulse text-red-500' : 'group-hover:text-red-400'
+                }`}
+              />
               Debug
             </button>
-            <button className="flex-1 px-3 py-2 text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700">
-              <GitBranch size={14} className="mr-1 inline" />
+            <button
+              className="group flex-1 px-3 py-2 text-xs font-medium transition-all duration-200 hover:scale-105"
+              style={{ color: themeStyles.textSecondary.color }}
+            >
+              <GitBranch
+                size={14}
+                className="mr-1 inline transition-colors group-hover:text-green-400"
+              />
               Git
             </button>
             <button
-              className="flex-1 px-3 py-2 text-xs font-medium hover:bg-gray-100 dark:hover:bg-gray-700"
+              className="group flex-1 px-3 py-2 text-xs font-medium transition-all duration-200 hover:scale-105"
+              style={{ color: themeStyles.textSecondary.color }}
               onClick={() => setTerminalVisible(!terminalVisible)}
             >
-              <Terminal size={14} className="mr-1 inline" />
+              <Terminal
+                size={14}
+                className={`mr-1 inline transition-colors ${
+                  terminalVisible ? 'text-blue-400' : 'group-hover:text-blue-400'
+                }`}
+              />
               Terminal
             </button>
-          </div>
-        </div>
-
-        {/* Панель інструментів */}
-        <div className="border-b border-gray-200 p-3 dark:border-gray-700">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Файлова Система SDK Pro</h3>
-            <div className="flex gap-1">
-              <button
-                onClick={loadFileTree}
-                className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
-                title="Оновити дерево файлів"
-              >
-                <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-              </button>
-              <button
-                className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
-                title="Новий файл"
-              >
-                <FilePlus size={14} />
-              </button>
-              <button
-                className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
-                title="Нова папка"
-              >
-                <FolderPlus size={14} />
-              </button>
-              <button
-                onClick={() =>
-                  setSplitViewMode(
-                    splitViewMode === 'single'
-                      ? 'vertical'
-                      : splitViewMode === 'vertical'
-                        ? 'horizontal'
-                        : 'single'
-                  )
-                }
-                className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
-                title="Розділити вікно"
-              >
-                <Split size={14} />
-              </button>
-              <button
-                className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
-                title="Налаштування"
-              >
-                <Settings size={14} />
-              </button>
-            </div>
-          </div>
-
-          {/* System Resources Monitor */}
-          {systemResources && Object.keys(systemResources).length > 0 && (
-            <div className="mb-2 grid grid-cols-3 gap-2 text-xs">
-              <div className="flex items-center">
-                <Cpu size={12} className="mr-1" />
-                <span>
-                  {systemResources.cpu && typeof systemResources.cpu === 'number'
-                    ? systemResources.cpu.toFixed(1)
-                    : '0.0'}
-                  %
-                </span>
-              </div>
-              <div className="flex items-center">
-                <HardDrive size={12} className="mr-1" />
-                <span>
-                  {systemResources.memory && typeof systemResources.memory === 'number'
-                    ? systemResources.memory.toFixed(1)
-                    : '0.0'}
-                  %
-                </span>
-              </div>
-              <div className="flex items-center">
-                <Network
-                  size={12}
-                  className={`mr-1 ${networkStatus === 'connected' ? 'text-green-500' : 'text-red-500'}`}
-                />
-                <span>{networkStatus}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Advanced Search */}
-          <div className="relative">
-            <Search size={14} className="absolute left-2 top-2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Розумний пошук (Regex, AI, Git)..."
-              value={searchQuery}
-              onChange={e => {
-                setSearchQuery(e.target.value)
-                searchInFiles(e.target.value)
+            <button
+              className="group flex-1 px-3 py-2 text-xs font-medium transition-all duration-200 hover:scale-105"
+              style={{
+                color: chatVisible
+                  ? colorThemes[currentColorTheme].secondary
+                  : themeStyles.textSecondary.color,
               }}
-              className="w-full rounded-md border border-gray-300 bg-white py-1 pl-8 pr-3 text-xs dark:border-gray-600 dark:bg-gray-800"
-            />
-            {searchQuery && (
-              <div className="absolute right-2 top-2 flex gap-1">
-                <button className="text-xs text-blue-500" title="Regex search">
-                  .*
-                </button>
-                <button className="text-xs text-purple-500" title="AI semantic search">
-                  AI
-                </button>
-                <button className="text-xs text-orange-500" title="Git history search">
-                  Git
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Quick filters */}
-          <div className="mt-2 flex flex-wrap gap-1">
-            <button className="rounded bg-blue-100 px-2 py-1 text-xs dark:bg-blue-900">
-              Modified
-            </button>
-            <button className="rounded bg-green-100 px-2 py-1 text-xs dark:bg-green-900">
-              Staged
-            </button>
-            <button className="rounded bg-purple-100 px-2 py-1 text-xs dark:bg-purple-900">
-              AI
-            </button>
-            <button className="rounded bg-orange-100 px-2 py-1 text-xs dark:bg-orange-900">
-              Complex
+              onClick={() => setChatVisible(!chatVisible)}
+            >
+              <Brain
+                size={14}
+                className={`mr-1 inline transition-colors ${
+                  chatVisible ? 'animate-pulse' : 'group-hover:animate-bounce'
+                }`}
+              />
+              AI Chat
             </button>
           </div>
         </div>
 
-        {/* File Tree با متریکها */}
+        {/* 🎛️ PRO Control Panel */}
+        <div
+          className="border-b p-3 transition-all duration-200"
+          style={{ borderColor: colorThemes[currentColorTheme].border }}
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h3
+              className="bg-gradient-to-r bg-clip-text text-sm font-bold text-transparent"
+              style={{
+                backgroundImage: `linear-gradient(45deg, ${colorThemes[currentColorTheme].primary}, ${colorThemes[currentColorTheme].secondary})`,
+              }}
+            >
+              🚀 FileSystem SDK Pro
+            </h3>
+            <div className="flex gap-1">
+              {/* Theme Switcher */}
+              <select
+                value={currentColorTheme}
+                onChange={e => setCurrentColorTheme(e.target.value)}
+                className="rounded border-none bg-transparent px-2 py-1 text-xs transition-all duration-200 hover:scale-105"
+                style={{
+                  backgroundColor: colorThemes[currentColorTheme].surface,
+                  color: colorThemes[currentColorTheme].text,
+                  border: `1px solid ${colorThemes[currentColorTheme].border}`,
+                }}
+              >
+                <option value="cyberpunk">🌆 Cyberpunk</option>
+                <option value="neon">⚡ Neon</option>
+                <option value="professional">💼 Professional</option>
+              </select>
+            </div>
+          </div>
+
+          {/* 🎯 PRO Features Toggle Panel */}
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <label className="flex items-center gap-2 transition-all duration-200 hover:scale-105">
+                <input
+                  type="checkbox"
+                  checked={aiAssistantEnabled}
+                  onChange={e => setAiAssistantEnabled(e.target.checked)}
+                  className="rounded accent-current"
+                  style={{ accentColor: colorThemes[currentColorTheme].primary }}
+                />
+                <span style={{ color: colorThemes[currentColorTheme].textSecondary }}>
+                  🤖 AI Assistant
+                </span>
+              </label>
+
+              <label className="flex items-center gap-2 transition-all duration-200 hover:scale-105">
+                <input
+                  type="checkbox"
+                  checked={codeCompletion}
+                  onChange={e => setCodeCompletion(e.target.checked)}
+                  className="rounded"
+                  style={{ accentColor: colorThemes[currentColorTheme].secondary }}
+                />
+                <span style={{ color: colorThemes[currentColorTheme].textSecondary }}>
+                  🎯 Code Completion
+                </span>
+              </label>
+
+              <label className="flex items-center gap-2 transition-all duration-200 hover:scale-105">
+                <input
+                  type="checkbox"
+                  checked={performanceMonitoring}
+                  onChange={e => setPerformanceMonitoring(e.target.checked)}
+                  className="rounded"
+                  style={{ accentColor: colorThemes[currentColorTheme].accent }}
+                />
+                <span style={{ color: colorThemes[currentColorTheme].textSecondary }}>
+                  ⚡ Performance
+                </span>
+              </label>
+
+              <label className="flex items-center gap-2 transition-all duration-200 hover:scale-105">
+                <input
+                  type="checkbox"
+                  checked={securityScanning}
+                  onChange={e => setSecurityScanning(e.target.checked)}
+                  className="rounded"
+                  style={{ accentColor: colorThemes[currentColorTheme].error }}
+                />
+                <span style={{ color: colorThemes[currentColorTheme].textSecondary }}>
+                  🔒 Security
+                </span>
+              </label>
+
+              <label className="flex items-center gap-2 transition-all duration-200 hover:scale-105">
+                <input
+                  type="checkbox"
+                  checked={autoRefactoring}
+                  onChange={e => setAutoRefactoring(e.target.checked)}
+                  className="rounded"
+                  style={{ accentColor: colorThemes[currentColorTheme].warning }}
+                />
+                <span style={{ color: colorThemes[currentColorTheme].textSecondary }}>
+                  🔄 Auto Refactor
+                </span>
+              </label>
+
+              <label className="flex items-center gap-2 transition-all duration-200 hover:scale-105">
+                <input
+                  type="checkbox"
+                  checked={cloudSync}
+                  onChange={e => setCloudSync(e.target.checked)}
+                  className="rounded"
+                  style={{ accentColor: colorThemes[currentColorTheme].info }}
+                />
+                <span style={{ color: colorThemes[currentColorTheme].textSecondary }}>
+                  ☁️ Cloud Sync
+                </span>
+              </label>
+            </div>
+          </div>
+
+          {/* 🎛️ Quick Action Buttons */}
+          <div className="mt-3 flex gap-1">
+            <button
+              onClick={loadFileTree}
+              className="group rounded p-1 transition-all duration-200 hover:rotate-180 hover:scale-110"
+              style={{
+                backgroundColor: colorThemes[currentColorTheme].primary + '20',
+                color: colorThemes[currentColorTheme].primary,
+              }}
+              title="🔄 Оновити дерево файлів"
+            >
+              <RefreshCw size={12} className="transition-transform duration-300" />
+            </button>
+
+            <button
+              onClick={runAICodeAnalysis}
+              className="group rounded p-1 transition-all duration-200 hover:scale-110"
+              style={{
+                backgroundColor: colorThemes[currentColorTheme].secondary + '20',
+                color: colorThemes[currentColorTheme].secondary,
+              }}
+              title="🤖 AI Code Analysis"
+              disabled={loading}
+            >
+              {loading ? (
+                <div className="h-3 w-3 animate-spin rounded-full border border-current border-t-transparent"></div>
+              ) : (
+                <Zap size={12} className="group-hover:animate-pulse" />
+              )}
+            </button>
+
+            <button
+              onClick={runSecurityScan}
+              className="group rounded p-1 transition-all duration-200 hover:scale-110"
+              style={{
+                backgroundColor: colorThemes[currentColorTheme].error + '20',
+                color: colorThemes[currentColorTheme].error,
+              }}
+              title="🔒 Security Scan"
+            >
+              <Lock size={12} className="group-hover:animate-bounce" />
+            </button>
+
+            <button
+              onClick={monitorCodePerformance}
+              className="group rounded p-1 transition-all duration-200 hover:scale-110"
+              style={{
+                backgroundColor: colorThemes[currentColorTheme].warning + '20',
+                color: colorThemes[currentColorTheme].warning,
+              }}
+              title="⚡ Performance Monitor"
+            >
+              <Cpu size={12} className="group-hover:animate-pulse" />
+            </button>
+
+            <button
+              onClick={syncToCloud}
+              className="group rounded p-1 transition-all duration-200 hover:scale-110"
+              style={{
+                backgroundColor: colorThemes[currentColorTheme].info + '20',
+                color: colorThemes[currentColorTheme].info,
+              }}
+              title="☁️ Sync to Cloud"
+              disabled={!cloudSync}
+            >
+              <Network size={12} className="group-hover:animate-bounce" />
+            </button>
+          </div>
+        </div>
+
+        {/* Search and File Tree Content */}
         <div className="flex-1 overflow-y-auto">
           {searchQuery && searchResults.length > 0 ? (
             <div className="p-2">
-              <h4 className="mb-2 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                نتایج جستجو ({searchResults.length})
-                {searchQuery.includes('AI:') && <span className="ml-1 text-purple-500">🤖</span>}
+              <h4
+                className="mb-2 text-xs font-semibold"
+                style={{ color: colorThemes[currentColorTheme].textSecondary }}
+              >
+                🔍 Search Results ({searchResults.length})
+                {searchQuery.includes('AI:') && <span className="ml-1">🤖</span>}
               </h4>
               {searchResults.map((result, index) => (
                 <div
                   key={index}
-                  className="cursor-pointer rounded p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="cursor-pointer rounded p-2 transition-all duration-200 hover:scale-105"
+                  style={{
+                    backgroundColor: colorThemes[currentColorTheme].surface + '80',
+                    color: colorThemes[currentColorTheme].text,
+                  }}
                   onClick={() => loadFile(result.file)}
                 >
                   <div className="flex items-center text-xs">
-                    <File size={14} className="mr-2 text-gray-500" />
+                    <File
+                      size={14}
+                      className="mr-2"
+                      style={{ color: colorThemes[currentColorTheme].primary }}
+                    />
                     <span>{result.file.split('/').pop()}</span>
                     {result.confidence && (
-                      <div className="ml-auto text-purple-500">
+                      <div
+                        className="ml-auto"
+                        style={{ color: colorThemes[currentColorTheme].secondary }}
+                      >
                         {Math.round(result.confidence * 100)}%
                       </div>
                     )}
                   </div>
-                  <div className="ml-6 truncate text-xs text-gray-500">
+                  <div
+                    className="ml-6 truncate text-xs"
+                    style={{ color: colorThemes[currentColorTheme].textSecondary }}
+                  >
                     {result.matches[0]?.context}
                   </div>
                   {result.aiInsight && (
-                    <div className="ml-6 mt-1 text-xs text-purple-600">🤖 {result.aiInsight}</div>
+                    <div
+                      className="ml-6 mt-1 text-xs"
+                      style={{ color: colorThemes[currentColorTheme].accent }}
+                    >
+                      🤖 {result.aiInsight}
+                    </div>
                   )}
                 </div>
               ))}
@@ -1149,327 +1630,328 @@ const FileSystemSDK = ({
           )}
         </div>
 
-        {/* Enhanced Git panel with advanced features */}
-        <div className="border-t border-gray-200 p-2 dark:border-gray-700">
-          <div className="mb-2 flex items-center justify-between">
-            <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-400">
-              Git Control Center
-            </h4>
-            <div className="flex gap-1">
-              <button
-                onClick={loadGitStatus}
-                className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
-                title="Refresh Git status"
-              >
-                <GitBranch size={12} />
-              </button>
-              <button
-                className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
-                title="Commit"
-              >
-                <GitCommit size={12} />
-              </button>
-              <button
-                className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
-                title="Pull Request"
-              >
-                <GitPullRequest size={12} />
-              </button>
-              <button
-                className="rounded p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
-                title="Merge"
-              >
-                <GitMerge size={12} />
-              </button>
-            </div>
-          </div>
-
-          {/* Branch info */}
-          <div className="mb-2 text-xs">
-            <span className="text-gray-500">Branch:</span>
-            <span className="ml-1 font-medium">{versionControl.currentBranch}</span>
-            {versionControl.remotes.length > 0 && (
-              <span className="ml-2 text-green-500">↑{versionControl.remotes.length}</span>
+        {/* Enhanced Search Panel */}
+        <div
+          className="border-t p-3 transition-all duration-200"
+          style={{ borderColor: colorThemes[currentColorTheme].border }}
+        >
+          <div className="relative">
+            <Search
+              size={14}
+              className="absolute left-2 top-2"
+              style={{ color: colorThemes[currentColorTheme].primary }}
+            />
+            <input
+              type="text"
+              placeholder="🔍 Intelligent Search (Regex, AI, Git)..."
+              value={searchQuery}
+              onChange={e => {
+                setSearchQuery(e.target.value)
+                if (aiAssistantEnabled && e.target.value.startsWith('AI:')) {
+                  performIntelligentSearch(e.target.value)
+                } else {
+                  searchInFiles(e.target.value)
+                }
+              }}
+              className="w-full rounded-md border py-1 pl-8 pr-3 text-xs transition-all duration-200 focus:scale-105"
+              style={{
+                backgroundColor: colorThemes[currentColorTheme].surface,
+                color: colorThemes[currentColorTheme].text,
+                borderColor: colorThemes[currentColorTheme].border,
+              }}
+            />
+            {searchQuery && (
+              <div className="absolute right-2 top-2 flex gap-1">
+                <button
+                  className="text-xs transition-all duration-200 hover:scale-125"
+                  style={{ color: colorThemes[currentColorTheme].info }}
+                  title="Regex search"
+                >
+                  .*
+                </button>
+                <button
+                  className="text-xs transition-all duration-200 hover:scale-125"
+                  style={{ color: colorThemes[currentColorTheme].secondary }}
+                  title="AI semantic search"
+                >
+                  AI
+                </button>
+                <button
+                  className="text-xs transition-all duration-200 hover:scale-125"
+                  style={{ color: colorThemes[currentColorTheme].warning }}
+                  title="Git history search"
+                >
+                  Git
+                </button>
+              </div>
             )}
           </div>
 
-          {/* Git changes with enhanced info */}
-          {gitStatus.length > 0 ? (
-            <div className="max-h-32 space-y-1 overflow-y-auto">
-              {gitStatus.map((item, index) => (
-                <div key={index} className="flex items-center text-xs">
-                  <div
-                    className={`mr-2 h-2 w-2 rounded-full ${
-                      item.status === 'modified'
-                        ? 'bg-orange-500'
-                        : item.status === 'added'
-                          ? 'bg-green-500'
-                          : item.status === 'deleted'
-                            ? 'bg-red-500'
-                            : item.status === 'untracked'
-                              ? 'bg-blue-500'
-                              : 'bg-gray-500'
-                    }`}
-                  ></div>
-                  <span className="flex-1 truncate">{item.file.split('/').pop()}</span>
-                  <span className="ml-1 text-gray-400">{item.status[0].toUpperCase()}</span>
-                  {projectMetrics[item.file]?.complexity > 10 && (
-                    <span className="ml-1 text-orange-500" title="High complexity">
-                      ⚠
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-xs text-gray-500">Clean working directory</div>
-          )}
-
-          {/* AI Git insights */}
-          {aiSuggestions.some(s => s.type === 'git_insight') && (
-            <div className="mt-2 rounded bg-purple-50 p-2 dark:bg-purple-900">
-              <div className="flex items-start text-xs">
-                <Zap size={12} className="mr-1 mt-0.5 text-purple-500" />
-                <div className="text-purple-700 dark:text-purple-300">
-                  {aiSuggestions.find(s => s.type === 'git_insight')?.message}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Bookmarks panel */}
-        {bookmarks.length > 0 && (
-          <div className="border-t border-gray-200 p-2 dark:border-gray-700">
-            <h4 className="mb-2 text-xs font-semibold text-gray-600 dark:text-gray-400">
-              <Star size={12} className="mr-1 inline text-yellow-500" />
-              Bookmarks
-            </h4>
-            <div className="max-h-24 space-y-1 overflow-y-auto">
-              {bookmarks.map((bookmark, index) => (
-                <div
-                  key={index}
-                  className="flex cursor-pointer items-center text-xs hover:bg-gray-100 dark:hover:bg-gray-700"
-                  onClick={() => loadFile(bookmark.path)}
-                >
-                  <Star size={10} className="mr-1 text-yellow-500" />
-                  <span className="truncate">{bookmark.name}</span>
-                </div>
-              ))}
-            </div>
+          {/* Quick filters with modern styling */}
+          <div className="mt-2 flex flex-wrap gap-1">
+            {[
+              { label: 'Modified', color: colorThemes[currentColorTheme].info },
+              { label: 'Staged', color: colorThemes[currentColorTheme].success },
+              { label: 'AI Enhanced', color: colorThemes[currentColorTheme].secondary },
+              { label: 'Complex', color: colorThemes[currentColorTheme].warning },
+            ].map((filter, index) => (
+              <button
+                key={index}
+                className="rounded px-2 py-1 text-xs transition-all duration-200 hover:scale-110"
+                style={{
+                  backgroundColor: filter.color + '20',
+                  color: filter.color,
+                  border: `1px solid ${filter.color}40`,
+                }}
+              >
+                {filter.label}
+              </button>
+            ))}
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Advanced Main Editor Area with Multi-panel Support */}
-      <div className="flex flex-1 flex-col">
-        {/* Multi-tab Editor Header */}
-        {selectedFile && (
-          <div className="border-b border-gray-200 dark:border-gray-700">
-            <div className="flex items-center justify-between p-3">
-              <div className="flex items-center space-x-4">
-                <div className="flex items-center">
-                  <FileCode size={16} className="mr-2 text-blue-500" />
-                  <span className="text-sm font-medium">{selectedFile.split('/').pop()}</span>
-                  {isModified && <span className="ml-2 text-orange-500">●</span>}
-                  {collaborativeEditing && (
-                    <div className="ml-2 flex -space-x-1">
-                      {collaborators.map((collaborator, idx) => (
-                        <div
-                          key={idx}
-                          className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-green-500 text-xs text-white"
-                          title={collaborator.name}
+      {/* 🎯 Advanced Main Editor Area */}
+      <div className="flex flex-1 flex-col transition-all duration-300" style={themeStyles.surface}>
+        {selectedFile ? (
+          <>
+            {/* Professional Editor Header */}
+            <div
+              className="border-b p-3 transition-all duration-200"
+              style={{ borderColor: colorThemes[currentColorTheme].border }}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-4">
+                  <div className="flex items-center">
+                    <FileCode
+                      size={16}
+                      className="mr-2 animate-pulse"
+                      style={{ color: colorThemes[currentColorTheme].primary }}
+                    />
+                    <span
+                      className="text-sm font-medium"
+                      style={{ color: colorThemes[currentColorTheme].text }}
+                    >
+                      {selectedFile.split('/').pop()}
+                    </span>
+                    {isModified && (
+                      <span style={{ color: colorThemes[currentColorTheme].warning }}>●</span>
+                    )}
+                    {collaborativeEditing && (
+                      <div className="ml-2 flex -space-x-1">
+                        {collaborators.map((collaborator, idx) => (
+                          <div
+                            key={idx}
+                            className="flex h-6 w-6 items-center justify-center rounded-full border-2 text-xs text-white transition-all duration-200 hover:scale-125"
+                            style={{
+                              backgroundColor: colorThemes[currentColorTheme].success,
+                              borderColor: colorThemes[currentColorTheme].background,
+                            }}
+                            title={collaborator.name}
+                          >
+                            {collaborator.name[0]}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Enhanced File metrics */}
+                  {projectMetrics[selectedFile] && (
+                    <div className="flex items-center space-x-3 text-xs">
+                      <span style={{ color: colorThemes[currentColorTheme].textSecondary }}>
+                        📄 Lines: {projectMetrics[selectedFile].lines}
+                      </span>
+                      <span style={{ color: colorThemes[currentColorTheme].textSecondary }}>
+                        💾 Size: {projectMetrics[selectedFile].size}
+                      </span>
+                      <span
+                        style={{
+                          color:
+                            projectMetrics[selectedFile].complexity > 10
+                              ? colorThemes[currentColorTheme].warning
+                              : colorThemes[currentColorTheme].success,
+                        }}
+                      >
+                        🧠 Complexity: {projectMetrics[selectedFile].complexity}
+                      </span>
+                      {projectMetrics[selectedFile].testCoverage && (
+                        <span
+                          style={{
+                            color:
+                              projectMetrics[selectedFile].testCoverage > 80
+                                ? colorThemes[currentColorTheme].success
+                                : projectMetrics[selectedFile].testCoverage > 50
+                                  ? colorThemes[currentColorTheme].warning
+                                  : colorThemes[currentColorTheme].error,
+                          }}
                         >
-                          {collaborator.name[0]}
-                        </div>
-                      ))}
+                          ✅ Coverage: {projectMetrics[selectedFile].testCoverage}%
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
 
-                {/* File metrics */}
-                {projectMetrics[selectedFile] && (
-                  <div className="flex items-center space-x-3 text-xs text-gray-500">
-                    <span>Lines: {projectMetrics[selectedFile].lines}</span>
-                    <span>Size: {projectMetrics[selectedFile].size}</span>
-                    <span
-                      className={`${projectMetrics[selectedFile].complexity > 10 ? 'text-orange-500' : ''}`}
+                {/* Professional Editor Controls */}
+                <div className="flex items-center space-x-2">
+                  {/* Advanced View Mode Toggles */}
+                  <div
+                    className="flex rounded-md border transition-all duration-200"
+                    style={{ borderColor: colorThemes[currentColorTheme].border }}
+                  >
+                    <button
+                      onClick={() => setDiffView(false)}
+                      className="px-3 py-1 text-xs transition-all duration-200 hover:scale-105"
+                      style={{
+                        backgroundColor: !diffView
+                          ? colorThemes[currentColorTheme].primary
+                          : 'transparent',
+                        color: !diffView
+                          ? colorThemes[currentColorTheme].background
+                          : colorThemes[currentColorTheme].text,
+                      }}
                     >
-                      Complexity: {projectMetrics[selectedFile].complexity}
-                    </span>
-                    {projectMetrics[selectedFile].testCoverage && (
-                      <span
-                        className={`${
-                          projectMetrics[selectedFile].testCoverage > 80
-                            ? 'text-green-500'
-                            : projectMetrics[selectedFile].testCoverage > 50
-                              ? 'text-yellow-500'
-                              : 'text-red-500'
-                        }`}
-                      >
-                        Coverage: {projectMetrics[selectedFile].testCoverage}%
-                      </span>
-                    )}
+                      <Code size={14} className="mr-1 inline" />
+                      Code
+                    </button>
+                    <button
+                      onClick={() => setDiffView(true)}
+                      className="px-3 py-1 text-xs transition-all duration-200 hover:scale-105"
+                      style={{
+                        backgroundColor: diffView
+                          ? colorThemes[currentColorTheme].secondary
+                          : 'transparent',
+                        color: diffView
+                          ? colorThemes[currentColorTheme].background
+                          : colorThemes[currentColorTheme].text,
+                      }}
+                    >
+                      <Diff size={14} className="mr-1 inline" />
+                      Diff
+                    </button>
                   </div>
-                )}
-              </div>
 
-              {/* Advanced Editor Controls */}
-              <div className="flex items-center space-x-2">
-                {/* View mode toggles */}
-                <div className="flex rounded-md border border-gray-300 dark:border-gray-600">
+                  {/* PRO Feature Buttons */}
                   <button
-                    onClick={() => setDiffView(false)}
-                    className={`px-3 py-1 text-xs ${
-                      !diffView
-                        ? 'bg-blue-500 text-white'
-                        : 'hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}
+                    onClick={runAICodeAnalysis}
+                    className="rounded-md px-3 py-1 text-xs transition-all duration-200 hover:scale-110"
+                    style={{
+                      backgroundColor: aiAssistantEnabled
+                        ? colorThemes[currentColorTheme].secondary + '20'
+                        : 'transparent',
+                      color: colorThemes[currentColorTheme].secondary,
+                      border: `1px solid ${colorThemes[currentColorTheme].secondary}40`,
+                    }}
+                    disabled={loading}
                   >
-                    <Code size={14} className="mr-1 inline" />
-                    Code
+                    {loading ? (
+                      <div className="mr-1 inline-block h-3 w-3 animate-spin rounded-full border border-current border-t-transparent"></div>
+                    ) : (
+                      <Zap size={14} className="mr-1 inline animate-pulse" />
+                    )}
+                    AI Assist
                   </button>
-                  <button
-                    onClick={() => setDiffView(true)}
-                    className={`px-3 py-1 text-xs ${
-                      diffView
-                        ? 'bg-blue-500 text-white'
-                        : 'hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}
-                  >
-                    <Diff size={14} className="mr-1 inline" />
-                    Diff
-                  </button>
-                </div>
 
-                {/* Split view controls */}
-                <div className="flex rounded-md border border-gray-300 dark:border-gray-600">
                   <button
-                    onClick={() => setSplitViewMode('single')}
-                    className={`px-2 py-1 text-xs ${
-                      splitViewMode === 'single'
-                        ? 'bg-gray-200 dark:bg-gray-600'
-                        : 'hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}
-                    title="Single view"
+                    onClick={() => setDebugMode(!debugMode)}
+                    className="rounded-md px-3 py-1 text-xs transition-all duration-200 hover:scale-110"
+                    style={{
+                      backgroundColor: debugMode
+                        ? colorThemes[currentColorTheme].error + '20'
+                        : 'transparent',
+                      color: colorThemes[currentColorTheme].error,
+                      border: `1px solid ${colorThemes[currentColorTheme].error}40`,
+                    }}
                   >
-                    <Maximize2 size={12} />
+                    <Bug size={14} className={`mr-1 inline ${debugMode ? 'animate-bounce' : ''}`} />
+                    Debug
                   </button>
+
                   <button
-                    onClick={() => setSplitViewMode('vertical')}
-                    className={`px-2 py-1 text-xs ${
-                      splitViewMode === 'vertical'
-                        ? 'bg-gray-200 dark:bg-gray-600'
-                        : 'hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}
-                    title="Vertical split"
+                    onClick={saveFile}
+                    disabled={!isModified}
+                    className="rounded-md px-3 py-1 text-xs transition-all duration-200 hover:scale-110 disabled:opacity-50"
+                    style={{
+                      backgroundColor: isModified
+                        ? colorThemes[currentColorTheme].success + '20'
+                        : 'transparent',
+                      color: isModified
+                        ? colorThemes[currentColorTheme].success
+                        : colorThemes[currentColorTheme].textSecondary,
+                      border: `1px solid ${isModified ? colorThemes[currentColorTheme].success : colorThemes[currentColorTheme].border}40`,
+                    }}
                   >
-                    <Split size={12} />
-                  </button>
-                  <button
-                    onClick={() => setSplitViewMode('horizontal')}
-                    className={`px-2 py-1 text-xs ${
-                      splitViewMode === 'horizontal'
-                        ? 'bg-gray-200 dark:bg-gray-600'
-                        : 'hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}
-                    title="Horizontal split"
-                  >
-                    <Split size={12} className="rotate-90" />
+                    <Save size={14} className="mr-1 inline" />
+                    {editorSettings.autoSave ? 'Auto-Save' : 'Save'}
                   </button>
                 </div>
-
-                {/* AI assistance toggle */}
-                <button
-                  onClick={() =>
-                    setEditorSettings(prev => ({ ...prev, aiAssistance: !prev.aiAssistance }))
-                  }
-                  className={`rounded-md px-3 py-1 text-xs ${
-                    editorSettings.aiAssistance
-                      ? 'bg-purple-500 text-white'
-                      : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600'
-                  }`}
-                >
-                  <Zap size={14} className="mr-1 inline" />
-                  AI
-                </button>
-
-                {/* Debug mode toggle */}
-                <button
-                  onClick={() => setDebugMode(!debugMode)}
-                  className={`rounded-md px-3 py-1 text-xs ${
-                    debugMode
-                      ? 'bg-red-500 text-white'
-                      : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600'
-                  }`}
-                >
-                  <Bug size={14} className="mr-1 inline" />
-                  Debug
-                </button>
-
-                {/* Save button */}
-                <button
-                  onClick={saveFile}
-                  disabled={!isModified}
-                  className={`rounded-md px-3 py-1 text-xs ${
-                    isModified
-                      ? 'bg-green-500 text-white hover:bg-green-600'
-                      : 'cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-gray-700'
-                  }`}
-                >
-                  <Save size={14} className="mr-1 inline" />
-                  {editorSettings.autoSave ? 'Auto-Save' : 'Save'}
-                </button>
               </div>
+
+              {/* AI Suggestions Bar */}
+              {aiSuggestions.filter(s => s.filePath === selectedFile).length > 0 && (
+                <div
+                  className="mt-2 rounded p-2 transition-all duration-200"
+                  style={{
+                    backgroundColor: colorThemes[currentColorTheme].secondary + '20',
+                    border: `1px solid ${colorThemes[currentColorTheme].secondary}40`,
+                  }}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <Zap
+                        size={14}
+                        className="mr-2 animate-pulse"
+                        style={{ color: colorThemes[currentColorTheme].secondary }}
+                      />
+                      <span
+                        className="text-xs font-medium"
+                        style={{ color: colorThemes[currentColorTheme].secondary }}
+                      >
+                        🤖 {aiSuggestions.filter(s => s.filePath === selectedFile).length} AI
+                        Enhancement Suggestions
+                      </span>
+                    </div>
+                    <div className="flex space-x-1">
+                      <button
+                        className="rounded px-2 py-1 text-xs transition-all duration-200 hover:scale-105"
+                        style={{
+                          backgroundColor: colorThemes[currentColorTheme].secondary,
+                          color: colorThemes[currentColorTheme].background,
+                        }}
+                      >
+                        Apply All
+                      </button>
+                      <button
+                        className="rounded px-2 py-1 text-xs transition-all duration-200 hover:scale-105"
+                        style={{
+                          backgroundColor: colorThemes[currentColorTheme].textSecondary + '40',
+                          color: colorThemes[currentColorTheme].text,
+                        }}
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* AI Suggestions Bar */}
-            {aiSuggestions.filter(s => s.filePath === selectedFile).length > 0 && (
-              <div className="border-b border-gray-200 bg-purple-50 p-2 dark:border-gray-700 dark:bg-purple-900">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <Zap size={14} className="mr-2 text-purple-500" />
-                    <span className="text-xs font-medium text-purple-800 dark:text-purple-200">
-                      {aiSuggestions.filter(s => s.filePath === selectedFile).length} AI Suggestions
-                    </span>
-                  </div>
-                  <div className="flex space-x-1">
-                    <button className="rounded bg-purple-200 px-2 py-1 text-xs text-purple-800 hover:bg-purple-300 dark:bg-purple-800 dark:text-purple-200">
-                      Apply All
-                    </button>
-                    <button className="rounded bg-gray-200 px-2 py-1 text-xs text-gray-800 hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-200">
-                      Dismiss
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Main Editor Content Area */}
-        <div
-          className={`flex flex-1 overflow-hidden ${
-            splitViewMode === 'horizontal' ? 'flex-col' : 'flex-row'
-          }`}
-        >
-          {/* Primary Editor */}
-          <div
-            className={`flex flex-col ${
-              splitViewMode === 'single'
-                ? 'flex-1'
-                : splitViewMode === 'vertical'
-                  ? 'w-1/2 border-r border-gray-200 dark:border-gray-700'
-                  : 'flex-1 border-b border-gray-200 dark:border-gray-700'
-            }`}
-          >
-            {selectedFile ? (
-              <div className="flex flex-1 overflow-hidden">
-                {/* Line numbers and editor */}
+            {/* Advanced Editor Content */}
+            <div className="flex flex-1 overflow-hidden">
+              {diffView ? (
+                renderDiff()
+              ) : (
                 <div className="flex flex-1">
-                  {/* Gutter with line numbers, breakpoints, and AI suggestions */}
+                  {/* Enhanced Line Numbers Gutter */}
                   {editorSettings.lineNumbers && (
-                    <div className="flex w-16 flex-col border-r border-gray-200 bg-gray-50 text-xs dark:border-gray-700 dark:bg-gray-800">
+                    <div
+                      className="flex w-16 flex-col border-r text-xs transition-all duration-200"
+                      style={{
+                        backgroundColor: colorThemes[currentColorTheme].surface,
+                        borderColor: colorThemes[currentColorTheme].border,
+                      }}
+                    >
                       {fileContent.split('\n').map((_, index) => {
                         const lineNumber = index + 1
                         const hasBreakpoint = breakpoints.has(`${selectedFile}:${lineNumber}`)
@@ -1480,9 +1962,12 @@ const FileSystemSDK = ({
                         return (
                           <div
                             key={lineNumber}
-                            className={`flex h-5 items-center justify-between px-2 hover:bg-gray-100 dark:hover:bg-gray-700 ${
-                              hasBreakpoint ? 'bg-red-100 dark:bg-red-900' : ''
-                            }`}
+                            className="flex h-5 items-center justify-between px-2 transition-all duration-200 hover:scale-105"
+                            style={{
+                              backgroundColor: hasBreakpoint
+                                ? colorThemes[currentColorTheme].error + '20'
+                                : 'transparent',
+                            }}
                             onClick={() => {
                               if (debugMode) {
                                 const newBreakpoints = new Set(breakpoints)
@@ -1496,13 +1981,23 @@ const FileSystemSDK = ({
                               }
                             }}
                           >
-                            <span className="text-gray-400">{lineNumber}</span>
+                            <span style={{ color: colorThemes[currentColorTheme].textSecondary }}>
+                              {lineNumber}
+                            </span>
                             <div className="flex items-center space-x-1">
                               {hasBreakpoint && (
-                                <div className="h-2 w-2 rounded-full bg-red-500"></div>
+                                <div
+                                  className="h-2 w-2 animate-pulse rounded-full"
+                                  style={{ backgroundColor: colorThemes[currentColorTheme].error }}
+                                ></div>
                               )}
                               {hasAiSuggestion && (
-                                <div className="h-2 w-2 rounded-full bg-purple-500"></div>
+                                <div
+                                  className="h-2 w-2 animate-bounce rounded-full"
+                                  style={{
+                                    backgroundColor: colorThemes[currentColorTheme].secondary,
+                                  }}
+                                ></div>
                               )}
                             </div>
                           </div>
@@ -1511,203 +2006,387 @@ const FileSystemSDK = ({
                     </div>
                   )}
 
-                  {/* Main editor textarea */}
-                  <div className="flex-1 overflow-hidden">
-                    {diffView ? (
-                      renderDiff()
-                    ) : (
-                      <textarea
-                        ref={editorRef}
-                        value={fileContent}
-                        onChange={e => setFileContent(e.target.value)}
-                        className={`h-full w-full resize-none border-none bg-white p-4 font-mono outline-none dark:bg-gray-900 dark:text-gray-100 ${
-                          editorSettings.wordWrap ? '' : 'whitespace-nowrap'
-                        }`}
-                        style={{
-                          fontSize: `${editorSettings.fontSize}px`,
-                          tabSize: editorSettings.tabSize,
-                        }}
-                        spellCheck="false"
-                        placeholder={selectedFile ? 'Start coding...' : 'Select a file to edit'}
-                      />
-                    )}
-                  </div>
-                </div>
+                  {/* Professional Code Editor */}
+                  <textarea
+                    ref={editorRef}
+                    value={fileContent}
+                    onChange={e => setFileContent(e.target.value)}
+                    className="h-full w-full resize-none border-none p-4 font-mono outline-none transition-all duration-200"
+                    style={{
+                      backgroundColor: colorThemes[currentColorTheme].background,
+                      color: colorThemes[currentColorTheme].text,
+                      fontSize: `${editorSettings.fontSize}px`,
+                      tabSize: editorSettings.tabSize,
+                      lineHeight: '1.5',
+                    }}
+                    spellCheck="false"
+                    placeholder="🚀 Start coding with AI assistance..."
+                  />
 
-                {/* Minimap */}
-                {editorSettings.minimap && (
-                  <div className="w-20 border-l border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
-                    <div className="p-2 text-xs text-gray-500">Minimap</div>
-                    {/* Simplified minimap representation */}
-                    <div className="relative">
-                      {fileContent
-                        .split('\n')
-                        .slice(0, 50)
-                        .map((line, index) => (
-                          <div
-                            key={index}
-                            className={`h-1 w-full ${
-                              line.trim()
-                                ? 'bg-gray-300 dark:bg-gray-600'
-                                : 'bg-gray-100 dark:bg-gray-800'
-                            }`}
-                          ></div>
-                        ))}
+                  {/* Enhanced Minimap */}
+                  {editorSettings.minimap && (
+                    <div
+                      className="w-20 border-l transition-all duration-200"
+                      style={{
+                        backgroundColor: colorThemes[currentColorTheme].surface,
+                        borderColor: colorThemes[currentColorTheme].border,
+                      }}
+                    >
+                      <div
+                        className="p-2 text-xs"
+                        style={{ color: colorThemes[currentColorTheme].textSecondary }}
+                      >
+                        📍 Minimap
+                      </div>
+                      <div className="relative">
+                        {fileContent
+                          .split('\n')
+                          .slice(0, 50)
+                          .map((line, index) => (
+                            <div
+                              key={index}
+                              className="h-1 w-full transition-all duration-100 hover:scale-x-110"
+                              style={{
+                                backgroundColor: line.trim()
+                                  ? colorThemes[currentColorTheme].primary + '60'
+                                  : colorThemes[currentColorTheme].border + '40',
+                              }}
+                            ></div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <div
+            className="flex flex-1 items-center justify-center transition-all duration-300"
+            style={{ color: colorThemes[currentColorTheme].textSecondary }}
+          >
+            <div className="text-center">
+              <FileText
+                size={64}
+                className="animate-float mx-auto mb-4 opacity-50"
+                style={{ color: colorThemes[currentColorTheme].primary }}
+              />
+              <p
+                className="bg-gradient-to-r bg-clip-text text-xl font-bold text-transparent"
+                style={{
+                  backgroundImage: `linear-gradient(45deg, ${colorThemes[currentColorTheme].primary}, ${colorThemes[currentColorTheme].secondary})`,
+                }}
+              >
+                🚀 Welcome to FileSystem SDK Pro
+              </p>
+              <p
+                className="mt-2 text-sm"
+                style={{ color: colorThemes[currentColorTheme].textSecondary }}
+              >
+                ⚡ Select a file to unleash advanced AI-powered editing
+              </p>
+
+              <div className="mt-6 grid grid-cols-2 gap-4 text-xs">
+                {[
+                  {
+                    icon: Zap,
+                    title: 'AI-Powered',
+                    subtitle: 'Code Assistance',
+                    color: colorThemes[currentColorTheme].secondary,
+                  },
+                  {
+                    icon: GitBranch,
+                    title: 'Advanced Git',
+                    subtitle: 'Integration',
+                    color: colorThemes[currentColorTheme].success,
+                  },
+                  {
+                    icon: Bug,
+                    title: 'Debug Mode',
+                    subtitle: 'with Breakpoints',
+                    color: colorThemes[currentColorTheme].error,
+                  },
+                  {
+                    icon: Network,
+                    title: 'Real-time',
+                    subtitle: 'Collaboration',
+                    color: colorThemes[currentColorTheme].info,
+                  },
+                ].map((feature, index) => (
+                  <div
+                    key={index}
+                    className="cursor-pointer rounded-lg p-4 transition-all duration-300 hover:rotate-3 hover:scale-110"
+                    style={{
+                      backgroundColor: feature.color + '20',
+                      border: `1px solid ${feature.color}40`,
+                    }}
+                  >
+                    <feature.icon
+                      className="mx-auto mb-2 animate-pulse"
+                      size={24}
+                      style={{ color: feature.color }}
+                    />
+                    <div style={{ color: feature.color }} className="font-semibold">
+                      {feature.title}
+                    </div>
+                    <div style={{ color: colorThemes[currentColorTheme].textSecondary }}>
+                      {feature.subtitle}
                     </div>
                   </div>
-                )}
+                ))}
               </div>
-            ) : (
-              <div className="flex flex-1 items-center justify-center text-gray-500">
-                <div className="text-center">
-                  <FileText size={48} className="mx-auto mb-4 opacity-50" />
-                  <p className="text-lg">Welcome to File System SDK Pro</p>
-                  <p className="mt-2 text-sm">
-                    Select a file to start editing with advanced features
-                  </p>
-                  <div className="mt-4 grid grid-cols-2 gap-4 text-xs">
-                    <div className="rounded bg-gray-100 p-3 dark:bg-gray-800">
-                      <Zap className="mx-auto mb-2" size={20} />
-                      <div>AI-Powered</div>
-                      <div>Code Assistance</div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 💬 AI Chat Panel - Права колонка */}
+      {chatVisible && (
+        <div
+          className="flex w-80 flex-col border-l transition-all duration-300"
+          style={{
+            backgroundColor: colorThemes[currentColorTheme].surface,
+            borderColor: colorThemes[currentColorTheme].border,
+          }}
+        >
+          {/* Chat Header */}
+          <div
+            className="border-b p-3 transition-all duration-200"
+            style={{ borderColor: colorThemes[currentColorTheme].border }}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <Brain
+                  size={16}
+                  className="mr-2 animate-pulse"
+                  style={{ color: colorThemes[currentColorTheme].primary }}
+                />
+                <span
+                  className="text-sm font-medium"
+                  style={{ color: colorThemes[currentColorTheme].text }}
+                >
+                  AI Assistant
+                </span>
+              </div>
+              <button
+                onClick={() => setChatVisible(false)}
+                className="rounded p-1 transition-all duration-200 hover:scale-110"
+                style={{
+                  color: colorThemes[currentColorTheme].textSecondary,
+                  '&:hover': {
+                    backgroundColor: colorThemes[currentColorTheme].primary + '20',
+                  },
+                }}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+
+          {/* Chat Messages */}
+          <div className="flex-1 space-y-3 overflow-y-auto p-3">
+            {chatMessages.map(message => (
+              <div
+                key={message.id}
+                className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div
+                  className={`max-w-xs rounded-lg p-3 text-sm transition-all duration-200 ${
+                    message.type === 'user' ? 'rounded-br-none' : 'rounded-bl-none'
+                  }`}
+                  style={{
+                    backgroundColor:
+                      message.type === 'user'
+                        ? colorThemes[currentColorTheme].primary + '20'
+                        : colorThemes[currentColorTheme].secondary + '20',
+                    color: colorThemes[currentColorTheme].text,
+                    border: `1px solid ${
+                      message.type === 'user'
+                        ? colorThemes[currentColorTheme].primary
+                        : colorThemes[currentColorTheme].secondary
+                    }40`,
+                  }}
+                >
+                  <div className="mb-1 text-xs opacity-70">
+                    {message.type === 'user' ? 'Ви' : 'AI Assistant'}
+                  </div>
+                  <div>{message.content}</div>
+                  {message.suggestions && message.suggestions.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      {message.suggestions.map((suggestion, idx) => (
+                        <button
+                          key={idx}
+                          className="block w-full rounded p-1 text-left text-xs transition-all duration-200 hover:scale-105"
+                          style={{
+                            backgroundColor: colorThemes[currentColorTheme].accent + '20',
+                            color: colorThemes[currentColorTheme].accent,
+                          }}
+                          onClick={() => {
+                            // Apply suggestion
+                            if (suggestion.action === 'insert_code') {
+                              setFileContent(prev => prev + '\n' + suggestion.code)
+                            }
+                          }}
+                        >
+                          💡 {suggestion.text}
+                        </button>
+                      ))}
                     </div>
-                    <div className="rounded bg-gray-100 p-3 dark:bg-gray-800">
-                      <GitBranch className="mx-auto mb-2" size={20} />
-                      <div>Advanced Git</div>
-                      <div>Integration</div>
-                    </div>
-                    <div className="rounded bg-gray-100 p-3 dark:bg-gray-800">
-                      <Bug className="mx-auto mb-2" size={20} />
-                      <div>Debug Mode</div>
-                      <div>with Breakpoints</div>
-                    </div>
-                    <div className="rounded bg-gray-100 p-3 dark:bg-gray-800">
-                      <Network className="mx-auto mb-2" size={20} />
-                      <div>Real-time</div>
-                      <div>Collaboration</div>
-                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {chatLoading && (
+              <div className="flex justify-start">
+                <div
+                  className="rounded-lg p-3 text-sm"
+                  style={{
+                    backgroundColor: colorThemes[currentColorTheme].secondary + '20',
+                    color: colorThemes[currentColorTheme].text,
+                  }}
+                >
+                  <div className="flex items-center space-x-1">
+                    <div
+                      className="h-2 w-2 animate-bounce rounded-full"
+                      style={{ backgroundColor: colorThemes[currentColorTheme].secondary }}
+                    ></div>
+                    <div
+                      className="h-2 w-2 animate-bounce rounded-full"
+                      style={{
+                        backgroundColor: colorThemes[currentColorTheme].secondary,
+                        animationDelay: '0.1s',
+                      }}
+                    ></div>
+                    <div
+                      className="h-2 w-2 animate-bounce rounded-full"
+                      style={{
+                        backgroundColor: colorThemes[currentColorTheme].secondary,
+                        animationDelay: '0.2s',
+                      }}
+                    ></div>
                   </div>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Secondary Editor (for split view) */}
-          {splitViewMode !== 'single' && secondaryFile && (
-            <div className={`flex flex-col ${splitViewMode === 'vertical' ? 'w-1/2' : 'flex-1'}`}>
-              <div className="border-b border-gray-200 p-2 dark:border-gray-700">
-                <div className="flex items-center">
-                  <FileCode size={14} className="mr-2 text-blue-500" />
-                  <span className="text-xs font-medium">{secondaryFile.split('/').pop()}</span>
-                </div>
-              </div>
-              <textarea
-                value={secondaryContent}
-                onChange={e => setSecondaryContent(e.target.value)}
-                className="h-full w-full resize-none border-none bg-white p-4 font-mono text-sm text-gray-900 outline-none dark:bg-gray-900 dark:text-gray-100"
-                spellCheck="false"
-                readOnly
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Bottom Panel with Terminal, Debug Console, and AI Chat */}
-        {(terminalVisible || debugMode) && (
+          {/* Chat Input */}
           <div
-            className="border-t border-gray-200 dark:border-gray-700"
-            style={{ height: '300px' }}
+            className="border-t p-3 transition-all duration-200"
+            style={{ borderColor: colorThemes[currentColorTheme].border }}
           >
-            <div className="flex h-full">
-              {/* Terminal */}
-              {terminalVisible && (
-                <div className="flex w-1/2 flex-col border-r border-gray-200 dark:border-gray-700">
-                  <div className="border-b border-gray-200 p-2 dark:border-gray-700">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold">Integrated Terminal</span>
-                      <button
-                        onClick={() => setTerminalVisible(false)}
-                        className="text-gray-400 hover:text-gray-600"
-                      >
-                        <Minimize2 size={12} />
-                      </button>
-                    </div>
-                  </div>
-                  <div
-                    ref={terminalRef}
-                    className="flex-1 overflow-y-auto bg-black p-2 font-mono text-xs text-green-400"
-                  >
-                    {terminalOutput.map((output, index) => (
-                      <div key={index} className="mb-1">
-                        <div className="text-blue-400">$ {output.command}</div>
-                        <div className={output.exitCode === 0 ? 'text-green-400' : 'text-red-400'}>
-                          {output.output}
-                        </div>
-                      </div>
-                    ))}
-                    <div className="flex">
-                      <span className="text-blue-400">$ </span>
-                      <input
-                        type="text"
-                        value={currentTerminalCommand}
-                        onChange={e => setCurrentTerminalCommand(e.target.value)}
-                        onKeyPress={e => {
-                          if (e.key === 'Enter') {
-                            handleTerminalCommand(currentTerminalCommand)
-                          }
-                        }}
-                        className="flex-1 bg-transparent text-green-400 outline-none"
-                        placeholder="Enter command..."
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
+            <div className="flex space-x-2">
+              <input
+                type="text"
+                value={currentMessage}
+                onChange={e => setCurrentMessage(e.target.value)}
+                onKeyPress={e => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    sendChatMessage(currentMessage)
+                  }
+                }}
+                placeholder="Напишіть повідомлення..."
+                className="flex-1 rounded-md px-3 py-2 text-sm transition-all duration-200 focus:outline-none focus:ring-2"
+                style={{
+                  backgroundColor: colorThemes[currentColorTheme].background,
+                  color: colorThemes[currentColorTheme].text,
+                  border: `1px solid ${colorThemes[currentColorTheme].border}`,
+                  '&:focus': {
+                    ringColor: colorThemes[currentColorTheme].primary,
+                  },
+                }}
+                disabled={chatLoading}
+              />
+              <button
+                onClick={() => sendChatMessage(currentMessage)}
+                disabled={!currentMessage.trim() || chatLoading}
+                className="rounded-md px-3 py-2 text-sm font-medium transition-all duration-200 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
+                style={{
+                  backgroundColor: colorThemes[currentColorTheme].primary,
+                  color: colorThemes[currentColorTheme].background,
+                }}
+              >
+                ➤
+              </button>
+            </div>
 
-              {/* Debug Panel */}
-              {debugMode && (
-                <div className="flex flex-1 flex-col">
-                  <div className="border-b border-gray-200 p-2 dark:border-gray-700">
-                    <span className="text-xs font-semibold">Debug Console</span>
-                  </div>
-                  <div className="flex-1 overflow-y-auto p-2">
-                    <div className="space-y-2">
-                      <div className="text-xs">
-                        <span className="font-semibold">Breakpoints:</span>
-                        <div className="ml-2">
-                          {Array.from(breakpoints).map(bp => (
-                            <div key={bp} className="text-red-500">
-                              {bp}
-                            </div>
-                          ))}
-                          {breakpoints.size === 0 && (
-                            <div className="text-gray-500">No breakpoints set</div>
-                          )}
-                        </div>
-                      </div>
-                      <div className="text-xs">
-                        <span className="font-semibold">Watch Variables:</span>
-                        <div className="ml-2">
-                          {watchVariables.map((variable, index) => (
-                            <div key={index}>
-                              {variable.name}: {variable.value}
-                            </div>
-                          ))}
-                          {watchVariables.length === 0 && (
-                            <div className="text-gray-500">No variables being watched</div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+            {/* Quick Actions */}
+            <div className="mt-2 flex flex-wrap gap-1">
+              {[
+                { label: '🔍 Аналіз коду', action: 'analyze_code' },
+                { label: '🐛 Знайти баги', action: 'find_bugs' },
+                { label: '⚡ Оптимізація', action: 'optimize' },
+                { label: '📝 Документація', action: 'document' },
+              ].map(action => (
+                <button
+                  key={action.action}
+                  onClick={() => {
+                    const message =
+                      action.label + (selectedFile ? ` для файлу ${selectedFile}` : '')
+                    sendChatMessage(message)
+                  }}
+                  className="rounded px-2 py-1 text-xs transition-all duration-200 hover:scale-105"
+                  style={{
+                    backgroundColor: colorThemes[currentColorTheme].accent + '20',
+                    color: colorThemes[currentColorTheme].accent,
+                    border: `1px solid ${colorThemes[currentColorTheme].accent}40`,
+                  }}
+                >
+                  {action.label}
+                </button>
+              ))}
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
+}
+
+// 🎨 Динамічні стілі на основі теми
+const getThemeStyles = theme => {
+  return {
+    backgroundColor: theme.background,
+    color: theme.text,
+    borderColor: theme.border,
+    primary: theme.primary,
+    secondary: theme.secondary,
+    accent: theme.accent,
+    surface: theme.surface,
+    textSecondary: theme.textSecondary,
+    success: theme.success,
+    warning: theme.warning,
+    error: theme.error,
+    info: theme.info,
+  }
+}
+
+// Helper function for syntax highlighting with theme support
+const SyntaxHighlightedCode = ({ content, language, theme }) => {
+  // Спрощена підсвітка синтаксису
+  return <span style={{ color: theme.text }}>{content}</span>
+}
+
+// Helper function to get file language
+const getFileLanguage = filePath => {
+  if (!filePath) return 'text'
+  const ext = filePath.split('.').pop()?.toLowerCase()
+  const langMap = {
+    js: 'javascript',
+    jsx: 'javascript',
+    ts: 'typescript',
+    tsx: 'typescript',
+    py: 'python',
+    html: 'html',
+    css: 'css',
+    json: 'json',
+    md: 'markdown',
+    yml: 'yaml',
+    yaml: 'yaml',
+  }
+  return langMap[ext] || 'text'
 }
 
 export default FileSystemSDK
