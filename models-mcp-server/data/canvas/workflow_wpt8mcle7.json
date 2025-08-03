@@ -1,0 +1,65 @@
+{
+  "id": "workflow_wpt8mcle7",
+  "name": "New Workflow",
+  "type": "workflow_builder",
+  "nodes": [
+    {
+      "id": "node_gy6cl81xt",
+      "type": "start",
+      "position": {
+        "x": 766,
+        "y": 596.9930553436279
+      },
+      "data": {
+        "label": "Start",
+        "description": "start component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-03T01:10:37.454Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-03T01:10:37.641Z"
+    }
+  ],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "workflow_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-03T01:10:18.843Z",
+    "updatedAt": "2025-08-03T01:10:18.843Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-03T01:10:37.641Z",
+  "version": 2,
+  "elements": [
+    {
+      "id": "node_gy6cl81xt",
+      "type": "start",
+      "position": {
+        "x": 766,
+        "y": 596.9930553436279
+      },
+      "data": {
+        "label": "Start",
+        "description": "start component"
+      },
+      "inputs": [],
+      "outputs": [],
+      "config": {},
+      "metadata": {
+        "createdAt": "2025-08-03T01:10:37.454Z"
+      },
+      "elementType": "node",
+      "createdAt": "2025-08-03T01:10:37.641Z"
+    }
+  ]
+}

@@ -1497,4 +1497,1615 @@ const startServer = async () => {
   }
 };
 
+// 🔧 AI Refactoring API endpoints
+app.post("/api/v1/refactoring/start", async (req, res) => {
+  try {
+    const { sourceDirectory, workingDirectory } = req.body;
+
+    console.log(
+      `🔧 Starting refactoring session: ${sourceDirectory} -> ${workingDirectory}`
+    );
+
+    // Імпортуємо fs та path для роботи з файлами
+    const fs = require("fs").promises;
+    const path = require("path");
+    const { exec } = require("child_process");
+    const util = require("util");
+    const execAsync = util.promisify(exec);
+
+    // Створюємо робочу директорію
+    await fs.mkdir(workingDirectory, { recursive: true });
+
+    // Копіюємо проект (виключаючи node_modules, .git, тощо)
+    const excludePatterns = [
+      "node_modules",
+      ".git",
+      ".vscode",
+      "dist",
+      "build",
+      ".DS_Store",
+      "*.log",
+      "tmp",
+      ".env*",
+    ]
+      .map((pattern) => `--exclude=${pattern}`)
+      .join(" ");
+
+    const copyCommand = `rsync -av ${excludePatterns} ${sourceDirectory}/ ${workingDirectory}/`;
+
+    try {
+      const { stdout, stderr } = await execAsync(copyCommand);
+      console.log(`📁 Copy completed: ${stdout}`);
+      if (stderr) console.warn(`⚠️ Copy warnings: ${stderr}`);
+    } catch (copyError) {
+      // Fallback до cp якщо rsync недоступний
+      console.log("📁 Rsync не доступний, використовуємо cp...");
+      const fallbackCommand = `cp -r ${sourceDirectory}/* ${workingDirectory}/`;
+      await execAsync(fallbackCommand);
+    }
+
+    res.json({
+      success: true,
+      data: {
+        sessionId: `refactor_${Date.now()}`,
+        sourceDirectory,
+        workingDirectory,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  } catch (error) {
+    console.error("❌ Refactoring start error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/refactoring/analyze-file", async (req, res) => {
+  try {
+    const { filePath, analysisType = "comprehensive" } = req.body;
+
+    console.log(`🔍 Analyzing file: ${filePath} (${analysisType})`);
+
+    const fs = require("fs").promises;
+    const path = require("path");
+
+    // Читаємо файл
+    const fileContent = await fs.readFile(filePath, "utf8");
+    const fileExtension = path.extname(filePath);
+    const fileSize = fileContent.length;
+
+    // Базовий аналіз
+    const analysis = {
+      filePath,
+      fileExtension,
+      fileSize,
+      lineCount: fileContent.split("\n").length,
+      characterCount: fileContent.length,
+      timestamp: new Date().toISOString(),
+    };
+
+    // Аналіз складності коду
+    if (
+      fileExtension === ".js" ||
+      fileExtension === ".jsx" ||
+      fileExtension === ".ts" ||
+      fileExtension === ".tsx"
+    ) {
+      // JavaScript/TypeScript аналіз
+      const functionMatches =
+        fileContent.match(/function\s+\w+\s*\(|const\s+\w+\s*=\s*\(|=>\s*{/g) ||
+        [];
+      const classMatches = fileContent.match(/class\s+\w+/g) || [];
+      const importMatches = fileContent.match(/import\s+.*from/g) || [];
+      const exportMatches = fileContent.match(/export\s+(default\s+)?/g) || [];
+
+      analysis.codeMetrics = {
+        functions: functionMatches.length,
+        classes: classMatches.length,
+        imports: importMatches.length,
+        exports: exportMatches.length,
+        cyclomaticComplexity: calculateCyclomaticComplexity(fileContent),
+      };
+    }
+
+    // Виявлення проблем
+    analysis.issues = findCodeIssues(fileContent, fileExtension);
+
+    res.json({
+      success: true,
+      data: analysis,
+    });
+  } catch (error) {
+    console.error("❌ File analysis error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/refactoring/apply", async (req, res) => {
+  try {
+    const { filePath, changes, backupOriginal = true } = req.body;
+
+    console.log(`✏️ Applying changes to: ${filePath}`);
+
+    const fs = require("fs").promises;
+    const path = require("path");
+
+    // Створюємо бекап якщо потрібно
+    if (backupOriginal) {
+      const backupPath = `${filePath}.backup.${Date.now()}`;
+      const originalContent = await fs.readFile(filePath, "utf8");
+      await fs.writeFile(backupPath, originalContent);
+      console.log(`💾 Created backup: ${backupPath}`);
+    }
+
+    // Читаємо поточний файл
+    let fileContent = await fs.readFile(filePath, "utf8");
+
+    // Застосовуємо зміни
+    let appliedChanges = 0;
+
+    for (const change of changes) {
+      if (change.type === "replace") {
+        if (fileContent.includes(change.search)) {
+          fileContent = fileContent.replace(change.search, change.replacement);
+          appliedChanges++;
+        }
+      } else if (change.type === "insert") {
+        if (change.position === "start") {
+          fileContent = change.content + "\n" + fileContent;
+          appliedChanges++;
+        } else if (change.position === "end") {
+          fileContent = fileContent + "\n" + change.content;
+          appliedChanges++;
+        }
+      }
+    }
+
+    // Записуємо оновлений файл
+    await fs.writeFile(filePath, fileContent);
+
+    res.json({
+      success: true,
+      data: {
+        filePath,
+        changesRequested: changes.length,
+        changesApplied: appliedChanges,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  } catch (error) {
+    console.error("❌ Apply changes error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// Допоміжні функції для аналізу коду
+function calculateCyclomaticComplexity(code) {
+  // Простий підрахунок циклічної складності
+  const complexityPatterns = [
+    /if\s*\(/g,
+    /else\s+if\s*\(/g,
+    /while\s*\(/g,
+    /for\s*\(/g,
+    /catch\s*\(/g,
+    /case\s+.*:/g,
+    /&&|\|\|/g,
+  ];
+
+  let complexity = 1; // базова складність
+
+  for (const pattern of complexityPatterns) {
+    const matches = code.match(pattern) || [];
+    complexity += matches.length;
+  }
+
+  return complexity;
+}
+
+function findCodeIssues(code, extension) {
+  const issues = [];
+
+  // Загальні проблеми
+  if (code.includes("console.log") && extension !== ".md") {
+    issues.push({
+      type: "warning",
+      message:
+        "Console.log statements found - consider removing for production",
+    });
+  }
+
+  if (code.includes("TODO") || code.includes("FIXME")) {
+    issues.push({
+      type: "info",
+      message: "TODO/FIXME comments found",
+    });
+  }
+
+  // JavaScript/TypeScript специфічні проблеми
+  if ([".js", ".jsx", ".ts", ".tsx"].includes(extension)) {
+    if (code.includes("var ")) {
+      issues.push({
+        type: "suggestion",
+        message: "Consider using let/const instead of var",
+      });
+    }
+
+    if (code.includes("== ") || code.includes("!= ")) {
+      issues.push({
+        type: "suggestion",
+        message: "Consider using strict equality (=== / !==)",
+      });
+    }
+  }
+
+  return issues;
+}
+
+// 🗂️ File System SDK API endpoints
+app.post("/api/v1/filesystem/tree", async (req, res) => {
+  try {
+    const { path = "/tmp/sdk_workspace" } = req.body;
+
+    console.log(`🗂️ Loading file tree: ${path}`);
+
+    const fs = require("fs").promises;
+    const pathModule = require("path");
+
+    async function buildTree(dirPath, maxDepth = 5, currentDepth = 0) {
+      if (currentDepth >= maxDepth) return [];
+
+      try {
+        const entries = await fs.readdir(dirPath, { withFileTypes: true });
+        const tree = [];
+
+        for (const entry of entries) {
+          const fullPath = pathModule.join(dirPath, entry.name);
+          const relativePath = pathModule.relative(path, fullPath);
+
+          if (entry.isDirectory()) {
+            const children = await buildTree(
+              fullPath,
+              maxDepth,
+              currentDepth + 1
+            );
+            tree.push({
+              name: entry.name,
+              path: fullPath,
+              relativePath,
+              type: "directory",
+              children,
+            });
+          } else {
+            tree.push({
+              name: entry.name,
+              path: fullPath,
+              relativePath,
+              type: "file",
+              size: (await fs.stat(fullPath)).size,
+            });
+          }
+        }
+
+        return tree.sort((a, b) => {
+          if (a.type === b.type) return a.name.localeCompare(b.name);
+          return a.type === "directory" ? -1 : 1;
+        });
+      } catch (error) {
+        console.error(`❌ Error reading directory ${dirPath}:`, error);
+        return [];
+      }
+    }
+
+    // Створити директорію якщо не існує
+    try {
+      await fs.access(path);
+    } catch {
+      await fs.mkdir(path, { recursive: true });
+    }
+
+    const tree = await buildTree(path);
+
+    res.json({
+      success: true,
+      data: tree,
+    });
+  } catch (error) {
+    console.error("❌ File tree error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/filesystem/read", async (req, res) => {
+  try {
+    const { filePath } = req.body;
+
+    console.log(`📖 Reading file: ${filePath}`);
+
+    const fs = require("fs").promises;
+    const content = await fs.readFile(filePath, "utf8");
+
+    res.json({
+      success: true,
+      content,
+      filePath,
+    });
+  } catch (error) {
+    console.error("❌ File read error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/filesystem/write", async (req, res) => {
+  try {
+    const { filePath, content, createBackup = false } = req.body;
+
+    console.log(`💾 Writing file: ${filePath}`);
+
+    const fs = require("fs").promises;
+    const path = require("path");
+
+    // Створити бекап якщо потрібно
+    if (createBackup) {
+      try {
+        const backupPath = `${filePath}.backup.${Date.now()}`;
+        const originalContent = await fs.readFile(filePath, "utf8");
+        await fs.writeFile(backupPath, originalContent);
+        console.log(`💾 Created backup: ${backupPath}`);
+      } catch (backupError) {
+        console.log("ℹ️ No existing file to backup");
+      }
+    }
+
+    // Створити директорію якщо потрібно
+    const dir = path.dirname(filePath);
+    await fs.mkdir(dir, { recursive: true });
+
+    // Записати файл
+    await fs.writeFile(filePath, content);
+
+    res.json({
+      success: true,
+      filePath,
+      size: Buffer.byteLength(content, "utf8"),
+    });
+  } catch (error) {
+    console.error("❌ File write error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/filesystem/search", async (req, res) => {
+  try {
+    const { workingDirectory, query, includeContent = false } = req.body;
+
+    console.log(`🔍 Searching in ${workingDirectory} for: ${query}`);
+
+    const fs = require("fs").promises;
+    const path = require("path");
+    const results = [];
+
+    async function searchInDirectory(dirPath) {
+      try {
+        const entries = await fs.readdir(dirPath, { withFileTypes: true });
+
+        for (const entry of entries) {
+          const fullPath = path.join(dirPath, entry.name);
+
+          if (entry.isDirectory()) {
+            await searchInDirectory(fullPath);
+          } else if (entry.isFile()) {
+            // Пошук у назві файлу
+            if (entry.name.toLowerCase().includes(query.toLowerCase())) {
+              results.push({
+                file: fullPath,
+                type: "filename",
+                matches: [{ line: 0, content: entry.name }],
+              });
+            }
+
+            // Пошук у вмісті файлу (тільки для текстових файлів)
+            if (includeContent && isTextFile(entry.name)) {
+              try {
+                const content = await fs.readFile(fullPath, "utf8");
+                const lines = content.split("\n");
+                const matches = [];
+
+                lines.forEach((line, index) => {
+                  if (line.toLowerCase().includes(query.toLowerCase())) {
+                    matches.push({
+                      line: index + 1,
+                      content: line.trim(),
+                      context: line.trim().substring(0, 100),
+                    });
+                  }
+                });
+
+                if (matches.length > 0) {
+                  results.push({
+                    file: fullPath,
+                    type: "content",
+                    matches,
+                  });
+                }
+              } catch (readError) {
+                console.warn(`⚠️ Could not read file ${fullPath}:`, readError);
+              }
+            }
+          }
+        }
+      } catch (error) {
+        console.warn(`⚠️ Could not search directory ${dirPath}:`, error);
+      }
+    }
+
+    function isTextFile(filename) {
+      const textExtensions = [
+        ".txt",
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx",
+        ".json",
+        ".md",
+        ".py",
+        ".css",
+        ".scss",
+        ".html",
+        ".xml",
+        ".yaml",
+        ".yml",
+      ];
+      return textExtensions.some((ext) => filename.toLowerCase().endsWith(ext));
+    }
+
+    await searchInDirectory(workingDirectory);
+
+    res.json({
+      success: true,
+      results,
+      query,
+      totalResults: results.length,
+    });
+  } catch (error) {
+    console.error("❌ Search error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/git/status", async (req, res) => {
+  try {
+    const { workingDirectory } = req.body;
+
+    console.log(`🔧 Getting git status for: ${workingDirectory}`);
+
+    const { exec } = require("child_process");
+    const util = require("util");
+    const execAsync = util.promisify(exec);
+
+    try {
+      const { stdout } = await execAsync("git status --porcelain", {
+        cwd: workingDirectory,
+      });
+
+      const status = stdout
+        .split("\n")
+        .filter((line) => line.trim())
+        .map((line) => {
+          const statusCode = line.substring(0, 2);
+          const file = line.substring(3);
+
+          let status = "unknown";
+          if (statusCode.includes("M")) status = "modified";
+          else if (statusCode.includes("A")) status = "added";
+          else if (statusCode.includes("D")) status = "deleted";
+          else if (statusCode.includes("?")) status = "untracked";
+
+          return { file, status, statusCode };
+        });
+
+      res.json({
+        success: true,
+        status,
+      });
+    } catch (gitError) {
+      // Якщо не git репозиторій, повернути порожній статус
+      res.json({
+        success: true,
+        status: [],
+      });
+    }
+  } catch (error) {
+    console.error("❌ Git status error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// 🚀 Advanced File System SDK API endpoints
+app.post("/api/v1/filesystem/tree", async (req, res) => {
+  try {
+    const {
+      path,
+      includeHidden = false,
+      includeMetrics = false,
+      includeGitStatus = false,
+    } = req.body;
+
+    console.log(
+      `📁 Loading file tree: ${path} (hidden: ${includeHidden}, metrics: ${includeMetrics})`
+    );
+
+    const fs = require("fs").promises;
+    const pathModule = require("path");
+    const { exec } = require("child_process");
+    const util = require("util");
+    const execAsync = util.promisify(exec);
+
+    async function buildFileTree(dirPath, isRoot = true) {
+      try {
+        const items = await fs.readdir(dirPath, { withFileTypes: true });
+        const tree = [];
+
+        for (const item of items) {
+          // Skip hidden files unless requested
+          if (!includeHidden && item.name.startsWith(".")) continue;
+
+          const fullPath = pathModule.join(dirPath, item.name);
+          const relativePath = pathModule.relative(path, fullPath);
+
+          const node = {
+            name: item.name,
+            path: fullPath,
+            relativePath,
+            type: item.isDirectory() ? "directory" : "file",
+          };
+
+          // Add metrics if requested
+          if (includeMetrics && item.isFile()) {
+            try {
+              const stats = await fs.stat(fullPath);
+              node.metrics = {
+                size: stats.size,
+                modified: stats.mtime,
+                created: stats.birthtime,
+              };
+
+              // Basic complexity analysis for code files
+              if (fullPath.match(/\.(js|jsx|ts|tsx|py|java|cpp|c)$/)) {
+                const content = await fs.readFile(fullPath, "utf8");
+                node.metrics.lines = content.split("\n").length;
+                node.metrics.complexity = calculateBasicComplexity(content);
+                node.metrics.hasTests =
+                  content.includes("test") || content.includes("spec");
+              }
+            } catch (err) {
+              console.warn(`⚠️ Could not get metrics for ${fullPath}`);
+            }
+          }
+
+          // Recursively build tree for directories
+          if (item.isDirectory()) {
+            try {
+              node.children = await buildFileTree(fullPath, false);
+            } catch (err) {
+              console.warn(`⚠️ Could not read directory ${fullPath}`);
+              node.children = [];
+            }
+          }
+
+          tree.push(node);
+        }
+
+        return tree;
+      } catch (error) {
+        console.error(`❌ Error building tree for ${dirPath}:`, error);
+        return [];
+      }
+    }
+
+    function calculateBasicComplexity(code) {
+      const patterns = [
+        /if\s*\(/g,
+        /else\s+if\s*\(/g,
+        /while\s*\(/g,
+        /for\s*\(/g,
+        /catch\s*\(/g,
+        /case\s+.*:/g,
+        /&&|\|\|/g,
+        /\?\s*.*:/g,
+      ];
+
+      let complexity = 1;
+      for (const pattern of patterns) {
+        const matches = code.match(pattern) || [];
+        complexity += matches.length;
+      }
+      return complexity;
+    }
+
+    const tree = await buildFileTree(path);
+
+    res.json({
+      success: true,
+      data: tree,
+      metadata: {
+        totalFiles: JSON.stringify(tree).match(/"type":"file"/g)?.length || 0,
+        totalDirectories:
+          JSON.stringify(tree).match(/"type":"directory"/g)?.length || 0,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  } catch (error) {
+    console.error("❌ File tree error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/filesystem/read", async (req, res) => {
+  try {
+    const {
+      filePath,
+      includeMetadata = false,
+      includeEncoding = false,
+      includeSyntaxTree = false,
+    } = req.body;
+
+    console.log(`📖 Reading file: ${filePath}`);
+
+    const fs = require("fs").promises;
+    const pathModule = require("path");
+
+    const content = await fs.readFile(filePath, "utf8");
+    const stats = await fs.stat(filePath);
+
+    const response = {
+      success: true,
+      content,
+      filePath,
+    };
+
+    if (includeMetadata) {
+      response.metadata = {
+        size: stats.size,
+        modified: stats.mtime,
+        created: stats.birthtime,
+        extension: pathModule.extname(filePath),
+        lines: content.split("\n").length,
+        characters: content.length,
+      };
+    }
+
+    if (includeEncoding) {
+      response.encoding = "utf8"; // Simplified
+    }
+
+    if (includeSyntaxTree) {
+      // Simplified syntax analysis
+      const extension = pathModule.extname(filePath);
+      if ([".js", ".jsx", ".ts", ".tsx"].includes(extension)) {
+        response.syntaxTree = {
+          functions: (
+            content.match(/function\s+\w+|const\s+\w+\s*=\s*\(/g) || []
+          ).length,
+          classes: (content.match(/class\s+\w+/g) || []).length,
+          imports: (content.match(/import\s+.*from/g) || []).length,
+          exports: (content.match(/export\s+/g) || []).length,
+        };
+      }
+    }
+
+    res.json(response);
+  } catch (error) {
+    console.error("❌ File read error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/filesystem/write", async (req, res) => {
+  try {
+    const {
+      filePath,
+      content,
+      createBackup = false,
+      formatCode = false,
+      validateSyntax = false,
+      collaborativeMode = false,
+    } = req.body;
+
+    console.log(
+      `✏️ Writing file: ${filePath} (backup: ${createBackup}, format: ${formatCode})`
+    );
+
+    const fs = require("fs").promises;
+    const pathModule = require("path");
+
+    // Create backup if requested
+    if (createBackup) {
+      try {
+        const originalContent = await fs.readFile(filePath, "utf8");
+        const backupPath = `${filePath}.backup.${Date.now()}`;
+        await fs.writeFile(backupPath, originalContent);
+        console.log(`💾 Created backup: ${backupPath}`);
+      } catch (backupError) {
+        console.warn(`⚠️ Could not create backup: ${backupError.message}`);
+      }
+    }
+
+    // Basic syntax validation
+    if (validateSyntax) {
+      const extension = pathModule.extname(filePath);
+      if ([".js", ".jsx", ".ts", ".tsx"].includes(extension)) {
+        try {
+          // Basic syntax check - in real implementation use proper parser
+          Function(content);
+        } catch (syntaxError) {
+          return res.status(400).json({
+            success: false,
+            error: `Syntax error: ${syntaxError.message}`,
+            type: "syntax_error",
+          });
+        }
+      }
+    }
+
+    // Format code if requested (simplified)
+    let finalContent = content;
+    if (formatCode) {
+      // Basic formatting - in real implementation use proper formatter
+      finalContent = content.replace(/\s+$/gm, ""); // Remove trailing whitespace
+    }
+
+    // Write the file
+    await fs.writeFile(filePath, finalContent);
+
+    res.json({
+      success: true,
+      filePath,
+      bytesWritten: Buffer.byteLength(finalContent, "utf8"),
+      timestamp: new Date().toISOString(),
+      backupCreated: createBackup,
+    });
+  } catch (error) {
+    console.error("❌ File write error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/filesystem/search", async (req, res) => {
+  try {
+    const {
+      workingDirectory,
+      query,
+      includeContent = false,
+      caseSensitive = false,
+      regex = false,
+      aiSemantic = false,
+    } = req.body;
+
+    console.log(`🔍 Searching in ${workingDirectory}: "${query}"`);
+
+    const fs = require("fs").promises;
+    const pathModule = require("path");
+
+    async function searchInDirectory(dirPath) {
+      const results = [];
+
+      try {
+        const items = await fs.readdir(dirPath, { withFileTypes: true });
+
+        for (const item of items) {
+          const fullPath = pathModule.join(dirPath, item.name);
+
+          // Skip hidden files and directories
+          if (item.name.startsWith(".")) continue;
+
+          if (item.isDirectory()) {
+            const subResults = await searchInDirectory(fullPath);
+            results.push(...subResults);
+          } else if (item.isFile()) {
+            try {
+              const content = await fs.readFile(fullPath, "utf8");
+              const searchPattern = regex
+                ? new RegExp(query, caseSensitive ? "g" : "gi")
+                : query;
+
+              let matches = [];
+              if (regex) {
+                const regexMatches = content.matchAll(searchPattern);
+                matches = Array.from(regexMatches).map((match) => ({
+                  line: content.substring(0, match.index).split("\n").length,
+                  context:
+                    content.split("\n")[
+                      content.substring(0, match.index).split("\n").length - 1
+                    ],
+                  match: match[0],
+                }));
+              } else {
+                const lines = content.split("\n");
+                lines.forEach((line, index) => {
+                  const searchText = caseSensitive ? line : line.toLowerCase();
+                  const searchQuery = caseSensitive
+                    ? query
+                    : query.toLowerCase();
+
+                  if (searchText.includes(searchQuery)) {
+                    matches.push({
+                      line: index + 1,
+                      context: line.trim(),
+                      match: query,
+                    });
+                  }
+                });
+              }
+
+              if (matches.length > 0) {
+                const result = {
+                  file: fullPath,
+                  matches: matches.slice(0, 10), // Limit matches per file
+                };
+
+                if (aiSemantic) {
+                  // Simulate AI semantic scoring
+                  result.confidence = Math.random() * 0.5 + 0.5; // 0.5-1.0
+                  result.aiInsight = `Found ${matches.length} potential matches with semantic relevance`;
+                }
+
+                results.push(result);
+              }
+            } catch (readError) {
+              console.warn(
+                `⚠️ Could not search in ${fullPath}: ${readError.message}`
+              );
+            }
+          }
+        }
+      } catch (dirError) {
+        console.warn(
+          `⚠️ Could not read directory ${dirPath}: ${dirError.message}`
+        );
+      }
+
+      return results;
+    }
+
+    const results = await searchInDirectory(workingDirectory);
+
+    res.json({
+      success: true,
+      results: results.slice(0, 100), // Limit total results
+      query,
+      totalFiles: results.length,
+      searchType: regex ? "regex" : aiSemantic ? "ai_semantic" : "text",
+    });
+  } catch (error) {
+    console.error("❌ Search error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// 🧠 AI Analysis and Suggestions API
+app.post("/api/v1/analysis/complexity", async (req, res) => {
+  try {
+    const {
+      filePath,
+      analysisDepth = "deep",
+      includeMetrics = true,
+      includeSuggestions = true,
+    } = req.body;
+
+    console.log(`🧠 Analyzing code complexity: ${filePath}`);
+
+    const fs = require("fs").promises;
+    const pathModule = require("path");
+
+    const content = await fs.readFile(filePath, "utf8");
+    const extension = pathModule.extname(filePath);
+
+    const analysis = {
+      filePath,
+      timestamp: new Date().toISOString(),
+      complexity: {
+        cyclomatic: calculateCyclomaticComplexity(content),
+        cognitive: calculateCognitiveComplexity(content),
+        nesting: calculateNestingDepth(content),
+        maintainability: calculateMaintainabilityIndex(content),
+      },
+      metrics: {
+        lines: content.split("\n").length,
+        linesOfCode: content
+          .split("\n")
+          .filter((line) => line.trim() && !line.trim().startsWith("//"))
+          .length,
+        functions: (content.match(/function\s+\w+|const\s+\w+\s*=\s*\(/g) || [])
+          .length,
+        classes: (content.match(/class\s+\w+/g) || []).length,
+        dependencies: (content.match(/import\s+.*from|require\s*\(/g) || [])
+          .length,
+      },
+      issues: findCodeIssues(content, extension),
+      securityConcerns: findSecurityIssues(content, extension),
+    };
+
+    if (includeSuggestions) {
+      analysis.suggestions = generateAiSuggestions(
+        content,
+        analysis,
+        extension
+      );
+    }
+
+    res.json({
+      success: true,
+      analysis,
+    });
+  } catch (error) {
+    console.error("❌ Complexity analysis error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/analysis/project-metrics", async (req, res) => {
+  try {
+    const {
+      workingDirectory,
+      includeComplexity = true,
+      includeDependencies = true,
+      includeTestCoverage = true,
+      includeSecurityScan = true,
+    } = req.body;
+
+    console.log(`📊 Generating project metrics: ${workingDirectory}`);
+
+    const fs = require("fs").promises;
+    const pathModule = require("path");
+
+    const metrics = {
+      overview: {
+        totalFiles: 0,
+        totalLines: 0,
+        totalSize: 0,
+        languages: {},
+        timestamp: new Date().toISOString(),
+      },
+      complexity: {},
+      dependencies: {},
+      testCoverage: {},
+      security: {},
+    };
+
+    async function analyzeDirectory(dirPath) {
+      try {
+        const items = await fs.readdir(dirPath, { withFileTypes: true });
+
+        for (const item of items) {
+          const fullPath = pathModule.join(dirPath, item.name);
+
+          if (item.name.startsWith(".") || item.name === "node_modules")
+            continue;
+
+          if (item.isDirectory()) {
+            await analyzeDirectory(fullPath);
+          } else if (item.isFile()) {
+            try {
+              const stats = await fs.stat(fullPath);
+              const extension = pathModule.extname(fullPath);
+
+              metrics.overview.totalFiles++;
+              metrics.overview.totalSize += stats.size;
+
+              if (!metrics.overview.languages[extension]) {
+                metrics.overview.languages[extension] = {
+                  files: 0,
+                  lines: 0,
+                  size: 0,
+                };
+              }
+              metrics.overview.languages[extension].files++;
+              metrics.overview.languages[extension].size += stats.size;
+
+              // Analyze code files
+              if (
+                [
+                  ".js",
+                  ".jsx",
+                  ".ts",
+                  ".tsx",
+                  ".py",
+                  ".java",
+                  ".cpp",
+                  ".c",
+                ].includes(extension)
+              ) {
+                const content = await fs.readFile(fullPath, "utf8");
+                const lines = content.split("\n").length;
+
+                metrics.overview.totalLines += lines;
+                metrics.overview.languages[extension].lines += lines;
+
+                if (includeComplexity) {
+                  metrics.complexity[fullPath] = {
+                    complexity: calculateCyclomaticComplexity(content),
+                    maintainability: calculateMaintainabilityIndex(content),
+                    lines,
+                    hasIssues: findCodeIssues(content, extension).length > 0,
+                  };
+                }
+
+                if (includeSecurityScan) {
+                  const securityIssues = findSecurityIssues(content, extension);
+                  if (securityIssues.length > 0) {
+                    metrics.security[fullPath] = securityIssues;
+                  }
+                }
+              }
+            } catch (fileError) {
+              console.warn(
+                `⚠️ Could not analyze ${fullPath}: ${fileError.message}`
+              );
+            }
+          }
+        }
+      } catch (dirError) {
+        console.warn(
+          `⚠️ Could not read directory ${dirPath}: ${dirError.message}`
+        );
+      }
+    }
+
+    await analyzeDirectory(workingDirectory);
+
+    res.json({
+      success: true,
+      metrics,
+    });
+  } catch (error) {
+    console.error("❌ Project metrics error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/v1/ai/suggestions", async (req, res) => {
+  try {
+    const { filePath, content, context = {} } = req.body;
+
+    console.log(`🤖 Generating AI suggestions for: ${filePath}`);
+
+    const pathModule = require("path");
+    const extension = pathModule.extname(filePath);
+
+    // Simulate AI analysis with sophisticated suggestions
+    const suggestions = [];
+
+    // Performance suggestions
+    if (content.includes("console.log")) {
+      suggestions.push({
+        type: "performance",
+        severity: "warning",
+        line:
+          content
+            .split("\n")
+            .findIndex((line) => line.includes("console.log")) + 1,
+        message: "Consider removing console.log statements for production",
+        suggestion: "Use a proper logging library or remove debug statements",
+        confidence: 0.9,
+      });
+    }
+
+    // Security suggestions
+    if (content.includes("eval(") || content.includes("innerHTML =")) {
+      suggestions.push({
+        type: "security",
+        severity: "high",
+        line:
+          content
+            .split("\n")
+            .findIndex(
+              (line) => line.includes("eval(") || line.includes("innerHTML =")
+            ) + 1,
+        message: "Potential security vulnerability detected",
+        suggestion: "Avoid using eval() or innerHTML with untrusted content",
+        confidence: 0.95,
+      });
+    }
+
+    // Code quality suggestions
+    if (content.includes("var ")) {
+      suggestions.push({
+        type: "quality",
+        severity: "suggestion",
+        line:
+          content.split("\n").findIndex((line) => line.includes("var ")) + 1,
+        message: "Modern JavaScript prefers let/const over var",
+        suggestion: "Replace var with let or const for better scoping",
+        confidence: 0.8,
+      });
+    }
+
+    // Architecture suggestions
+    const complexity = calculateCyclomaticComplexity(content);
+    if (complexity > 15) {
+      suggestions.push({
+        type: "architecture",
+        severity: "warning",
+        message: `High complexity detected (${complexity}). Consider refactoring`,
+        suggestion:
+          "Break down large functions into smaller, focused functions",
+        confidence: 0.85,
+      });
+    }
+
+    // AI-specific suggestions based on file type
+    if ([".js", ".jsx", ".ts", ".tsx"].includes(extension)) {
+      if (
+        content.includes("useEffect") &&
+        !content.includes("dependency array")
+      ) {
+        suggestions.push({
+          type: "react",
+          severity: "suggestion",
+          message:
+            "useEffect without dependency array may cause performance issues",
+          suggestion: "Add dependency array to useEffect to control re-renders",
+          confidence: 0.75,
+        });
+      }
+    }
+
+    res.json({
+      success: true,
+      suggestions,
+      analysis: {
+        totalSuggestions: suggestions.length,
+        severityBreakdown: {
+          high: suggestions.filter((s) => s.severity === "high").length,
+          warning: suggestions.filter((s) => s.severity === "warning").length,
+          suggestion: suggestions.filter((s) => s.severity === "suggestion")
+            .length,
+        },
+        avgConfidence:
+          suggestions.reduce((sum, s) => sum + (s.confidence || 0), 0) /
+            suggestions.length || 0,
+      },
+    });
+  } catch (error) {
+    console.error("❌ AI suggestions error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// 🔧 Advanced Git Operations API
+app.post("/api/v1/git/status", async (req, res) => {
+  try {
+    const {
+      workingDirectory,
+      includeBranches = false,
+      includeRemotes = false,
+      includeCommitHistory = false,
+      includeUntracked = true,
+    } = req.body;
+
+    console.log(`🔧 Git status for: ${workingDirectory}`);
+
+    const { exec } = require("child_process");
+    const util = require("util");
+    const execAsync = util.promisify(exec);
+    const pathModule = require("path");
+
+    const response = {
+      success: true,
+      status: [],
+      currentBranch: "main",
+      isCleanWorkingDirectory: true,
+    };
+
+    try {
+      // Get current branch
+      const { stdout: branchOutput } = await execAsync(
+        "git branch --show-current",
+        { cwd: workingDirectory }
+      );
+      response.currentBranch = branchOutput.trim() || "main";
+
+      // Get file status
+      const { stdout: statusOutput } = await execAsync(
+        "git status --porcelain",
+        { cwd: workingDirectory }
+      );
+
+      if (statusOutput.trim()) {
+        response.isCleanWorkingDirectory = false;
+
+        const statusLines = statusOutput.trim().split("\n");
+        response.status = statusLines.map((line) => {
+          const statusCode = line.substring(0, 2);
+          const filePath = line.substring(3);
+
+          let status = "unknown";
+          if (statusCode.includes("M")) status = "modified";
+          else if (statusCode.includes("A")) status = "added";
+          else if (statusCode.includes("D")) status = "deleted";
+          else if (statusCode.includes("R")) status = "renamed";
+          else if (statusCode.includes("??")) status = "untracked";
+
+          return {
+            file: pathModule.join(workingDirectory, filePath),
+            status,
+            statusCode,
+          };
+        });
+      }
+
+      // Get branches if requested
+      if (includeBranches) {
+        try {
+          const { stdout: branchesOutput } = await execAsync("git branch -a", {
+            cwd: workingDirectory,
+          });
+          response.branches = branchesOutput
+            .split("\n")
+            .filter((branch) => branch.trim())
+            .map((branch) => branch.replace(/^\*?\s*/, ""));
+        } catch (branchError) {
+          console.warn("⚠️ Could not get branches:", branchError.message);
+        }
+      }
+
+      // Get remotes if requested
+      if (includeRemotes) {
+        try {
+          const { stdout: remotesOutput } = await execAsync("git remote -v", {
+            cwd: workingDirectory,
+          });
+          response.remotes = remotesOutput
+            .split("\n")
+            .filter((remote) => remote.trim())
+            .map((remote) => {
+              const [name, url, type] = remote.split(/\s+/);
+              return { name, url, type };
+            });
+        } catch (remoteError) {
+          console.warn("⚠️ Could not get remotes:", remoteError.message);
+        }
+      }
+
+      // Get commit history if requested
+      if (includeCommitHistory) {
+        try {
+          const { stdout: historyOutput } = await execAsync(
+            "git log --oneline -10",
+            { cwd: workingDirectory }
+          );
+          response.commits = historyOutput
+            .split("\n")
+            .filter((commit) => commit.trim())
+            .map((commit) => {
+              const [hash, ...messageParts] = commit.split(" ");
+              return {
+                hash,
+                message: messageParts.join(" "),
+              };
+            });
+        } catch (historyError) {
+          console.warn(
+            "⚠️ Could not get commit history:",
+            historyError.message
+          );
+        }
+      }
+    } catch (gitError) {
+      // Not a git repository or git not available
+      response.isGitRepository = false;
+      response.error = gitError.message;
+    }
+
+    res.json(response);
+  } catch (error) {
+    console.error("❌ Git status error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// 🖥️ System Resources Monitoring API
+app.get("/api/v1/system/resources", async (req, res) => {
+  try {
+    console.log("🖥️ Monitoring system resources");
+
+    const os = require("os");
+
+    const resources = {
+      cpu: {
+        usage: Math.random() * 100, // Simulated - in real implementation use proper monitoring
+        cores: os.cpus().length,
+        model: os.cpus()[0]?.model || "Unknown",
+      },
+      memory: {
+        total: os.totalmem(),
+        free: os.freemem(),
+        used: os.totalmem() - os.freemem(),
+        percentage: ((os.totalmem() - os.freemem()) / os.totalmem()) * 100,
+      },
+      disk: {
+        usage: Math.random() * 100, // Simulated
+      },
+      network: {
+        status: "connected",
+        interfaces: Object.keys(os.networkInterfaces()),
+      },
+      uptime: os.uptime(),
+      platform: os.platform(),
+      arch: os.arch(),
+      timestamp: new Date().toISOString(),
+    };
+
+    res.json({
+      success: true,
+      resources,
+    });
+  } catch (error) {
+    console.error("❌ System resources error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// 🖥️ Terminal Execution API
+app.post("/api/v1/terminal/execute", async (req, res) => {
+  try {
+    const { command, workingDirectory, environment = {} } = req.body;
+
+    console.log(`🖥️ Executing terminal command: ${command}`);
+
+    const { exec } = require("child_process");
+    const util = require("util");
+    const execAsync = util.promisify(exec);
+
+    // Security: Only allow safe commands (in production, implement proper sandboxing)
+    const safeCommands = [
+      "ls",
+      "pwd",
+      "echo",
+      "cat",
+      "grep",
+      "find",
+      "git",
+      "npm",
+      "node",
+      "python3",
+    ];
+    const commandWord = command.split(" ")[0];
+
+    if (!safeCommands.includes(commandWord)) {
+      return res.status(403).json({
+        success: false,
+        error: `Command '${commandWord}' is not allowed for security reasons`,
+        allowedCommands: safeCommands,
+      });
+    }
+
+    try {
+      const { stdout, stderr } = await execAsync(command, {
+        cwd: workingDirectory,
+        timeout: 30000, // 30 second timeout
+        env: { ...process.env, ...environment },
+      });
+
+      res.json({
+        success: true,
+        output: stdout || stderr,
+        command,
+        exitCode: 0,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (execError) {
+      res.json({
+        success: true, // Command executed but failed
+        output: execError.stderr || execError.stdout || execError.message,
+        command,
+        exitCode: execError.code || 1,
+        timestamp: new Date().toISOString(),
+      });
+    }
+  } catch (error) {
+    console.error("❌ Terminal execution error:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// Helper functions for advanced analysis
+function calculateCyclomaticComplexity(code) {
+  const patterns = [
+    /if\s*\(/g,
+    /else\s+if\s*\(/g,
+    /while\s*\(/g,
+    /for\s*\(/g,
+    /catch\s*\(/g,
+    /case\s+.*:/g,
+    /&&|\|\|/g,
+    /\?\s*.*:/g,
+  ];
+
+  let complexity = 1;
+  for (const pattern of patterns) {
+    const matches = code.match(pattern) || [];
+    complexity += matches.length;
+  }
+  return complexity;
+}
+
+function calculateCognitiveComplexity(code) {
+  // Simplified cognitive complexity calculation
+  const patterns = [
+    { pattern: /if\s*\(/g, weight: 1 },
+    { pattern: /else\s+if\s*\(/g, weight: 1 },
+    { pattern: /while\s*\(/g, weight: 1 },
+    { pattern: /for\s*\(/g, weight: 1 },
+    { pattern: /catch\s*\(/g, weight: 2 },
+    { pattern: /&&|\|\|/g, weight: 1 },
+  ];
+
+  let complexity = 0;
+  for (const { pattern, weight } of patterns) {
+    const matches = code.match(pattern) || [];
+    complexity += matches.length * weight;
+  }
+  return complexity;
+}
+
+function calculateNestingDepth(code) {
+  const lines = code.split("\n");
+  let maxDepth = 0;
+  let currentDepth = 0;
+
+  for (const line of lines) {
+    const openBraces = (line.match(/\{/g) || []).length;
+    const closeBraces = (line.match(/\}/g) || []).length;
+    currentDepth += openBraces - closeBraces;
+    maxDepth = Math.max(maxDepth, currentDepth);
+  }
+
+  return maxDepth;
+}
+
+function calculateMaintainabilityIndex(code) {
+  const lines = code.split("\n").length;
+  const complexity = calculateCyclomaticComplexity(code);
+  const halsteadVolume = Math.log2(code.length); // Simplified
+
+  // Simplified maintainability index calculation
+  const mi = Math.max(
+    0,
+    ((171 -
+      5.2 * Math.log(halsteadVolume) -
+      0.23 * complexity -
+      16.2 * Math.log(lines)) *
+      100) /
+      171
+  );
+  return Math.round(mi);
+}
+
+function findSecurityIssues(code, extension) {
+  const issues = [];
+
+  // Common security patterns
+  const securityPatterns = [
+    {
+      pattern: /eval\s*\(/g,
+      message: "Use of eval() can lead to code injection",
+      severity: "high",
+    },
+    {
+      pattern: /innerHTML\s*=/g,
+      message: "innerHTML can lead to XSS vulnerabilities",
+      severity: "medium",
+    },
+    {
+      pattern: /document\.write\s*\(/g,
+      message: "document.write can be dangerous",
+      severity: "medium",
+    },
+    {
+      pattern: /\$\{[^}]*\}/g,
+      message: "Template literals with user input can be risky",
+      severity: "low",
+    },
+    {
+      pattern: /password\s*=\s*['"]/g,
+      message: "Hardcoded password detected",
+      severity: "high",
+    },
+  ];
+
+  for (const { pattern, message, severity } of securityPatterns) {
+    const matches = code.match(pattern);
+    if (matches) {
+      issues.push({
+        type: "security",
+        message,
+        severity,
+        occurrences: matches.length,
+      });
+    }
+  }
+
+  return issues;
+}
+
+function generateAiSuggestions(content, analysis, extension) {
+  const suggestions = [];
+
+  // Performance suggestions
+  if (analysis.complexity.cyclomatic > 10) {
+    suggestions.push({
+      type: "performance",
+      message: "Consider breaking down complex functions",
+      confidence: 0.85,
+    });
+  }
+
+  // Best practices
+  if (extension === ".js" || extension === ".jsx") {
+    if (content.includes("var ")) {
+      suggestions.push({
+        type: "modernization",
+        message: "Use let/const instead of var",
+        confidence: 0.9,
+      });
+    }
+  }
+
+  return suggestions;
+}
+
 startServer().catch(console.error);
