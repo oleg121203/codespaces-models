@@ -1,0 +1,22 @@
+{
+  "id": "workflow_ez9202jih",
+  "name": "New Workflow",
+  "type": "workflow_builder",
+  "nodes": [],
+  "connections": [],
+  "settings": {
+    "gridSize": 20,
+    "snapToGrid": true,
+    "showGrid": true,
+    "autoSave": true,
+    "canvasType": "workflow_builder"
+  },
+  "metadata": {
+    "createdAt": "2025-08-03T02:15:29.883Z",
+    "updatedAt": "2025-08-03T02:15:29.883Z",
+    "version": "1.0.0",
+    "author": "User"
+  },
+  "updatedAt": "2025-08-03T02:15:29.974Z",
+  "version": 1
+}

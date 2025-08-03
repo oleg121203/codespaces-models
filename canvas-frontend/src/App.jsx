@@ -2,7 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import WorkflowDashboard from './pages/WorkflowDashboard'
-import WorkflowCanvas from './components/WorkflowCanvas'
+import IntegratedCanvas from './components/IntegratedCanvas'
 import { WorkflowProvider } from './contexts/WorkflowContext'
 
 function App() {
@@ -18,9 +18,9 @@ function App() {
           <div className="min-h-screen bg-gradient-to-br from-canvas-50 to-canvas-100">
             <Routes>
               <Route path="/" element={<WorkflowDashboard />} />
-              <Route path="/workflow/:id" element={<WorkflowCanvas />} />
+              <Route path="/workflow/:id" element={<IntegratedCanvas />} />
             </Routes>
-            <Toaster 
+            <Toaster
               position="top-center"
               toastOptions={{
                 duration: 4000,
@@ -32,7 +32,8 @@ function App() {
                   fontSize: '14px',
                   fontWeight: '500',
                   padding: '12px 16px',
-                  boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                  boxShadow:
+                    '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
                 },
                 success: {
                   iconTheme: {
