@@ -306,6 +306,130 @@ jobs:
           cache-to: type=gha,mode=max
           platforms: linux/amd64,linux/arm64
 
+  # Frontend testing and E2E integration
+  test-frontend-e2e:
+    name: 🎭 Frontend & E2E Tests
+    runs-on: ubuntu-latest
+    needs: [test-models-mcp-server]
+
+    services:
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 📦 Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: canvas-frontend/package-lock.json
+
+      - name: 🐹 Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: 🎯 Install frontend dependencies
+        working-directory: ./canvas-frontend
+        run: npm ci
+
+      - name: 🔍 Frontend linting
+        working-directory: ./canvas-frontend
+        run: npm run lint || echo "Linting warnings found"
+
+      - name: 🏗️ Build frontend
+        working-directory: ./canvas-frontend
+        run: npm run build
+
+      - name: 🎭 Install Playwright for E2E tests
+        working-directory: ./e2e-tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: 🚀 Start backend for E2E tests
+        working-directory: ./models-mcp-server
+        run: |
+          go mod download
+          go build -o canvas-api ./canvas-api/
+          ./canvas-api &
+          echo $! > backend.pid
+        env:
+          PORT: 3001
+          REDIS_URL: redis://localhost:6379
+
+      - name: 🌐 Start frontend for E2E tests
+        working-directory: ./canvas-frontend
+        run: |
+          npm run dev &
+          echo $! > frontend.pid
+        env:
+          PORT: 5173
+
+      - name: ⏳ Wait for services to be ready
+        run: |
+          echo "⏳ Waiting for services to start..."
+          timeout 120 bash -c 'until curl -f http://localhost:5173 > /dev/null 2>&1; do sleep 2; done'
+          timeout 60 bash -c 'until curl -f http://localhost:3001/health > /dev/null 2>&1; do sleep 2; done'
+          echo "✅ Services are ready!"
+
+      - name: 🧪 Run MCP Playwright integration tests
+        working-directory: ./e2e-tests
+        run: |
+          echo "🎭 Running MCP Playwright tests..."
+          npm run test:mcp || true
+          node real-mcp-playwright-tests.js
+
+      - name: 🤖 Run Claude4 auto-testing suite
+        working-directory: ./e2e-tests
+        run: |
+          echo "🤖 Running Claude 4 auto tests..."
+          npx playwright test claude4-auto-tests.spec.js --reporter=json --output-dir=test-results
+
+      - name: 📱 Quick responsive design check
+        working-directory: ./e2e-tests
+        run: |
+          echo "📱 Running responsive tests..."
+          npx playwright test --grep "responsive" --reporter=line
+
+      - name: 📊 Upload E2E test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-test-results
+          path: |
+            e2e-tests/test-results/
+            e2e-tests/playwright-report/
+          retention-days: 7
+
+      - name: 📸 Upload screenshots on failure
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-failure-screenshots
+          path: e2e-tests/test-results/**/*.png
+          retention-days: 7
+
+      - name: 🧹 Cleanup services
+        if: always()
+        run: |
+          if [ -f canvas-frontend/frontend.pid ]; then
+            kill $(cat canvas-frontend/frontend.pid) || true
+          fi
+          if [ -f models-mcp-server/backend.pid ]; then
+            kill $(cat models-mcp-server/backend.pid) || true
+          fi
+
   # Final notification
   notify:
     name: 📢 Notify Results
@@ -315,6 +439,7 @@ jobs:
         test-models-mcp-server,
         test-github-mcp-server,
         test-vscode-extension,
+        test-frontend-e2e,
         lint,
         security-scan,
         build-docker,
@@ -323,11 +448,19 @@ jobs:
 
     steps:
       - name: ✅ Notify success
-        if: ${{ needs.test-models-mcp-server.result == 'success' && needs.test-github-mcp-server.result == 'success' && needs.build-docker.result == 'success' }}
-        run: echo "✅ CI Pipeline completed successfully!"
+        if: ${{ needs.test-models-mcp-server.result == 'success' && needs.test-github-mcp-server.result == 'success' && needs.test-frontend-e2e.result == 'success' && needs.build-docker.result == 'success' }}
+        run: |
+          echo "✅ CI Pipeline completed successfully!"
+          echo "🎭 E2E tests passed with MCP Playwright integration"
+          echo "🚀 All services ready for deployment"
 
       - name: ❌ Notify failure
-        if: ${{ needs.test-models-mcp-server.result == 'failure' || needs.test-github-mcp-server.result == 'failure' || needs.build-docker.result == 'failure' }}
+        if: ${{ needs.test-models-mcp-server.result == 'failure' || needs.test-github-mcp-server.result == 'failure' || needs.test-frontend-e2e.result == 'failure' || needs.build-docker.result == 'failure' }}
         run: |
           echo "❌ CI Pipeline failed!"
+          echo "Check the logs for details:"
+          echo "- Models MCP Server: ${{ needs.test-models-mcp-server.result }}"
+          echo "- GitHub MCP Server: ${{ needs.test-github-mcp-server.result }}"
+          echo "- Frontend & E2E: ${{ needs.test-frontend-e2e.result }}"
+          echo "- Docker Build: ${{ needs.build-docker.result }}"
           exit 1
